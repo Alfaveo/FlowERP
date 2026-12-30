@@ -1,8 +1,8 @@
 # Dependencies and bundled components
 
-The application requires Jetveo. The Jetveo CLI, SDK and runtime are separate software distributed by Jetveo under their own terms. The Docker build downloads them. The .NET SDK image and Ubuntu packages, including socat, are obtained from their respective distributors.
+The application requires Jetveo. The Jetveo CLI, SDK and runtime are separate software distributed by Jetveo under their own terms.
 
-The repository includes two compiled Alfaveo integration clients in [app/assemblies](app/assemblies), `Alfaveo.FlowErp.Client.dll` and `Alfaveo.FaktApp.Client.dll`. The application references their types at build time. Their source projects are not included. These distribution builds omit debugging information and use placeholder addresses where a service endpoint was embedded. Configure your own service endpoints for integration work.
+The repository includes two compiled Alfaveo integration clients in [app/assemblies](app/assemblies), `Alfaveo.FlowErp.Client.dll` and `Alfaveo.FaktApp.Client.dll`. The application references their types at build time. Their source projects are not included. These distribution builds omit debugging information and use placeholder addresses where a service endpoint was embedded.
 
 [FlowERP.jvlock](app/FlowERP.jvlock) lists the resolved NuGet dependencies and content hashes. Each package retains its own license. Refer to its NuGet page for the license text and notices.
 
