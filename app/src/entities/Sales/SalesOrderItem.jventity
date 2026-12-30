@@ -1,0 +1,160 @@
+id: 6b507efc-e7b3-4088-a8e1-a337f3b5cd13
+displayName:
+  text: Sales Order Item
+
+displayNamePlural:
+  text: Sales Order Items
+
+display: (item) => item.Name
+inherits:
+  - IBusinessDocumentItem
+  - ISubscription
+attributes:
+  - type: String
+    id: 7a4373c8-d359-4812-9d7d-c69a9b71049b
+    name: CrmId
+    defaultLabel:
+      text: CRM ID
+
+  - type: String
+    id: 77e6f23e-573d-4033-9eb5-ca14193cf38e
+    name: Delivery
+    defaultLabel:
+      text: Delivery
+
+  - type: DateTime
+    id: 8f4cacdc-a404-441b-a5a3-60148109568b
+    name: AtpPromiseDate
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Production promise date
+
+  - type: String
+    id: cdf49025-c781-422a-b0c9-a305f49cfc3f
+    name: AtpBottleneck
+    defaultLabel:
+      text: Production bottleneck
+
+  - type: String
+    id: 6c5c500c-4531-4ed7-99c2-39ace4d5a525
+    name: AtpQuote
+    defaultLabel:
+      text: Production answer
+
+  - type: DateTime
+    id: 39779b84-176d-4751-9114-6f3846339322
+    name: AtpQuotedAt
+    nullable: true
+    defaultLabel:
+      text: Production asked at
+
+  - id: 52c89004-aa6f-45e0-9091-3e160e2218d4
+    type: String
+    name: PriceSource
+    default: ""
+    defaultLabel:
+      text: Price source
+
+  - id: a78de13e-bdd5-4abf-a38b-df73f1e4d29a
+    type: Decimal
+    name: ListPrice
+    nullable: true
+    defaultLabel:
+      text: List price
+
+  - id: 58eb7661-5436-41e1-8092-3b2d1c42965a
+    type: Decimal
+    name: DeliveredQuantity
+    default: 0
+    defaultLabel:
+      text: Delivered qty
+
+  - id: 6ebd3dbb-6ce3-4bd0-8137-2542f6acc57d
+    type: Decimal
+    name: InvoicedQuantity
+    default: 0
+    defaultLabel:
+      text: Invoiced qty
+
+references:
+  - type: DirectNullable
+    id: 88eb6917-a57b-4d73-b297-88efb346d00c
+    name: Sale
+    entity: Sale
+    defaultLabel:
+      text: Case
+
+  - type: Direct
+    id: 1af83e4e-0f76-46af-939c-10d59e3bfffd
+    name: Order
+    entity: SalesOrder
+    defaultLabel:
+      text: Order
+
+  - type: DirectNullable
+    id: a790ab03-2703-4cae-b567-3998b01908a1
+    name: OfferItem
+    entity: SalesOfferItem
+    defaultLabel:
+      text: Offer Item
+
+  - type: EntityAggregation
+    id: 730af766-391b-4bda-af98-d82696dea6ae
+    name: IssueItems
+    entity: StockIssueItem
+    defaultLabel:
+      text: Issue Items
+
+    complementary: SalesOrderItem
+  - type: DirectNullable
+    id: 88b5c21e-d2a2-40e9-8148-928e43ee468a
+    name: SalesSubscription
+    entity: SalesSubscription
+    defaultLabel:
+      text: Sales Subscription
+
+  - type: DirectNullable
+    id: 6f64fdc4-8727-4a38-bac3-f979c6262d1f
+    name: SaleBuilder
+    entity: SaleBuilder
+    defaultLabel:
+      text: Sale Builder
+
+  - type: DirectNullable
+    id: fd3a0846-0084-4906-bbc7-4184b24bde04
+    name: OutgoingInvoiceItem
+    entity: OutgoingInvoiceItem
+    defaultLabel:
+      text: Outgoing Invoice Item
+
+  - type: Codebook
+    id: b01ee9fe-6000-4dde-bbd0-55313c22b193
+    name: BillingFrequency
+    codebook: BillingFrequency
+    defaultCodebookEntry: MONTHLY
+    defaultLabel:
+      text: Billing Frequency
+
+createCondition: (salesOrderItem, db, ctx) => Scope.CanChangeLine(db, ctx, salesOrderItem.Order) && Scope.KeepsReferences(db, salesOrderItem, salesOrderItem.Order.Tenant) && Scope.KeepsLinks(db, salesOrderItem, "Sale", "OfferItem", "SalesSubscription", "SaleBuilder", "OutgoingInvoiceItem") && GoodsSales.LineAllowed(db, salesOrderItem)
+updateCondition: (salesOrderItem, db, ctx) => Scope.CanChangeLine(db, ctx, salesOrderItem.Order) && CaseLines.CanEdit(salesOrderItem) && salesOrderItem.Quantity >= 0m && salesOrderItem.UnitPrice >= 0m && salesOrderItem.DiscountPercent >= 0m && salesOrderItem.DiscountPercent <= 100m && Scope.KeepsReferences(db, salesOrderItem, salesOrderItem.Order.Tenant) && Scope.KeepsLinks(db, salesOrderItem, "Sale", "Order", "OfferItem", "SalesSubscription", "SaleBuilder", "OutgoingInvoiceItem") && GoodsSales.LineAllowed(db, salesOrderItem)
+deleteCondition: (salesOrderItem, db, ctx) => Scope.CanChangeLine(db, ctx, salesOrderItem.Order) && CaseLines.CanDelete(salesOrderItem)
+businessEvents:
+  - command: OnSalesOrderItemEdited
+    triggers:
+      - type: EntityPropertyUpdated
+        property: Quantity
+      - type: EntityPropertyUpdated
+        property: UnitPrice
+      - type: EntityPropertyUpdated
+        property: DiscountPercent
+      - type: EntityPropertyUpdated
+        property: Name
+      - type: EntityPropertyUpdated
+        property: Description
+    executionMode: Inline
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+      PriceChanged: (changes, db, ctx) => changes.UnitPrice.State == Jetveo.Runtime.Api.Data.ValueChangeState.Changed
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

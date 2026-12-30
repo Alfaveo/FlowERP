@@ -1,0 +1,71 @@
+id: f99e3d99-65d7-440a-bc3a-72ec18f7c99c
+displayName:
+  text: Process
+
+displayNamePlural:
+  text: Processes
+
+display: (item) => item.Name
+inherits:
+  - ITenantOwned
+  - TimeStamp
+attributes:
+  - type: String
+    id: cdeec1f4-fa61-485a-8398-19518c50eff1
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: String
+    id: 4a332563-1daf-4bd1-96db-dafbc8738e4d
+    name: Code
+    defaultLabel:
+      text: Code
+
+  - type: String
+    id: d1974f34-daeb-4c4d-83c3-7a5a51ba12f7
+    name: Description
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Description
+
+  - type: Bool
+    id: 5ebfa4b5-b993-4304-8fd2-0def0aceb567
+    name: Archived
+    defaultLabel:
+      text: Archived
+
+  - type: String
+    id: c63c9de9-8152-46d7-9ea2-01608fd8af31
+    name: Features
+    defaultLabel:
+      text: Features
+
+references:
+  - type: Codebook
+    id: 7b61a89e-4183-470f-b90d-4603ca7b063d
+    name: Kind
+    codebook: ProcessKind
+    defaultCodebookEntry: SERVICE
+    defaultLabel:
+      text: Kind
+
+  - type: Codebook
+    id: 0518bf32-2d51-46b6-8d3d-7c41d92da694
+    name: Invoicing
+    codebook: InvoicingTrigger
+    defaultCodebookEntry: ON_COMPLETED
+    defaultLabel:
+      text: Invoicing
+
+  - type: EntityComposition
+    id: 86c29e86-ab1d-4f64-abe3-9620c464f1d2
+    name: Phases
+    entity: ProcessPhase
+    defaultLabel:
+      text: Phases
+
+    complementary: Process
+createCondition: (process, db, ctx) => Scope.CanSave(db, ctx, process, Permission.TenantManage) && Compositions.AddsOnly(db, process, process.Phases, "Process", phase => ProcessUi.MayAddPhase(db, ctx, process, phase))
+updateCondition: (process, db, ctx) => Scope.CanSave(db, ctx, process, Permission.TenantManage) && Compositions.AddsOnly(db, process, process.Phases, "Process", phase => ProcessUi.MayAddPhase(db, ctx, process, phase))
+deleteCondition: (process, db, ctx) => Scope.CanDelete(db, ctx, process, Permission.TenantManage)

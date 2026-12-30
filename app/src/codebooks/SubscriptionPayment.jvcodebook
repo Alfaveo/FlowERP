@@ -1,0 +1,21 @@
+id: bd69dc16-a1cd-4c5f-8c26-e7cdff4d60c7
+displayName: Subscription Payment
+displayNamePlural: Subscription Payments
+display: (item) => item.Name
+attributes:
+  - id: f654802e-2b32-4a3d-938b-3545404892b6
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: 5dd6c24f-1a9b-464c-a211-b6f1b7325f7c
+    code: TRANSFER
+    Name:
+      text: By bank transfer
+
+  - id: 140b0780-ae06-46fc-a771-fd6a63e1e50c
+    code: CARD
+    Name:
+      text: By card

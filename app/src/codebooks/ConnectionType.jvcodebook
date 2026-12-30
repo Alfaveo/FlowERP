@@ -1,0 +1,18 @@
+id: 7a866ed8-f83d-4dda-8657-bf8050f15a9b
+displayName: Connection Type
+displayNamePlural: Connection Types
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 43dff65a-855e-4b0f-b0f7-9706d19f293d
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: 49159b9c-39ec-4bc0-9c86-bfa1ab4685ba
+    code: IMAP
+    Name: IMAP
+  - id: a41042c9-9ab7-41bc-92e5-eb56091ec997
+    code: OFFICE365
+    Name: Office365

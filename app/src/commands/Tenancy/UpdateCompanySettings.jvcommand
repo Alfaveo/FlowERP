@@ -1,0 +1,37 @@
+title:
+  text: Update Company Settings
+
+code: |-
+  (model, db, ctx) =>
+  {
+      Access.Require(ctx, db, Permission.TenantManage);
+
+      var settings = Scope.Own(db, ctx, model.Settings) ?? throw new BusinessException(App.Translations.MsgTenancyRecordNotOwn);
+      App.Log.Debug("Settings", settings.Id);
+      settings.Name = model.Name;
+      settings.Email = model.Email;
+      settings.IdentificationNumber = model.IdentificationNumber;
+      settings.VATIdentificationNumber = model.VATIdentificationNumber;
+      settings.City = model.City;
+      settings.Street = model.Street;
+      settings.PostalCode = model.PostalCode;
+      settings.Country = model.Country;
+      settings.BirthdayNotifications = model.BirthdayNotifications;
+  }
+model:
+  inherits:
+    - CompanySettings
+  attributes:
+    - type: Bool
+      name: BirthdayNotifications
+      defaultLabel:
+        text: Birthday notifications
+
+  references:
+    - type: Direct
+      name: Settings
+      entity: Settings
+      defaultLabel:
+        text: Settings
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) && Scope.Belongs(db, ctx, model.Settings)

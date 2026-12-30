@@ -1,0 +1,19 @@
+title:
+  text: v1 Production Order Done
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      TenantContext.Bind(db, ctx);
+
+      App.Log.Debug("v1-production-order-done request", model.Data);
+      var response = MesPartner.DoneHandler(db, model.Data);
+      return DataResult.CommandJson(response, message: "ok");
+  }
+model:
+  attributes:
+    - type: String
+      name: Data
+      defaultLabel:
+        text: Data

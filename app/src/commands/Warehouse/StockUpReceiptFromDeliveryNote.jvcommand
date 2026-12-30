@@ -1,0 +1,22 @@
+title:
+  text: Stock Up Receipt From Delivery Note
+
+code: |-
+  (model, db, ctx) =>
+  {
+      var purchaseDeliveryNote = model.Entity;
+
+      var receipt = purchaseDeliveryNote.Invoice?.Order?.StockReceipt;
+      if (receipt == null)
+          throw new BusinessException("The order of this delivery note has no stock receipt to stock up.");
+      receipt.Status = WarehouseDocumentStatus.FULFILLED;
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: PurchaseDeliveryNote
+      defaultLabel:
+        text: Entity
+
+executeCondition: (model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Entity)

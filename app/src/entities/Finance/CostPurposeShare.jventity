@@ -1,0 +1,51 @@
+id: 76e31e53-7e8e-447a-b650-d84e1c65a81b
+displayName:
+  text: Cost Purpose Share
+
+displayNamePlural:
+  text: Cost Purpose Shares
+
+display: (item) => item.Share.ToString("0.##") + " %"
+
+inherits:
+  - ITenantOwned
+  - TimeStamp
+  - Originated
+attributes:
+  - id: 898b58e0-2240-496d-97f7-e800611b52f1
+    type: Decimal
+    name: Share
+    defaultLabel:
+      text: Share (%)
+
+references:
+  - id: d99174f2-dfe4-4513-b9bd-b2072b3cf864
+    type: Direct
+    name: Item
+    entity: IncomingInvoiceItem
+    defaultLabel:
+      text: Supplier invoice line
+
+  - id: e2779372-e26d-4757-ae51-43ab7bd277e6
+    type: DirectNullable
+    name: Sale
+    entity: Sale
+    options: (costPurposeShare, db, ctx) => Scope.Of(db, ctx, db.SaleSet)
+    defaultLabel:
+      text: Sale
+
+  - id: e2e2c8b7-6c98-4f8e-aba4-f5506161e4e9
+    type: DirectNullable
+    name: Purpose
+    entity: Purpose
+    options: (costPurposeShare, db, ctx) => Scope.Of(db, ctx, db.PurposeSet)
+    defaultLabel:
+      text: Purpose
+
+indexes:
+  - members: [Tenant, Purpose]
+createCondition: false
+updateCondition: false
+deleteCondition: false
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

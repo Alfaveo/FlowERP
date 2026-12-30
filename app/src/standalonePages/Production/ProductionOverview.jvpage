@@ -1,0 +1,665 @@
+address: production/overview
+wide: true
+accessCondition: (model, db, ctx) => ProductionOverview.CanSee(db, ctx)
+model:
+  attributes:
+    - type: Long
+      name: Days
+      defaultLabel:
+        text: Days
+
+    - type: String
+      name: View
+      defaultLabel:
+        text: View
+
+    - type: String
+      name: Bom
+      defaultLabel:
+        text: Bill of materials
+
+elements:
+  - type: PageHeader
+    title:
+      text: Production overview
+
+    margin:
+      bottom: None
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: ProductionOverview
+        label:
+          text: Overview
+
+        visible: (model, db, ctx) => !string.IsNullOrEmpty(model.View) && model.View != "home"
+        parameters:
+          Days: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Window.Days
+          View: home
+      - type: Button
+        action: OpenPage
+        style: Normal
+        page: ProductionOverview
+        label:
+          text: 30 days
+
+        visible: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Window.Days != 30
+        parameters:
+          Days: 30
+          View: (model, db, ctx) => model.View
+          Bom: (model, db, ctx) => model.Bom
+      - type: Button
+        action: OpenPage
+        style: Normal
+        page: ProductionOverview
+        label:
+          text: 90 days
+
+        visible: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Window.Days != 90
+        parameters:
+          Days: 90
+          View: (model, db, ctx) => model.View
+          Bom: (model, db, ctx) => model.Bom
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Production list
+        label:
+          text: Jobs
+
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Production Queue
+        label:
+          text: Queue
+
+        visible: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Planner
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Bill Of Materials list
+        label:
+          text: Bills of materials
+
+  - type: ColumnLayout
+    align: Stretch
+    columns:
+      - - type: Box
+          gap: None
+          elements:
+            - type: Statistic
+              label:
+                text: To plan
+
+              value: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Queue.Count
+              caption: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).QueueCaption
+            - type: Button
+              action: OpenPage
+              style: Link
+              page: ProductionOverview
+              label:
+                text: Check queue
+
+              parameters:
+                Days: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Window.Days
+                View: queue
+          surface: Surface
+          border: true
+          padding:
+            horizontal: Md
+            vertical: Xs
+          radius: Lg
+      - - type: Box
+          gap: None
+          elements:
+            - type: Statistic
+              label:
+                text: Active jobs
+
+              value: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Open.Count
+              caption: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Statuses
+            - type: Button
+              action: OpenPage
+              style: Link
+              page: ProductionOverview
+              label:
+                text: View jobs
+
+              parameters:
+                Days: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Window.Days
+                View: orders
+          surface: Surface
+          border: true
+          padding:
+            horizontal: Md
+            vertical: Xs
+          radius: Lg
+      - - type: Box
+          gap: None
+          elements:
+            - type: Statistic
+              label:
+                text: Past internal deadline
+
+              value: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Late
+              caption: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Dates
+            - type: Button
+              action: OpenPage
+              style: Link
+              page: ProductionOverview
+              label:
+                text: Check deadlines
+
+              parameters:
+                Days: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Window.Days
+                View: late
+          surface: Surface
+          border: true
+          padding:
+            horizontal: Md
+            vertical: Xs
+          radius: Lg
+      - - type: Box
+          gap: None
+          visible: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Sales
+          elements:
+            - type: Statistic
+              label:
+                text: Deliveries at risk
+
+              value: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Risk
+              caption:
+                text: Shortage and deadline
+
+            - type: Button
+              action: OpenPage
+              style: Link
+              page: ProductionOverview
+              label:
+                text: Check orders
+
+              parameters:
+                Days: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Window.Days
+                View: risk
+          surface: Surface
+          border: true
+          padding:
+            horizontal: Md
+            vertical: Xs
+          radius: Lg
+  - type: Stack
+    gap: Sm
+    elements:
+      - type: Text
+        content: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Verdict
+        visible: (model, db, ctx) => (string.IsNullOrEmpty(model.View) || model.View == "home" || model.View == "advice") && ProductionOverview.Page(db, ctx, model.Days).Created.Count > 0
+        style: Important
+      - type: Text
+        content: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Bottleneck
+        visible: (model, db, ctx) => (string.IsNullOrEmpty(model.View) || model.View == "home" || model.View == "advice") && ProductionOverview.Page(db, ctx, model.Days).ByBom.Count > 0
+      - type: Text
+        content: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Focus
+        visible: (model, db, ctx) => (string.IsNullOrEmpty(model.View) || model.View == "home" || model.View == "advice") && ProductionOverview.Page(db, ctx, model.Days).Action.Count + ProductionOverview.Page(db, ctx, model.Days).NoBom.Count + ProductionOverview.Page(db, ctx, model.Days).Risk + ProductionOverview.Page(db, ctx, model.Days).Quality().Count() == 0
+      - type: Box
+        direction: Horizontal
+        wrap: true
+        gap: Md
+        visible: (model, db, ctx) => (string.IsNullOrEmpty(model.View) || model.View == "home" || model.View == "advice")
+        elements:
+          - type: Button
+            action: OpenPage
+            style: Link
+            page: ProductionOverview
+            label:
+              text: "New jobs by period"
+
+            visible: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Created.Count > 0
+            parameters:
+              Days: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Window.Days
+              View: history
+          - type: Button
+            action: OpenPage
+            style: Link
+            page: ProductionOverview
+            label:
+              text: "By BOM"
+
+            visible: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).ByBom.Count > 0
+            parameters:
+              Days: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Window.Days
+              View: boms
+          - type: Button
+            action: OpenPage
+            style: Link
+            page: ProductionOverview
+            label:
+              text: "Waiting for material"
+
+            visible: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Blocked > 0
+            parameters:
+              Days: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Window.Days
+              View: blocked
+          - type: Button
+            action: OpenPage
+            style: Link
+            page: ProductionOverview
+            label:
+              text: "Late promises"
+
+            visible: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Collision > 0
+            parameters:
+              Days: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Window.Days
+              View: slipping
+          - type: Button
+            action: OpenPage
+            style: Link
+            page: ProductionOverview
+            label:
+              text: "Scrap and receipts"
+
+            visible: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Quality().Any()
+            parameters:
+              Days: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Window.Days
+              View: quality
+          - type: Button
+            action: OpenPage
+            style: Link
+            page: ProductionOverview
+            label:
+              text: "AI recommendation"
+
+            visible: (model, db, ctx) => model.View != "advice" && ProductionOverview.Page(db, ctx, model.Days).Advice.CanExplain(db, ctx)
+            parameters:
+              Days: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Window.Days
+              View: advice
+      - type: Text
+        content: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Advice.Explain(db, ctx, model.View)
+        visible: (model, db, ctx) => model.View == "advice" && ProductionOverview.Page(db, ctx, model.Days).Advice.CanExplain(db, ctx)
+      - type: Text
+        content: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Window.Range
+        visible: (model, db, ctx) => model.View == "history"
+        style: Important
+      - type: Text
+        content: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).BomName(model.Bom)
+        visible: (model, db, ctx) => model.View == "bom"
+        style: Important
+      - type: DataGrid
+        entity: ProductionOrder
+        displayMode: Compact
+        clientEvaluation: true
+        visible: (model, db, ctx) => model.View == "history"
+        dataSource: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Created.AsQueryable()
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+        pageSize: 15
+        defaultSortDirection: Asc
+        columns:
+          - name: JobNumber
+            type: Entity
+            label:
+              text: "Production order"
+
+            value: (row, model, db, ctx) => row
+            display: (row, model, db, ctx) => row.Number
+            detailPage: Production Order detail
+            sortable: false
+          - name: Created
+            type: Text
+            label:
+              text: "Created"
+
+            value: (row, model, db, ctx) => DeliveryCoverage.Day(row.DateCreated)
+            sortable: false
+          - name: Period
+            type: Text
+            label:
+              text: "Period"
+
+            value: (row, model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Window.Period(row.DateCreated)
+            sortable: false
+          - name: StatusNow
+            type: Text
+            label:
+              text: "Current status"
+
+            value: (row, model, db, ctx) => row.Status.Name
+            sortable: false
+          - name: Products
+            type: Text
+            label:
+              text: "Products"
+
+            value: (row, model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Products(row)
+            sortable: false
+      - type: Text
+        content: (model, db, ctx) => App.Translations.MovBomGroups
+        visible: (model, db, ctx) => model.View == "boms"
+      - type: Text
+        content: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).QualityRange
+        visible: (model, db, ctx) => model.View == "quality"
+      - type: DataGrid
+        entity: BillOfMaterials
+        displayMode: Compact
+        clientEvaluation: true
+        visible: (model, db, ctx) => model.View == "boms"
+        dataSource: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Boms()
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+        pageSize: 15
+        defaultSortDirection: Asc
+        columns:
+          - name: Recipe
+            type: Text
+            label:
+              text: "BOM"
+
+            value: (row, model, db, ctx) => row.Name
+            sortable: false
+          - name: Jobs
+            type: Text
+            label:
+              text: "Active jobs"
+
+            value: (row, model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).ByBom[row.Id].Count.ToString()
+            sortable: false
+          - name: Late
+            type: Text
+            label:
+              text: "Overdue"
+
+            value: (row, model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Behind(row.Id).ToString()
+            sortable: false
+          - name: Waiting
+            type: Text
+            label:
+              text: "Waiting for material"
+
+            value: (row, model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Waiting(row.Id).ToString()
+            sortable: false
+          - type: Action
+            name: Open
+            actions:
+              - actionType: OpenPage
+                page: ProductionOverview
+                label:
+                  text: Show jobs
+
+                parameters:
+                  View: bom
+                  Bom: (row, model, db, ctx) => row.Id.ToString()
+                  Days: (row, model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Window.Days
+      - type: DataGrid
+        entity: ProductionOrder
+        displayMode: Compact
+        clientEvaluation: true
+        visible: (model, db, ctx) => model.View == "quality"
+        dataSource: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Quality()
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+        pageSize: 15
+        defaultSortDirection: Asc
+        columns:
+          - name: JobNumber
+            type: Entity
+            label:
+              text: "Production order"
+
+            value: (row, model, db, ctx) => row
+            display: (row, model, db, ctx) => row.Number
+            detailPage: Production Order detail
+            sortable: false
+          - name: StatusNow
+            type: Text
+            label:
+              text: "Current status"
+
+            value: (row, model, db, ctx) => row.Status.Name
+            sortable: false
+          - name: Reported
+            type: Text
+            label:
+              text: "Reported scrap"
+
+            value: (row, model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Scrap(row)
+            sortable: false
+          - name: ReportedItems
+            type: Text
+            label:
+              text: "Done / received (promise)"
+
+            value: (row, model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Progress(row)
+            sortable: false
+          - name: Step
+            type: Text
+            label:
+              text: "What to check"
+
+            value: (row, model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).QualityStep(row)
+            sortable: false
+      - type: DataGrid
+        entity: ProductionOrder
+        displayMode: Compact
+        clientEvaluation: true
+        visible: (model, db, ctx) => (((string.IsNullOrEmpty(model.View) || model.View == "home" || model.View == "advice")) && ProductionOverview.Page(db, ctx, model.Days).Action.Count > 0) || model.View == "orders" || model.View == "late" || model.View == "slipping" || model.View == "blocked" || model.View == "bom"
+        dataSource: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Detail(model.View, model.Bom)
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+        pageSize: 15
+        defaultSortDirection: Asc
+        columns:
+          - name: Order
+            type: Entity
+            label:
+              text: Production order
+
+            value: (row, model, db, ctx) => row
+            display: (row, model, db, ctx) => row.Number
+            detailPage: Production Order detail
+            sortable: false
+          - name: Items
+            type: Text
+            label:
+              text: Products
+
+            value: (row, model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Products(row)
+            sortable: false
+          - name: Due
+            type: Text
+            label:
+              text: Internal deadline
+
+            value: (row, model, db, ctx) => DeliveryCoverage.Day(row.DueDate)
+            sortable: false
+          - name: Promise
+            type: Text
+            label:
+              text: "Latest promise"
+
+            value: (row, model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Promise(row)
+            sortable: false
+          - name: State
+            type: Text
+            label:
+              text: Status
+
+            value: (row, model, db, ctx) => row.Status.Name
+            sortable: false
+          - name: Next
+            type: Text
+            label:
+              text: Next step
+
+            value: (row, model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Action.GetValueOrDefault(row.Id, "")
+            sortable: false
+      - type: DataGrid
+        entity: ProductionOrder
+        displayMode: Compact
+        clientEvaluation: true
+        visible: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).MesOrders(model.View).Any() && ((string.IsNullOrEmpty(model.View) || model.View == "home" || model.View == "advice") || model.View == "orders" || model.View == "late")
+        dataSource: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).MesOrders(model.View)
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+        pageSize: 15
+        defaultSortDirection: Asc
+        columns:
+          - name: Job
+            type: Entity
+            label:
+              text: MES report
+
+            value: (row, model, db, ctx) => row
+            display: (row, model, db, ctx) => row.Number
+            detailPage: Production Order detail
+            sortable: false
+          - name: Update
+            type: Text
+            label:
+              text: Last update
+
+            value: (row, model, db, ctx) => DeliveryCoverage.Day(row.MesUpdatedAt)
+            sortable: false
+          - name: Done
+            type: Text
+            label:
+              text: "Product · done / received (promise)"
+
+            value: (row, model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Progress(row)
+            sortable: false
+      - type: DataGrid
+        entity: QueueReservationItem
+        displayMode: Compact
+        clientEvaluation: true
+        visible: (model, db, ctx) => (((string.IsNullOrEmpty(model.View) || model.View == "home" || model.View == "advice")) && ProductionOverview.Page(db, ctx, model.Days).NoBom.Count > 0) || model.View == "queue"
+        dataSource: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Needs(model.View)
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+        pageSize: 15
+        defaultSortDirection: Asc
+        columns:
+          - name: Product
+            type: Text
+            label:
+              text: Item to plan
+
+            value: (row, model, db, ctx) => row.Item.Name
+            sortable: false
+          - name: Queue
+            type: Text
+            label:
+              text: Queue
+
+            value: (row, model, db, ctx) => row.Reservation.Number
+            sortable: false
+          - name: Missing
+            type: Text
+            label:
+              text: Shortage
+
+            value: (row, model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Missing(row)
+            sortable: false
+          - name: Step
+            type: Text
+            label:
+              text: Next step
+
+            value: (row, model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Step(row)
+            sortable: false
+      - type: DataGrid
+        entity: SalesOrder
+        displayMode: Compact
+        clientEvaluation: true
+        visible: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Sales && (model.View == "risk" || (((string.IsNullOrEmpty(model.View) || model.View == "home" || model.View == "advice")) && ProductionOverview.Page(db, ctx, model.Days).Risk > 0))
+        dataSource: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Deliveries()
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+        pageSize: 15
+        defaultSortDirection: Asc
+        columns:
+          - name: Order
+            type: Entity
+            label:
+              text: Order
+
+            value: (row, model, db, ctx) => row
+            display: (row, model, db, ctx) => row.Number
+            detailPage: Sales Order detail
+            sortable: false
+          - name: Required
+            type: Text
+            label:
+              text: Required by
+
+            value: (row, model, db, ctx) => DeliveryCoverage.Day(row.RequiredDate)
+            sortable: false
+          - name: Why
+            type: Text
+            label:
+              text: Reason and shortage
+
+            value: (row, model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Reason(row)
+            sortable: false
+          - name: Jobs
+            type: Text
+            label:
+              text: Production and promise
+
+            value: (row, model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Links(row)
+            sortable: false
+      - type: BarGraph
+        visible: (model, db, ctx) => ((string.IsNullOrEmpty(model.View) || model.View == "home" || model.View == "advice")) && ProductionOverview.Page(db, ctx, model.Days).Open.Count > 1
+        title:
+          text: Active jobs by days to internal deadline
+
+        typeCustomSettings:
+          labelsSource: (model, _, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Labels.Select((label, i) => new BarGraph.Label(label, i))
+          series:
+            - seriesTitle:
+                text: New
+
+              fillColor: "#94a3b8"
+              lineColor: "#94a3b8"
+              seriesSource: (model, _, db, ctx) => FinanceCharts.Points(ProductionOverview.Page(db, ctx, model.Days).Series(ProductionOrderStatus.NEW), (i, v) => new BarGraph.Point(i, v))
+            - seriesTitle:
+                text: Waiting for stock
+
+              fillColor: "#d97706"
+              lineColor: "#d97706"
+              seriesSource: (model, _, db, ctx) => FinanceCharts.Points(ProductionOverview.Page(db, ctx, model.Days).Series(ProductionOrderStatus.AWAITING_STOCK), (i, v) => new BarGraph.Point(i, v))
+            - seriesTitle:
+                text: In production
+
+              fillColor: "#0e827a"
+              lineColor: "#0e827a"
+              seriesSource: (model, _, db, ctx) => FinanceCharts.Points(ProductionOverview.Page(db, ctx, model.Days).Series(ProductionOrderStatus.IN_PRODUCTION), (i, v) => new BarGraph.Point(i, v))
+      - type: Text
+        content: (model, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Window.Range
+        visible: (model, db, ctx) => (string.IsNullOrEmpty(model.View) || model.View == "home" || model.View == "advice") && ProductionOverview.Page(db, ctx, model.Days).Created.Count > 0
+      - type: BarGraph
+        visible: (model, db, ctx) => (string.IsNullOrEmpty(model.View) || model.View == "home" || model.View == "advice") && ProductionOverview.Page(db, ctx, model.Days).Created.Count > 0
+        typeCustomSettings:
+          labelsSource: (model, _, db, ctx) => ProductionOverview.Page(db, ctx, model.Days).Window.Labels.Select((label, i) => new BarGraph.Label(label, i))
+          series:
+            - seriesTitle:
+                text: Current period
+
+              fillColor: "#0e827a"
+              lineColor: "#0e827a"
+              seriesSource: (model, _, db, ctx) => FinanceCharts.Points(ProductionOverview.Page(db, ctx, model.Days).Trend(false), (i, v) => new BarGraph.Point(i, v))
+            - seriesTitle:
+                text: Previous period
+
+              fillColor: "#94a3b8"
+              lineColor: "#94a3b8"
+              seriesSource: (model, _, db, ctx) => FinanceCharts.Points(ProductionOverview.Page(db, ctx, model.Days).Trend(true), (i, v) => new BarGraph.Point(i, v))
+        title:
+          text: "Jobs created by day in the period"

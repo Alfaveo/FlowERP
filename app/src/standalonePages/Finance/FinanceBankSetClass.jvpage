@@ -1,0 +1,18 @@
+command: FinanceBankSetClass
+accessCondition: (model, db, ctx) => Scope.Belongs(db, ctx, model.Movement)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.FinBkSetClassTitle
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: Stack
+        elements:
+          - type: Field
+            property: Movement
+            options: (model, db, ctx) => FinanceBank.Movements(db.BankMovementSet, db, ctx)
+          - type: Field
+            property: Class

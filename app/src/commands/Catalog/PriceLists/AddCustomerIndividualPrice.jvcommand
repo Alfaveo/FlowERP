@@ -1,0 +1,69 @@
+title:
+  text: Add individual price
+
+code: |-
+  (model, db, ctx) => PriceListDerive.AddIndividualPrice(
+      db, ctx, model.Customer, model.Service, model.Item, model.Currency,
+      model.Price, model.DiscountPercent, model.ValidFrom, model.ValidTo, model.Note)
+model:
+  attributes:
+    - type: Decimal
+      name: Price
+      nullable: true
+      defaultLabel:
+        text: Fixed price (excl. VAT)
+
+    - type: Decimal
+      name: DiscountPercent
+      nullable: true
+      defaultLabel:
+        text: Discount (%)
+
+    - type: DateTime
+      name: ValidFrom
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Valid from
+
+    - type: DateTime
+      name: ValidTo
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Valid to
+
+    - type: String
+      name: Note
+      defaultLabel:
+        text: Note
+
+  references:
+    - type: Direct
+      name: Customer
+      entity: Customer
+      options: (model, db, ctx) => Scope.Customers(db, ctx, db.CustomerSet)
+      defaultLabel:
+        text: Customer
+
+    - type: DirectNullable
+      name: Service
+      entity: Service
+      options: (model, db, ctx) => ServiceArchive.Offered(Scope.Of(db, ctx, db.ServiceSet))
+      defaultLabel:
+        text: Service
+
+    - type: DirectNullable
+      name: Item
+      entity: Item
+      options: (model, db, ctx) => Scope.Of(db, ctx, db.ItemSet)
+      defaultLabel:
+        text: Goods
+
+    - type: Direct
+      name: Currency
+      entity: Currency
+      defaultLabel:
+        text: Currency
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && model.Customer != null && Scope.Belongs(db, ctx, model.Customer, model.Service, model.Item)

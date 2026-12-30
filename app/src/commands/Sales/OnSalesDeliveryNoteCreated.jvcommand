@@ -1,0 +1,15 @@
+title:
+  text: On Sale Delivery Note Created
+
+code: |-
+  (model, db, ctx) =>
+  {
+      if (!model.Entity.IsMined) NumberSeriesService.Assign(db, model.Entity);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: SalesDeliveryNote
+      defaultLabel:
+        text: Entity

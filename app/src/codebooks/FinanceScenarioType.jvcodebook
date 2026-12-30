@@ -1,0 +1,31 @@
+id: ec17f478-4849-4ae7-91f6-0e80440c0149
+displayName: Finance Scenario Type
+displayNamePlural: Finance Scenario Types
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: cbea6ed9-4bef-409c-939a-97aea9becf8d
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: 1d1a5ea7-c761-4d9d-9c2d-ad27f4d0e25d
+    code: REALISTIC
+    Name:
+      text: Realistic
+
+  - id: b25b0f44-8496-4d44-9d42-2662a3fd26e7
+    code: OPTIMISTIC
+    Name:
+      text: Optimistic
+
+  - id: 58bf9a24-f042-48bf-bc15-b3b7efdfede9
+    code: PESSIMISTIC
+    Name:
+      text: Pessimistic
+
+  - id: 43e4d00f-f3e6-43ad-bb5a-4018e0514bdb
+    code: WHAT_IF
+    Name:
+      text: What if

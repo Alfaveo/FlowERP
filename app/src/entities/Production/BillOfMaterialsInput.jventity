@@ -1,0 +1,23 @@
+id: 99fff281-b3e1-4da1-8f28-01b8d30ef18f
+displayName:
+  text: Bill Of Materials Input
+
+displayNamePlural:
+  text: Bill Of Materials Inputs
+
+display: (item) => item.Item.Name
+inherits:
+  - BillOfMaterialsItems
+references:
+  - type: Direct
+    id: 29a885c2-0a2e-4527-892f-7a449e52a26f
+    name: BillOfMaterials
+    entity: BillOfMaterials
+    defaultLabel:
+      text: Bill Of Materials
+
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)
+createCondition: (billOfMaterialsInput, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Production) && Scope.CanChangeLine(db, ctx, billOfMaterialsInput.BillOfMaterials) && Scope.Belongs(db, ctx, billOfMaterialsInput.Item)
+updateCondition: (billOfMaterialsInput, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Production) && Scope.CanChangeLine(db, ctx, billOfMaterialsInput.BillOfMaterials) && Scope.Belongs(db, ctx, billOfMaterialsInput.Item)
+deleteCondition: (billOfMaterialsInput, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Production) && Scope.CanChangeLine(db, ctx, billOfMaterialsInput.BillOfMaterials)

@@ -1,0 +1,16 @@
+crudlApis:
+  - endpointName: unit-of-measure
+    entity: UnitOfMeasure
+    listActionMapping:
+      rootMapping:
+        entity: UnitOfMeasure
+        fields:
+          - Name
+          - Symbol
+          - Id
+        outputType: Object
+    authentication: Custom
+    allowedUsers:
+      - API
+    customAuthentication: Partner token
+    autoAttributeCamelCase: true

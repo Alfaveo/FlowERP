@@ -1,0 +1,18 @@
+command: CorrectInvoice
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => InvoiceCorrections.CanCorrect(db, ctx, model.Invoice)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.InvoiceCorrect
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label: (model, db, ctx) => App.Translations.InvoiceCorrect
+  - type: Stack
+    gap: Md
+    elements:
+      - type: Text
+        content: (model, db, ctx) => string.Format(App.Translations.InvoiceCorrectIntro, model.Invoice.Number)
+      - type: Field
+        property: Reason

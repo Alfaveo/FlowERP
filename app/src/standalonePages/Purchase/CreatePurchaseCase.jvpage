@@ -1,0 +1,30 @@
+command: CreatePurchaseCase
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => Scope.Belongs(db, ctx, model.Supplier, model.Process, model.Sale)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleCreatePurchaseCase
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    gap: Md
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Supplier
+              options: (model, db, ctx) => CompanyActivity.Suppliers(db, ctx, model.Supplier)
+          - - type: Field
+              property: Name
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Process
+              options: (model, db, ctx) => ProcessUi.PurchaseProcesses(db.ProcessSet, db, ctx)
+          - - type: Field
+              property: Currency
+      - type: Field
+        property: Sale
+        options: (model, db, ctx) => Scope.Of(db, ctx, db.SaleSet)

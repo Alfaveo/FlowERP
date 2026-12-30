@@ -1,0 +1,16 @@
+command: AssignPriceListsToCustomer
+address: standalone/assign-price-lists-to-customer
+accessCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && model.Customer != null && Scope.Belongs(db, ctx, model.Customer)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.UnifiedPriceListAssignToCustomer
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: Field
+        property: PriceLists
+        options: (model, db, ctx) => PriceListLines.PriceListsToAssign(db, ctx, Scope.Own(db, ctx, model.Customer))
+modalWindowSize: Small

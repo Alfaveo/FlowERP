@@ -1,0 +1,21 @@
+title:
+  text: Assign customers to price list
+
+code: (model, db, ctx) => PriceListDerive.AssignCustomers(db, ctx, model.PriceList, model.Customers)
+model:
+  references:
+    - type: Direct
+      name: PriceList
+      entity: PriceList
+      options: (model, db, ctx) => Scope.Of(db, ctx, db.PriceListSet)
+      defaultLabel:
+        text: Price list
+
+    - type: EntityManyToMany
+      name: Customers
+      entity: Customer
+      options: (model, db, ctx) => PriceListLines.CustomersToAssign(db, ctx, Scope.Own(db, ctx, model.PriceList))
+      defaultLabel:
+        text: Customers
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && model.PriceList != null && Scope.CanView(db, ctx, model.PriceList) && Scope.Belongs(db, ctx, model.Customers)

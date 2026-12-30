@@ -1,0 +1,23 @@
+title:
+  text: Close the business case
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var sale = Scope.Own(db, ctx, model.Sale) ?? throw new BusinessException(App.Translations.MsgTenancyRecordNotOwn);
+
+      var message = ProcessActions.Run(db, ctx, sale, ProcessAction.CLOSE);
+      db.SaveChanges();
+      return new CommandResult(true, sale.RunningNumber + ": " + message);
+  }
+model:
+  references:
+    - type: Direct
+      name: Sale
+      entity: Sale
+      defaultLabel:
+        text: Business case
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Sale)

@@ -1,0 +1,8 @@
+title:
+  text: Instance Setup
+
+code: |-
+  (model, db, ctx) => { InstanceDefaults.Ensure(db); }
+executeCondition: (model, db, ctx) => TenancyUi.IsScheduler(ctx)
+scheduledTasks:
+  - technicalUser: Scheduler

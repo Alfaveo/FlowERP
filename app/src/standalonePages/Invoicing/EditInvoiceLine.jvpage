@@ -1,0 +1,33 @@
+command: EditInvoiceLine
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => model.Item != null && Scope.Belongs(db, ctx, model.Item)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleEditInvoiceLine
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    gap: Md
+    elements:
+      - type: Field
+        property: Name
+        value: (model, db, ctx) => Scope.Own(db, ctx, model.Item, r => r.Name)
+      - type: Field
+        property: Description
+        value: (model, db, ctx) => Scope.Own(db, ctx, model.Item, r => r.Description)
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Quantity
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Item, r => r.Quantity)
+            - type: Field
+              property: UnitPrice
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Item, r => r.UnitPrice)
+          - - type: Field
+              property: Unit
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Item, r => r.UnitOfMeasure)!
+            - type: Field
+              property: DiscountPercent
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Item, r => r.DiscountPercent)

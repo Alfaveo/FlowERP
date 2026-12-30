@@ -1,0 +1,11 @@
+commandApis:
+  - type: CommandPOST
+    name: V1BankMovement
+    endpointName: v1-bank-movement
+    command: V1BankMovement
+    authentication: Custom
+    allowedUsers:
+      - API
+    customAuthentication: Partner token
+    modelMapping: MapBodyText
+    modelMappingAttribute: Data

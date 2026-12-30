@@ -1,0 +1,202 @@
+
+
+address: company-list
+model:
+  attributes:
+
+    - type: String
+      name: Tab
+      defaultLabel:
+        text: Filter
+
+elements:
+  - type: PageHeader
+    margin:
+      bottom: None
+    title: (model, db, ctx) => CompanyList.Title(db, ctx, model.Tab)
+
+    startActions:
+      - type: Button
+        action: OpenPage
+        page: Company list
+        label: (model, db, ctx) => CompanyList.Chip(db, ctx, model.Tab, CompanyList.ChipAll, true)
+        visible: (model, db, ctx) => CompanyList.Is(model.Tab, CompanyList.ChipAll)
+        parameters:
+          Tab: all
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Company list
+        label: (model, db, ctx) => CompanyList.Chip(db, ctx, model.Tab, CompanyList.ChipAll, false)
+        visible: (model, db, ctx) => !CompanyList.Is(model.Tab, CompanyList.ChipAll)
+        parameters:
+          Tab: all
+      - type: Button
+        action: OpenPage
+        page: Company list
+        label: (model, db, ctx) => CompanyList.Chip(db, ctx, model.Tab, CompanyList.ChipCustomers, true)
+        visible: (model, db, ctx) => CompanyList.Is(model.Tab, CompanyList.ChipCustomers)
+        parameters:
+          Tab: customers
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Company list
+        label: (model, db, ctx) => CompanyList.Chip(db, ctx, model.Tab, CompanyList.ChipCustomers, false)
+        visible: (model, db, ctx) => !CompanyList.Is(model.Tab, CompanyList.ChipCustomers)
+        parameters:
+          Tab: customers
+      - type: Button
+        action: OpenPage
+        page: Company list
+        label: (model, db, ctx) => CompanyList.Chip(db, ctx, model.Tab, CompanyList.ChipSuppliers, true)
+        visible: (model, db, ctx) => CompanyList.Is(model.Tab, CompanyList.ChipSuppliers)
+        parameters:
+          Tab: suppliers
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Company list
+        label: (model, db, ctx) => CompanyList.Chip(db, ctx, model.Tab, CompanyList.ChipSuppliers, false)
+        visible: (model, db, ctx) => !CompanyList.Is(model.Tab, CompanyList.ChipSuppliers) && CompanyList.ShowsSuppliers(db, ctx)
+        parameters:
+          Tab: suppliers
+      - type: Button
+        action: OpenPage
+        page: Company list
+        label: (model, db, ctx) => CompanyList.Chip(db, ctx, model.Tab, CompanyList.ChipApproval, true)
+        visible: (model, db, ctx) => CompanyList.Is(model.Tab, CompanyList.ChipApproval)
+        parameters:
+          Tab: approval
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Company list
+        label: (model, db, ctx) => CompanyList.Chip(db, ctx, model.Tab, CompanyList.ChipApproval, false)
+        visible: (model, db, ctx) => !CompanyList.Is(model.Tab, CompanyList.ChipApproval) && CompanyList.ShowsApproval(db, ctx, model.Tab)
+        parameters:
+          Tab: approval
+
+      - type: Button
+        action: OpenPage
+        page: Company list
+        label: (model, db, ctx) => CompanyList.Chip(db, ctx, model.Tab, CompanyList.ChipInactive, true)
+        visible: (model, db, ctx) => CompanyList.Is(model.Tab, CompanyList.ChipInactive)
+        parameters:
+          Tab: inactive
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Company list
+        label: (model, db, ctx) => CompanyList.Chip(db, ctx, model.Tab, CompanyList.ChipInactive, false)
+        visible: (model, db, ctx) => !CompanyList.Is(model.Tab, CompanyList.ChipInactive) && CompanyList.ShowsInactive(db, ctx, model.Tab)
+        parameters:
+          Tab: inactive
+    endActions:
+
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Communication list
+        label:
+          text: Communications
+
+      - type: Button
+        action: OpenPage
+        page: ImportCompanies
+        openTarget: Modal
+        label:
+          text: Import Companies
+
+        icon: UploadFile
+        visible: (model, db, ctx) => Access.Can(ctx, db, Permission.DataImport)
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: Company create
+        label: (model, db, ctx) => App.Translations.CompanyListNew
+        icon: Create
+        visible: (model, db, ctx) => CompanyList.MayCreate(db, ctx)
+  - type: DataGrid
+    dataSource: (model, db, ctx) => CompanyList.ByChip(db.CompanySet, db, ctx, model.Tab)
+    entity: Company
+    pageSize: 50
+
+    defaultSortColumn: Company
+    columns:
+      - type: Entity
+        name: Company
+        label:
+          text: Company
+
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.Name
+        customSort: (item, model, db, ctx) => item.Name
+        detailPage: Company detail
+      - type: Text
+        name: IdentificationNumber
+        label:
+          text: Identification Number
+
+        value: (company, model, db, ctx) => company.IdentificationNumber
+      - type: Text
+        name: City
+        label: (model, db, ctx) => App.Translations.CompanyListColumnCity
+        value: (company, model, db, ctx) => company.BillingCity
+
+      - type: Text
+        name: Relation
+        label: (model, db, ctx) => App.Translations.CompanyListColumnRelation
+        value: '(company, model, db, ctx) => (company.Customer != null ? App.Translations.CompanyListRelationCustomer + (company.CustomerActive ? "" : " " + App.Translations.CompanyListRelationInactive) : company.Supplier != null ? App.Translations.CompanyListRelationSupplier + (company.SupplierActive ? "" : " " + App.Translations.CompanyListRelationInactive) : company.ReviewStatus == ReviewStatus.IS_UNKNOWN ? App.Translations.CompanyListRelationApproval : "") + (company.Customer != null && company.Supplier != null ? " · " + App.Translations.CompanyStatusSupplier + (company.SupplierActive ? "" : " " + App.Translations.CompanyListRelationInactive) : "") + ((company.Customer != null || company.Supplier != null) && company.ReviewStatus == ReviewStatus.IS_UNKNOWN ? " · " + App.Translations.CompanyStatusAwaitingApproval : "")'
+
+      - type: Text
+        name: Proposal
+        label: (model, db, ctx) => App.Translations.CompanyListColumnProposal
+        value: '(company, model, db, ctx) => (company.Customer != null && company.CustomerActive && !db.SalesSubscriptionSet.Any(s => s.Customer == company.Customer && (s.ValidTo == null || s.ValidTo >= Clock.Today)) && !db.SaleSet.Any(s => s.Customer == company.Customer && s.DateCreated >= Clock.Today.AddMonths(-CompanyActivity.Months)) && !db.SaleInvoiceBridgeSet.Any(b => b.Sale.Customer == company.Customer && b.OutgoingInvoice.Status != OutgoingInvoiceStatus.DRAFT && b.OutgoingInvoice.Status != OutgoingInvoiceStatus.CANCELLED && (b.OutgoingInvoice.TaxPointDate >= Clock.Today.AddMonths(-CompanyActivity.Months) || b.OutgoingInvoice.IssueDate >= Clock.Today.AddMonths(-CompanyActivity.Months))) ? App.Translations.CompanyListProposalInactiveCustomer + " " : "") + (company.Supplier != null && company.SupplierActive && !db.PurchaseSet.Any(p => p.Supplier == company.Supplier && p.DateCreated >= Clock.Today.AddMonths(-CompanyActivity.Months)) && !db.IncomingInvoiceSet.Any(i => i.Supplier == company.Supplier && i.Status != IncomingInvoiceStatus.CANCELLED && (i.TaxPointDate >= Clock.Today.AddMonths(-CompanyActivity.Months) || i.IssueDate >= Clock.Today.AddMonths(-CompanyActivity.Months))) ? App.Translations.CompanyListProposalInactiveSupplier : "")'
+        sortable: false
+      - type: Action
+        name: Actions
+        actions:
+
+          - actionType: ExecuteCommand
+            command: ApproveCompany
+            parameters:
+              Selection: (row, model, db, ctx) => new[] { row }
+            visible: (company, model, db, ctx) => company.ReviewStatus == ReviewStatus.IS_UNKNOWN && Access.CanWrite(ctx, db)
+            label:
+              text: Approve
+
+    highlights:
+      - name:
+          text: Proposal
+
+        shading: Warning
+        columns:
+          - Proposal
+        when: '(company, model, db, ctx) => (company.Customer != null && company.CustomerActive && !db.SalesSubscriptionSet.Any(s => s.Customer == company.Customer && (s.ValidTo == null || s.ValidTo >= Clock.Today)) && !db.SaleSet.Any(s => s.Customer == company.Customer && s.DateCreated >= Clock.Today.AddMonths(-CompanyActivity.Months)) && !db.SaleInvoiceBridgeSet.Any(b => b.Sale.Customer == company.Customer && b.OutgoingInvoice.Status != OutgoingInvoiceStatus.DRAFT && b.OutgoingInvoice.Status != OutgoingInvoiceStatus.CANCELLED && (b.OutgoingInvoice.TaxPointDate >= Clock.Today.AddMonths(-CompanyActivity.Months) || b.OutgoingInvoice.IssueDate >= Clock.Today.AddMonths(-CompanyActivity.Months)))) || (company.Supplier != null && company.SupplierActive && !db.PurchaseSet.Any(p => p.Supplier == company.Supplier && p.DateCreated >= Clock.Today.AddMonths(-CompanyActivity.Months)) && !db.IncomingInvoiceSet.Any(i => i.Supplier == company.Supplier && i.Status != IncomingInvoiceStatus.CANCELLED && (i.TaxPointDate >= Clock.Today.AddMonths(-CompanyActivity.Months) || i.IssueDate >= Clock.Today.AddMonths(-CompanyActivity.Months))))'
+    filters:
+
+      - name: Search
+        label:
+          text: Search
+
+        constraint: Contains
+        value: '(company) => (company.Name ?? "") + " " + (company.IdentificationNumber ?? "") + " " + (company.VATIdentificationNumber ?? "") + " " + (company.Email ?? "")'
+    filtersView:
+      elements:
+        - type: Field
+          property: Search
+
+    batchActions:
+      - actionType: ExecuteCommand
+        command: ApproveCompany
+        parameters:
+          Selection: (selection, model, db, ctx) => selection
+        visible: (model, db, ctx) => CompanyList.OffersBatchApprove(db, ctx, model.Tab)
+        enabled: (company, model, db, ctx) => company.ReviewStatus == ReviewStatus.IS_UNKNOWN && Access.CanWrite(ctx, db)
+        label:
+          text: Approve
+
+    pageModel: true
+
+    density: Compact

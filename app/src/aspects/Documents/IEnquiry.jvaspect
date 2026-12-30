@@ -1,0 +1,17 @@
+displayName: IEnquiry
+displayNamePlural: IEnquiries
+attributes:
+  - type: DateTime
+    id: 8bc1897e-2e46-49b5-95e4-911db14f2cd9
+    name: ValidUntil
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Valid Until
+
+  - type: String
+    id: 31166d7c-2e35-49e3-a99b-b086096eba1a
+    name: Note
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Note

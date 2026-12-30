@@ -1,0 +1,14 @@
+title:
+  text: Load sample processes
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var tenant = InvoicingUi.Current(db, ctx);
+      if (!TenancyUi.Can(db, ctx, tenant, Permission.TenantManage))
+          throw new BusinessException(App.Translations.MsgProcessLoadOwnerOnly);
+      return new CommandResult(true, ProcessPresets.Load(db, tenant));
+  }
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage)

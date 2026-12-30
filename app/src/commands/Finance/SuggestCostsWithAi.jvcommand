@@ -1,0 +1,20 @@
+title:
+  text: Suggest cost categories with AI
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      Access.Require(ctx, db, Permission.CostsView);
+      return new CommandResult(true, CostClassifier.SuggestAgain(db, model.Invoice));
+  }
+model:
+  references:
+    - type: Direct
+      name: Invoice
+      entity: IncomingInvoice
+      defaultLabel:
+        text: Supplier invoice
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.CostsView) && Scope.Belongs(db, ctx, model.Invoice)

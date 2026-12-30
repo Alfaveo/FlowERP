@@ -1,0 +1,152 @@
+entity: DefaultActivity
+entityPage: Detail
+address: defaultactivity-detail
+elements:
+  - type: PageHeader
+    title:
+      text: Default Activity
+
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Default Activity list
+        label:
+          text: List
+
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Name
+                - type: Field
+                  property: TriggerEvent
+                - type: Field
+                  property: OwnerRule
+                - type: Field
+                  property: DueInDays
+                - type: Field
+                  property: StepOperation
+                - type: Field
+                  property: AutoComplete
+                - type: Field
+                  property: AiModel
+                - type: Field
+                  property: Description
+              - - type: Field
+                  property: Process
+                  options: (model, db, ctx) => ProcessUi.Processes(db.ProcessSet, db, ctx)
+                  validators:
+                    - message:
+                        text: A template without a process is shared by every company; only the developer creates and changes it and its rules.
+
+                      severity: Error
+                      when: (defaultActivity, db, ctx) => ProcessUi.CanChangeTemplate(db, ctx, defaultActivity)
+                - type: Field
+                  property: Type
+                - type: Field
+                  property: Visibility
+                - type: Field
+                  property: Archived
+                - type: Field
+                  property: Action
+                  validators:
+                    - message:
+                        text: Steps of this template are open; its step operation and action can be changed only after they are closed.
+
+                      severity: Error
+                      when: (defaultActivity, db, ctx) => ActivityEngine.KeepsStepKind(db, defaultActivity)
+                - type: Field
+                  property: Confirm
+                - type: Field
+                  property: ApiUrl
+                  enabled: (defaultActivity, db, ctx) => TenancyUi.IsDeveloper(ctx)
+                  validators:
+                    - message:
+                        text: Only the developer sets the API url.
+
+                      severity: Error
+                      when: (defaultActivity, db, ctx) => TenancyUi.IsDeveloper(ctx) || OutboundUrls.Unchanged(db, defaultActivity)
+                    - message:
+                        text: The address names a host that is not allowed (only the partners set for the instance and the hosts its administrator allows).
+
+                      severity: Error
+                      when: (defaultActivity, db, ctx) => OutboundUrls.Allowed(defaultActivity.ApiUrl, defaultActivity.Process?.Tenant ?? TenantContext.Current(db, ctx), db) || OutboundUrls.Unchanged(db, defaultActivity)
+                - type: Field
+                  property: Prompt
+      - type: TabContainer
+        tabs:
+          - label:
+              text: Rules
+
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: Activity Rule create
+                    openTarget: Modal
+                    label:
+                      text: New rule
+
+                    icon: Create
+                    parameters:
+                      Template: (defaultActivity, db, ctx) => defaultActivity
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (defaultActivity, db, ctx) => Scope.ActivityRules(db, ctx, db.ActivityRuleSet).Where(r => r.Template == defaultActivity)
+                        entity: ActivityRule
+                        pageSize: 50
+                        columns:
+                          - type: Entity
+                            name: Outcome
+                            label:
+                              text: Outcome
+
+                            value: (activityRule, model, db, ctx) => activityRule
+                            display: (activityRule, model, db, ctx) => activityRule.Outcome.Name
+                            detailPage: Activity Rule detail
+                            openTarget: Modal
+                          - type: Text
+                            name: MoveTo
+                            label:
+                              text: Move to
+
+                            value: (activityRule, model, db, ctx) => activityRule.MoveTo
+                          - type: Text
+                            name: Action
+                            label:
+                              text: Action
+
+                            value: (activityRule, model, db, ctx) => activityRule.Action.Name
+                          - type: Text
+                            name: NextTemplate
+                            label:
+                              text: Next template
+
+                            value: '(activityRule, model, db, ctx) => activityRule.NextTemplate != null ? activityRule.NextTemplate.Name : ""'
+                          - type: Action
+                            name: Actions
+                            actions:
+                              - actionType: EntityDelete
+                                enabled: '(activityRule, defaultActivity, db, ctx) => ProcessUi.DeletesRules(db, ctx, defaultActivity.Id) && (defaultActivity.Process != null || activityRule.Tenant.Id == TenantContext.CurrentId(db, ctx))'
+                                label:
+                                  text: Delete
+
+                        filtersView:
+                          elements:
+                            - type: Stack
+accessCondition: (defaultActivity, db, ctx) => Scope.CanView(db, ctx, defaultActivity.Process)

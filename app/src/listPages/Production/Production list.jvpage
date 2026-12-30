@@ -1,0 +1,57 @@
+address: production-list
+accessCondition: (model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Production)
+elements:
+  - type: PageHeader
+    title:
+      text: Productions
+
+    endActions:
+
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Bill Of Materials list
+        label:
+          text: Bills of materials
+
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Production Queue
+        label:
+          text: Production queue
+
+        visible: (model, db, ctx) => Access.Can(ctx, db, Permission.ProductionPlan)
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: Production create
+        label:
+          text: Production
+
+        icon: Create
+  - type: DataGrid
+    dataSource: (_, db, ctx) => Scope.Of(db, ctx, db.ProductionSet)
+    entity: Production
+    pageSize: 50
+    columns:
+      - type: Entity
+        name: Production
+        label:
+          text: Production
+
+        value: (item, model, db, ctx) => item
+        display: '(item, model, db, ctx) => string.IsNullOrEmpty(item.RunningNumber) ? "Detail" : item.RunningNumber'
+        detailPage: Production detail
+      - type: Text
+        name: DateCreated
+        label:
+          text: Date Created
+
+        value: (production, model, db, ctx) => production.DateCreated.ToShortDateString()+ " " + production.DateCreated.ToShortTimeString()
+        customSort: (production, model, db, ctx) => production.DateCreated
+    filtersView:
+      elements:
+        - type: Stack
+    pageModel: true
+    fullPage: true

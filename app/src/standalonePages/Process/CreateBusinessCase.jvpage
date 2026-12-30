@@ -1,0 +1,25 @@
+command: CreateBusinessCase
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => Scope.Belongs(db, ctx, model.Customer, model.Process)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleCreateBusinessCase
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    gap: Md
+    elements:
+      - type: Field
+        property: Name
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Customer
+              options: (model, db, ctx) => CompanyActivity.Customers(db, ctx, model.Customer)
+          - - type: Field
+              property: Currency
+      - type: Field
+        property: Process
+        options: (model, db, ctx) => ProcessUi.SaleProcesses(db.ProcessSet, db, ctx)

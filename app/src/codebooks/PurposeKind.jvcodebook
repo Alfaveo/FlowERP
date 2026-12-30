@@ -1,0 +1,31 @@
+id: 710a8f59-a805-4163-b5e5-08896e9052d6
+displayName: Purpose kind
+displayNamePlural: Purpose kinds
+display: (item) => item.Name
+attributes:
+  - id: 37f4f63c-384d-446d-b1d5-1e2ea512b452
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: 386516f5-68f4-4db0-8184-7f22fff23e14
+    code: INTERNAL_PRODUCT
+    Name:
+      text: Internal product
+
+  - id: 0e48d10c-bdb3-460a-a50d-d2e42c295be9
+    code: CAMPAIGN
+    Name:
+      text: Campaign
+
+  - id: 6a0e36ff-6e4a-44e9-a484-9c73dbf73087
+    code: OVERHEAD
+    Name:
+      text: Overhead
+
+  - id: 2b474c21-f818-4009-adec-f1d90a4f573c
+    code: OTHER
+    Name:
+      text: Other

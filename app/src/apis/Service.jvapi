@@ -1,0 +1,49 @@
+crudlApis:
+  - endpointName: v1/services
+    entity: Service
+    createActionMapping:
+      rootMapping:
+        entity: Service
+        fields:
+          - codebook: BillingFrequency
+            outputType: AttributeValue
+            virtualAttribute: Id
+            attribute: BillingFrequency
+          - Description
+          - Name
+          - codebook: TaxType
+            outputType: AttributeValue
+            virtualAttribute: Id
+            attribute: TaxType
+          - codebook: ServiceType
+            outputType: AttributeValue
+            virtualAttribute: Id
+            attribute: Type
+          - entity: UnitOfMeasure
+            outputType: AttributeValue
+            virtualAttribute: Id
+            attribute: UnitOfMeasure
+          - alias: code
+            attribute: Code
+        outputType: Object
+    updateActionMapping:
+      rootMapping:
+        entity: Service
+        fields:
+          - codebook: BillingFrequency
+            attribute: BillingFrequency
+          - Description
+          - Name
+          - codebook: TaxType
+            attribute: TaxType
+          - codebook: ServiceType
+            attribute: Type
+          - entity: UnitOfMeasure
+            attribute: UnitOfMeasure
+        outputType: Object
+    authentication: Custom
+    allowedUsers:
+      - API
+    customAuthentication: Partner token
+    dataSource: (db, ctx) => Scope.Of(db, ctx, db.ServiceSet)
+    autoAttributeCamelCase: true

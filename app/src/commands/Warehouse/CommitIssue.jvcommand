@@ -1,0 +1,22 @@
+title:
+  text: Commit Issue
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var stockIssue = model.Entity;
+      if (stockIssue == null || !Scope.CanChangeLine(db, ctx, stockIssue.Order))
+          throw new BusinessException(App.Translations.MsgTenancyRecordNotOwn);
+
+      stockIssue.Status = WarehouseDocumentStatus.FULFILLED;
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: StockIssue
+      defaultLabel:
+        text: Entity
+
+executeCondition: (model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Access.CanWrite(ctx, db) && model.Entity != null && model.Entity.Order != null && Scope.CanChange(db, ctx, model.Entity.Order) && Scope.MayWrite(db, ctx, model.Entity.Order)

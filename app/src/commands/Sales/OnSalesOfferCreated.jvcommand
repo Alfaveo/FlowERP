@@ -1,0 +1,22 @@
+title:
+  text: On Sale Offer Created
+
+code: |-
+  (model, db, ctx) =>
+  {
+      var salesOffer = model.Entity;
+
+      if (!salesOffer.IsMined) NumberSeriesService.Assign(db, salesOffer);
+
+      ActivityEngine.OnOfferCreated(db, salesOffer);
+
+      if (Mailer.QueuesAutoSend(db, salesOffer))
+          App.Commands.AutoSendOffer.InvokeAsync(new AutoSendOfferModel { OfferId = salesOffer.Id.ToString() }, App.Security.TechnicalUsers.Scheduler);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: SalesOffer
+      defaultLabel:
+        text: Entity

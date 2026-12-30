@@ -1,0 +1,170 @@
+
+
+command: ConfigSave
+address: settings/configuration
+wide: true
+accessCondition: (model, db, ctx) => ConfigTools.CanUse(db, ctx)
+elements:
+  - type: PageHeader
+    title:
+      text: Configuration
+
+    subtitle: (model, db, ctx) => TenantContext.Current(db, ctx)?.Code ?? ""
+    endActions:
+      - type: Button
+        action: OpenPage
+        page: Settings
+        style: Link
+        label:
+          text: Settings
+
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Save
+
+  - type: PageContent
+    elements:
+      - type: NotificationBox
+        notificationBoxType: Info
+        content:
+          text: Describe the change in words or paste the transcript of a meeting. The AI prepares the yaml of the change and the screen checks it; nothing is saved until you click Save.
+
+        visible: (model, db, ctx) => ConfigScreen.AiOn(db, ctx)
+      - type: NotificationBox
+        notificationBoxType: Info
+        content:
+          text: Edit the yaml of the company. The screen checks every change; nothing is saved until you click Save. The AI proposal needs the AI gateway and the configuration with AI on in AI advisors.
+
+        visible: (model, db, ctx) => !ConfigScreen.AiOn(db, ctx)
+      - type: Field
+        property: Description
+        defaultRows: 3
+        visible: (model, db, ctx) => ConfigScreen.AiOn(db, ctx)
+      - type: Field
+        property: Transcript
+        defaultRows: 6
+        visible: (model, db, ctx) => ConfigScreen.AiOn(db, ctx)
+      - type: Field
+        property: Reload
+      - type: Field
+        property: RevertTo
+      - type: Field
+        property: Yaml
+        defaultRows: 24
+        value: (model, db, ctx) => ConfigScreen.Draft(db, ctx, model.Description, model.Reload, model.RevertTo, model.Transcript)
+      - type: NotificationBox
+        notificationBoxType: Simple
+        title:
+          text: Summary
+
+        content: (model, db, ctx) => ConfigScreen.Summary(model.Yaml)
+        visible: (model, db, ctx) => ConfigScreen.HasSummary(model.Yaml)
+      - type: NotificationBox
+        notificationBoxType: Error
+        title:
+          text: Errors (nothing can be saved)
+
+        content: (model, db, ctx) => ConfigScreen.Errors(db, ctx, model.Yaml)
+        visible: (model, db, ctx) => ConfigScreen.HasErrors(db, ctx, model.Yaml)
+      - type: Box
+        direction: Horizontal
+        wrap: true
+        gap: Xl
+        visible: (model, db, ctx) => !string.IsNullOrWhiteSpace(model.Yaml) && !ConfigScreen.HasErrors(db, ctx, model.Yaml)
+        elements:
+          - type: Statistic
+            label:
+              text: Changes
+
+            value: (model, db, ctx) => ConfigScreen.ChangeCount(db, ctx, model.Yaml)
+          - type: Statistic
+            label:
+              text: Removed phases and rules
+
+            value: (model, db, ctx) => ConfigScreen.Removed(db, ctx, model.Yaml)
+          - type: Statistic
+            label:
+              text: Open cases affected
+
+            value: (model, db, ctx) => ConfigScreen.OpenCases(db, ctx, model.Yaml)
+          - type: Statistic
+            label:
+              text: Missing for readiness
+
+            value: (model, db, ctx) => ConfigScreen.Missing(db, ctx, model.Yaml)
+      - type: NotificationBox
+        notificationBoxType: Warning
+        title:
+          text: Warnings
+
+        content: (model, db, ctx) => ConfigScreen.Warnings(db, ctx, model.Yaml)
+        visible: (model, db, ctx) => ConfigScreen.HasWarnings(db, ctx, model.Yaml)
+      - type: NotificationBox
+        notificationBoxType: Simple
+        title:
+          text: What changes
+
+        content: (model, db, ctx) => ConfigScreen.Changes(db, ctx, model.Yaml)
+        visible: (model, db, ctx) => !string.IsNullOrWhiteSpace(model.Yaml) && !ConfigScreen.HasErrors(db, ctx, model.Yaml)
+      - type: NotificationBox
+        notificationBoxType: Info
+        title:
+          text: Impact on open cases
+
+        content: (model, db, ctx) => ConfigScreen.Impact(db, ctx, model.Yaml)
+        visible: (model, db, ctx) => !string.IsNullOrWhiteSpace(model.Yaml) && !ConfigScreen.HasErrors(db, ctx, model.Yaml)
+      - type: NotificationBox
+        notificationBoxType: Simple
+        title:
+          text: Readiness of the company
+
+        content: (model, db, ctx) => ConfigScreen.Readiness(db, ctx, model.Yaml)
+        visible: (model, db, ctx) => !string.IsNullOrWhiteSpace(model.Yaml) && !ConfigScreen.HasErrors(db, ctx, model.Yaml)
+      - type: SectionHeader
+        title:
+          text: Versions
+
+      - type: DataGrid
+        pageSize: 100
+        dataSource: (model, db, ctx) => ConfigVersions.Visible(db, ctx)
+        entity: TenantConfigVersion
+        clientEvaluation: true
+        columns:
+          - type: Text
+            name: Number
+            label:
+              text: Version
+
+            value: (version, model, db, ctx) => version.Number.ToString()
+          - type: Text
+            name: At
+            label:
+              text: When
+
+            value: (version, model, db, ctx) => version.At.ToString("d. M. yyyy HH:mm")
+          - type: Text
+            name: Actor
+            label:
+              text: Who
+
+            value: (version, model, db, ctx) => version.Actor
+          - type: Text
+            name: Origin
+            label:
+              text: Origin
+
+            value: (version, model, db, ctx) => version.Origin.Name
+          - type: Text
+            name: Reason
+            label:
+              text: Reason
+
+            value: (version, model, db, ctx) => version.Reason
+          - type: Text
+            name: Changes
+            label:
+              text: What changed
+
+            value: (version, model, db, ctx) => version.Changes

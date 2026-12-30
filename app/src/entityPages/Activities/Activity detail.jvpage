@@ -1,0 +1,306 @@
+entity: Activity
+entityPage: Detail
+address: activity-detail
+elements:
+  - type: PageHeader
+    title: (activity, db, ctx) => ActivityInbox.TaskTitle(activity)
+
+    toolbar:
+      type: WorkflowToolbar
+      visible: (activity, db, ctx) => activity.Status != ActivityState.NEW
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Today
+        label:
+          text: Today
+
+      - type: Button
+        action: ExecuteCommand
+        style: Primary
+        command: SwitchTenant
+        label: (activity, db, ctx) => ActivityInbox.SwitchTenantLabel(db, activity)
+        visible: (activity, db, ctx) => ActivityInbox.CanSwitchToActivityTenant(db, ctx, activity)
+        parameters:
+          Tenant: (activity, db, ctx) => ActivityInbox.ActivityTenant(db, activity)
+          Return: (activity, db, ctx) => ActivityInbox.ActivityPath(activity)
+      - type: Button
+        action: OpenUrl
+        style: Primary
+        url: (activity, db, ctx) => ActivitySummaries.DetailUrl(db, ctx, activity)
+        label: (activity, db, ctx) => ActivitySummaries.DetailLinkLabel(db, ctx, activity)
+        visible: (activity, db, ctx) => ActivitySummaries.DetailUrl(db, ctx, activity) != ""
+      - type: Button
+        action: ExecuteCommand
+        command: RetryStep
+        label:
+          text: Run again
+
+        visible: (activity, db, ctx) => EngineQueue.MayRetry(activity) && activity.ErrorMessage != "" && Scope.MayWriteIn(db, ctx, activity)
+        parameters:
+          Entity: (activity, db, ctx) => activity
+        completion: Stay
+      - type: Button
+        action: ExecuteCommand
+        style: Primary
+        command: ConfirmStep
+        label:
+          text: Confirm the step
+
+        visible: (activity, db, ctx) => (EngineQueue.IsWaiting(activity) || EngineQueue.MaybeSent(activity)) && ActivityInbox.MayConfirm(db, ctx, activity) && ActivityKinds.MayHandle(db, ctx, activity)
+        parameters:
+          Entity: (activity, db, ctx) => activity
+        completion: Stay
+
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Company detail
+        entity: '(activity, db, ctx) => ActivityInbox.InCurrentTenant(db, ctx, activity) ? activity.Company : null!'
+        label:
+          text: Company
+
+        visible: (activity, db, ctx) => activity.Company != null && ActivityInbox.InCurrentTenant(db, ctx, activity)
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Incoming Invoice detail
+        entity: '(activity, db, ctx) => ActivityInbox.InCurrentTenant(db, ctx, activity) ? activity.IncomingInvoice : null!'
+        label:
+          text: Incoming invoice
+
+        visible: (activity, db, ctx) => activity.IncomingInvoice != null && ActivityInbox.InCurrentTenant(db, ctx, activity)
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Sales Subscription detail
+        entity: '(activity, db, ctx) => ActivityInbox.InCurrentTenant(db, ctx, activity) ? activity.SalesSubscription : null!'
+        label:
+          text: Subscription
+
+        visible: (activity, db, ctx) => activity.SalesSubscription != null && ActivityInbox.InCurrentTenant(db, ctx, activity)
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Outgoing Invoice detail
+        entity: '(activity, db, ctx) => ActivityInbox.InCurrentTenant(db, ctx, activity) ? activity.OutgoingInvoice : null!'
+        label:
+          text: Invoice
+
+        visible: (activity, db, ctx) => activity.OutgoingInvoice != null && ActivityInbox.InCurrentTenant(db, ctx, activity)
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Sales Offer detail
+        entity: '(activity, db, ctx) => ActivityInbox.InCurrentTenant(db, ctx, activity) ? activity.SalesOffer : null!'
+        label:
+          text: Offer
+
+        visible: (activity, db, ctx) => activity.SalesOffer != null && ActivityInbox.InCurrentTenant(db, ctx, activity)
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Sales Order detail
+        entity: '(activity, db, ctx) => ActivityInbox.InCurrentTenant(db, ctx, activity) ? activity.SalesOrder : null!'
+        label:
+          text: Order
+
+        visible: (activity, db, ctx) => activity.SalesOrder != null && ActivityInbox.InCurrentTenant(db, ctx, activity)
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Sale detail
+        entity: '(activity, db, ctx) => ActivityInbox.InCurrentTenant(db, ctx, activity) ? activity.Sale : null!'
+        label:
+          text: Business case
+
+        visible: (activity, db, ctx) => activity.Sale != null && ActivityInbox.InCurrentTenant(db, ctx, activity)
+      - type: Button
+        action: OpenPage
+        page: ActivitySnooze
+        openTarget: Modal
+        label:
+          text: Snooze
+
+        icon: Redo
+        visible: (activity, db, ctx) => ActivityTriage.MayRun(db, ctx, new[] { activity }, true)
+        parameters:
+          Selection: (activity, db, ctx) => new[] { activity }
+          Until: (activity, db, ctx) => ActivityTriage.Tomorrow()
+      - type: Button
+        action: OpenPage
+        page: ActivityDismiss
+        openTarget: Modal
+        label:
+          text: Dismiss
+
+        icon: ProblemCircle
+        visible: (activity, db, ctx) => activity.Status == ActivityState.NEW && ActivityInbox.MayDismiss(db, ctx, activity) && ActivityKinds.MayHandle(db, ctx, activity)
+        parameters:
+          Entity: (activity, db, ctx) => activity
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: ActivityDone
+        openTarget: Modal
+        label:
+          text: Done
+
+        icon: CheckCircle
+        visible: (activity, db, ctx) => activity.Status == ActivityState.NEW && !EngineQueue.IsPayStep(activity.Template) && ActivityInbox.MayDone(db, ctx, activity) && ActivityKinds.MayHandle(db, ctx, activity)
+        parameters:
+          Entity: (activity, db, ctx) => activity
+      - type: Button
+        action: Submit
+        style: Link
+  - type: PageContent
+    elements:
+      - type: NotificationBox
+        content: (activity, db, ctx) => activity.ErrorMessage
+        notificationBoxType: Error
+        visible: (activity, db, ctx) => !string.IsNullOrWhiteSpace(activity.ErrorMessage)
+      - type: Text
+        content: (activity, db, ctx) => string.Format(App.Translations.ActivityCompanyLabel, ActivityInbox.TenantLabel(db, activity))
+        visible: (activity, db, ctx) => TodayList.ShowsTenants(db, ctx) && ActivityInbox.TenantLabel(db, activity) != ""
+      - type: TabContainer
+        tabs:
+          - label:
+              text: Task
+
+            elements:
+              - type: ColumnLayout
+                columns:
+
+                  - - type: NotificationBox
+                      title: (activity, db, ctx) => ActivityInbox.Md(ActivityTexts.Name(activity))
+                      content: (activity, db, ctx) => ActivityTexts.Description(activity)
+                      notificationBoxType: Simple
+                      visible: (activity, db, ctx) => ActivityTexts.SystemTexts(activity)
+                    - type: Field
+                      property: Name
+                      visible: (activity, db, ctx) => !ActivityTexts.SystemTexts(activity)
+                    - type: Field
+                      property: Type
+                    - type: Field
+                      property: Status
+                      enabled: false
+                    - type: Field
+                      property: Description
+                      visible: (activity, db, ctx) => !ActivityTexts.SystemTexts(activity)
+                    - type: Field
+                      property: Outcome
+                      enabled: false
+                    - type: Field
+                      property: ActivitySummary
+                      enabled: (activity, db, ctx) => !EngineQueue.IsPayStep(activity.Template)
+                  - - type: Field
+                      property: Owner
+                      options: (activity, db, ctx) => Scope.ActivityOwnerOptions(db, ctx, activity)
+                      enabled: (activity, db, ctx) => activity.Status != ActivityState.NEW || !EngineQueue.IsPayStep(activity.Template)
+                    - type: Field
+                      property: Team
+                    - type: Field
+                      property: DueDate
+                    - type: Field
+                      property: PlannedDate
+                    - type: Field
+                      property: PreviousActivity
+
+                      options: (activity, db, ctx) => Scope.OfActivity(db, ctx, activity, ActivityKinds.ListedFor(db, ctx, activity, db.ActivitySet))
+                      visible: (activity, db, ctx) => activity.PreviousActivity != null
+                      enabled: false
+
+                  - - type: Field
+                      property: Sale
+                      options: (activity, db, ctx) => Scope.OfActivity(db, ctx, activity, db.SaleSet)
+                      enabled: (activity, db, ctx) => !EngineQueue.IsStep(activity)
+                    - type: Field
+                      property: Company
+                      options: (activity, db, ctx) => Scope.OfActivity(db, ctx, activity, db.CompanySet)
+                      enabled: (activity, db, ctx) => !EngineQueue.IsStep(activity)
+                    - type: Field
+                      property: SalesOrder
+                      options: (activity, db, ctx) => Scope.OfActivity(db, ctx, activity, db.SalesOrderSet)
+                      enabled: (activity, db, ctx) => !EngineQueue.IsStep(activity)
+                      visible: (activity, db, ctx) => activity.SalesOrder != null
+                    - type: Field
+                      property: SalesOffer
+                      options: (activity, db, ctx) => Scope.OfActivity(db, ctx, activity, db.SalesOfferSet)
+                      enabled: (activity, db, ctx) => !EngineQueue.IsStep(activity)
+                      visible: (activity, db, ctx) => activity.SalesOffer != null
+                    - type: Field
+                      property: OutgoingInvoice
+                      options: (activity, db, ctx) => Scope.OfActivity(db, ctx, activity, db.OutgoingInvoiceSet)
+                      enabled: (activity, db, ctx) => !EngineQueue.IsStep(activity)
+                      visible: (activity, db, ctx) => activity.OutgoingInvoice != null
+                    - type: Field
+                      property: SalesSubscription
+                      options: (activity, db, ctx) => Scope.OfActivity(db, ctx, activity, db.SalesSubscriptionSet)
+                      enabled: (activity, db, ctx) => !EngineQueue.IsStep(activity)
+                      visible: (activity, db, ctx) => activity.SalesSubscription != null
+                    - type: Field
+                      property: IncomingInvoice
+                      options: (activity, db, ctx) => Scope.OfActivity(db, ctx, activity, db.IncomingInvoiceSet)
+                      enabled: (activity, db, ctx) => !EngineQueue.IsStep(activity)
+                      visible: (activity, db, ctx) => activity.IncomingInvoice != null
+          - label:
+              text: Details
+
+            elements:
+              - type: PageView
+                entity: Activity
+                elements:
+                  - type: SectionHeader
+                    title:
+                      text: Origin and closing
+
+                  - type: ColumnLayout
+                    columns:
+                      - - type: Field
+                          property: Source
+                          enabled: false
+
+                        - type: Field
+                          property: Template
+                          options: (activity, db, ctx) => ActivityTemplates.OfActivity(db, ctx, activity, db.DefaultActivitySet)
+                          enabled: false
+                        - type: Field
+                          property: RunAt
+                          enabled: false
+                        - type: Field
+                          property: ErrorMessage
+                          enabled: false
+                      - - type: Field
+                          property: Visibility
+                          enabled: (activity, db, ctx) => activity.Status != ActivityState.NEW || !EngineQueue.IsPayStep(activity.Template)
+                        - type: Field
+                          property: Attempts
+                          enabled: false
+                      - - type: Field
+                          property: ClosingReason
+                          enabled: false
+                        - type: Field
+                          property: ClosedAt
+                          enabled: false
+
+                  - type: ColumnLayout
+                    visible: (activity, db, ctx) => ActivityTexts.SystemTexts(activity)
+                    columns:
+                      - - type: Field
+                          property: Name
+                          label:
+                            text: Stored name
+
+                          tooltip:
+                            text: The name as the system stored it; the page shows it translated on top.
+
+                        - type: Field
+                          property: Description
+                          label:
+                            text: Stored description
+
+                          tooltip:
+                            text: The description as the system stored it; the page shows it translated on top.
+
+accessCondition: (activity, db, ctx) => Scope.CanView(db, ctx, activity) && ActivityKinds.MaySee(db, ctx, activity)

@@ -1,0 +1,10 @@
+title:
+  text: Seed activity templates
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      App.Log.Info("SeedActivityTemplates: " + ActivityTemplates.SeedAll(db));
+  }
+executeCondition: (model, db, ctx) => TenancyUi.IsDeveloper(ctx)

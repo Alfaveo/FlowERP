@@ -1,0 +1,11 @@
+
+
+commandApis:
+  - type: CommandPOST
+    name: Bank Movement API
+    endpointName: bank-movement-api
+    command: V1BankMovement
+    allowedUsers:
+      - Robot
+    modelMapping: MapBodyText
+    modelMappingAttribute: Data

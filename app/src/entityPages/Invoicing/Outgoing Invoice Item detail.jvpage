@@ -1,0 +1,59 @@
+entity: OutgoingInvoiceItem
+entityPage: Detail
+address: outgoing-invoiceitem-detail
+elements:
+  - type: PageHeader
+    title:
+      text: Outgoing Invoice Item
+
+    endActions:
+      - type: Button
+        action: ExecuteCommand
+        command: RemoveInvoiceLine
+        label:
+          text: Remove from the draft
+
+        confirmationQuestion:
+          text: Remove the line from the draft?
+
+        visible: (outgoingInvoiceItem, db, ctx) => CaseInvoices.IsWorkingDraft(outgoingInvoiceItem.Invoice) && Access.Can(ctx, db, Permission.InvoiceDraftEdit)
+        parameters:
+          Item: (outgoingInvoiceItem, db, ctx) => outgoingInvoiceItem
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: EditInvoiceLine
+        openTarget: Modal
+        label:
+          text: Edit
+
+        icon: Create
+        visible: (outgoingInvoiceItem, db, ctx) => CaseInvoices.IsWorkingDraft(outgoingInvoiceItem.Invoice) && Access.Can(ctx, db, Permission.InvoiceDraftEdit)
+        parameters:
+          Item: (outgoingInvoiceItem, db, ctx) => outgoingInvoiceItem
+      - type: Button
+        action: Submit
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Name
+                  enabled: false
+                - type: Field
+                  property: UnitPrice
+                  enabled: false
+                - type: Field
+                  property: Description
+                  enabled: false
+              - - type: Field
+                  property: Quantity
+                  enabled: false
+                - type: Field
+                  property: DiscountPercent
+                  enabled: false
+                - type: Field
+                  property: TaxType
+accessCondition: (outgoingInvoiceItem, db, ctx) => Scope.CanView(db, ctx, outgoingInvoiceItem.Invoice)

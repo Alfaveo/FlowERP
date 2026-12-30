@@ -1,0 +1,16 @@
+command: EndSubscription
+accessCondition: (model, db, ctx) => model.Subscription != null && Scope.Belongs(db, ctx, model.Subscription)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleEndSubscription
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: Stack
+        elements:
+          - type: Field
+            property: LastDay
+            value: (model, db, ctx) => CaseLines.DefaultLastDay(Scope.Own(db, ctx, model.Subscription))

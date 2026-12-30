@@ -1,0 +1,102 @@
+command: CashBalanceEnter
+address: finance/cash-balance-enter
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => FinanceQuery.CanSee(db, ctx) && Scope.Belongs(db, ctx, model.BankAccount)
+elements:
+  - type: PageHeader
+    title:
+      text: Account balance
+
+    endActions:
+      - type: Button
+        action: ExecuteCommand
+        command: CashBalanceEnter
+        label:
+          text: Save and next account
+
+        visible: (model, db, ctx) => Access.Can(ctx, db, Permission.ReportsView) && Access.CanWrite(ctx, db) && CashBalances.NextAccount(db, ctx, Scope.Own(db, ctx, model.BankAccount)) != null
+        invokeMode: Validate
+        parameters:
+          BankAccount: (model, db, ctx) => model.BankAccount
+          Amount: (model, db, ctx) => model.Amount
+          Date: (model, db, ctx) => model.Date
+          Next: true
+          Return: (model, db, ctx) => model.Return
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Save
+
+  - type: Stack
+    elements:
+      - type: Field
+        property: BankAccount
+        options: (model, db, ctx) => CashBalances.Accounts(db, ctx)
+        optionLabel: (account) => CashBalances.Choice(account)
+      - type: Field
+        property: Amount
+
+        label: (model, db, ctx) => CashBalances.AmountLabel(Scope.Own(db, ctx, model.BankAccount))
+        validators:
+          - message:
+              text: Type the balance of the account (0 for an empty account).
+
+            severity: Error
+            when: (model, db, ctx) => model.Amount != null
+      - type: Field
+        property: Date
+      - type: Text
+        content: (model, db, ctx) => CashBalances.ExpectedText(db, ctx, Scope.Own(db, ctx, model.BankAccount), model.Date)
+      - type: Text
+        content: (model, db, ctx) => CashBalances.TodayNote(db, ctx, Scope.Own(db, ctx, model.BankAccount))
+        visible: (model, db, ctx) => CashBalances.TodayNote(db, ctx, Scope.Own(db, ctx, model.BankAccount)) != ""
+
+      - type: DataGrid
+        label:
+          text: Balances by account
+
+        dataSource: (model, db, ctx) => CashBalances.NewestOf(db.CashBalanceSet, db, ctx)
+        entity: CashBalance
+        pageSize: 50
+        displayMode: Compact
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 2
+        columns:
+          - type: Entity
+            name: Date
+            label:
+              text: Date
+
+            value: (cashBalance, model, db, ctx) => cashBalance
+            display: (cashBalance, model, db, ctx) => Fin.Date(cashBalance.Date)
+            customSort: (cashBalance, model, db, ctx) => cashBalance.Date
+            detailPage: Cash Balance detail
+            openTarget: Modal
+          - type: Text
+            name: Account
+            label:
+              text: Account
+
+            value: (cashBalance, model, db, ctx) => CashBalances.AccountText(db, ctx, cashBalance)
+            sortable: false
+          - type: Decimal
+            name: Amount
+            label:
+              text: Amount
+
+            value: (cashBalance, model, db, ctx) => cashBalance.Amount
+
+            display: '(cashBalance, model, db, ctx) => CashBalances.BalanceText(cashBalance.Amount, cashBalance.Currency != null ? cashBalance.Currency.Code : "")'
+          - type: Text
+            name: Difference
+            label:
+              text: Difference against the expected balance
+
+            value: (cashBalance, model, db, ctx) => CashBalances.DifferenceText(db, ctx, cashBalance)
+            sortable: false
+        filtersView:
+          elements:
+            - type: Stack
+        clientEvaluation: true

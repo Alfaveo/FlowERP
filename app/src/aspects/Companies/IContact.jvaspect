@@ -1,0 +1,39 @@
+displayName: IContact
+displayNamePlural: IContacts
+attributes:
+  - type: String
+    id: d1daa5aa-bc3c-454d-af22-ac416692f325
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: String
+    id: b71840d6-bcad-469a-ab1b-4114e80c3b6f
+    name: Email
+    defaultLabel:
+      text: Email
+
+  - type: String
+    id: d9924727-e5c9-426e-985e-80b1b27e888f
+    name: Phone
+    defaultLabel:
+      text: Phone
+
+  - type: String
+    id: e69b4fa7-405d-4645-ac84-fdcc6b5d34ed
+    name: Note
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Note
+
+  - type: String
+    id: 2e782136-40ba-4911-9eac-2ac5418d3bc1
+    name: Title
+    defaultLabel:
+      text: Title
+
+  - type: String
+    id: a7485c8c-e904-46de-a0c7-bc62eb164118
+    name: CrmId
+    defaultLabel:
+      text: CRM ID

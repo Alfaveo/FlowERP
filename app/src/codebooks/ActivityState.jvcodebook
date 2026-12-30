@@ -1,0 +1,26 @@
+id: a3789602-0791-4780-b178-18a37f1f64a3
+displayName: Activity State
+displayNamePlural: Activity States
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 3a03914f-e1b0-4512-98c6-61b6a979a369
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: 9311a38b-8479-4dee-adc2-a98596bf4f7b
+    code: NEW
+    Name:
+      text: New
+
+  - id: 8da3e309-8411-42aa-980f-26aed1d28a4d
+    code: CLOSE
+    Name:
+      text: Done
+
+  - id: a1b23f37-a324-42a0-b337-3da1f79117d1
+    code: CANCELLED
+    Name:
+      text: Dismissed

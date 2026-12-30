@@ -1,0 +1,61 @@
+address: communication-list
+elements:
+  - type: PageHeader
+    title:
+      text: Communications
+
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: Communication create
+        label:
+          text: Communication
+
+        icon: Create
+  - type: DataGrid
+    dataSource: (_, db, ctx) => Scope.Communications(db, ctx, db.CommunicationSet).OrderByDescending(c => c.DateCreated)
+    entity: Communication
+    pageSize: 50
+    columns:
+      - type: Entity
+        name: Subject
+        label:
+          text: Subject
+
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.EmailSubject
+        detailPage: Communication detail
+      - type: Text
+        name: Direction
+        label:
+          text: Direction
+
+        value: (communication, model, db, ctx) => communication.CommunicationDirection.Name
+      - type: Entity
+        name: Customer
+        label:
+          text: Customer
+
+        value: (communication, model, db, ctx) => communication.Customer.Company
+        display: '(communication, model, db, ctx) => communication.Customer == null ? "" : communication.Customer.Company.Name'
+        detailPage: Company detail
+      - type: Text
+        name: Date
+        label:
+          text: Date
+
+        value: (c, model, db, ctx) => c.DateCreated.ToString("d. M. yyyy HH:mm")
+        customSort: (c, model, db, ctx) => c.DateCreated
+      - type: Text
+        name: RelatedDocument
+        label:
+          text: Related document
+
+        value: '(c, model, db, ctx) => c.SalesOrder != null ? c.SalesOrder.Number : c.SalesOffer != null ? c.SalesOffer.Number : c.OutgoingInvoice != null ? c.OutgoingInvoice.Number : c.SalesEnquiry != null ? c.SalesEnquiry.Number : c.SalesDeliveryNote != null ? c.SalesDeliveryNote.Number : c.IncomingInvoice != null ? c.IncomingInvoice.Number : c.PurchaseOrder != null ? c.PurchaseOrder.Number : c.PurchaseOffer != null ? c.PurchaseOffer.Number : c.PurchaseEnquiry != null ? c.PurchaseEnquiry.Number : c.PurchaseDeliveryNote != null ? c.PurchaseDeliveryNote.Number : ""'
+        customSort: '(c, model, db, ctx) => c.SalesOrder != null ? c.SalesOrder.Number : c.SalesOffer != null ? c.SalesOffer.Number : c.OutgoingInvoice != null ? c.OutgoingInvoice.Number : c.SalesEnquiry != null ? c.SalesEnquiry.Number : c.SalesDeliveryNote != null ? c.SalesDeliveryNote.Number : c.IncomingInvoice != null ? c.IncomingInvoice.Number : c.PurchaseOrder != null ? c.PurchaseOrder.Number : c.PurchaseOffer != null ? c.PurchaseOffer.Number : c.PurchaseEnquiry != null ? c.PurchaseEnquiry.Number : c.PurchaseDeliveryNote != null ? c.PurchaseDeliveryNote.Number : ""'
+    filtersView:
+      elements:
+        - type: Stack
+    pageModel: true
+    fullPage: true

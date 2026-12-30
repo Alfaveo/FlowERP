@@ -1,0 +1,36 @@
+title:
+  text: Add Item To Customer Price List
+
+code: |-
+  (model, db, ctx) =>
+  {
+      model.CustomerPriceList.Items.Add(new CustomerItemPriceListItem
+      {
+          Name = model.Item.Name,
+          Item = model.Item,
+          Price = model.Price,
+          PriceList = model.CustomerPriceList
+      });
+  }
+model:
+  attributes:
+    - type: Decimal
+      name: Price
+      defaultLabel:
+        text: Price
+
+  references:
+    - type: Direct
+      name: CustomerPriceList
+      entity: CustomerItemPriceList
+      defaultLabel:
+        text: Customer Price List
+
+    - type: Direct
+      name: Item
+      entity: Item
+      options: (model, db, ctx) => PriceListLines.ItemsToAdd(db, ctx, Scope.Own(db, ctx, model.CustomerPriceList))
+      defaultLabel:
+        text: Item
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.CustomerPriceList, model.Item) && Scope.CanChange(db, ctx, model.CustomerPriceList)

@@ -1,0 +1,106 @@
+address: purchase-list
+elements:
+  - type: PageHeader
+    title:
+      text: Purchases
+
+    endActions:
+      - type: Button
+        action: OpenPage
+        page: Purchase create
+        label:
+          text: Purchase Business Case
+
+        icon: Create
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: CreatePurchaseCase
+        openTarget: Modal
+        label:
+          text: New purchase
+
+        icon: Create
+        visible: (model, db, ctx) => Access.CanWrite(ctx, db)
+  - type: DataGrid
+    dataSource: (_, db, ctx) => Scope.Of(db, ctx, db.PurchaseSet)
+    entity: Purchase
+    pageSize: 50
+    columns:
+      - type: Entity
+        name: Number
+        label:
+          text: Number
+
+        value: (item, model, db, ctx) => item
+        display: "(item, model, db, ctx) => string.IsNullOrEmpty(item.RunningNumber) ? \"Detail\" : item.RunningNumber "
+        detailPage: Purchase detail
+      - type: Text
+        name: DateCreated
+        label:
+          text: Date Created
+
+        value: (purchase, model, db, ctx) => purchase.DateCreated.ToShortDateString()+ " " + purchase.DateCreated.ToShortTimeString()
+        customSort: (purchase, model, db, ctx) => purchase.DateCreated
+      - type: Entity
+        name: Supplier
+        label:
+          text: Supplier
+
+        value: (purchase, model, db, ctx) => purchase.Supplier
+        display: (purchase, model, db, ctx) => purchase.Supplier.Company.Name
+        detailPage: Supplier detail
+      - type: Tags
+        name: Status
+        label:
+          text: Status
+
+        tags:
+          - label: (purchase, model, db, ctx) => purchase.Status.Name
+            color: (purchase, model, db, ctx) => StatusTone.Of(purchase.Status.Code)
+        customSort: (purchase, model, db, ctx) => purchase.Status.Name
+      - type: Action
+        name: Actions
+        actions:
+          - actionType: EntityDelete
+            label:
+              text: Delete
+
+    filters:
+      - name: Number
+        label:
+          text: Number
+
+        constraint: Contains
+        value: (purchaseBusinessCase) => purchaseBusinessCase.RunningNumber
+      - name: Supplier
+        label:
+          text: Supplier
+
+        constraint: AnyOf
+        value: (purchaseBusinessCase) => purchaseBusinessCase.Supplier
+      - name: Status
+        label:
+          text: Status
+
+        constraint: AnyOf
+        value: (purchaseBusinessCase) => purchaseBusinessCase.Status
+    filtersView:
+      elements:
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: Number
+            - - type: Field
+                property: Supplier
+                options: (model, db, ctx) => Scope.Suppliers(db, ctx, db.SupplierSet)
+            - - type: Field
+                property: Status
+    batchActions:
+      - actionType: EntityDelete
+        label:
+          text: Delete
+
+    pageModel: true
+    density: Compact
+    fullPage: true

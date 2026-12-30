@@ -1,0 +1,33 @@
+entity: ProcessPhase
+entityPage: Detail
+address: process-phase-detail
+elements:
+  - type: PageHeader
+    title:
+      text: Process Phase
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Label
+                - type: Field
+                  property: Action
+                - type: Field
+                  property: Order
+              - - type: Field
+                  property: Status
+                - type: Field
+                  property: ActionLabel
+                - type: Field
+                  property: Process
+                  options: (processPhase, db, ctx) => Scope.Of(db, ctx, db.ProcessSet)
+                  enabled: false
+accessCondition: (processPhase, db, ctx) => Scope.CanView(db, ctx, processPhase.Process)

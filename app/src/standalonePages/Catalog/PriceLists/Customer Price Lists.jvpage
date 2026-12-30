@@ -1,0 +1,218 @@
+address: standalone/customer-price-lists
+elements:
+  - type: PageHeader
+    title:
+      text: Price lists
+
+    endActions:
+      - type: Button
+        action: OpenPage
+        page: DerivePriceList
+        openTarget: Modal
+        label: (model, db, ctx) => App.Translations.UnifiedPriceListDerive
+        icon: Copy
+        visible: (model, db, ctx) => Access.CanWrite(ctx, db)
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: Price List create
+        openTarget: Modal
+        label: (model, db, ctx) => App.Translations.UnifiedPriceListNew
+        icon: Create
+        visible: (model, db, ctx) => Access.CanWrite(ctx, db)
+  - type: TabContainer
+    tabs:
+      - label:
+          text: Active
+
+        elements:
+          - type: DataGrid
+            dataSource: (model, db, ctx) => Scope.Of(db, ctx, db.PriceListSet).Where(l => !l.Archived).OrderBy(l => l.Priority).ThenBy(l => l.Name)
+            entity: PriceList
+            pageSize: 50
+            columns:
+              - type: Text
+                name: Code
+                label:
+                  text: Code
+
+                value: (priceList, model, db, ctx) => priceList.Code
+              - type: Entity
+                name: Name
+                label:
+                  text: Name
+
+                value: (priceList, model, db, ctx) => priceList
+                display: '(item, model, db, ctx) => item.Name == "" ? item.Code : item.Name'
+                detailPage: Price List detail
+              - type: Text
+                name: Currency
+                label:
+                  text: Currency
+
+                value: (priceList, model, db, ctx) => priceList.Currency.Code
+              - type: Long
+                name: Priority
+                label:
+                  text: Priority
+
+                value: (priceList, model, db, ctx) => priceList.Priority
+              - type: Long
+                name: ItemCount
+                label:
+                  text: Items
+
+                value: (priceList, model, db, ctx) => priceList.Items.Count()
+              - type: Long
+                name: CustomerCount
+                label:
+                  text: Customers
+
+                value: (priceList, model, db, ctx) => priceList.CustomerLinks.Count()
+              - type: Text
+                name: ValidFrom
+                label:
+                  text: Valid from
+
+                value: '(priceList, model, db, ctx) => priceList.ValidFrom.HasValue ? priceList.ValidFrom.Value.ToShortDateString() : ""'
+                customSort: (priceList, model, db, ctx) => priceList.ValidFrom
+              - type: Text
+                name: ValidTo
+                label:
+                  text: Valid to
+
+                value: '(priceList, model, db, ctx) => priceList.ValidTo.HasValue ? priceList.ValidTo.Value.ToShortDateString() : ""'
+                customSort: (priceList, model, db, ctx) => priceList.ValidTo
+              - type: Text
+                name: Validity
+                label:
+                  text: Validity
+
+                value: |-
+                  (priceList, model, db, ctx) => priceList.ValidTo < Clock.Today ? App.Translations.PriceListEnded
+                      : priceList.ValidFrom > Clock.Today ? App.Translations.PriceListNotYetValid
+                      : App.Translations.PriceListValid
+              - type: Entity
+                name: DerivedFrom
+                label:
+                  text: Derived from
+
+                value: |-
+                  (priceList, model, db, ctx) => priceList.DerivedFrom != null && priceList.DerivedFrom.Tenant == priceList.Tenant ? priceList.DerivedFrom : null!
+                display: |-
+                  (priceList, model, db, ctx) => priceList.DerivedFrom != null && priceList.DerivedFrom.Tenant == priceList.Tenant ? priceList.DerivedFrom.Name : ""
+                customSort: |-
+                  (priceList, model, db, ctx) => priceList.DerivedFrom != null && priceList.DerivedFrom.Tenant == priceList.Tenant ? priceList.DerivedFrom.Name : ""
+                detailPage: Price List detail
+            highlights:
+              - name:
+                  text: Price list is not yet valid
+
+                shading: Secondary
+                when: (priceList, model, db, ctx) => priceList.ValidFrom > Clock.Today
+              - name:
+                  text: Price list is valid
+
+                shading: Success
+                when: (priceList, model, db, ctx) => !(priceList.ValidFrom > Clock.Today) && !(priceList.ValidTo < Clock.Today)
+              - name:
+                  text: Price list has ended
+
+                shading: Warning
+                when: (priceList, model, db, ctx) => priceList.ValidTo < Clock.Today
+            filters:
+              - name: Code
+                label:
+                  text: Code
+
+                constraint: Contains
+                value: (priceList) => priceList.Code
+              - name: Name
+                label:
+                  text: Name
+
+                constraint: Contains
+                value: (priceList) => priceList.Name
+              - name: Currency
+                label:
+                  text: Currency
+
+                value: (priceList) => priceList.Currency
+            filtersView:
+              elements:
+                - type: ColumnLayout
+                  columns:
+                    - - type: Field
+                        property: Code
+                    - - type: Field
+                        property: Name
+                    - - type: Field
+                        property: Currency
+      - label:
+          text: Archived
+
+        elements:
+          - type: DataGrid
+            dataSource: (model, db, ctx) => Scope.Of(db, ctx, db.PriceListSet).Where(l => l.Archived).OrderBy(l => l.Name)
+            entity: PriceList
+            pageSize: 50
+            columns:
+              - type: Text
+                name: Code
+                label:
+                  text: Code
+
+                value: (priceList, model, db, ctx) => priceList.Code
+              - type: Entity
+                name: Name
+                label:
+                  text: Name
+
+                value: (priceList, model, db, ctx) => priceList
+                display: '(item, model, db, ctx) => item.Name == "" ? item.Code : item.Name'
+                detailPage: Price List detail
+              - type: Text
+                name: Currency
+                label:
+                  text: Currency
+
+                value: (priceList, model, db, ctx) => priceList.Currency.Code
+              - type: Long
+                name: Priority
+                label:
+                  text: Priority
+
+                value: (priceList, model, db, ctx) => priceList.Priority
+              - type: Long
+                name: ItemCount
+                label:
+                  text: Items
+
+                value: (priceList, model, db, ctx) => priceList.Items.Count()
+              - type: Text
+                name: ValidFrom
+                label:
+                  text: Valid from
+
+                value: '(priceList, model, db, ctx) => priceList.ValidFrom.HasValue ? priceList.ValidFrom.Value.ToShortDateString() : ""'
+                customSort: (priceList, model, db, ctx) => priceList.ValidFrom
+              - type: Text
+                name: ValidTo
+                label:
+                  text: Valid to
+
+                value: '(priceList, model, db, ctx) => priceList.ValidTo.HasValue ? priceList.ValidTo.Value.ToShortDateString() : ""'
+                customSort: (priceList, model, db, ctx) => priceList.ValidTo
+            filters:
+              - name: Name
+                label:
+                  text: Name
+
+                constraint: Contains
+                value: (priceList) => priceList.Name
+            filtersView:
+              elements:
+                - type: ColumnLayout
+                  columns:
+                    - - type: Field
+                        property: Name

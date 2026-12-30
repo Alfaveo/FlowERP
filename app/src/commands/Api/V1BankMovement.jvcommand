@@ -1,0 +1,23 @@
+title:
+  text: v1 Bank Movement
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      TenantContext.Bind(db, ctx);
+
+      var r = FinanceBank.Receive(db, ctx, model.Data);
+      if (!r.Ok)
+      {
+          App.Log.Warning("[Bank] webhook refused: " + r.Message);
+          throw new BusinessException(r.Message);
+      }
+      return DataResult.CommandJson(r, message: "Success");
+  }
+model:
+  attributes:
+    - type: String
+      name: Data
+      defaultLabel:
+        text: Data

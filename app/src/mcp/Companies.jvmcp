@@ -1,0 +1,160 @@
+description: >-
+  The companies of the current tenant (customers and suppliers) and their contact persons. A company is a customer or a
+  supplier through its customer or supplier record.
+available: (db, ctx) => AiTools.CanRead(db, ctx)
+data:
+  - entity: Company
+    description: The companies the tenant works with (customers, suppliers, prospects)
+    read: true
+    list: true
+    create: (company, db, ctx) => AiTools.CanChange(db, ctx, company)
+    update: (company, db, ctx) => AiTools.CanChange(db, ctx, company)
+
+    delete: (company, db, ctx) => AiTools.CanChange(db, ctx, company)
+    src: (db, ctx) => Scope.Of(db, ctx, db.CompanySet)
+    detailPage: Company detail
+    members:
+      - member: Name
+        editable: true
+      - member: IdentificationNumber
+        editable: true
+      - member: VATIdentificationNumber
+        editable: true
+      - member: VATIdentificationNumber_SK
+        editable: true
+      - member: Email
+        editable: true
+      - member: Phone
+        editable: true
+      - Note
+      - member: BillingStreet
+        editable: true
+      - member: BillingCity
+        editable: true
+      - member: BillingPostalCode
+        editable: true
+      - member: BillingCountry
+        editable: true
+      - member: ShippingStreet
+        editable: true
+      - member: ShippingCity
+        editable: true
+      - member: ShippingPostalCode
+        editable: true
+      - member: ShippingCountry
+        editable: true
+      - member: Language
+        editable: true
+      - BankAccountNumber
+      - BankCode
+
+      - member: IsCustomer
+        editable: (company, db, ctx) => !db.CompanySet.Any(c => c.Id == company.Id)
+      - member: IsSupplier
+        editable: (company, db, ctx) => !db.CompanySet.Any(c => c.Id == company.Id)
+
+      - member: CustomerActive
+        editable: true
+      - member: SupplierActive
+        editable: true
+      - Customer
+      - Supplier
+      - ReviewStatus
+      - DateCreated
+      - DateModified
+  - entity: Contact
+    description: The contact persons of the companies
+    read: true
+    list: true
+    create: (contact, db, ctx) => AiTools.CanChange(db, ctx, contact)
+    update: (contact, db, ctx) => AiTools.CanChange(db, ctx, contact)
+    src: (db, ctx) => Scope.Contacts(db, ctx, db.ContactSet)
+    detailPage: Contact detail
+    members:
+      - member: Name
+        editable: true
+
+      - member: Company
+        editable: (contact, db, ctx) => !db.ContactSet.Any(c => c.Id == contact.Id)
+      - member: Title
+        editable: true
+      - member: Email
+        editable: true
+      - member: Phone
+        editable: true
+      - Note
+      - member: Status
+        editable: true
+  - entity: Customer
+    description: The customer record of a company (its currency, price lists and credit limit)
+    read: true
+    list: true
+
+    create: (customer, db, ctx) => customer.Company != null && customer.Company.Customer == null && AiTools.CanChange(db, ctx, customer.Company)
+    update: (customer, db, ctx) => AiTools.CanEdit(db, ctx) && Scope.Belongs(db, ctx, customer)
+    src: (db, ctx) => Scope.Customers(db, ctx, db.CustomerSet)
+    detailPage: Customer detail
+
+    display: (customer) => "Customer"
+    members:
+      - member: Company
+        editable: |-
+          (customer, db, ctx) => !db.CustomerSet.Any(c => c.Id == customer.Id) && AiTools.CanEdit(db, ctx)
+      - member: Currency
+        editable: true
+      - member: ItemPriceList
+        editable: true
+      - member: ServicePriceList
+        editable: true
+      - member: MaximumOutstandingAllowed
+        editable: true
+      - CurrentAmountOwed
+      - member: SupplierNumber
+        editable: true
+  - entity: Supplier
+    description: The supplier record of a company (its currency, due days and lead time)
+    read: true
+    list: true
+    update: (supplier, db, ctx) => AiTools.CanEdit(db, ctx) && Scope.Belongs(db, ctx, supplier)
+    src: (db, ctx) => Scope.Suppliers(db, ctx, db.SupplierSet)
+    detailPage: Supplier detail
+    display: (supplier) => "Supplier"
+    members:
+      - Company
+      - member: Currency
+        editable: true
+      - member: StandardDueDays
+        editable: true
+      - member: StandardLeadTimeDays
+        editable: true
+      - member: MinimumOrderAmount
+        editable: true
+      - member: DefaultDiscountPercent
+        editable: true
+      - member: PerformanceRating
+        editable: true
+  - entity: Currency
+    description: The currencies (shared by every tenant)
+    read: true
+    list: true
+    src: (db, ctx) => db.CurrencySet
+    members:
+      - Name
+      - Code
+      - Symbol
+      - IsDefault
+  - entity: UnitOfMeasure
+    description: The units of measure (shared by every tenant)
+    read: true
+    list: true
+    src: (db, ctx) => db.UnitOfMeasureSet
+    members:
+      - Name
+      - Symbol
+commands:
+  - command: MergeCompanies
+    description: >-
+      Merges a duplicate company (Company) into another company of the tenant (Target): its cases, purchases,
+      invoices, contacts, activities, communication and attachments move to the target, the target takes the values of
+      its empty fields, and the duplicate is deleted. Cannot be undone; ask the user to confirm first.
+    available: (db, ctx) => AiTools.CanEdit(db, ctx)

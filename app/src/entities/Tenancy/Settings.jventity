@@ -1,0 +1,137 @@
+id: c2f41cf0-d232-4447-861a-d3ad96584191
+displayName:
+  text: Settings
+
+displayNamePlural:
+  text: Settings
+
+inherits:
+  - EmailSettings
+  - CompanySettings
+  - BankSettings
+attributes:
+  - type: Decimal
+    id: 76a097b1-1ab7-44dd-ae9d-7cde10a77642
+    name: FinanceContributionPercent
+    defaultLabel:
+      text: Finance Contribution Percent
+
+  - type: Decimal
+    id: d398648f-dfef-4b3e-89ad-ba1e0f858b8b
+    name: FinanceMinimumCash
+    defaultLabel:
+      text: Finance Minimum Cash
+
+  - type: Long
+    id: 04a55679-d330-455b-a147-c61f6cc056dd
+    name: FinanceWarningWeeks
+    defaultLabel:
+      text: Finance Warning Weeks
+
+  - type: Long
+    id: b6a726b0-5c78-46f7-8265-5cf79597e835
+    name: FinanceSalaryPayDay
+    defaultLabel:
+      text: Finance Salary Pay Day
+
+  - type: Bool
+    id: 5b315dfe-dacc-4920-b06e-d0340ba54cfc
+    name: FinanceLabourFromMakej
+    defaultLabel:
+      text: Finance Labour From Makej
+
+  - type: String
+    id: baa2fa10-2be0-47af-817b-ff74dd5cf3cb
+    name: FinanceGroup
+    defaultLabel:
+      text: Group of companies
+
+  - type: String
+    id: 68540f3d-d4ae-4699-aa03-dc002cb26849
+    name: FinanceFxAccounts
+    defaultLabel:
+      text: Currency exchange accounts
+
+  - type: String
+    id: d46c1c95-e49c-4a0c-86da-374951f1c383
+    name: FinanceOwnerAccounts
+    defaultLabel:
+      text: Owners accounts
+
+  - id: f3f7dc1f-0e20-4167-86ed-fb0290087b9f
+    type: String
+    name: FinanceProductWords
+    stringKind: Multiline
+    defaultLabel:
+      text: Words of the products
+
+  - id: 1c03a459-9dec-4651-ac42-9c43bea55411
+    type: Long
+    name: FinanceOrdersCutoffDay
+    default: 15
+    defaultLabel:
+      text: Orders confirmed after this day are paid a month later
+
+  - id: fb16cdd8-6f66-495a-89c5-0f218debd728
+    type: DateTime
+    name: FinanceClosedThrough
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Finance closed through
+
+  - id: 4c9a2e7b-8f3d-4b61-a5d2-7e1c9b4f3a80
+    type: Bool
+    name: BirthdayNotifications
+    default: false
+    defaultLabel:
+      text: Birthday notifications
+
+  - id: 4a1e2f91-6c3b-4d7a-8e50-1f9a2b3c4d10
+    type: String
+    name: PublicLinkSecret
+    defaultLabel:
+      text: Public link secret
+
+  - id: 4a1e2f91-6c3b-4d7a-8e50-1f9a2b3c4d11
+    type: Bool
+    name: AiEnabled
+    default: false
+    defaultLabel:
+      text: AI gateway enabled
+
+  - id: 4a1e2f91-6c3b-4d7a-8e50-1f9a2b3c4d12
+    type: String
+    name: AiGatewayUrl
+    defaultLabel:
+      text: AI gateway URL
+
+  - id: 4a1e2f91-6c3b-4d7a-8e50-1f9a2b3c4d13
+    type: String
+    name: AiGatewayApiKey
+    defaultLabel:
+      text: AI gateway API key
+
+  - id: 4a1e2f91-6c3b-4d7a-8e50-1f9a2b3c4d14
+    type: String
+    name: AiGatewayModel
+    defaultLabel:
+      text: AI gateway model
+
+  - id: 4a1e2f91-6c3b-4d7a-8e50-1f9a2b3c4d15
+    type: String
+    name: OutboundHosts
+    defaultLabel:
+      text: Allowed outbound hosts
+
+references:
+  - id: 29d9e485-8c7e-4d60-80f4-c75d1bda204c
+    type: Codebook
+    name: FinanceVatPeriod
+    codebook: FinanceVatPeriod
+    defaultCodebookEntry: MONTHLY
+    defaultLabel:
+      text: VAT period
+
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

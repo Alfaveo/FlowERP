@@ -1,0 +1,18 @@
+entity: PurchaseEnquiry
+entityPage: Create
+address: purchaseenquiry-create
+elements:
+  - type: PageHeader
+    title:
+      text: Purchase Enquiry
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Purchase Enquiry detail
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: Stack

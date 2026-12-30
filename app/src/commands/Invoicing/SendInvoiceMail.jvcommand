@@ -1,0 +1,19 @@
+title:
+  text: Send invoice by mail
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return new CommandResult(true, InvoiceMails.Queue(db, model.Entity).Answer);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: OutgoingInvoice
+      defaultLabel:
+        text: Invoice
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.InvoiceIssue) && Scope.Belongs(db, ctx, model.Entity)

@@ -1,0 +1,180 @@
+id: cb48e0ec-393e-483a-b2a0-1f5a11f1336d
+displayName:
+  text: Company
+
+displayNamePlural:
+  text: Companies
+
+display: (item) => item.Name
+inherits:
+  - TimeStamp
+  - Originated
+  - BillingAddress
+  - ShippingAddress
+  - ITenantOwned
+attributes:
+  - type: String
+    id: 6228b5a6-7460-4d8d-b0a0-6620e65e14a9
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: String
+    id: 04e79e9f-03e4-41f5-b224-ef4dc8cfb754
+    name: Email
+    defaultLabel:
+      text: Email
+
+  - type: String
+    id: 8589e714-fdb2-427c-b454-196eccbbbe30
+    name: Phone
+    defaultLabel:
+      text: Phone
+
+  - type: String
+    id: ab7a9c25-5cd4-4cd2-a26d-1f61253f01df
+    name: IdentificationNumber
+    defaultLabel:
+      text: Identification Number
+
+  - type: String
+    id: 9cea39e9-304f-49eb-a8c9-f36762c2ec86
+    name: VATIdentificationNumber
+    defaultLabel:
+      text: VAT Identification Number
+
+  - type: String
+    id: bcc19267-2659-4d83-aec9-395b7a2d89f3
+    name: Note
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Note
+
+  - type: String
+    id: 1c9ea4e3-bd9f-4b32-90a1-6a792163c692
+    name: BankAccountNumber
+    defaultLabel:
+      text: Bank Account Number
+
+  - type: String
+    id: e57f23e2-c8a6-4761-b97e-1583ef6378bb
+    name: BankCode
+    defaultLabel:
+      text: Bank Code
+
+  - type: DateTime
+    id: a26383d3-a654-4527-9181-966fce0ba1f7
+    name: UpdatedFromAres
+    defaultLabel:
+      text: Updated From ARES
+
+  - type: String
+    id: f77ef068-0dff-4365-8e38-0ebb16f056ff
+    name: VATIdentificationNumber_SK
+    defaultLabel:
+      text: VAT Identification Number (SK)
+
+  - type: Bool
+    id: 6b97acc0-049e-42d3-b8c0-603821cfb513
+    name: IsSupplier
+    defaultLabel:
+      text: Is Supplier
+
+  - type: Bool
+    id: 42ee72dd-8576-44ad-a307-c6202842a8e6
+    name: IsCustomer
+    defaultLabel:
+      text: Is Customer
+
+  - id: 9303e2e7-d613-49d3-aaad-38efd7585ef8
+    type: Bool
+    name: CustomerActive
+    defaultLabel:
+      text: Active customer
+
+    default: true
+  - id: 40f5a682-44a4-4a5f-bb8a-f03253b8540d
+    type: Bool
+    name: SupplierActive
+    defaultLabel:
+      text: Active supplier
+
+    default: true
+  - type: String
+    id: f7a459f2-a5bf-4cb9-9406-67560998b225
+    name: CrmId
+    defaultLabel:
+      text: CRM ID
+
+references:
+  - type: DirectNullable
+    id: 787d05a3-0f9f-402c-84fd-082bc5d2cde7
+    name: Customer
+    entity: Customer
+    defaultLabel:
+      text: Customer
+
+  - type: DirectNullable
+    id: 88ed2acf-511e-4c66-905a-ad29b1afb819
+    name: Supplier
+    entity: Supplier
+    defaultLabel:
+      text: Supplier
+
+  - type: Codebook
+    id: 55e7a49f-3f41-457d-ae5a-c873e50a7b7c
+    name: Language
+    codebook: Language
+    defaultCodebookEntry: CZ
+    defaultLabel:
+      text: Language
+
+  - type: Codebook
+    id: 2a7fa955-7675-4b94-90eb-f0c04860f9a4
+    name: ReviewStatus
+    codebook: ReviewStatus
+    defaultCodebookEntry: IS_KNOWN
+    defaultLabel:
+      text: Review Status
+
+  - type: EntityComposition
+    id: 2eff9082-4234-4d37-8b73-967c811aadec
+    name: TemporaryCompanies
+    entity: TemporaryCompany
+    defaultLabel:
+      text: Temporary Companies
+
+    complementary: Company
+  - type: EntityComposition
+    id: b0783389-0d5a-4979-af76-e7da30617364
+    name: Contacts
+    entity: Contact
+    defaultLabel:
+      text: Contacts
+
+    complementary: Company
+  - type: DirectNullable
+    id: 13e4c4b5-2d16-4198-ab9c-1eae16a9e32c
+    name: Process
+    entity: Process
+    defaultLabel:
+      text: Process
+
+createCondition: (company, db, ctx) => Scope.CanSave(db, ctx, company) && CompanyRules.CanCreate(company, ctx) && Compositions.AddsOnly(db, company, company.Contacts, "Company", contact => CompanyRules.MayAddContact(db, ctx, company, contact)) && Compositions.AddsNone(db, company, company.TemporaryCompanies, "Company") && Origins.KeepsNew(company, ctx)
+updateCondition: (company, db, ctx) => Scope.CanSave(db, ctx, company) && CompanyRules.CanUpdate(company, ctx) && Compositions.AddsOnly(db, company, company.Contacts, "Company", contact => CompanyRules.MayAddContact(db, ctx, company, contact)) && Compositions.AddsNone(db, company, company.TemporaryCompanies, "Company") && Origins.KeepsStored(db, company)
+deleteCondition: (company, db, ctx) => Scope.CanDelete(db, ctx, company) && CompanyRules.CanDelete(db, company)
+businessEvents:
+  - command: OnCompanyCreated
+    triggers:
+      - type: EntityCreated
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)
+searchIndexes:
+  - name: Companies
+    entity: Company
+    detailPage: Company detail
+    title: |-
+      (company, db, ctx) => company.Name
+    attributes: [Name, IdentificationNumber, VATIdentificationNumber, Email]

@@ -1,0 +1,85 @@
+address: standalone/tenant-switcher
+model:
+  attributes:
+    - type: String
+      name: Return
+elements:
+  - type: PageHeader
+    title:
+      text: Switch company
+
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Tenant list
+        label:
+          text: Tenants
+
+  - type: Stack
+    elements:
+      - type: Stack
+        elements:
+          - type: NotificationBox
+            title:
+              text: You are not a member of any tenant
+
+            content:
+              text: Lists stay empty until an owner of a tenant adds you as a member.
+
+            notificationBoxType: Error
+            visible: (model, db, ctx) => !TenancyUi.HasCurrent(db, ctx)
+          - type: NotificationBox
+            title: (model, db, ctx) => TenancyUi.CurrentTitle(db, ctx)
+            content: (model, db, ctx) => TenancyUi.CurrentRoleText(db, ctx)
+            notificationBoxType: Info
+            visible: (model, db, ctx) => TenancyUi.HasCurrent(db, ctx)
+          - type: Text
+            content: (model, db, ctx) => TenancyUi.MembershipsText(db, ctx)
+            visible: (model, db, ctx) => TenancyUi.MembershipsText(db, ctx) != ""
+          - type: DataGrid
+            dataSource: (model, db, ctx) => TenancyUi.MyMemberships(db.TenantMembershipSet, db, ctx)
+            entity: TenantMembership
+            pageSize: 50
+            columns:
+              - type: Text
+                name: Tenant
+                label:
+                  text: Tenant
+
+                value: (tenantMembership, model, db, ctx) => tenantMembership.Tenant.Code + " - " + tenantMembership.Tenant.Name
+              - type: Text
+                name: Role
+                label:
+                  text: Role
+
+                value: (tenantMembership, model, db, ctx) => tenantMembership.Role.Name
+              - type: Text
+                name: Status
+                label:
+                  text: Status
+
+                value: '(tenantMembership, model, db, ctx) => tenantMembership.Tenant != null && tenantMembership.Tenant.Id == TenantContext.CurrentId(db, ctx) ? "✓ " + App.Translations.TenantSwitcherCurrent : ""'
+              - type: Action
+                name: Actions
+                actions:
+                  - actionType: ExecuteCommand
+                    parameters:
+                      Tenant: (row, model, db, ctx) => row.Tenant
+                      Return: (row, model, db, ctx) => model.Return
+                    enabled: (tenantMembership, model, db, ctx) => tenantMembership.Active
+                    command: SwitchTenant
+                    label:
+                      text: Switch
+
+                    icon: Sitemap
+            highlights:
+              - name:
+                  text: Current company
+
+                shading: Primary
+                bold: true
+                when: (tenantMembership, model, db, ctx) => tenantMembership.Tenant != null && tenantMembership.Tenant.Id == TenantContext.CurrentId(db, ctx)
+            filtersView:
+              elements:
+                - type: Stack

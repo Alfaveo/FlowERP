@@ -1,0 +1,112 @@
+entity: StockReceipt
+entityPage: Detail
+address: stock-receipt-detail
+elements:
+  - type: PageHeader
+    title: (stockReceipt, db, ctx) => PageTitles.Doc(stockReceipt.Number, "Stock Receipt", "Stock Receipt")
+    endActions:
+      - type: Button
+        action: ExecuteCommand
+        style: Primary
+        command: StockUpReceipt
+        label:
+          text: Stock Up Receipt
+
+        visible: (model, db, ctx) => Access.CanWrite(ctx, db)
+        parameters:
+          Entity: (model, db, ctx) => model
+        invokeMode: Validate
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Stock Receipt list
+        label:
+          text: Stock Receipts
+
+      - type: Button
+        action: Submit
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Number
+                - type: Field
+                  property: Status
+                  enabled: false
+              - - type: Field
+                  property: Supplier
+                  options: (model, db, ctx) => Scope.Suppliers(db, ctx, db.SupplierSet)
+      - type: PageView
+        entity: StockReceipt
+        elements:
+          - type: SectionHeader
+            actions:
+              - type: Button
+                action: OpenPage
+                style: Primary
+                page: AddStockReceiptItem
+                openTarget: Modal
+                label:
+                  text: Add Stock Receipt Items
+
+                parameters:
+                  StockReceipt: (stockReceipt, db, ctx) => stockReceipt
+                  Supplier: (stockReceipt, db, ctx) => stockReceipt.Supplier
+                visible: (stockReceipt, db, ctx) => Access.CanWrite(ctx, db)
+          - type: Stack
+            elements:
+              - type: DataGrid
+                dataSource: (stockReceipt, db, ctx) => db.StockReceiptItemSet.Where(i => i.StockReceipt == stockReceipt)
+                entity: StockReceiptItem
+                pageSize: 50
+                columns:
+                  - type: Text
+                    name: Name
+                    label:
+                      text: Name
+
+                    value: (stockReceiptItem, model, db, ctx) => stockReceiptItem.Item.Name
+                  - type: Decimal
+                    name: UnitPrice
+                    label:
+                      text: Unit Price
+
+                    value: (stockReceiptItem, model, db, ctx) => stockReceiptItem.UnitPrice
+                  - type: Decimal
+                    name: Quantity
+                    label:
+                      text: Quantity
+
+                    value: (stockReceiptItem, model, db, ctx) => stockReceiptItem.Quantity
+                  - type: Decimal
+                    name: Total
+                    label:
+                      text: Total
+
+                    value: (stockReceiptItem, model, db, ctx) => stockReceiptItem.Total
+                    summaryType: Sum
+                  - type: Entity
+                    name: StockReceipt
+                    label:
+                      text: Stock Receipt
+
+                    value: (stockReceiptItem, model, db, ctx) => stockReceiptItem.StockReceipt
+                    display: (stockReceiptItem, model, db, ctx) => stockReceiptItem.StockReceipt.Number
+                    detailPage: Stock Receipt detail
+                  - type: Entity
+                    name: StockedTo
+                    label:
+                      text: Stocked To
+
+                    value: (stockReceiptItem, model, db, ctx) => stockReceiptItem.InventoryItems.OrderBy((i) => i.DateCreated).Select((i) => i.Warehouse).FirstOrDefault()!
+                    display: (stockReceiptItem, model, db, ctx) => stockReceiptItem.InventoryItems.OrderBy((i) => i.DateCreated).Select((i) => i.Warehouse.Name).FirstOrDefault() ?? ""
+                    customSort: (stockReceiptItem, model, db, ctx) => stockReceiptItem.InventoryItems.OrderBy((i) => i.DateCreated).Select((i) => i.Warehouse.Name).FirstOrDefault()
+                    detailPage: Warehouse detail
+                    openTarget: Modal
+                filtersView:
+                  elements:
+                    - type: Stack
+accessCondition: (stockReceipt, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Scope.CanView(db, ctx, stockReceipt)

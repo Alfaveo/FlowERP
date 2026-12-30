@@ -1,0 +1,20 @@
+title:
+  text: Import activity templates (yaml)
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      if (!TenancyUi.IsDeveloper(ctx))
+          throw new BusinessException(App.Translations.MsgActivityImportDeveloperOnly);
+      App.Log.Info("ImportActivityTemplatesYaml: " + ActivityTemplatesYaml.Import(db, TenantContext.RequireCurrent(db, ctx), model.Yaml));
+  }
+model:
+  attributes:
+    - type: String
+      name: Yaml
+      stringKind: RichTextMarkdown
+      defaultLabel:
+        text: Activity templates (YAML)
+
+executeCondition: (model, db, ctx) => TenancyUi.IsDeveloper(ctx)

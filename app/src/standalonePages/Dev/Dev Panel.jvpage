@@ -1,0 +1,61 @@
+address: standalone/dev-panel
+model:
+  attributes:
+    - type: Long
+      name: ConfirmChanges
+      defaultLabel:
+        text: Number of changes the dry run reports
+
+elements:
+  - type: PageHeader
+    title:
+      text: Developer panel
+
+  - type: Stack
+    elements:
+
+      - type: Field
+        property: ConfirmChanges
+      - type: Button
+        action: ExecuteCommand
+        command: DevApplyPriceListTenants
+        style: Danger
+        label:
+          text: 'DEV Customer price lists to their tenant: apply'
+
+        parameters:
+          ConfirmChanges: (model, db, ctx) => model.ConfirmChanges
+        invokeMode: ExecuteWithoutValidation
+  - type: PageView
+    elements:
+      - type: SectionHeader
+        actions:
+          - type: Button
+            action: ExecuteCommand
+            command: SeedActivityTemplates
+            label:
+              text: Seed activity templates
+
+            invokeMode: ExecuteWithoutValidation
+          - type: Button
+            action: OpenPage
+            page: ImportActivityTemplatesYaml
+            label:
+              text: Import activity templates (yaml)
+
+          - type: Button
+            action: ExecuteCommand
+            command: SeedTenants
+            label:
+              text: Seed tenants
+
+            invokeMode: ExecuteWithoutValidation
+          - type: Button
+            action: ExecuteCommand
+            command: DevDryRunPriceListTenants
+            label:
+              text: 'DEV Customer price lists to their tenant: dry run'
+
+            invokeMode: ExecuteWithoutValidation
+      - type: Stack
+accessCondition: (model, db, ctx) => TenancyUi.IsDeveloper(ctx)

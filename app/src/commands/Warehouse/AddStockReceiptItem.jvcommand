@@ -1,0 +1,47 @@
+title:
+  text: Add Stock Receipt Item
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      if (model.StockReceipt == null || !Scope.CanView(db, ctx, model.StockReceipt))
+          throw new BusinessException(App.Translations.MsgTenancyRecordNotOwn);
+      model.StockReceipt.Items.Add(new StockReceiptItem
+      {
+          Item = model.SupplierPriceListItem.Item,
+          Name = model.SupplierPriceListItem.Item.Name,
+          Quantity = model.Quantity,
+          StockReceipt = model.StockReceipt,
+          Total = model.Quantity * model.SupplierPriceListItem.Price,
+          UnitPrice = model.SupplierPriceListItem.Price,
+          Unit = db.UnitOfMeasureSet.FirstOrDefault(u => u.DefaultForDocument)
+      });
+  }
+model:
+  attributes:
+    - type: Decimal
+      name: Quantity
+      defaultLabel:
+        text: Quantity
+
+  references:
+    - type: Direct
+      name: StockReceipt
+      entity: StockReceipt
+      defaultLabel:
+        text: Stock Receipt
+
+    - type: Direct
+      name: SupplierPriceListItem
+      entity: SupplierPriceListItem
+      defaultLabel:
+        text: Supplier Price List Item
+
+    - type: Direct
+      name: Supplier
+      entity: Supplier
+      defaultLabel:
+        text: Supplier
+
+executeCondition: (model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.SupplierPriceListItem, model.Supplier) && Scope.CanView(db, ctx, model.StockReceipt)

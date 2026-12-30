@@ -1,0 +1,99 @@
+id: 6fab2f77-caa2-4cfa-a6fa-c385d8472395
+displayName:
+  text: Sales Offer Item
+
+displayNamePlural:
+  text: Sales Offer Items
+
+display: (item) => item.Name
+inherits:
+  - IBusinessDocumentItem
+attributes:
+  - type: String
+    id: af570ff6-ee4d-4894-83f2-b22fbc15ae49
+    name: CrmId
+    defaultLabel:
+      text: CRM ID
+
+  - type: String
+    id: fbce7c8c-e93a-46d2-ab5f-b696a490c74b
+    name: Delivery
+    defaultLabel:
+      text: Delivery
+
+  - type: DateTime
+    id: 8843d729-3fb4-4887-83f3-8200f643ddba
+    name: AtpPromiseDate
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Production promise date
+
+  - type: String
+    id: ef5a3864-4c4c-4179-8550-d32b3cdbfc97
+    name: AtpBottleneck
+    defaultLabel:
+      text: Production bottleneck
+
+  - type: String
+    id: 64373275-d24d-48fd-b8da-171e45b71f44
+    name: AtpQuote
+    defaultLabel:
+      text: Production answer
+
+  - type: DateTime
+    id: 630a4791-542e-45c6-b72d-6c3032acd935
+    name: AtpQuotedAt
+    nullable: true
+    defaultLabel:
+      text: Production asked at
+
+  - id: e31f2871-271d-4180-8e0a-9dd0c78af8a6
+    type: String
+    name: PriceSource
+    default: ""
+    defaultLabel:
+      text: Price source
+
+  - id: 2a93e66c-d72a-48b9-8dc9-7ceb4dd6db04
+    type: Decimal
+    name: ListPrice
+    nullable: true
+    defaultLabel:
+      text: List price
+
+references:
+  - type: Direct
+    id: 0d0bfa5a-29bb-4b58-9ed9-da0ef10e65f4
+    name: Offer
+    entity: SalesOffer
+    defaultLabel:
+      text: Offer
+
+  - type: DirectNullable
+    id: 001ea4e7-5a13-4e35-879b-58e1ca60e744
+    name: EnquiryItem
+    entity: SalesEnquiryItem
+    defaultLabel:
+      text: Enquiry Item
+
+  - type: EntityAggregation
+    id: 0e315f2b-0637-471d-a05a-105cf7b35ae8
+    name: OrderItems
+    entity: SalesOrderItem
+    defaultLabel:
+      text: Order Items
+
+    complementary: OfferItem
+  - type: DirectNullable
+    id: 5c65fb0f-9b42-4f37-a51a-f9add063c5e9
+    name: SaleBuilder
+    entity: SaleBuilder
+    defaultLabel:
+      text: Sale Builder
+
+createCondition: (salesOfferItem, db, ctx) => Scope.CanChangeLine(db, ctx, salesOfferItem.Offer) && salesOfferItem.Offer.Status == SalesOfferStatus.NEW && Scope.KeepsReferences(db, salesOfferItem, salesOfferItem.Offer.Tenant) && Scope.KeepsLinks(db, salesOfferItem, "EnquiryItem", "SaleBuilder") && GoodsSales.LineAllowed(db, salesOfferItem)
+updateCondition: (salesOfferItem, db, ctx) => Scope.CanChangeLine(db, ctx, salesOfferItem.Offer) && salesOfferItem.Offer.Status == SalesOfferStatus.NEW && Scope.KeepsReferences(db, salesOfferItem, salesOfferItem.Offer.Tenant) && Scope.KeepsLinks(db, salesOfferItem, "Offer", "EnquiryItem", "SaleBuilder") && GoodsSales.LineAllowed(db, salesOfferItem)
+deleteCondition: (salesOfferItem, db, ctx) => Scope.CanChangeLine(db, ctx, salesOfferItem.Offer) && salesOfferItem.Offer.Status == SalesOfferStatus.NEW
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

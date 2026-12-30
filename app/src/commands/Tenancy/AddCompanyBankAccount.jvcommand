@@ -1,0 +1,71 @@
+title:
+  text: Add bank account
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      Access.Require(ctx, db, Permission.TenantManage);
+
+      var settings = Scope.Own(db, ctx, model.Settings) ?? throw new BusinessException(App.Translations.MsgTenancyRecordNotOwn);
+      var account = BankAccounts.Save(db, settings, null, model.BankCurrency, model.IsDefault, model.AccountHolder, model.BankName,
+          model.AccountPrefix, model.AccountNumber, model.BankCode, model.IBAN, model.BIC);
+      return new CommandResult(true, string.Format(App.Translations.MsgTenancyAccountAdded, BankAccounts.ToAccount(account).Display, account.IBAN, model.BankCurrency.Code));
+  }
+model:
+  attributes:
+    - type: String
+      name: AccountHolder
+      defaultLabel:
+        text: Account Holder
+
+    - type: String
+      name: AccountNumber
+      defaultLabel:
+        text: Account Number
+
+    - type: String
+      name: AccountPrefix
+      defaultLabel:
+        text: Account Prefix
+
+    - type: String
+      name: BankCode
+      defaultLabel:
+        text: Bank Code
+
+    - type: String
+      name: BankName
+      defaultLabel:
+        text: Bank Name
+
+    - type: String
+      name: BIC
+      defaultLabel:
+        text: BIC
+
+    - type: String
+      name: IBAN
+      defaultLabel:
+        text: IBAN
+
+    - type: Bool
+      name: IsDefault
+      defaultLabel:
+        text: Default for the currency
+
+  references:
+    - type: Direct
+      name: Settings
+      entity: Settings
+      defaultLabel:
+        text: Settings
+
+    - type: Direct
+      name: BankCurrency
+      entity: Currency
+      defaultLabel:
+        text: Bank Currency
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) && Scope.Belongs(db, ctx, model.Settings)

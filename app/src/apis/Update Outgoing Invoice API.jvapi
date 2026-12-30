@@ -1,0 +1,9 @@
+commandApis:
+  - type: CommandPOST
+    name: Update Outgoing Invoice API
+    endpointName: update-outgoing-invoice-api
+    command: UpdateOutgoingInvoiceAPI
+    allowedUsers:
+      - Robot
+    modelMapping: MapBodyText
+    modelMappingAttribute: Data

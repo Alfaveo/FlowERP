@@ -1,0 +1,125 @@
+description: >-
+  The invoices of the current tenant: issued invoices to the customers (DRAFT is a draft, not issued yet) and received
+  invoices from the suppliers, with their lines. An issued invoice's business case is found through the invoice's case
+  links. A line on a draft, all lines of a case on a draft, issuing and mailing an invoice go through the commands.
+available: (db, ctx) => AiTools.CanRead(db, ctx)
+data:
+  - entity: OutgoingInvoice
+    description: The invoices to the customers; DRAFT is a draft, ISSUED issued, PAID paid
+    read: true
+    list: true
+
+    update: (invoice, db, ctx) => AiTools.CanChange(db, ctx, invoice) && (Access.Can(ctx, db, Permission.InvoiceDraftEdit) || Access.Can(ctx, db, Permission.InvoiceIssue))
+    src: (db, ctx) => Scope.Of(db, ctx, db.OutgoingInvoiceSet)
+    detailPage: Outgoing Invoice detail
+    members:
+      - Number
+      - Status
+      - member: IssueDate
+        editable: true
+      - member: TaxPointDate
+        editable: true
+      - member: DueDate
+        editable: true
+      - PaidDate
+      - AmountPaid
+      - Currency
+      - Document
+      - DateCreated
+  - entity: SaleInvoiceBridge
+    description: The links of the business cases and their invoices (an invoice's case, its customer through the case)
+    list: true
+    src: (db, ctx) => Scope.InvoiceBridges(db, ctx, db.SaleInvoiceBridgeSet)
+    members:
+      - Sale
+      - OutgoingInvoice
+  - entity: OutgoingInvoiceItem
+    description: The lines of the invoices to the customers
+    read: true
+    list: true
+    src: (db, ctx) => Scope.InvoiceItems(db, ctx, db.OutgoingInvoiceItemSet)
+    detailPage: Outgoing Invoice Item detail
+    members:
+      - Invoice
+      - Name
+      - Description
+      - Quantity
+      - UnitOfMeasure
+      - UnitPrice
+      - DiscountPercent
+      - TaxType
+      - Item
+      - Service
+  - entity: IncomingInvoice
+    description: The invoices received from the suppliers
+    read: true
+    list: true
+    src: (db, ctx) => Scope.Of(db, ctx, db.IncomingInvoiceSet)
+    detailPage: Incoming Invoice detail
+    members:
+      - Number
+      - SupplierNumber
+      - Supplier
+      - Status
+      - IssueDate
+      - TaxPointDate
+      - DueDate
+
+      - member: PaidDate
+        visible: (incomingInvoice, db, ctx) => FinanceQuery.CanSee(db, ctx)
+      - member: AmountPaid
+        visible: (invoice, db, ctx) => FinanceQuery.CanSee(db, ctx)
+      - TotalWithoutTax
+      - TotalWithTax
+      - VariableSymbol
+      - Currency
+
+      - member: Sale
+        visible: (incomingInvoice, db, ctx) => PurchaseCases.IsOwnCase(db, incomingInvoice, incomingInvoice.Sale)
+      - Note
+      - Document
+      - DateCreated
+  - entity: IncomingInvoiceItem
+    description: The lines of the received invoices
+    read: true
+    list: true
+    src: (db, ctx) => Scope.IncomingInvoiceItems(db, ctx, db.IncomingInvoiceItemSet)
+    detailPage: Incoming Invoice Item detail
+    members:
+      - Invoice
+      - Name
+      - Description
+      - Quantity
+      - UnitOfMeasure
+      - UnitPrice
+      - DiscountPercent
+      - TaxType
+
+      - member: Classification
+        visible: (incomingInvoiceItem, db, ctx) => Access.Can(ctx, db, Permission.CostsView)
+
+      - member: Sale
+        visible: (incomingInvoiceItem, db, ctx) => PurchaseCases.IsOwnCase(db, incomingInvoiceItem.Invoice, incomingInvoiceItem.Sale)
+      - Item
+      - Service
+commands:
+
+  - command: AddInvoiceLine
+    description: Adds a line to a draft invoice (it becomes a line of the business case too)
+    available: (db, ctx) => AiTools.Can(db, ctx, Permission.InvoiceDraftEdit)
+  - command: InvoiceCaseAll
+    description: Puts every line of a business case that is not invoiced yet on the case's draft invoice
+    available: (db, ctx) => AiTools.Can(db, ctx, Permission.InvoiceDraftEdit)
+  - command: IssueInvoice
+    description: >-
+      Issues a draft invoice (number, dates, PDF); with Send it also mails it to the customer. A tenant that invoices
+      through FaktApp hands it over to FaktApp.
+    available: (db, ctx) => AiTools.Can(db, ctx, Permission.InvoiceIssue)
+  - command: SendInvoiceMail
+    description: Mails an issued invoice to the customer
+    available: (db, ctx) => AiTools.Can(db, ctx, Permission.InvoiceIssue)
+  - command: MoveInvoiceToCase
+    description: >-
+      Moves an invoice to another business case of the same customer (only the link changes; doubled links of the
+      invoice go). Refused when the invoice bills an order or a subscription of another case.
+    available: (db, ctx) => AiTools.Can(db, ctx, Permission.InvoiceIssue)

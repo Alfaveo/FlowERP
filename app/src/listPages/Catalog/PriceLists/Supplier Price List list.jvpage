@@ -1,0 +1,49 @@
+address: supplier-price-lists-list
+elements:
+  - type: PageHeader
+    title:
+      text: Supplier Price Lists
+
+  - type: DataGrid
+    dataSource: (_, db, ctx) => Scope.Of(db, ctx, db.SupplierPriceListSet)
+    entity: SupplierPriceList
+    pageSize: 50
+    columns:
+      - type: Entity
+        name: Name
+        label:
+          text: Name
+
+        value: (supplierPriceList, model, db, ctx) => supplierPriceList
+        display: (item, model, db, ctx) => item.Name
+        detailPage: Supplier Price List detail
+      - type: Text
+        name: DateCreated
+        label:
+          text: Date Created
+
+        value: (supplierPriceList, model, db, ctx) => supplierPriceList.DateCreated.ToShortDateString()+ " " + supplierPriceList.DateCreated.ToShortTimeString()
+        customSort: (supplierPriceList, model, db, ctx) => supplierPriceList.DateCreated
+    filters:
+      - name: Name
+        label:
+          text: Name
+
+        constraint: Contains
+        value: (supplierPriceList) => supplierPriceList.Name
+      - name: Supplier
+        label:
+          text: Supplier
+
+        value: (supplierPriceList) => supplierPriceList.Supplier
+    filtersView:
+      elements:
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: Name
+            - - type: Field
+                property: Supplier
+                options: (model, db, ctx) => Scope.Suppliers(db, ctx, db.SupplierSet)
+    pageModel: true
+    fullPage: true

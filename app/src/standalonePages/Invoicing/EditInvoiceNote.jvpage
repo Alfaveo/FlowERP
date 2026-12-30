@@ -1,0 +1,20 @@
+
+
+command: SetInvoiceNote
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => model.Invoice != null && Scope.Belongs(db, ctx, model.Invoice)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.InvoiceNoteLabel
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    gap: Md
+    elements:
+      - type: Field
+        property: Note
+        value: (model, db, ctx) => InvoicingUi.NoteOf(db, model.Invoice)
+      - type: Text
+        content: (model, db, ctx) => App.Translations.InvoiceNoteHint

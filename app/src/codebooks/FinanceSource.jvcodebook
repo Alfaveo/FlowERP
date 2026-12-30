@@ -1,0 +1,51 @@
+id: 9d5ee76b-614d-4f6f-9f0e-a6d4a988309c
+displayName: Finance Source
+displayNamePlural: Finance Sources
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 7f6bfd03-c3f8-476b-a243-99ef777084ad
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: 6ac60114-d961-44a0-918d-63543ac3b6a5
+    code: OUT_INVOICE
+    Name:
+      text: Issued invoice
+
+  - id: 44b32c21-059a-4c6d-9139-04850a3ccd40
+    code: CREDIT_NOTE
+    Name:
+      text: Credit note
+
+  - id: fd1aa9fc-f0cd-48c8-859c-30b7950dbdb7
+    code: IN_INVOICE
+    Name:
+      text: Supplier invoice
+
+  - id: ba6d65ec-4032-4644-8e3b-e0d4ca7fc2f6
+    code: ORDER_COST
+    Name:
+      text: Order cost
+
+  - id: c8c802e1-fbe2-4779-80e2-443057bad30a
+    code: MAKEJ
+    Name:
+      text: Work from Makej
+
+  - id: 25ddf39e-9d76-4af4-bd29-9b5c0b2728e1
+    code: RECURRING
+    Name:
+      text: Recurring item
+
+  - id: b7556d16-e97d-4709-9f31-3f9142b8e5dd
+    code: PLAN
+    Name:
+      text: Plan
+
+  - id: b976d195-f31c-4d56-8656-d0b9e2367327
+    code: VAT
+    Name:
+      text: VAT settlement

@@ -1,0 +1,96 @@
+entity: StockTransfer
+entityPage: Detail
+address: stock-transfer-detail
+accessCondition: (stockTransfer, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Scope.CanView(db, ctx, stockTransfer)
+elements:
+  - type: PageHeader
+    title: (stockTransfer, db, ctx) => PageTitles.Doc(stockTransfer.Number, "Stock Transfer", "Stock Transfer")
+    toolbar:
+      type: WorkflowToolbar
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Stock Transfer list
+        label:
+          text: Stock Transfers
+
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Number
+                - type: Field
+                  property: CreatedBy
+                  enabled: false
+                - type: Field
+                  property: DateCreated
+              - - type: Field
+                  property: SourceWarehouse
+                  options: (stockTransfer, db, ctx) => Scope.Of(db, ctx, db.WarehouseSet)
+                - type: Field
+                  property: DestinationWarehouse
+                  options: (stockTransfer, db, ctx) => Scope.Of(db, ctx, db.WarehouseSet)
+      - type: PageView
+        entity: StockTransfer
+        elements:
+          - type: SectionHeader
+            actions:
+              - type: Button
+                action: OpenPage
+                style: Primary
+                page: AddStockTransferItem
+                openTarget: Modal
+                label:
+                  text: Add Stock Transfer Item
+
+                parameters:
+                  StockTransfer: (stockTransfer, db, ctx) => stockTransfer
+                  SourceWarehouse: (stockTransfer, db, ctx) => stockTransfer.SourceWarehouse
+                visible: (stockTransfer, db, ctx) => Access.CanWrite(ctx, db)
+          - type: Stack
+            elements:
+              - type: DataGrid
+                dataSource: (stockTransfer, db, ctx) => db.StockTransferItemSet.Where(i => i.StockTransfer == stockTransfer)
+                entity: StockTransferItem
+                pageSize: 50
+                columns:
+                  - type: Entity
+                    name: Name
+                    label:
+                      text: Name
+
+                    value: (stockTransferItem, model, db, ctx) => stockTransferItem
+                    display: (item, model, db, ctx) => item.Item.Name
+                    detailPage: Stock Transfer Item detail
+                  - type: Decimal
+                    name: Quantity
+                    label:
+                      text: Quantity
+
+                    value: (stockTransferItem, model, db, ctx) => stockTransferItem.Quantity
+                  - type: Entity
+                    name: StockTransfer
+                    label:
+                      text: Stock Transfer
+
+                    value: (stockTransferItem, model, db, ctx) => stockTransferItem.StockTransfer
+                    display: (stockTransferItem, model, db, ctx) => stockTransferItem.StockTransfer.Number
+                    detailPage: Stock Transfer detail
+                  - type: Entity
+                    name: Item
+                    label:
+                      text: Item
+
+                    value: (stockTransferItem, model, db, ctx) => stockTransferItem.Item
+                    display: (stockTransferItem, model, db, ctx) => stockTransferItem.Item.Name
+                    detailPage: Item detail
+                filtersView:
+                  elements:
+                    - type: Stack

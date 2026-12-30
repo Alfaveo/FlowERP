@@ -1,0 +1,55 @@
+title:
+  text: Select Default Price List
+
+code: |-
+  (model, db, ctx) =>
+  {
+      if (model.IsItem)
+      {
+
+          var list = model.ItemPriceList;
+          foreach (var other in db.CustomerItemPriceListSet.Where(l => l.IsDefault).ToList().Where(l => l != list && (l.Tenant?.Id ?? Guid.Empty) == (list.Tenant?.Id ?? Guid.Empty)))
+              other.IsDefault = false;
+
+          model.ItemPriceList.IsDefault = true;
+          model.ItemPriceList.Status = PriceListStatus.ACTIVE;
+      }
+      if (model.IsService)
+      {
+
+          var list = model.ServicePriceList;
+          foreach (var other in db.CustomerServicePriceListSet.Where(l => l.IsDefault).ToList().Where(l => l != list && (l.Tenant?.Id ?? Guid.Empty) == (list.Tenant?.Id ?? Guid.Empty) && (l.Currency?.Id ?? Guid.Empty) == (list.Currency?.Id ?? Guid.Empty)))
+              other.IsDefault = false;
+
+          model.ServicePriceList.IsDefault = true;
+          model.ServicePriceList.Status = PriceListStatus.ACTIVE;
+      }
+  }
+model:
+  attributes:
+    - type: Bool
+      name: IsItem
+      defaultLabel:
+        text: Is Item
+
+    - type: Bool
+      name: IsService
+      defaultLabel:
+        text: Is Service
+
+  references:
+    - type: DirectNullable
+      name: ItemPriceList
+      entity: CustomerItemPriceList
+      options: (model, db, ctx) => Scope.Of(db, ctx, db.CustomerItemPriceListSet).Where(l => !l.IsDefault)
+      defaultLabel:
+        text: Item Price List
+
+    - type: DirectNullable
+      name: ServicePriceList
+      entity: CustomerServicePriceList
+      options: (model, db, ctx) => Scope.Of(db, ctx, db.CustomerServicePriceListSet).Where(l => !l.IsDefault)
+      defaultLabel:
+        text: Service Price List
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.CanChange(db, ctx, model.ItemPriceList, model.ServicePriceList)

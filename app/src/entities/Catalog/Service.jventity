@@ -1,0 +1,138 @@
+id: a76eb7e8-a646-43b7-ab27-092f0ffaf824
+displayName:
+  text: Service
+
+displayNamePlural:
+  text: Services
+
+display: (item) => item.Name
+inherits:
+  - TimeStamp
+  - ITenantOwned
+attributes:
+  - type: String
+    id: 43b6fc77-7c58-4be4-8a5b-ad18339bb4a6
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: String
+    id: 9fa5fa61-383c-46f3-a700-20b078462378
+    name: Description
+    defaultLabel:
+      text: Description
+
+  - type: String
+    id: 080ba644-5b1c-4706-b7c4-5ca0b0f033d0
+    name: Code
+    defaultLabel:
+      text: Code
+
+  - type: String
+    id: 3784f469-f4fe-4a9b-bdc9-4ce880f0bcee
+    name: CrmId
+    defaultLabel:
+      text: CRM ID
+
+  - type: Bool
+    id: 964691b6-065e-4e30-9653-f5f1850f1baa
+    name: MonthlyInvoicing
+    defaultLabel:
+      text: Monthly Invoicing
+
+  - type: Bool
+    id: 6bfe7ee4-d4cc-4e71-aa38-b788210d8f47
+    name: Archived
+    defaultLabel:
+      text: Archived
+
+  - id: 472f5f0f-3807-4bb8-b8cb-7b66a4d4fa69
+    type: DateTime
+    name: ValidFrom
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Valid from
+
+  - id: 592f5252-7251-49d7-b321-e4d578232a7a
+    type: DateTime
+    name: ValidTo
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Valid to
+
+  - id: 2f8c0bf5-064a-4396-a46e-7564d6e676c5
+    type: String
+    name: ProductFamily
+    default: ""
+    defaultLabel:
+      text: Product family
+
+references:
+  - type: Codebook
+    id: 86a737b2-4fb2-42f3-9a71-1851f944ea11
+    name: Type
+    codebook: ServiceType
+    defaultCodebookEntry: SERVICE
+    defaultLabel:
+      text: Type
+
+  - type: Codebook
+    id: 510f58a9-5df1-4e2e-a0c8-ff3f5d81df09
+    name: BillingFrequency
+    codebook: BillingFrequency
+    defaultCodebookEntry: UNKNOWN
+    defaultLabel:
+      text: Billing Frequency
+
+  - type: Codebook
+    id: 31aac5cd-e655-427a-ac34-3afbb23d53e7
+    name: ReviewStatus
+    codebook: ReviewStatus
+    defaultCodebookEntry: IS_UNKNOWN
+    defaultLabel:
+      text: Review Status
+
+  - type: Codebook
+    id: d3ae08b8-e474-44f1-86f4-a81432c45bf3
+    name: TaxType
+    codebook: TaxType
+    defaultCodebookEntry: STANDARD_RATE_21
+    defaultLabel:
+      text: Tax Type
+
+  - type: DirectNullable
+    id: 9d415a95-9569-4add-863d-596ef92d5450
+    name: SaleBuilder
+    entity: SaleBuilder
+    defaultLabel:
+      text: Sale Builder
+
+  - type: Direct
+    id: cb398de9-e80b-4e17-b81d-c723baebae02
+    name: UnitOfMeasure
+    entity: UnitOfMeasure
+    defaultLabel:
+      text: Unit Of Measure
+
+  - type: Codebook
+    id: d7a4853f-e110-4cf2-a4d8-9dad041e00d0
+    name: Delivery
+    codebook: DeliveryKind
+    defaultCodebookEntry: NONE
+    defaultLabel:
+      text: Delivery
+
+createCondition: (service, db, ctx) => Scope.CanSave(db, ctx, service) && ServiceMonthlyInvoicing.KeepsFlag(db, ctx, service) && ServiceArchive.DatesInOrder(service)
+updateCondition: (service, db, ctx) => Scope.CanSave(db, ctx, service) && ServiceMonthlyInvoicing.KeepsFlag(db, ctx, service) && ServiceArchive.DatesInOrder(service)
+deleteCondition: (service, db, ctx) => ServiceArchive.CanDelete(db, ctx, service)
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)
+searchIndexes:
+  - name: Services
+    entity: Service
+    detailPage: Service detail
+    title: |-
+      (service, db, ctx) => service.Name
+    attributes: [Name, Code, Description, ProductFamily]

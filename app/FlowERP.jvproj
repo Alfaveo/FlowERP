@@ -1,0 +1,356 @@
+id: prj_5pkzknbzed9359sbwya67154zy
+appName: FlowERP
+sdk: 0.43.0
+aiAgents: false
+appVersion: 1.10.0
+
+homepage: Today
+defaultLanguage: en
+appearance:
+
+  logoPath: resources/public/logo-w.png
+  logoDarkPath: resources/public/logo-w.png
+  faviconPath: resources/public/favicon.png
+  pageWidth: Wide
+
+  dataGridPageSize: 100
+
+  defaultTheme: FlowIslands
+
+ai:
+  enabled: true
+  attachments: true
+menu:
+  - label:
+      text: Workspace
+
+  - label:
+      text: Today
+
+    icon: Home
+    page: Today
+    badge: (db, ctx) => TodayList.Badge(db, ctx)
+  - label:
+      text: Finance
+
+    icon: ChartLine
+    available: (db, ctx) => (TenantModules.MenuShows(db, ctx, TenantModules.Finance) && FinanceQuery.CanSee(db, ctx)) || Access.Can(ctx, db, Permission.InvoicingView) || Access.Can(ctx, db, Permission.InvoiceDraftEdit) || Access.Can(ctx, db, Permission.InvoiceIssue) || Access.Can(ctx, db, Permission.PurchasingView) || Access.Can(ctx, db, Permission.CostsView)
+    subItems:
+      - label:
+          text: Overview
+
+        icon: ChartLine
+        page: Finance
+        available: (db, ctx) => TenantModules.MenuShows(db, ctx, TenantModules.Finance) && FinanceQuery.CanSee(db, ctx)
+      - label:
+          text: Cash flow
+
+        icon: BadgeDollar
+        page: FinanceOutlook
+        available: (db, ctx) => TenantModules.MenuShows(db, ctx, TenantModules.Finance) && FinanceQuery.CanSee(db, ctx)
+      - label:
+          text: Result
+
+        icon: FileAlt
+        page: MonthlyResult
+        available: (db, ctx) => TenantModules.MenuShows(db, ctx, TenantModules.Finance) && FinanceQuery.CanSee(db, ctx)
+      - label:
+          text: Receivables and payables
+
+        icon: InboxIn
+        page: Finance Receivables
+        available: (db, ctx) => TenantModules.MenuShows(db, ctx, TenantModules.Finance) && FinanceQuery.CanSee(db, ctx)
+      - label:
+          text: Group
+
+        icon: Building
+        page: Finance Group
+        available: (db, ctx) => TenantModules.MenuShows(db, ctx, TenantModules.Finance) && FinanceQuery.CanSee(db, ctx) && FinanceGroup.CanView(db, ctx)
+      - label:
+          text: Issued invoices
+
+        icon: FileInvoice
+        page: Outgoing Invoice list
+        available: (db, ctx) => Access.Can(ctx, db, Permission.InvoicingView) || Access.Can(ctx, db, Permission.InvoiceDraftEdit) || Access.Can(ctx, db, Permission.InvoiceIssue)
+      - label:
+          text: Received invoices
+
+        icon: Truck
+        page: Incoming Invoice list
+        available: (db, ctx) => Access.Can(ctx, db, Permission.PurchasingView) || Access.Can(ctx, db, Permission.CostsView)
+  - label:
+      text: Sales and purchasing
+
+    available: (db, ctx) => Access.Can(ctx, db, Permission.SalesView) || PurchaseOverview.CanSee(db, ctx)
+  - label:
+      text: Sales
+
+    icon: ListCard
+    available: (db, ctx) => Access.Can(ctx, db, Permission.SalesView)
+    subItems:
+      - label:
+          text: Overview
+
+        page: SalesOverview
+        available: (db, ctx) => SalesOverview.CanSee(db, ctx)
+      - label:
+          text: Cases
+
+        page: Sale list
+        available: (db, ctx) => Access.Can(ctx, db, Permission.SalesView)
+  - label:
+      text: Purchasing
+
+    icon: Truck
+    available: (db, ctx) => PurchaseOverview.CanSee(db, ctx)
+    subItems:
+      - label:
+          text: Overview
+
+        page: PurchaseOverview
+      - label:
+          text: Purchase cases
+
+        page: Purchase list
+      - label:
+          text: Purchase queue
+
+        page: Purchase Queue
+        available: (db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Access.CanWrite(ctx, db)
+  - label:
+      text: Directory and catalog
+
+    available: (db, ctx) => Access.Can(ctx, db, Permission.SalesView) || Access.Can(ctx, db, Permission.PurchasingView) || Access.Can(ctx, db, Permission.InvoicingView) || People.CanView(db, ctx) || Access.Can(ctx, db, Permission.WarehouseView) || Access.Can(ctx, db, Permission.ProductionPlan) || Access.Can(ctx, db, Permission.OperationRun)
+  - label:
+      text: Customers and suppliers
+
+    icon: AddressBook
+    page: Company list
+    available: (db, ctx) => Access.Can(ctx, db, Permission.SalesView) || Access.Can(ctx, db, Permission.PurchasingView) || Access.Can(ctx, db, Permission.InvoicingView)
+  - label:
+      text: People
+
+    icon: FileUser
+    page: Person list
+    available: (db, ctx) => People.CanView(db, ctx)
+  - label:
+      text: Catalog and price lists
+
+    icon: FlatbedCartAlt
+    available: (db, ctx) => (TenantModules.MenuShows(db, ctx, TenantModules.Services) || TenantModules.MenuShows(db, ctx, TenantModules.Goods)) && Access.Can(ctx, db, Permission.SalesView)
+    subItems:
+      - label:
+          text: Catalog
+
+        icon: FlatbedCartAlt
+        page: Service list
+        available: (db, ctx) => TenantModules.MenuShows(db, ctx, TenantModules.Services) && Access.Can(ctx, db, Permission.SalesView)
+      - label:
+          text: Price lists
+
+        icon: Tags
+        page: Customer Price Lists
+        available: (db, ctx) => Access.Can(ctx, db, Permission.SalesView)
+  - label:
+      text: Goods
+
+    icon: Tags
+    page: Item list
+    available: (db, ctx) => TenantModules.MenuShows(db, ctx, TenantModules.Goods) && (Access.Can(ctx, db, Permission.SalesView) || Access.Can(ctx, db, Permission.WarehouseView))
+  - label:
+      text: Warehouse
+
+    icon: IndustryAlt
+    available: (db, ctx) => TenantModules.MenuShows(db, ctx, TenantModules.Warehouse) && (Access.Can(ctx, db, Permission.WarehouseView) || Access.Can(ctx, db, Permission.ProductionPlan))
+    subItems:
+      - label:
+          text: Overview
+
+        page: WarehouseOverview
+        available: (db, ctx) => WarehouseOverview.CanSee(db, ctx)
+      - label:
+          text: Warehouses
+
+        page: Warehouse list
+      - label:
+          text: Stock levels
+
+        page: Inventory Item list
+      - label:
+          text: Stock issues
+
+        page: Stock Issue list
+      - label:
+          text: Stock receipts
+
+        page: Stock Receipt list
+  - label:
+      text: Production
+
+    icon: ProjectDiagram
+    available: (db, ctx) => TenantModules.MenuShows(db, ctx, TenantModules.Production) && (Access.Can(ctx, db, Permission.ProductionPlan) || Access.Can(ctx, db, Permission.OperationRun) || Access.Can(ctx, db, Permission.WarehouseView))
+    subItems:
+      - label:
+          text: Overview
+
+        page: ProductionOverview
+        available: (db, ctx) => ProductionOverview.CanSee(db, ctx)
+      - label:
+          text: Production jobs
+
+        page: Production list
+      - label:
+          text: Production queue
+
+        page: Production Queue
+        available: (db, ctx) => Access.Can(ctx, db, Permission.ProductionPlan)
+      - label:
+          text: Bills of materials
+
+        page: Bill Of Materials list
+  - label:
+      text: Search
+
+    icon: Search
+    page: Search
+    available: (db, ctx) => TenantContext.Current(db, ctx) != null
+menuFooter:
+  - label:
+      text: AI journal
+
+    icon: History
+    page: Journal
+    available: (db, ctx) => JournalUi.MenuShows(db, ctx)
+  - label:
+      text: Setup wizard
+
+    icon: Magic
+    page: SetupWizard
+    badge: (db, ctx) => SetupWizard.MenuBadge(db, ctx)
+    available: (db, ctx) => SetupWizard.CanOpen(db, ctx)
+  - label:
+      text: Settings
+
+    icon: Cogs
+    page: Settings
+    available: (db, ctx) => TenancyUi.CanOpenSettings(db, ctx)
+  - label:
+      text: Developer
+
+    icon: FileCode
+    page: Dev Panel
+    available: (db, ctx) => ctx.User.HasClaim(App.Security.Claims.Superadmin)
+  - label:
+      text: Company
+
+    icon: Building
+    page: Tenant Switcher
+    badge: '(db, ctx) => TenantContext.Current(db, ctx) == null ? "" : TenantContext.Current(db, ctx).Code'
+    available: (db, ctx) => TenancyUi.CanSwitch(db, ctx) || TenancyUi.IsDeveloper(ctx)
+features:
+  - id: 576cfcad-6759-4672-b318-cb5bda3ae656
+    name: SelfRegistration
+    label: Self-service subscriptions
+    enabledByDefault: false
+
+  - id: ea2d0680-ceeb-4dca-ae4d-25a6deaef5e7
+    name: EmailOverride
+    label: Outgoing mail redirect (test/staging only)
+    description: 'Redirects all outgoing mails to one address on test/staging instances. Keep OFF in production.'
+    configurationItems:
+      - type: Text
+        id: 93703f0e-bb31-4ea6-9802-2fad64db7caf
+        name: EmailOverride
+        label: Email Override
+        description: ''
+      - type: Text
+        id: 29b9c578-f032-40d5-bb43-38ca46abbffb
+        name: SMTPServer
+        label: Test SMTP sink host
+        description: ''
+      - type: Number
+        id: 3816366b-a05a-4612-854d-6c9e714d72c5
+        name: SMTPPort
+        label: Test SMTP sink port
+        description: ''
+        defaultValueNumber: 2881
+technicalUsers:
+  - id: 901d8c88-315e-4640-b85f-cd012043dcf2
+    name: Subscriptions
+  - id: 6a119443-b7ed-47d3-bc5f-3073ca36d474
+    name: Scheduler
+  - id: bc615121-0ec8-4acd-87c5-08d055398911
+    name: Public
+  - id: dc7bfc8a-d556-4d7c-921a-644e8fc05be4
+    name: Robot
+  - id: 53dba573-d080-4d73-bfab-ab1170744a5d
+    name: API
+claims:
+  - id: 0cae0a3d-42a8-4850-97ee-341b093b317a
+    name: Superadmin
+    displayName: Superadmin
+    description: The instance's administrator (users, sign-in, companies, modules, dev panel)
+    group: Default
+
+roles:
+  - id: 2b1a6670-a7f1-4d10-8376-df11014ff8b9
+    name: Superadmin
+    description: The instance's administrator (manages users, sign-in, companies and modules)
+    allClaims: true
+  - id: 74ff854a-2903-44f2-9b76-17da0cb5552e
+    name: User
+    description: A regular user (rights in companies come from tenant memberships)
+    claims: []
+
+administration:
+  users: Superadmin
+  signIn: Superadmin
+
+emails:
+  userCreated: (emailModel) => AppEmails.UserCreated(emailModel)
+  passwordReset: (emailModel) => AppEmails.PasswordReset(emailModel)
+  accessRequested: (emailModel) => AppEmails.AccessRequested(emailModel)
+apiAuthenticationMethods:
+  - name: Partner token
+    description: ''
+    auth: (request, db) => ApiAuth.Authenticate(request, db)
+services: (services) => AppServices.Configure(services)
+userProfile:
+  id: 15539016-7643-43f3-bd7a-8f815da9db70
+  attributes:
+    - type: String
+      id: 1b6dfea3-b9c3-4cf0-9024-3ee55e8574fc
+      name: Name
+      defaultLabel:
+        text: Name
+
+  references:
+    - type: DirectNullable
+      id: 99f1c09c-454b-4236-a349-fe458efe06ab
+      name: CurrentTenant
+      entity: Tenant
+      defaultLabel:
+        text: Current tenant
+
+  adminForm:
+    - type: Field
+      property: Name
+  userForm:
+    - type: Field
+      property: Name
+resourcePaths:
+  assemblies/**: Assembly
+  resources/private/**: EmbeddedResource
+  resources/public/**: PublicEmbeddedResource
+nuGetPackages:
+  BouncyCastle.Cryptography: 2.7.0
+  ExcelDataReader: 3.9.0
+  MailKit: 4.18.2
+  Microsoft.Bcl.Cryptography: 10.0.16
+  Microsoft.Identity.Client: 4.92.0
+  Microsoft.IdentityModel.Abstractions: 8.23.0
+  MimeKit: 4.18.2
+  QRCoder: 1.6.0
+  System.Diagnostics.DiagnosticSource: 10.0.14
+  System.Formats.Asn1: 10.0.14
+  System.Security.Cryptography.Pkcs: 10.0.14

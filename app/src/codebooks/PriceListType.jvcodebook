@@ -1,0 +1,26 @@
+id: 6ce066aa-83be-4fb5-a96f-149048c42af3
+displayName: Price List Type
+displayNamePlural: Price List Types
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: a90334b1-d052-4feb-b762-a30b6f126ac2
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: 5269753e-f703-40e4-a7e3-f00eed834f09
+    code: ITEM_FIXED
+    Name:
+      text: Item Fixed
+
+  - id: 2ef53149-4cc9-4649-9376-b260061af042
+    code: ITEM_PERCENTAGE
+    Name:
+      text: Item Percentage
+
+  - id: e25c24b6-cb60-4d9a-b69f-c650ecd6c2ca
+    code: GLOBAL_PERCENTAGE
+    Name:
+      text: Global Percentage

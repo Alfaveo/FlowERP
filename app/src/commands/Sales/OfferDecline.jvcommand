@@ -1,0 +1,29 @@
+title:
+  text: Offer Decline
+
+resultType: RedirectResult
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return OfferResponse.Decline(db, model.Offer, model.Token, model.Comment);
+  }
+model:
+  attributes:
+    - type: String
+      name: Token
+      defaultLabel:
+        text: Token
+
+    - type: String
+      name: Comment
+      stringKind: RichTextMarkdown
+      defaultLabel:
+        text: Comment
+
+  references:
+    - type: Direct
+      name: Offer
+      entity: SalesOffer
+      defaultLabel:
+        text: Offer

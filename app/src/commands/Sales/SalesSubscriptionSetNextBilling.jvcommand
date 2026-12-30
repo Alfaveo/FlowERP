@@ -1,0 +1,30 @@
+title:
+  text: Set the next invoice of the subscription
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      Access.Require(ctx, db, Permission.InvoiceIssue);
+
+      var subscription = Scope.Own(db, ctx, model.Subscription) ?? throw new BusinessException(App.Translations.MsgTenancyRecordNotOwn);
+      return new CommandResult(true, SubscriptionReview.SetNextBilling(db, subscription, model.NextBilling));
+  }
+model:
+  attributes:
+    - type: DateTime
+      name: NextBilling
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Next invoice
+
+  references:
+    - type: Direct
+      name: Subscription
+      entity: SalesSubscription
+      defaultLabel:
+        text: Subscription
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.InvoiceIssue) && Scope.Belongs(db, ctx, model.Subscription)

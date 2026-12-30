@@ -1,0 +1,120 @@
+
+
+entity: FinanceView
+elements:
+  - type: DataGrid
+    label: (view, db, ctx) => TodayList.GroupLabel(db, ctx, TodayRows.Group(view), TodayRows.Area(view))
+    dataSource: (view, db, ctx) => TodayList.Of(db.ActivitySet, db, ctx, TodayRows.Group(view), TodayRows.Area(view))
+    entity: Activity
+    autoRefresh: true
+    clientEvaluation: true
+    displayMode: Compact
+
+    responsive:
+      mode: OverflowToPanel
+      visibleFirstColumns: 1
+      visibleLastColumns: 0
+    pageSize: 20
+    defaultSortColumn: Due
+    columns:
+      - type: Entity
+        name: Activity
+        label:
+          text: Activity
+
+        value: (activity, model, db, ctx) => activity
+        display: (activity, model, db, ctx) => ActivityInbox.InboxTitle(activity)
+        customSort: (activity, model, db, ctx) => activity.Name
+        detailPage: Activity detail
+
+      - type: RichText
+        name: Record
+        label:
+          text: Record
+
+        value: (activity, model, db, ctx) => TodayList.RecordCell(db, ctx, activity)
+        sortable: false
+
+      - type: Text
+        name: Area
+        label:
+          text: Area
+
+        value: (activity, model, db, ctx) => TodayList.AreaLabel(activity)
+        sortable: false
+      - type: Text
+        name: Due
+        label:
+          text: Due
+
+        value: (activity, model, db, ctx) => ActivityInbox.DueLabel(activity)
+        customSort: '(activity, model, db, ctx) => (activity.DueDate ?? new DateTime(9999, 12, 31)).ToString() + activity.DateCreated.ToString() + activity.Id.ToString()'
+      - type: Action
+        name: Actions
+        actions:
+
+          - actionType: OpenPage
+            page: ActivityDone
+            openTarget: Modal
+            label:
+              text: Done
+
+            icon: CheckCircle
+            visible: (activity, model, db, ctx) => activity.Status == ActivityState.NEW && !AiSuggestions.Is(activity) && !EngineQueue.IsPayStep(activity.Template) && ActivityInbox.MayDone(db, ctx, activity) && ActivityKinds.MayHandle(db, ctx, activity)
+            parameters:
+              Entity: (activity, model, db, ctx) => activity
+
+          - actionType: OpenPage
+            page: ActivityDone
+            openTarget: Modal
+            label:
+              text: Do
+
+            icon: CheckCircle
+            visible: (activity, model, db, ctx) => activity.Status == ActivityState.NEW && AiSuggestions.Is(activity) && ActivityInbox.MayDone(db, ctx, activity) && ActivityKinds.MayHandle(db, ctx, activity)
+            parameters:
+              Entity: (activity, model, db, ctx) => activity
+          - actionType: OpenPage
+            page: Activity detail
+            entity: (activity, model, db, ctx) => activity
+            label:
+              text: Confirm the step
+
+            icon: CheckCircle
+            visible: (activity, model, db, ctx) => ((EngineQueue.IsWaiting(activity) && EngineQueue.IsPayStep(activity.Template)) || EngineQueue.MaybeSent(activity)) && ActivityInbox.MayConfirm(db, ctx, activity)
+
+          - actionType: OpenPage
+            page: ActivitySnooze
+            openTarget: Modal
+            label:
+              text: Snooze
+
+            icon: Redo
+            visible: (activity, model, db, ctx) => ActivityTriage.MayRun(db, ctx, new[] { activity }, true)
+            parameters:
+              Selection: (activity, model, db, ctx) => new[] { activity }
+              Until: (activity, model, db, ctx) => ActivityTriage.Tomorrow()
+          - actionType: OpenPage
+            page: ActivityDismiss
+            openTarget: Modal
+            label:
+              text: Dismiss
+
+            icon: ProblemCircle
+            visible: (activity, model, db, ctx) => activity.Status == ActivityState.NEW && ActivityInbox.MayDismiss(db, ctx, activity) && ActivityKinds.MayHandle(db, ctx, activity)
+            parameters:
+              Entity: (activity, model, db, ctx) => activity
+    highlights:
+      - name:
+          text: Overdue
+
+        shading: Danger
+        bold: true
+        columns: [Due]
+        when: (activity, model, db, ctx) => ActivityInbox.IsOverdue(activity)
+      - name:
+          text: Another company
+
+        shading: Secondary
+        columns: [Record]
+        when: '(activity, model, db, ctx) => activity.Tenant.Id != TenantContext.CurrentId(db, ctx)'

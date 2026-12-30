@@ -1,0 +1,41 @@
+
+
+command: ActivityDismissMany
+modalWindowSize: Small
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleActivityDismissMany
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+
+      - type: NotificationBox
+        notificationBoxType: Error
+        content: (model, db, ctx) => ActivityTriage.RefuseText(db, ctx, model.Selection, false)
+        visible: (model, db, ctx) => ActivityTriage.RefuseText(db, ctx, model.Selection, false) != ""
+
+      - type: NotificationBox
+        notificationBoxType: Warning
+        content: (model, db, ctx) => ActivityTriage.SkipText(db, ctx, model.Selection, false)
+        visible: (model, db, ctx) => ActivityTriage.SkipText(db, ctx, model.Selection, false) != ""
+      - type: Field
+        property: DismissReason
+        options: (model, db, ctx) => ActivityTriage.Reasons()
+        validators:
+          - message:
+              text: Choose why the tasks are dismissed.
+
+            severity: Error
+            when: (model, db, ctx) => model.DismissReason != null && model.DismissReason != DismissReason.NONE
+      - type: Field
+        property: Reason
+        validators:
+
+          - message:
+              text: Say why the tasks are dismissed.
+
+            severity: Error
+            when: (model, db, ctx) => model.DismissReason == null || model.DismissReason == DismissReason.NONE || ActivityTriage.ReasonGiven(model.DismissReason, model.Reason)

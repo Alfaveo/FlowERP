@@ -1,0 +1,13 @@
+title:
+  text: Core vocabulary
+
+resultType: Any
+
+mode: AsyncRead
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return DataResult.CommandJson(ConfigTools.Vocabulary(db, ctx), message: "Core vocabulary");
+  }
+executeCondition: (model, db, ctx) => ConfigTools.CanUse(db, ctx)

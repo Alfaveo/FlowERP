@@ -1,0 +1,63 @@
+model:
+  attributes:
+    - type: String
+      name: Token
+      defaultLabel:
+        text: Token
+
+  references:
+    - type: Direct
+      name: Invoice
+      entity: OutgoingInvoice
+      defaultLabel:
+        text: Invoice
+
+address: standalone/invoice-public-page
+elements:
+  - type: PageHeader
+    title: '(model, db, ctx) => InvoiceLinks.CanOpen(db, model.Invoice, model.Token) ? $"Invoice {model.Invoice.Number}" : "Invoice"'
+  - type: ColumnLayout
+    visible: (model, db, ctx) => InvoiceLinks.CanOpen(db, model.Invoice, model.Token)
+    columns:
+      - - type: Button
+          action: ExecuteCommand
+          style: Primary
+          command: PublicInvoiceDownload
+          label:
+            text: Download PDF
+
+          icon: FilePdf
+          parameters:
+            Invoice: (model, db, ctx) => model.Invoice
+            Token: (model, db, ctx) => model.Token
+            Kind: PDF
+          invokeMode: ExecuteWithoutValidation
+      - - type: Button
+          action: ExecuteCommand
+          command: PublicInvoiceDownload
+          label:
+            text: Download ISDOC
+
+          icon: FileCode
+          parameters:
+            Invoice: (model, db, ctx) => model.Invoice
+            Token: (model, db, ctx) => model.Token
+            Kind: ISDOC
+          invokeMode: ExecuteWithoutValidation
+  - type: Stack
+    visible: (model, db, ctx) => InvoiceLinks.CanOpen(db, model.Invoice, model.Token)
+    elements:
+      - type: HtmlBox
+        htmlContent: (model, db, ctx) => InvoiceLinks.PageHtml(db, model.Invoice, model.Token)
+  - type: NotificationBox
+    title:
+      text: This invoice link is not valid
+
+    content:
+      text: Please ask the supplier for a new link.
+
+    notificationBoxType: Error
+    visible: (model, db, ctx) => !InvoiceLinks.CanOpen(db, model.Invoice, model.Token)
+accessCondition: (model, db, ctx) => InvoiceLinks.CanOpen(db, model.Invoice, model.Token)
+publicAddress: Invoice
+publicAccessTechnicalUser: Public

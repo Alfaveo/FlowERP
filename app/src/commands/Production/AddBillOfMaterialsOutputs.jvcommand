@@ -1,0 +1,165 @@
+title:
+  text: Add BOM output
+
+code: |-
+  (model, db, ctx) =>
+  {
+      if (model.BillOfMaterials == null || !Scope.Belongs(db, ctx, model.BillOfMaterials))
+          throw new BusinessException(App.Translations.MsgTenancyRecordNotOwn);
+
+      var items = new (Item item, decimal quantity)[]
+      {
+          (model.Item1Item, model.Item1Quantity),
+          (model.Item2Item, model.Item2Quantity),
+          (model.Item3Item, model.Item3Quantity),
+          (model.Item4Item, model.Item4Quantity),
+          (model.Item5Item, model.Item5Quantity),
+          (model.Item6Item, model.Item6Quantity),
+          (model.Item7Item, model.Item7Quantity),
+          (model.Item8Item, model.Item8Quantity),
+          (model.Item9Item, model.Item9Quantity),
+          (model.Item10Item, model.Item10Quantity),
+      };
+
+      foreach (var (item, quantity) in items.Where(i => i.item != null))
+      {
+          db.BillOfMaterialsOutputSet.Add(new BillOfMaterialsOutput
+          {
+              Item = item,
+              Quantity = quantity,
+              BillOfMaterials = model.BillOfMaterials
+          });
+
+      }
+
+  }
+model:
+  attributes:
+    - type: Decimal
+      name: Item1Quantity
+      defaultLabel:
+        text: Item 1 Quantity
+
+    - type: Decimal
+      name: Item2Quantity
+      defaultLabel:
+        text: Item 2 Quantity
+
+    - type: Decimal
+      name: Item3Quantity
+      defaultLabel:
+        text: Item 3 Quantity
+
+    - type: Decimal
+      name: Item4Quantity
+      defaultLabel:
+        text: Item 4 Quantity
+
+    - type: Decimal
+      name: Item5Quantity
+      defaultLabel:
+        text: Item 5 Quantity
+
+    - type: Decimal
+      name: Item6Quantity
+      defaultLabel:
+        text: Item 6 Quantity
+
+    - type: Decimal
+      name: Item7Quantity
+      defaultLabel:
+        text: Item 7 Quantity
+
+    - type: Decimal
+      name: Item8Quantity
+      defaultLabel:
+        text: Item 8 Quantity
+
+    - type: Decimal
+      name: Item9Quantity
+      defaultLabel:
+        text: Item 9 Quantity
+
+    - type: Decimal
+      name: Item10Quantity
+      defaultLabel:
+        text: Item 10 Quantity
+
+  references:
+    - type: Direct
+      name: Item1Item
+      entity: Item
+      options: (model, db, ctx) => Scope.Of(db, ctx, db.ItemSet)
+      defaultLabel:
+        text: Item 1
+
+    - type: DirectNullable
+      name: Item2Item
+      entity: Item
+      options: (model, db, ctx) => Scope.Of(db, ctx, db.ItemSet)
+      defaultLabel:
+        text: Item 2
+
+    - type: DirectNullable
+      name: Item3Item
+      entity: Item
+      options: (model, db, ctx) => Scope.Of(db, ctx, db.ItemSet)
+      defaultLabel:
+        text: Item 3
+
+    - type: DirectNullable
+      name: Item4Item
+      entity: Item
+      options: (model, db, ctx) => Scope.Of(db, ctx, db.ItemSet)
+      defaultLabel:
+        text: Item 4
+
+    - type: DirectNullable
+      name: Item5Item
+      entity: Item
+      options: (model, db, ctx) => Scope.Of(db, ctx, db.ItemSet)
+      defaultLabel:
+        text: Item 5
+
+    - type: DirectNullable
+      name: Item6Item
+      entity: Item
+      options: (model, db, ctx) => Scope.Of(db, ctx, db.ItemSet)
+      defaultLabel:
+        text: Item 6
+
+    - type: DirectNullable
+      name: Item7Item
+      entity: Item
+      options: (model, db, ctx) => Scope.Of(db, ctx, db.ItemSet)
+      defaultLabel:
+        text: Item 7
+
+    - type: DirectNullable
+      name: Item8Item
+      entity: Item
+      options: (model, db, ctx) => Scope.Of(db, ctx, db.ItemSet)
+      defaultLabel:
+        text: Item 8
+
+    - type: DirectNullable
+      name: Item9Item
+      entity: Item
+      options: (model, db, ctx) => Scope.Of(db, ctx, db.ItemSet)
+      defaultLabel:
+        text: Item 9
+
+    - type: DirectNullable
+      name: Item10Item
+      entity: Item
+      options: (model, db, ctx) => Scope.Of(db, ctx, db.ItemSet)
+      defaultLabel:
+        text: Item 10
+
+    - type: Direct
+      name: BillOfMaterials
+      entity: BillOfMaterials
+      defaultLabel:
+        text: Bill Of Materials
+
+executeCondition: (model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Production) && Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.BillOfMaterials, model.Item1Item, model.Item2Item, model.Item3Item, model.Item4Item, model.Item5Item, model.Item6Item, model.Item7Item, model.Item8Item, model.Item9Item, model.Item10Item)

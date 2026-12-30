@@ -1,0 +1,219 @@
+id: 09f4fae0-766b-4c31-9134-8cdce6845838
+displayName:
+  text: Sales Offer
+
+displayNamePlural:
+  text: Sales Offers
+
+display: (item) => item.Number
+inherits:
+  - TimeStamp
+  - Originated
+  - IBusinessDocument
+  - IOffer
+  - ITenantOwned
+attributes:
+  - type: String
+    id: 17cc687a-16e8-46ac-a9b5-ca41af82bd52
+    name: CrmId
+    defaultLabel:
+      text: CRM ID
+
+  - type: Bool
+    id: 9fdb4b35-d671-4a4c-acc1-b664e86169fa
+    name: InvoiceOnCompletion
+    defaultLabel:
+      text: Invoice On Completion
+
+  - type: String
+    id: 6cc06ea9-44fd-45ef-90b0-3c5b32d6e0f3
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: String
+    id: dbea7c99-27c3-4b11-8220-7a60e2de03b2
+    name: Intro
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Business summary
+
+references:
+  - type: DirectNullable
+    id: fdd5d9fb-2b51-4935-b8a7-86b812821971
+    name: Sale
+    entity: Sale
+    defaultLabel:
+      text: Sale
+
+  - type: EntityComposition
+    id: b389f251-7ab1-4f34-98d6-58887160899f
+    name: Items
+    entity: SalesOfferItem
+    implements:
+      - IBusinessDocument.DocumentItems
+    defaultLabel:
+      text: Items
+
+    complementary: Offer
+  - type: DirectNullable
+    id: 7de09a24-bf15-47da-b0d7-95a6be9d8715
+    name: Enquiry
+    entity: SalesEnquiry
+    defaultLabel:
+      text: Enquiry
+
+  - type: EntityAggregation
+    id: e748b6b1-7d7f-4647-b107-08304cc2d7c6
+    name: Orders
+    entity: SalesOrder
+    defaultLabel:
+      text: Orders
+
+    complementary: Offer
+  - type: Codebook
+    id: 84ddc2e5-0654-4c53-b336-509b7066bc30
+    name: Status
+    codebook: SalesOfferStatus
+    defaultCodebookEntry: NEW
+    defaultLabel:
+      text: Status
+
+  - type: EntityAggregation
+    id: 968f3fd5-ca9d-46d7-9353-7fbdee29b19a
+    name: Communications
+    entity: Communication
+    defaultLabel:
+      text: Communications
+
+    complementary: SalesOffer
+  - type: DirectNullable
+    id: 695302c5-16b8-4f16-be08-3148f702f026
+    name: Currency
+    entity: Currency
+    defaultLabel:
+      text: Currency
+
+createCondition: (salesOffer, db, ctx) => Scope.CanSave(db, ctx, salesOffer) && Scope.KeepsLinks(db, salesOffer, "Enquiry") && Compositions.AddsOnly(db, salesOffer, salesOffer.Items, "Offer", line => CompositionRules.MayAddSalesOfferLine(db, ctx, salesOffer, line)) && Origins.KeepsNew(salesOffer, ctx)
+updateCondition: (salesOffer, db, ctx) => Scope.CanSave(db, ctx, salesOffer) && Scope.KeepsLinks(db, salesOffer, "Sale", "Enquiry") && Compositions.AddsOnly(db, salesOffer, salesOffer.Items, "Offer", line => CompositionRules.MayAddSalesOfferLine(db, ctx, salesOffer, line)) && Origins.KeepsStored(db, salesOffer)
+deleteCondition: (salesOffer, db, ctx) => Scope.CanDelete(db, ctx, salesOffer) && salesOffer.Status == SalesOfferStatus.NEW
+workflow:
+  stateReference: Status
+  states:
+    - state: CONFIRMED
+      onEnter: |-
+        (salesOffer, db, ctx, previousState) =>
+        {
+            SaleOrderEvents.OnOfferStateChanged(db, salesOffer);
+            ActivityEngine.OnOfferStateChanged(db, salesOffer);
+            SaleWorkflowHandler.ConfirmOffer(db, salesOffer);
+            StateHistory.Record(db, ctx, salesOffer, previousState?.Code, SalesOfferStatus.CONFIRMED.Code);
+        }
+    - state: SENT
+      onEnter: |-
+        (salesOffer, db, ctx, previousState) =>
+        {
+            SaleOrderEvents.OnOfferStateChanged(db, salesOffer);
+            ActivityEngine.OnOfferStateChanged(db, salesOffer);
+            Mailer.SendOffer(db, salesOffer);
+            StateHistory.Record(db, ctx, salesOffer, previousState?.Code, SalesOfferStatus.SENT.Code);
+        }
+    - state: DECLINED
+      onEnter: |-
+        (salesOffer, db, ctx, previousState) =>
+        {
+            SaleOrderEvents.OnOfferStateChanged(db, salesOffer);
+            ActivityEngine.OnOfferStateChanged(db, salesOffer);
+            StateHistory.Record(db, ctx, salesOffer, previousState?.Code, SalesOfferStatus.DECLINED.Code);
+        }
+    - state: EXPIRED
+      onEnter: |-
+        (salesOffer, db, ctx, previousState) =>
+        {
+            SaleOrderEvents.OnOfferStateChanged(db, salesOffer);
+            ActivityEngine.OnOfferStateChanged(db, salesOffer);
+            StateHistory.Record(db, ctx, salesOffer, previousState?.Code, SalesOfferStatus.EXPIRED.Code);
+        }
+    - state: NEW
+      onEnter: |-
+        (salesOffer, db, ctx, previousState) =>
+        {
+            SaleOrderEvents.OnOfferStateChanged(db, salesOffer);
+            ActivityEngine.OnOfferStateChanged(db, salesOffer);
+            StateHistory.Record(db, ctx, salesOffer, previousState?.Code, SalesOfferStatus.NEW.Code);
+        }
+    - state: CANCELLED
+      onEnter: |-
+        (salesOffer, db, ctx, previousState) =>
+        {
+            SaleOrderEvents.OnOfferStateChanged(db, salesOffer);
+            ActivityEngine.OnOfferStateChanged(db, salesOffer);
+            StateHistory.Record(db, ctx, salesOffer, previousState?.Code, SalesOfferStatus.CANCELLED.Code);
+        }
+  transitions:
+    - originalState: NEW
+      destinationState: SENT
+      conditions:
+        - message:
+            text: Valid until is today or later - set a new date before sending.
+
+          severity: Error
+          when: (salesOffer, db, ctx) => salesOffer.ValidUntil.Year < 2000 || salesOffer.ValidUntil.Date >= DateTime.Today
+        - message:
+            text: Your role in the tenant may send offers (Owner, Admin, Sales, Delivery).
+
+          severity: Error
+          when: (salesOffer, db, ctx) => Access.Can(ctx, db, Permission.OfferSend)
+        - message:
+            text: The customer has an e-mail address for offers - a contact receiving offers (the approver) or the company itself.
+
+          severity: Error
+          when: (salesOffer, db, ctx) => Mailer.HasOfferRecipient(salesOffer)
+    - originalState: NEW
+      destinationState: CONFIRMED
+      conditions:
+        - message:
+            text: "Your role in the tenant may confirm a new offer (it becomes a confirmed order): Owner, Admin or a role with the permission to confirm orders."
+
+          severity: Error
+          when: (salesOffer, db, ctx) => Access.Can(ctx, db, Permission.OrderConfirm)
+        - message:
+            text: "A company without the module warehouse sells no goods: its documents can hold services only."
+
+          severity: Error
+          when: (salesOffer, db, ctx) => GoodsSales.MayConfirm(salesOffer)
+    - originalState: SENT
+      destinationState: CONFIRMED
+      conditions:
+        - message:
+            text: "Your role in the tenant may confirm a sent offer (it becomes a confirmed order): Owner, Admin or a role with the permission to confirm orders."
+
+          severity: Error
+          when: (salesOffer, db, ctx) => Access.Can(ctx, db, Permission.OrderConfirm)
+        - message:
+            text: "A company without the module warehouse sells no goods: its documents can hold services only."
+
+          severity: Error
+          when: (salesOffer, db, ctx) => GoodsSales.MayConfirm(salesOffer)
+    - originalState: SENT
+      destinationState: DECLINED
+    - originalState: CONFIRMED
+      destinationState: CANCELLED
+    - originalState: NEW
+      destinationState: CANCELLED
+    - originalState: SENT
+      destinationState: CANCELLED
+    - originalState: SENT
+      destinationState: EXPIRED
+    - originalState: EXPIRED
+      destinationState: NEW
+    - originalState: EXPIRED
+      destinationState: CANCELLED
+businessEvents:
+  - command: OnSalesOfferCreated
+    triggers:
+      - type: EntityCreated
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

@@ -1,0 +1,37 @@
+entity: Contact
+entityPage: Create
+address: contact-person-create
+elements:
+  - type: PageHeader
+    title:
+      text: Contact
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Name
+                - type: Field
+                  property: Email
+                - type: Field
+                  property: Phone
+              - - type: Field
+                  property: Title
+                - type: Field
+                  property: Note
+                - type: Field
+                  property: ReceivesCommunicationFor
+                - type: Field
+                  property: Roles
+                  tooltip:
+                    text: 'What the person is for the customer (the roles of the whole family, sent to Makej as they are). Setting them sets Receives communication for: approver and owner - offers and orders, billing and accountant - invoices, warehouse - delivery notes.'
+
+                  options: (item, db, ctx) => ContactRole.AllEntries.Where(x => !x.Code.StartsWith("DELETE"))
+modalWindowSize: Small

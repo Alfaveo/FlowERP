@@ -1,0 +1,220 @@
+id: fc2a02f0-68a9-4320-ae6c-51279f15b19b
+displayName:
+  text: Communication
+
+displayNamePlural:
+  text: Communications
+
+display: (item) => item.EmailSubject
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: 231e1c70-7f4e-48f9-a970-dd5b55faefac
+    name: EmailFrom
+    defaultLabel:
+      text: Email From
+
+  - type: String
+    id: b098c636-04a9-46b4-8c2f-49af0f972e09
+    name: EmailMessageID
+    defaultLabel:
+      text: Email Message ID
+
+  - type: String
+    id: e3a481c4-ce2e-4dca-aeb4-39693d7ba9aa
+    name: EmailSubject
+    defaultLabel:
+      text: Email Subject
+
+  - type: String
+    id: 9f50d74d-71bd-4492-8785-cdd23e1c3557
+    name: EmailBody
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Email Body
+
+  - type: DateTime
+    id: ab72ae00-ec0c-43f2-9628-fd98cd486074
+    name: EmailDate
+    defaultLabel:
+      text: Email Date
+
+  - type: String
+    id: 190f3c2d-c299-4aa8-8c74-96676181f62a
+    name: EmailTo
+    defaultLabel:
+      text: Email To
+
+  - type: String
+    id: efee6141-c085-4e83-b1c9-15d40748d71a
+    name: EmailCc
+    defaultLabel:
+      text: Email Cc
+
+  - id: a2d43c18-d68f-4c4f-b7c1-20e6d4339c91
+    type: Long
+    name: Attempts
+    defaultLabel:
+      text: Attempts
+
+  - id: 207a0200-df4e-4e37-ab1b-8e9ae0cb0892
+    type: String
+    name: LastError
+    stringKind: Multiline
+    defaultLabel:
+      text: Last error
+
+  - id: 4fb5c4d9-10f5-42d8-a8f3-5573fe176e86
+    type: String
+    name: Key
+    indexed: true
+    defaultLabel:
+      text: Key
+
+  - id: 5614905f-6ffb-43a5-8b0a-a120f9936bfa
+    type: DateTime
+    name: NextTry
+    nullable: true
+    defaultLabel:
+      text: Next try
+
+references:
+  - id: 4a5a99d6-b82d-4d85-8b8c-bc1f31dc76c2
+    type: Codebook
+    name: State
+    codebook: CommunicationState
+    defaultCodebookEntry: SENT
+    defaultLabel:
+      text: State
+
+  - type: Codebook
+    id: 1a1a8535-ac4f-4359-b29c-58c052962299
+    name: CommunicationDirection
+    codebook: CommunicationDirection
+    defaultCodebookEntry: OUTGOING
+    defaultLabel:
+      text: Communication Direction
+
+  - type: DirectNullable
+    id: f0332ee6-c390-413c-a185-883a61cbc780
+    name: Customer
+    entity: Customer
+    options: (communication, db, ctx) => Scope.Customers(db, ctx, db.CustomerSet)
+    defaultLabel:
+      text: Customer
+
+  - type: DirectNullable
+    id: efa3d46d-2dbb-4ff9-9ed9-d6436540bc9d
+    name: Supplier
+    entity: Supplier
+    options: (communication, db, ctx) => Scope.Suppliers(db, ctx, db.SupplierSet)
+    defaultLabel:
+      text: Supplier
+
+  - type: DirectNullable
+    id: a0a6a4cf-47e7-4eaa-8893-92de51c14bad
+    name: SalesEnquiry
+    entity: SalesEnquiry
+    options: (communication, db, ctx) => Scope.Of(db, ctx, db.SalesEnquirySet)
+    defaultLabel:
+      text: Sales Enquiry
+
+  - type: DirectNullable
+    id: 2e7ef7a0-5d06-4db8-9ff4-8920c2bd0af0
+    name: SalesOffer
+    entity: SalesOffer
+    options: (communication, db, ctx) => Scope.Of(db, ctx, db.SalesOfferSet)
+    defaultLabel:
+      text: Sales Offer
+
+  - type: DirectNullable
+    id: fd887aa4-fcc4-442f-80f0-fdc5ef84862f
+    name: SalesOrder
+    entity: SalesOrder
+    options: (communication, db, ctx) => Scope.Of(db, ctx, db.SalesOrderSet)
+    defaultLabel:
+      text: Sales Order
+
+  - type: DirectNullable
+    id: 64770938-4a47-456b-9a11-06e5e4f72fc5
+    name: OutgoingInvoice
+    entity: OutgoingInvoice
+    options: (communication, db, ctx) => Scope.Of(db, ctx, db.OutgoingInvoiceSet)
+    defaultLabel:
+      text: Outgoing Invoice
+
+  - type: DirectNullable
+    id: d0185ad5-f8b0-4970-a362-2ff281932383
+    name: PurchaseEnquiry
+    entity: PurchaseEnquiry
+    options: (communication, db, ctx) => Scope.Of(db, ctx, db.PurchaseEnquirySet)
+    defaultLabel:
+      text: Purchase Enquiry
+
+  - type: DirectNullable
+    id: b217053d-3584-4d35-9f8d-8c23de3da811
+    name: PurchaseOffer
+    entity: PurchaseOffer
+    options: (communication, db, ctx) => Scope.Of(db, ctx, db.PurchaseOfferSet)
+    defaultLabel:
+      text: Purchase Offer
+
+  - type: DirectNullable
+    id: fe0847ff-841b-464a-8b35-17110b02ef3a
+    name: PurchaseOrder
+    entity: PurchaseOrder
+    options: (communication, db, ctx) => Scope.Of(db, ctx, db.PurchaseOrderSet)
+    defaultLabel:
+      text: Purchase Order
+
+  - type: DirectNullable
+    id: 417b5ff0-912e-4bf2-ad2f-9193321bc5e7
+    name: PurchaseDeliveryNote
+    entity: PurchaseDeliveryNote
+    options: (communication, db, ctx) => Scope.Of(db, ctx, db.PurchaseDeliveryNoteSet)
+    defaultLabel:
+      text: Purchase Delivery Note
+
+  - type: DirectNullable
+    id: 0958d5ff-b18e-4db1-9184-b1c259c5b339
+    name: IncomingInvoice
+    entity: IncomingInvoice
+    options: (communication, db, ctx) => Scope.Of(db, ctx, db.IncomingInvoiceSet)
+    defaultLabel:
+      text: Incoming Invoice
+
+  - type: DirectNullable
+    id: ea04ac62-f57a-487e-8c5f-45e2f865cccf
+    name: SalesDeliveryNote
+    entity: SalesDeliveryNote
+    options: (communication, db, ctx) => Scope.Of(db, ctx, db.SalesDeliveryNoteSet)
+    defaultLabel:
+      text: Sales Delivery Note
+
+  - type: DirectNullable
+    id: f1c0f8c8-1d25-472a-9809-960327f1b9ed
+    name: Contact
+    entity: Contact
+    options: |-
+      (communication, db, ctx) => communication.Customer != null
+          ? Scope.Contacts(db, ctx, db.ContactSet).Where(c => c == communication.Contact || c.Company == communication.Customer.Company)
+          : communication.Supplier != null
+              ? Scope.Contacts(db, ctx, db.ContactSet).Where(c => c == communication.Contact || c.Company == communication.Supplier.Company)
+              : Scope.Contacts(db, ctx, db.ContactSet).Where(c => c == communication.Contact)
+    defaultLabel:
+      text: Contact
+
+businessEvents:
+
+  - command: DeliverInvoiceMail
+    triggers:
+      - type: EntityCreated
+    executionMode: Queued
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)
+createCondition: (communication, db, ctx) => Scope.CanView(db, ctx, communication) && Scope.MayWrite(db, ctx, communication) && Scope.KeepsReferences(db, communication, TenantContext.Current(db, ctx))
+updateCondition: (communication, db, ctx) => Scope.CanView(db, ctx, communication) && Scope.MayWrite(db, ctx, communication) && Scope.KeepsReferences(db, communication, TenantContext.Current(db, ctx))
+deleteCondition: (communication, db, ctx) => Scope.CanView(db, ctx, communication) && Scope.MayWrite(db, ctx, communication)

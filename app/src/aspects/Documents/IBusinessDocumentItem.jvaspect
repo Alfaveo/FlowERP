@@ -1,0 +1,75 @@
+displayName: IBusinessDocumentItem
+displayNamePlural: IBusinessDocumentItems
+attributes:
+  - type: String
+    id: e9d9171f-5b86-47de-8559-3478443e2ed0
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: Decimal
+    id: 4cf0ab1a-494b-4368-814e-27290ef85a3d
+    name: Quantity
+    defaultLabel:
+      text: Quantity
+
+  - type: String
+    id: f550f955-e3c1-40e1-b5a5-7cf48a94f4db
+    name: Description
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Description
+
+  - type: Bool
+    id: 8c6c0990-410b-4a99-9d99-4cad2ccea25d
+    name: IsMined
+    defaultLabel:
+      text: Extracted
+
+  - type: Decimal
+    id: 0802b31e-5ee5-46be-9c9e-2ac33542a2fe
+    name: UnitPrice
+    defaultLabel:
+      text: Unit Price
+
+  - type: Decimal
+    id: 4f72100e-36a8-4131-9bdf-a0fceeb7d741
+    name: DiscountPercent
+    defaultLabel:
+      text: Discount Percent
+
+  - type: String
+    id: 17009e7c-d1b6-4066-8562-54d473c2ec84
+    name: UnitStringToResolve
+    defaultLabel:
+      text: Unit String To Resolve
+
+references:
+  - type: Codebook
+    id: c7dbfe64-b3c7-4b1d-96b3-5346cdc0da89
+    name: ReviewStatus
+    codebook: ReviewStatus
+    defaultCodebookEntry: IS_UNKNOWN
+    defaultLabel:
+      text: Review Status
+
+  - type: DirectNullable
+    id: d1e35e17-5b32-4779-9c44-df8318cd124b
+    name: Item
+    entity: Item
+    defaultLabel:
+      text: Item
+
+  - type: DirectNullable
+    id: 24313c15-1bbb-4104-b316-496910677281
+    name: Service
+    entity: Service
+    defaultLabel:
+      text: Service
+
+  - type: Direct
+    id: 2259be38-f5a3-46c3-9823-027b6f943787
+    name: UnitOfMeasure
+    entity: UnitOfMeasure
+    defaultLabel:
+      text: Unit Of Measure

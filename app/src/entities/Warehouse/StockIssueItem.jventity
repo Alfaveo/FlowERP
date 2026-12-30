@@ -1,0 +1,65 @@
+id: 32deb63d-5830-4538-8be9-207bc85b5058
+displayName:
+  text: Stock Issue Item
+
+displayNamePlural:
+  text: Stock Issue Items
+
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 5f64429e-4ad0-4d58-8d43-e612a7b6e261
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: Decimal
+    id: f1dfd7a9-a0d8-4246-a4af-ebca9198c890
+    name: Quantity
+    defaultLabel:
+      text: Quantity
+
+references:
+  - type: Direct
+    id: e77d023a-dbac-4450-ad68-44fda136f76f
+    name: StockIssue
+    entity: StockIssue
+    defaultLabel:
+      text: Stock Issue
+
+  - type: EntityComposition
+    id: 20a90a0c-a370-4c91-9c0a-ebb2eeab207c
+    name: Allocations
+    entity: StockIssueItemAllocation
+    defaultLabel:
+      text: Allocations
+
+    complementary: StockIssueItem
+  - type: EntityAggregation
+    id: 4f146b30-b315-4b84-b69e-1964e515ffc7
+    name: DeliveryNoteItems
+    entity: SalesDeliveryNoteItem
+    defaultLabel:
+      text: Delivery Note Items
+
+    complementary: StockIssueItem
+  - type: DirectNullable
+    id: fe9d1f72-4fdf-480a-8e94-c98f9f831f6b
+    name: SalesOrderItem
+    entity: SalesOrderItem
+    defaultLabel:
+      text: Sales Order Item
+
+  - type: DirectNullable
+    id: 24ab5bf9-9bad-4a8f-8177-00ab6470078f
+    name: Item
+    entity: Item
+    defaultLabel:
+      text: Item
+
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)
+
+createCondition: (stockIssueItem, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Access.CanWrite(ctx, db) && Scope.KeepsReferences(db, stockIssueItem, TenantContext.Current(db, ctx)) && Compositions.AddsNone(db, stockIssueItem, stockIssueItem.Allocations, "StockIssueItem")
+updateCondition: (stockIssueItem, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Access.CanWrite(ctx, db) && Scope.KeepsReferences(db, stockIssueItem, TenantContext.Current(db, ctx)) && Compositions.AddsNone(db, stockIssueItem, stockIssueItem.Allocations, "StockIssueItem")
+deleteCondition: (stockIssueItem, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse)

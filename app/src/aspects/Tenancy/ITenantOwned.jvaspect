@@ -1,0 +1,17 @@
+displayName: ITenant Owned
+displayNamePlural: ITenant Owneds
+attributes:
+  - type: String
+    id: ef021d79-c2c0-46c2-82d6-f927594e7ddb
+    name: TenantCode
+    defaultLabel:
+      text: Tenant code
+
+    default: (item, db, ctx) => TenantContext.Stamp(item, db, ctx)
+references:
+  - type: Direct
+    id: 83a3ca9a-f0b4-4053-99b1-588e0c615564
+    name: Tenant
+    entity: Tenant
+    defaultLabel:
+      text: Tenant

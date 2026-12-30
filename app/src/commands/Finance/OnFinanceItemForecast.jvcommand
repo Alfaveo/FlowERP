@@ -1,0 +1,16 @@
+title:
+  text: On finance item changed (cash outlook)
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      FinanceForecast.OnItemChanged(db, model.Entity);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: FinanceItem
+      defaultLabel:
+        text: Finance item

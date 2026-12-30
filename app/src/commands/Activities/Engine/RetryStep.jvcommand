@@ -1,0 +1,20 @@
+title:
+  text: Run again
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      TenantContext.WorkIn(db, ctx, Scope.TenantOf(db, model.Entity));
+      return new CommandResult(true, EngineQueue.Retry(db, ctx, model.Entity));
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Activity
+      defaultLabel:
+        text: Activity
+
+executeCondition: (model, db, ctx) => Scope.CanView(db, ctx, model.Entity) && Scope.MayWriteIn(db, ctx, model.Entity)

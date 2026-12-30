@@ -1,0 +1,1260 @@
+id: 3293425a-988d-4e19-85e1-7e8abb3abd6f
+displayName: Country
+displayNamePlural: Countries
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: d750df01-6cfd-4ace-afae-1c1eb7011368
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: String
+    id: 6eeabbb4-efd4-4e77-9b2b-0bc9e4c17013
+    name: CountryCode
+    defaultLabel:
+      text: State code
+
+entries:
+  - id: 85473658-8687-4e33-bdc0-dbfb14adb5a3
+    code: AFGHANISTAN
+    Name:
+      text: Afghanistan
+
+    CountryCode: AF
+  - id: 829b1a75-639c-4e81-9bfc-3baa260b4912
+    code: ALBANIA
+    Name:
+      text: Albania
+
+    CountryCode: AL
+  - id: 70b2ec8d-f247-48b2-8cca-d9b73a5bbc97
+    code: ALGERIA
+    Name:
+      text: Algeria
+
+    CountryCode: DZ
+  - id: 0ed8e939-8c23-45c0-b603-0de97bda12a8
+    code: ANDORRA
+    Name:
+      text: Andorra
+
+    CountryCode: AD
+  - id: c6bd4c45-efec-4561-9040-c605ba646e7c
+    code: ANGOLA
+    Name:
+      text: Angola
+
+    CountryCode: AO
+  - id: 6298627a-bf13-4df7-afd1-c7e1a2a0735b
+    code: ANTIGUA_AND_BARBUDA
+    Name:
+      text: Antigua and Barbuda
+
+    CountryCode: AG
+  - id: 32994618-bf4e-411f-89f3-3a0a5fce7685
+    code: ARGENTINA
+    Name:
+      text: Argentina
+
+    CountryCode: AR
+  - id: 29010576-c442-48f0-8716-728bbc864674
+    code: ARMENIA
+    Name:
+      text: Armenia
+
+    CountryCode: AM
+  - id: acd5be33-8b6d-42ed-8c15-3d575bfffe68
+    code: ARUBA
+    Name:
+      text: Aruba
+
+    CountryCode: AW
+  - id: 0ce0d231-ed5b-47c1-90a8-0a5f587d751c
+    code: AUSTRALIA
+    Name:
+      text: Australia
+
+    CountryCode: AU
+  - id: b937adf5-e975-44de-b702-2e93e0de3b5d
+    code: AUSTRIA
+    Name:
+      text: Austria
+
+    CountryCode: AT
+  - id: 6d05eade-b88d-4805-a3d8-34871276a6a8
+    code: AZERBAIJAN
+    Name:
+      text: Azerbaijan
+
+    CountryCode: AZ
+  - id: 979dd0d8-0d1c-42c6-b4e7-6ea937ab62c3
+    code: BAHAMAS
+    Name:
+      text: Bahamas
+
+    CountryCode: BS
+  - id: 79abf273-e77e-4684-83d7-c6abe6b2aecd
+    code: BAHRAIN
+    Name:
+      text: Bahrain
+
+    CountryCode: BH
+  - id: 98d4e2a5-e907-438f-a922-fb43ea59e54a
+    code: BANGLADESH
+    Name:
+      text: Bangladesh
+
+    CountryCode: BD
+  - id: 5c597736-5efd-439c-831d-51de7eee61be
+    code: BARBADOS
+    Name:
+      text: Barbados
+
+    CountryCode: BB
+  - id: 0da31b09-5f7c-4401-bc2e-299f2d8982a2
+    code: BELARUS
+    Name:
+      text: Belarus
+
+    CountryCode: BY
+  - id: 7bcc5bee-1bfb-4cbe-985c-410f400e3657
+    code: BELGIUM
+    Name:
+      text: Belgium
+
+    CountryCode: BE
+  - id: 4e5db7bd-a673-4b0a-89d9-980e02382695
+    code: BELIZE
+    Name:
+      text: Belize
+
+    CountryCode: BZ
+  - id: 34a24b4a-52ad-4367-bc5f-210930f623b4
+    code: BENIN
+    Name:
+      text: Benin
+
+    CountryCode: BJ
+  - id: 7e323542-fc6b-4987-91a7-f935590ff8f3
+    code: BHUTAN
+    Name:
+      text: Bhutan
+
+    CountryCode: BT
+  - id: 5f0dd7e8-f26e-40b2-b3ef-66920263cb53
+    code: BOLIVIA
+    Name:
+      text: Bolivia (Plurinational State of)
+
+    CountryCode: BO
+  - id: d17fb7b0-405a-428e-bc2b-5c97e77384d4
+    code: BONAIRE_SINT_EUSTATIUS_SABA
+    Name:
+      text: 'Bonaire, Sint Eustatius and Saba'
+
+    CountryCode: BQ
+  - id: ee7d3257-d8b4-447e-b84b-9705bf304e4b
+    code: BOSNIA_AND_HERZEGOVINA
+    Name:
+      text: Bosnia and Herzegovina
+
+    CountryCode: BA
+  - id: 7a1996f5-589c-432e-acb2-83d01e958732
+    code: BOTSWANA
+    Name:
+      text: Botswana
+
+    CountryCode: BW
+  - id: d7f9c24f-99aa-45ff-81b3-c4f7eb7ed3b6
+    code: BRAZIL
+    Name:
+      text: Brazil
+
+    CountryCode: BR
+  - id: d92c3ac3-f7a2-4cf1-8480-e8a8fd5bb073
+    code: BRITISH_VIRGIN_ISLANDS
+    Name:
+      text: British Virgin Islands
+
+    CountryCode: VG
+  - id: 3bb2bd74-c64b-419a-a911-82a5310daa6f
+    code: BRUNEI
+    Name:
+      text: Brunei Darussalam
+
+    CountryCode: BN
+  - id: 50be6437-f5a2-45d3-be3f-e2fb67158d32
+    code: BULGARIA
+    Name:
+      text: Bulgaria
+
+    CountryCode: BG
+  - id: e56af0fb-e819-4a06-9b41-f3df2aaac5fd
+    code: BURKINA_FASO
+    Name:
+      text: Burkina Faso
+
+    CountryCode: BF
+  - id: 4a6ebb35-caac-42e2-b7da-dfb268c0f93c
+    code: BURUNDI
+    Name:
+      text: Burundi
+
+    CountryCode: BI
+  - id: 87367f7e-2e80-48cc-b378-d04e311d6ab1
+    code: CABO_VERDE
+    Name:
+      text: Cabo Verde
+
+    CountryCode: CV
+  - id: 7659764e-cf33-4c51-b731-0f8ae2bfa73f
+    code: CAMBODIA
+    Name:
+      text: Cambodia
+
+    CountryCode: KH
+  - id: f9825a3c-aba8-4a18-80d5-83e2935e79c0
+    code: CAMEROON
+    Name:
+      text: Cameroon
+
+    CountryCode: CM
+  - id: a9fe705d-a110-4b5b-aa7a-a14569982222
+    code: CANADA
+    Name:
+      text: Canada
+
+    CountryCode: CA
+  - id: a1154931-57d1-44e4-8d1a-ac93927da3c4
+    code: CAYMAN_ISLANDS
+    Name:
+      text: Cayman Islands
+
+    CountryCode: KY
+  - id: 044f2f61-a296-4725-b6dc-00135e97728f
+    code: CENTRAL_AFRICAN_REPUBLIC
+    Name:
+      text: Central African Republic
+
+    CountryCode: CF
+  - id: a35c46aa-2266-40be-8fd2-88e93f273a78
+    code: CHAD
+    Name:
+      text: Chad
+
+    CountryCode: TD
+  - id: 9582a5ef-110d-4f0f-817f-1fbb79e4e7f4
+    code: CHILE
+    Name:
+      text: Chile
+
+    CountryCode: CL
+  - id: 46aff4db-4a6b-4cc2-af7a-1a65a1eda981
+    code: CHINA
+    Name:
+      text: China
+
+    CountryCode: CN
+  - id: f946e599-7d38-435c-860e-8ee6407f2c8c
+    code: COLOMBIA
+    Name:
+      text: Colombia
+
+    CountryCode: CO
+  - id: 47593a4f-acf6-4dc8-9961-c053f78adb12
+    code: COMOROS
+    Name:
+      text: Comoros
+
+    CountryCode: KM
+  - id: 64dbf611-75c7-40ee-967e-bd68f6d3af42
+    code: CONGO
+    Name:
+      text: Congo
+
+    CountryCode: CG
+  - id: 64704e98-3032-4035-87d9-9605c1d7f15e
+    code: COSTA_RICA
+    Name:
+      text: Costa Rica
+
+    CountryCode: CR
+  - id: 1861420d-0262-4a63-8289-f90d5d40e079
+    code: COTE_DIVOIRE
+    Name:
+      text: 'Côte d''Ivoire'
+
+    CountryCode: CI
+  - id: 0bed398c-894f-4539-85d7-7f32cc75b8f0
+    code: CROATIA
+    Name:
+      text: Croatia
+
+    CountryCode: HR
+  - id: b0cafc0c-bbaa-4f4a-9619-9a08cd6305ab
+    code: CUBA
+    Name:
+      text: Cuba
+
+    CountryCode: CU
+  - id: e3c47a17-bbc1-41a2-b738-c42d43590645
+    code: CURACAO
+    Name:
+      text: Curaçao
+
+    CountryCode: CW
+  - id: 174d561b-d8dd-40d1-9e22-922b3561e121
+    code: CYPRUS
+    Name:
+      text: Cyprus
+
+    CountryCode: CY
+  - id: a9389ccd-088e-4b0d-8f6e-bc87b4d8649e
+    code: CZECH_REPUBLIC
+    Name:
+      text: Czech Republic
+
+    CountryCode: CZ
+  - id: 1bfbcbc6-e41f-4760-8c9f-9ca2d593a41d
+    code: DEMOCRATIC_REPUBLIC_OF_THE_CONGO
+    Name:
+      text: Democratic Republic of the Congo
+
+    CountryCode: CD
+  - id: e4db5450-a681-45d6-ad0f-05526f8e1ee8
+    code: DENMARK
+    Name:
+      text: Denmark
+
+    CountryCode: DK
+  - id: 41a5dc30-427c-43ef-b228-7dc31446dfed
+    code: DJIBOUTI
+    Name:
+      text: Djibouti
+
+    CountryCode: DJ
+  - id: 20b65baf-536d-4fd5-b40d-5f737dabf075
+    code: DOMINICA
+    Name:
+      text: Dominica
+
+    CountryCode: DM
+  - id: 1b814ad2-3a8b-45fb-8889-2eab22c839cc
+    code: DOMINICAN_REPUBLIC
+    Name:
+      text: Dominican Republic
+
+    CountryCode: DO
+  - id: 10d1fe2d-d1d9-4bed-a787-3736ea1ebe63
+    code: ECUADOR
+    Name:
+      text: Ecuador
+
+    CountryCode: EC
+  - id: c143b391-20f0-4539-93af-ddf6b86c1ea7
+    code: EGYPT
+    Name:
+      text: Egypt
+
+    CountryCode: EG
+  - id: 759bd7fb-b628-43f4-a962-2ad9f1981dc2
+    code: EL_SALVADOR
+    Name:
+      text: El Salvador
+
+    CountryCode: SV
+  - id: 2f4662af-98d7-49cb-973d-e0ccc9804505
+    code: EQUATORIAL_GUINEA
+    Name:
+      text: Equatorial Guinea
+
+    CountryCode: GQ
+  - id: 9b62b6b3-87bb-49c0-841d-4094d09fc551
+    code: ERITREA
+    Name:
+      text: Eritrea
+
+    CountryCode: ER
+  - id: b92777c5-b194-4599-8aad-f6a12edbba3f
+    code: ESTONIA
+    Name:
+      text: Estonia
+
+    CountryCode: EE
+  - id: dcde1023-47b2-417e-8543-95870d33b495
+    code: ESWATINI
+    Name:
+      text: Eswatini
+
+    CountryCode: SZ
+  - id: 7a10bd5e-e7c8-43ec-939e-901530f91947
+    code: ETHIOPIA
+    Name:
+      text: Ethiopia
+
+    CountryCode: ET
+  - id: a2de4743-58cf-4453-a160-a0e45d19edee
+    code: FINLAND
+    Name:
+      text: Finland
+
+    CountryCode: FI
+  - id: d3c7cecb-aa55-46b6-bb88-43504c95a344
+    code: FRANCE
+    Name:
+      text: France
+
+    CountryCode: FR
+  - id: e972051b-b447-4d42-b26b-0df3092942ba
+    code: FRENCH_GUIANA
+    Name:
+      text: French Guiana
+
+    CountryCode: GF
+  - id: 016cfb58-05cf-4e4b-a9b1-2820739d61b3
+    code: GABON
+    Name:
+      text: Gabon
+
+    CountryCode: GA
+  - id: 8f188f75-99a1-425d-a45f-91e07947893b
+    code: GAMBIA
+    Name:
+      text: Gambia
+
+    CountryCode: GM
+  - id: f2959c4c-09be-45da-995c-361cb62fb179
+    code: GEORGIA
+    Name:
+      text: Georgia
+
+    CountryCode: GE
+  - id: 49b770ab-bff9-4f33-ad1b-809fed1a293d
+    code: GERMANY
+    Name:
+      text: Germany
+
+    CountryCode: DE
+  - id: 80c9c3f4-7b02-452d-b0df-57503568694d
+    code: GHANA
+    Name:
+      text: Ghana
+
+    CountryCode: GH
+  - id: f9374984-617a-4d28-b34b-0cf42e2eba39
+    code: GIBRALTAR
+    Name:
+      text: Gibraltar
+
+    CountryCode: GI
+  - id: e5f4979a-03b3-4617-b1a5-fe2460443f8f
+    code: GREECE
+    Name:
+      text: Greece
+
+    CountryCode: GR
+  - id: baf27efc-8f68-4387-ab58-6bed445b3142
+    code: GREENLAND
+    Name:
+      text: Greenland
+
+    CountryCode: GL
+  - id: c81ed101-1d7e-4032-a789-acb52082640a
+    code: GRENADA
+    Name:
+      text: Grenada
+
+    CountryCode: GD
+  - id: b15b8e26-23c1-4354-9a96-df53bdd739d8
+    code: GUADELOUPE
+    Name:
+      text: Guadeloupe
+
+    CountryCode: GP
+  - id: 9864a3c8-87cf-473e-a487-3a3d2e901cb5
+    code: GUATEMALA
+    Name:
+      text: Guatemala
+
+    CountryCode: GT
+  - id: eeed98b2-ea8a-4b38-8d3c-6f6155afd7dd
+    code: GUERNSEY
+    Name:
+      text: Guernsey
+
+    CountryCode: GG
+  - id: 3f2b196f-0651-4c87-89bd-6db22f36f2da
+    code: GUINEA
+    Name:
+      text: Guinea
+
+    CountryCode: GN
+  - id: 47aab627-061f-4a23-a3cb-5c21275848c3
+    code: GUINEA_BISSAU
+    Name:
+      text: Guinea-Bissau
+
+    CountryCode: GW
+  - id: 528640fc-2e0a-4771-ba78-99139d8910e6
+    code: GUYANA
+    Name:
+      text: Guyana
+
+    CountryCode: GY
+  - id: 631980ba-ffa1-4b93-a51b-d64f0e39dd35
+    code: HAITI
+    Name:
+      text: Haiti
+
+    CountryCode: HT
+  - id: 2f308acc-d2e4-4649-a0f7-7e070edbd849
+    code: HONDURAS
+    Name:
+      text: Honduras
+
+    CountryCode: HN
+  - id: 89ea0e1f-e372-4896-ae45-70201ac71ae4
+    code: HONG_KONG
+    Name:
+      text: Hong Kong SAR
+
+    CountryCode: HK
+  - id: 9f28936c-a0d4-441c-b33e-b8df5f3d6c2e
+    code: HUNGARY
+    Name:
+      text: Hungary
+
+    CountryCode: HU
+  - id: 8a2fde19-028d-43bc-8fb4-08aa3a97f56c
+    code: ICELAND
+    Name:
+      text: Iceland
+
+    CountryCode: IS
+  - id: 9269b545-4c84-420d-880a-e6587e6ecedd
+    code: INDIA
+    Name:
+      text: India
+
+    CountryCode: IN
+  - id: 5bf4b43c-b9b3-47bc-999c-33b2c4587c2d
+    code: INDONESIA
+    Name:
+      text: Indonesia
+
+    CountryCode: ID
+  - id: 688c431b-61ca-4283-b06c-638fe60a784d
+    code: IRAN
+    Name:
+      text: Iran (Islamic Republic of)
+
+    CountryCode: IR
+  - id: bf7d281c-c1dc-471c-83bd-15310f66fbc5
+    code: IRAQ
+    Name:
+      text: Iraq
+
+    CountryCode: IQ
+  - id: c55c9980-da41-42b5-aea6-b2b354d7feb9
+    code: IRELAND
+    Name:
+      text: Ireland
+
+    CountryCode: IE
+  - id: 949215f1-4bc4-4427-9df5-e01482233d8b
+    code: ISLE_OF_MAN
+    Name:
+      text: Isle of Man
+
+    CountryCode: IM
+  - id: 9a20937c-2b4c-4e21-98d0-ac068f8827c6
+    code: ISRAEL
+    Name:
+      text: Israel
+
+    CountryCode: IL
+  - id: ac1dcd89-8929-40e5-a520-df57747d24df
+    code: ITALY
+    Name:
+      text: Italy
+
+    CountryCode: IT
+  - id: a2d2deec-12a1-4341-a029-3aba12736d70
+    code: JAMAICA
+    Name:
+      text: Jamaica
+
+    CountryCode: JM
+  - id: 90d84480-f0bf-4af6-b20a-cc93fc683f2a
+    code: JAPAN
+    Name:
+      text: Japan
+
+    CountryCode: JP
+  - id: 7adf0386-5136-4488-aa36-e158428b07d5
+    code: JERSEY
+    Name:
+      text: Jersey
+
+    CountryCode: JE
+  - id: 18158f75-2de5-4d88-b0f9-5494613beb0f
+    code: JORDAN
+    Name:
+      text: Jordan
+
+    CountryCode: JO
+  - id: c2eba55f-180e-47d4-88ce-88d0baf33fa1
+    code: KAZAKHSTAN
+    Name:
+      text: Kazakhstan
+
+    CountryCode: KZ
+  - id: 54214955-8ccc-41dc-a9d3-141ccc5f8d1f
+    code: KENYA
+    Name:
+      text: Kenya
+
+    CountryCode: KE
+  - id: cee0e599-0b2c-4186-9f0a-50dc558444a3
+    code: KOSOVO
+    Name:
+      text: Kosovo
+
+    CountryCode: XK
+  - id: a1841f1b-beb5-4137-be70-d5a733e9c32c
+    code: KUWAIT
+    Name:
+      text: Kuwait
+
+    CountryCode: KW
+  - id: af52e172-8e18-4871-8a4b-a00ce1ee0d7d
+    code: KYRGYZSTAN
+    Name:
+      text: Kyrgyzstan
+
+    CountryCode: KG
+  - id: 467ab8a2-07cd-42e3-bd00-8810148662d4
+    code: LAOS
+    Name:
+      text: 'Lao People''s Democratic Republic'
+
+    CountryCode: LA
+  - id: 9d348aad-5aeb-4dbb-8c55-3e71e38c560c
+    code: LATVIA
+    Name:
+      text: Latvia
+
+    CountryCode: LV
+  - id: 06199784-6763-4fc0-970d-9c1dffd462fd
+    code: LEBANON
+    Name:
+      text: Lebanon
+
+    CountryCode: LB
+  - id: 2c6d9753-a972-4d89-8a64-dfabce8a6d2a
+    code: LESOTHO
+    Name:
+      text: Lesotho
+
+    CountryCode: LS
+  - id: 39f2b427-73ed-491c-a8cb-6a010736917d
+    code: LIBERIA
+    Name:
+      text: Liberia
+
+    CountryCode: LR
+  - id: f2fbd95c-5919-4ca9-af8a-17b4496cf000
+    code: LIBYA
+    Name:
+      text: Libya
+
+    CountryCode: LY
+  - id: 4d2f29c9-0db4-40e9-9f2f-fcffd018f641
+    code: LIECHTENSTEIN
+    Name:
+      text: Liechtenstein
+
+    CountryCode: LI
+  - id: 0c919dd3-059b-4ae3-968d-33469bb881ce
+    code: LITHUANIA
+    Name:
+      text: Lithuania
+
+    CountryCode: LT
+  - id: fe04cf18-cb0d-467f-8bda-f0dc283e0fb9
+    code: LUXEMBOURG
+    Name:
+      text: Luxembourg
+
+    CountryCode: LU
+  - id: e5879362-ab97-46ac-b696-ad28ec16262b
+    code: MACAO
+    Name:
+      text: Macao SAR
+
+    CountryCode: MO
+  - id: 40a590b0-6de2-4302-b869-4eb799f6bf46
+    code: MADAGASCAR
+    Name:
+      text: Madagascar
+
+    CountryCode: MG
+  - id: a91234c5-7b7a-4b79-917f-0c7ebe6dbd2c
+    code: MALAWI
+    Name:
+      text: Malawi
+
+    CountryCode: MW
+  - id: 4a6c5066-5ffc-49be-8f90-ff8809f5d067
+    code: MALAYSIA
+    Name:
+      text: Malaysia
+
+    CountryCode: MY
+  - id: 2ddcfde1-07f0-40fa-99ae-25039268d059
+    code: MALDIVES
+    Name:
+      text: Maldives
+
+    CountryCode: MV
+  - id: 21218725-94cb-4b33-b33c-ac7777869b99
+    code: MALI
+    Name:
+      text: Mali
+
+    CountryCode: ML
+  - id: 168175c2-8412-4735-9480-56ca0f2770e2
+    code: MALTA
+    Name:
+      text: Malta
+
+    CountryCode: MT
+  - id: a4b30979-0a23-4528-8f8d-07d26705e681
+    code: MARTINIQUE
+    Name:
+      text: Martinique
+
+    CountryCode: MQ
+  - id: bae5c17a-ef50-427e-9cfa-64657b7818b2
+    code: MAURITANIA
+    Name:
+      text: Mauritania
+
+    CountryCode: MR
+  - id: 319a3b2b-e08b-42e1-b912-f89ee4596b1e
+    code: MAURITIUS
+    Name:
+      text: Mauritius
+
+    CountryCode: MU
+  - id: 9135a8d2-9173-4ce3-8a01-25afd9d652bc
+    code: MEXICO
+    Name:
+      text: Mexico
+
+    CountryCode: MX
+  - id: fd74669d-8cf3-45db-a1be-ba26ed53b8d3
+    code: MOLDOVA
+    Name:
+      text: Moldova
+
+    CountryCode: MD
+  - id: 5ec46a3f-ec1b-4b4a-afd4-49d1a7c7df37
+    code: MONACO
+    Name:
+      text: Monaco
+
+    CountryCode: MC
+  - id: 974f649a-e346-47c1-9ecc-a23a82267022
+    code: MONGOLIA
+    Name:
+      text: Mongolia
+
+    CountryCode: MN
+  - id: df2bb86d-0711-4744-98b6-a2735ec7e474
+    code: MONTENEGRO
+    Name:
+      text: Montenegro
+
+    CountryCode: ME
+  - id: e9dc1d87-153f-44d0-9fe7-64caf6ca870f
+    code: MOROCCO
+    Name:
+      text: Morocco
+
+    CountryCode: MA
+  - id: f4f6d71e-f9f3-4ce8-ac12-230e3889ce4b
+    code: MOZAMBIQUE
+    Name:
+      text: Mozambique
+
+    CountryCode: MZ
+  - id: 017dfce9-be85-4cbe-baa2-1680d4caaf1b
+    code: MYANMAR
+    Name:
+      text: Myanmar
+
+    CountryCode: MM
+  - id: 57c1dcb3-6341-4857-8486-48330f411228
+    code: NAMIBIA
+    Name:
+      text: Namibia
+
+    CountryCode: NA
+  - id: 5f4b2f04-6713-435d-8be0-4a07742974e3
+    code: NEPAL
+    Name:
+      text: Nepal
+
+    CountryCode: NP
+  - id: 7e6f78d4-14ef-408a-af0a-9afd6c4b521e
+    code: NETHERLANDS
+    Name:
+      text: Netherlands
+
+    CountryCode: NL
+  - id: 3334c4c0-4901-4bb2-83b4-11e0f5ffc6df
+    code: NEW_ZEALAND
+    Name:
+      text: New Zealand
+
+    CountryCode: NZ
+  - id: a52ead3a-dd5d-4769-b1fb-35f092ce8d85
+    code: NICARAGUA
+    Name:
+      text: Nicaragua
+
+    CountryCode: NI
+  - id: dc1725b3-cba6-41c7-bd4c-5ff52127e015
+    code: NIGER
+    Name:
+      text: Niger
+
+    CountryCode: NE
+  - id: 2e7ffbc1-8c82-4555-9f3e-a23ae4e0552b
+    code: NIGERIA
+    Name:
+      text: Nigeria
+
+    CountryCode: NG
+  - id: 84d331fc-3db0-4e29-b921-d6329cc7e7a2
+    code: NORTH_KOREA
+    Name:
+      text: 'Korea (Democratic People''s Republic of)'
+
+    CountryCode: KP
+  - id: bc9b4408-716f-407e-b81a-ecfb0ecb816f
+    code: NORTH_MACEDONIA
+    Name:
+      text: North Macedonia
+
+    CountryCode: MK
+  - id: 472e8ff1-462f-4cad-a162-c019f7948942
+    code: NORWAY
+    Name:
+      text: Norway
+
+    CountryCode: 'NO'
+  - id: 11120ef7-aa45-491a-932b-413cbd8c9174
+    code: OMAN
+    Name:
+      text: Oman
+
+    CountryCode: OM
+  - id: de3ae57b-e8e5-4ddd-a1f8-89000edc521a
+    code: PAKISTAN
+    Name:
+      text: Pakistan
+
+    CountryCode: PK
+  - id: aabefd8d-a435-4320-bd0b-8c71647b52ec
+    code: PALESTINE
+    Name:
+      text: State of Palestine
+
+    CountryCode: PS
+  - id: 13882c9a-3c81-49f1-96d9-116a92aeed83
+    code: PANAMA
+    Name:
+      text: Panama
+
+    CountryCode: PA
+  - id: ffec3225-c4e1-47e3-98f1-ddba98dc30d4
+    code: PARAGUAY
+    Name:
+      text: Paraguay
+
+    CountryCode: PY
+  - id: 25f795dc-0051-4486-b9dc-24d791d1e2fc
+    code: PERU
+    Name:
+      text: Peru
+
+    CountryCode: PE
+  - id: 725991aa-51bb-4018-8a4d-4667929e53f8
+    code: PHILIPPINES
+    Name:
+      text: Philippines
+
+    CountryCode: PH
+  - id: a9b17e2d-d23c-4fcb-b048-1c430c2ac329
+    code: POLAND
+    Name:
+      text: Poland
+
+    CountryCode: PL
+  - id: 79259df3-9ddc-43a4-b2d5-cffa3b989478
+    code: PORTUGAL
+    Name:
+      text: Portugal
+
+    CountryCode: PT
+  - id: 2fc1dbee-be19-435d-b0fe-4468ccc08785
+    code: PUERTO_RICO
+    Name:
+      text: Puerto Rico
+
+    CountryCode: PR
+  - id: aa15fe57-304a-4ea9-a799-09080e23c561
+    code: QATAR
+    Name:
+      text: Qatar
+
+    CountryCode: QA
+  - id: 6c8cb13f-22ee-41d9-9c8e-c6e13d31ce0b
+    code: ROMANIA
+    Name:
+      text: Romania
+
+    CountryCode: RO
+  - id: e6f23848-f50c-4911-a53e-66a2ef0b418c
+    code: RUSSIA
+    Name:
+      text: Russia
+
+    CountryCode: RU
+  - id: c80af4bf-5640-4fd8-8aca-87672ded73b9
+    code: RWANDA
+    Name:
+      text: Rwanda
+
+    CountryCode: RW
+  - id: d22cbfcd-104c-4236-b4dd-c6ea67e6288e
+    code: SAINT_BARTHELEMY
+    Name:
+      text: Saint Barthélemy
+
+    CountryCode: BL
+  - id: 2bd13593-18d1-405b-a1eb-79f918132381
+    code: SAINT_KITTS_AND_NEVIS
+    Name:
+      text: Saint Kitts and Nevis
+
+    CountryCode: KN
+  - id: d8705993-d0e5-4eb7-9339-a3471bb3a4e6
+    code: SAINT_LUCIA
+    Name:
+      text: Saint Lucia
+
+    CountryCode: LC
+  - id: b1f7ddb0-8da1-45ac-89c1-0153c8bd4e6a
+    code: SAINT_MARTIN
+    Name:
+      text: Saint Martin (French part)
+
+    CountryCode: MF
+  - id: 201fc963-03c1-497e-b85a-c488f5792b6a
+    code: SAINT_VINCENT_AND_THE_GRENADINES
+    Name:
+      text: Saint Vincent and the Grenadines
+
+    CountryCode: VC
+  - id: 2d524e8c-c937-4c4b-9e06-f526204ff1ec
+    code: SAN_MARINO
+    Name:
+      text: San Marino
+
+    CountryCode: SM
+  - id: f69aefb7-75c2-4af6-b97b-49c457ef2845
+    code: SAO_TOME_AND_PRINCIPE
+    Name:
+      text: São Tomé and Príncipe
+
+    CountryCode: ST
+  - id: 229a507f-5cf4-479b-935d-61a634d5fbc2
+    code: SAUDI_ARABIA
+    Name:
+      text: Saudi Arabia
+
+    CountryCode: SA
+  - id: 8e1460da-c556-46f5-98f5-29a022ffc0a1
+    code: SENEGAL
+    Name:
+      text: Senegal
+
+    CountryCode: SN
+  - id: c69f98ba-816c-4e2c-96d7-8857380e3c56
+    code: SERBIA
+    Name:
+      text: Serbia
+
+    CountryCode: RS
+  - id: e1a730fe-4a4f-4d54-bcf4-408b686ad3a8
+    code: SEYCHELLES
+    Name:
+      text: Seychelles
+
+    CountryCode: SC
+  - id: e32089af-37fe-45c7-ab93-1b85bc6c550a
+    code: SIERRA_LEONE
+    Name:
+      text: Sierra Leone
+
+    CountryCode: SL
+  - id: ed257bf9-3d00-4b22-b0a5-1c74ecff3ad5
+    code: SINGAPORE
+    Name:
+      text: Singapore
+
+    CountryCode: SG
+  - id: 214646e2-63ec-4983-8049-ecf72334c624
+    code: SINT_MAARTEN
+    Name:
+      text: Sint Maarten (Dutch part)
+
+    CountryCode: SX
+  - id: c08ad9ee-ea08-4d47-a472-f21cc3debd28
+    code: SLOVAKIA
+    Name:
+      text: Slovakia
+
+    CountryCode: SK
+  - id: b14daf22-b9f3-4f07-9ec8-717a0e6b4f7b
+    code: SLOVENIA
+    Name:
+      text: Slovenia
+
+    CountryCode: SI
+  - id: de0c0cd4-739f-452d-8ee8-dc38d3873355
+    code: SOMALIA
+    Name:
+      text: Somalia
+
+    CountryCode: SO
+  - id: d88724a6-ef14-4ca4-994f-edcf823cf3f3
+    code: SOUTH_AFRICA
+    Name:
+      text: South Africa
+
+    CountryCode: ZA
+  - id: 7a8750de-18b3-4155-9ab7-6f9e67b070b5
+    code: SOUTH_KOREA
+    Name:
+      text: Korea (Republic of)
+
+    CountryCode: KR
+  - id: 436bd49d-b2ef-4b1a-8165-b3932f0a605c
+    code: SOUTH_SUDAN
+    Name:
+      text: South Sudan
+
+    CountryCode: SS
+  - id: 5f7cde68-1d70-4584-a555-61124c1b5892
+    code: SPAIN
+    Name:
+      text: Spain
+
+    CountryCode: ES
+  - id: 4f5817f8-d66b-42b5-8af9-e8cd5533082f
+    code: SRI_LANKA
+    Name:
+      text: Sri Lanka
+
+    CountryCode: LK
+  - id: 41ad48ca-7ab6-4b3c-bafe-b142629c4ab5
+    code: SUDAN
+    Name:
+      text: Sudan
+
+    CountryCode: SD
+  - id: d2a322cf-3d88-44ec-ba85-f564aaeebdb9
+    code: SURINAME
+    Name:
+      text: Suriname
+
+    CountryCode: SR
+  - id: dc00ba19-16e6-48cf-88ce-5a542d03991c
+    code: SWEDEN
+    Name:
+      text: Sweden
+
+    CountryCode: SE
+  - id: affbc711-1f11-4666-92ec-69f05c1dcff6
+    code: SWITZERLAND
+    Name:
+      text: Switzerland
+
+    CountryCode: CH
+  - id: f0afbf6f-aac9-4667-a146-a5eed7212c11
+    code: SYRIA
+    Name:
+      text: Syrian Arab Republic
+
+    CountryCode: SY
+  - id: 2ada5d6d-b2b7-4d29-ac71-8c98f7c7dbbe
+    code: TAIWAN
+    Name:
+      text: Taiwan
+
+    CountryCode: TW
+  - id: 6003abd7-cd75-44fc-9882-9bcb6480fa6c
+    code: TAJIKISTAN
+    Name:
+      text: Tajikistan
+
+    CountryCode: TJ
+  - id: 02169818-3c8c-4e44-a480-d447c4454964
+    code: TANZANIA
+    Name:
+      text: 'Tanzania, United Republic of'
+
+    CountryCode: TZ
+  - id: 0cf5d763-03d3-4345-9e56-4f0e3b84efac
+    code: THAILAND
+    Name:
+      text: Thailand
+
+    CountryCode: TH
+  - id: b6c25bd9-1793-4f6f-8a43-28daaa570b4d
+    code: TIMOR_LESTE
+    Name:
+      text: Timor-Leste
+
+    CountryCode: TL
+  - id: 35bb3275-ed8a-45a3-867b-94c6b6cf8bd1
+    code: TOGO
+    Name:
+      text: Togo
+
+    CountryCode: TG
+  - id: 73278812-d840-4fb4-b1ed-3bd321a33a3f
+    code: TRINIDAD_AND_TOBAGO
+    Name:
+      text: Trinidad and Tobago
+
+    CountryCode: TT
+  - id: a0405ba3-5e8e-47b5-baee-3f72c18f4b03
+    code: TUNISIA
+    Name:
+      text: Tunisia
+
+    CountryCode: TN
+  - id: 47e08233-aea8-402d-ad8d-5be877489534
+    code: TURKEY
+    Name:
+      text: Turkey
+
+    CountryCode: TR
+  - id: 3957328b-baba-460d-a6db-a06802f96339
+    code: TURKMENISTAN
+    Name:
+      text: Turkmenistan
+
+    CountryCode: TM
+  - id: 2fee28e3-08c9-494b-a8b2-cdb01b0030d6
+    code: UGANDA
+    Name:
+      text: Uganda
+
+    CountryCode: UG
+  - id: 2f28cea0-bcc4-4afc-9635-955edad3c930
+    code: UK
+    Name:
+      text: United Kingdom of Great Britain and Northern Ireland
+
+    CountryCode: GB
+  - id: c58d3d31-6721-4c11-9a3d-724adfa4fe20
+    code: UKRAINE
+    Name:
+      text: Ukraine
+
+    CountryCode: UA
+  - id: fcee992d-e50e-4052-9302-e1646f906a9f
+    code: UNITED_ARAB_EMIRATES
+    Name:
+      text: United Arab Emirates
+
+    CountryCode: AE
+  - id: d55c5917-a6e2-4218-bf3c-adb46d7f519c
+    code: UNKNOWN
+    Name:
+      text: UNKNOWN
+
+    CountryCode: UNKNOWN
+  - id: 46dfb22c-f57d-438a-9f6b-0aa94aaf460a
+    code: URUGUAY
+    Name:
+      text: Uruguay
+
+    CountryCode: UY
+  - id: dba1bc5c-6380-43fe-a098-8d6f85b804bc
+    code: USA
+    Name:
+      text: United States of America
+
+    CountryCode: US
+  - id: bbf474aa-dca7-4908-b02f-6f2f3c35ccd9
+    code: US_VIRGIN_ISLANDS
+    Name:
+      text: United States Virgin Islands
+
+    CountryCode: VI
+  - id: 128afcfd-9d04-498e-9ee9-41f22f39e58d
+    code: UZBEKISTAN
+    Name:
+      text: Uzbekistan
+
+    CountryCode: UZ
+  - id: a301e290-df8e-41b0-a449-0c1316b2dff2
+    code: VATICAN_CITY
+    Name:
+      text: Vatican City
+
+    CountryCode: VA
+  - id: 16489df2-e5a3-47cd-a1c8-2a95657a9173
+    code: VENEZUELA
+    Name:
+      text: Venezuela (Bolivarian Republic of)
+
+    CountryCode: VE
+  - id: db7e055d-3f43-4ca6-8f73-03e53a655030
+    code: VIETNAM
+    Name:
+      text: Viet Nam
+
+    CountryCode: VN
+  - id: 96533a0d-8a2a-4e4f-ab1e-b02a7f950ad3
+    code: WESTERN_SAHARA
+    Name:
+      text: Western Sahara
+
+    CountryCode: EH
+  - id: f2f2a466-5e8a-495d-8f8d-ce046bc9a153
+    code: YEMEN
+    Name:
+      text: Yemen
+
+    CountryCode: YE
+  - id: 3f6a793b-3166-461f-aaa4-e3756b87e803
+    code: ZAMBIA
+    Name:
+      text: Zambia
+
+    CountryCode: ZM
+  - id: f79108e3-36dd-431c-96d4-c699f1ddcbfc
+    code: ZIMBABWE
+    Name:
+      text: Zimbabwe
+
+    CountryCode: ZW

@@ -1,0 +1,163 @@
+address: service-list
+wide: true
+elements:
+  - type: PageHeader
+    title:
+      text: Catalog
+
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Sale list
+        label:
+          text: Active subscriptions
+
+        visible: (model, db, ctx) => Access.Can(ctx, db, Permission.SalesView)
+        parameters:
+          Tab: subscriptions
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Customer Price Lists
+        label:
+          text: Price lists
+
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: CreateServices
+        openTarget: Modal
+        label:
+          text: Add services
+
+        icon: Create
+        visible: (model, db, ctx) => Access.CanWrite(ctx, db)
+  - type: DataGrid
+
+    dataSource: (model, db, ctx) => Scope.Of(db, ctx, db.ServiceSet).Where(s => s.Archived == (model.Archived ?? false)).OrderBy(s => s.Type.Name).ThenBy(s => s.Name).ToList().AsQueryable()
+    entity: Service
+    pageSize: 50
+    clientEvaluation: true
+    columns:
+      - type: Entity
+        name: Service
+        label:
+          text: Item
+
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.Name
+        detailPage: Service detail
+      - type: Text
+        name: Type
+        label:
+          text: Type
+
+        value: (service, model, db, ctx) => service.Type.Name
+      - type: Text
+        name: ProductFamily
+        label:
+          text: Product family
+
+        value: (service, model, db, ctx) => service.ProductFamily
+      - type: Text
+        name: Unit
+        label:
+          text: Unit
+
+        value: '(service, model, db, ctx) => service.UnitOfMeasure != null ? service.UnitOfMeasure.Symbol : ""'
+      - type: Text
+        name: MonthlyInvoicing
+        label:
+          text: Monthly Invoicing
+
+        value: '(service, model, db, ctx) => service.MonthlyInvoicing ? "✓" : ""'
+      - type: Text
+        name: ValidFrom
+        label:
+          text: Valid from
+
+        value: '(service, model, db, ctx) => service.ValidFrom != null ? service.ValidFrom.Value.ToString("d. M. yyyy") : ""'
+      - type: Text
+        name: ValidTo
+        label:
+          text: Valid to
+
+        value: '(service, model, db, ctx) => service.ValidTo != null ? service.ValidTo.Value.ToString("d. M. yyyy") : ""'
+      - type: RichText
+        name: PriceLists
+        label:
+          text: Price lists
+
+        value: (service, model, db, ctx) => PriceListLines.ServicePriceListsMarkdown(db, ctx, service)
+        sortable: false
+      - type: Long
+        name: ActiveSubscriptions
+        label:
+          text: Active subscriptions
+
+        value: (service, model, db, ctx) => SubscriptionReview.ServiceActiveCount(db, ctx, service)
+        display: (service, model, db, ctx) => SubscriptionReview.ServiceActiveCountText(db, ctx, service)
+        summaryType: Sum
+      - type: Decimal
+        name: MonthlyCzk
+        label:
+          text: Monthly CZK
+
+        value: (service, model, db, ctx) => SubscriptionReview.ServiceMonthlyIn(db, ctx, service, "CZK")
+        display: (service, model, db, ctx) => SubscriptionReview.ServiceMonthlyInText(db, ctx, service, "CZK")
+        summaryType: Sum
+        summaryDisplay: (value) => SubscriptionReview.Money(Math.Round(value, 2), "CZK")
+      - type: Decimal
+        name: MonthlyEur
+        label:
+          text: Monthly EUR
+
+        value: (service, model, db, ctx) => SubscriptionReview.ServiceMonthlyIn(db, ctx, service, "EUR")
+        display: (service, model, db, ctx) => SubscriptionReview.ServiceMonthlyInText(db, ctx, service, "EUR")
+        summaryType: Sum
+        summaryDisplay: (value) => SubscriptionReview.Money(Math.Round(value, 2), "EUR")
+      - type: Text
+        name: Description
+        label:
+          text: Description
+
+        value: (service, model, db, ctx) => service.Description
+    filters:
+      - name: Name
+        label:
+          text: Name
+
+        constraint: Contains
+        value: (service) => service.Name
+      - name: ProductFamily
+        label:
+          text: Product family
+
+        constraint: Contains
+        value: (service) => service.ProductFamily
+      - name: Description
+        label:
+          text: Description
+
+        constraint: Contains
+        value: (service) => service.Description
+      - name: Archived
+        label:
+          text: Archived
+
+        value: (service) => service.Archived
+    filtersView:
+      elements:
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: Name
+            - - type: Field
+                property: ProductFamily
+            - - type: Field
+                property: Description
+            - - type: Field
+                property: Archived
+    pageModel: true
+    density: Compact

@@ -1,0 +1,27 @@
+title:
+  text: Reserve Order Manually
+
+code: |-
+  (model, db, ctx) =>
+  {
+      var salesOrder = model.Entity;
+
+      var allItemsAvailable = salesOrder.Items.All(i => i.Item.InventoryItems.Sum(ii => ii.QuantityAvailable) > i.Quantity);
+
+      salesOrder.Status = allItemsAvailable ? SalesOrderStatus.CONFIRMED : SalesOrderStatus.AWAITING_STOCK;
+
+      var offerForOrder = salesOrder.Offer;
+      if (offerForOrder != null)
+      {
+          offerForOrder.Status = SalesOfferStatus.CONFIRMED;
+      }
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: SalesOrder
+      defaultLabel:
+        text: Entity
+
+executeCondition: (model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Entity)

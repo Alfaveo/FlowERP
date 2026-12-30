@@ -1,0 +1,17 @@
+title:
+  text: Retry the FaktApp hand-over
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      App.Log.Info("RetryFaktAppDispatch: " + FaktAppHandoff.Retry(db, Guid.Parse(model.InvoiceId)));
+  }
+model:
+  attributes:
+    - type: String
+      name: InvoiceId
+      defaultLabel:
+        text: Invoice id
+
+executeCondition: (model, db, ctx) => TenancyUi.IsScheduler(ctx)

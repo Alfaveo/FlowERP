@@ -1,0 +1,19 @@
+title:
+  text: Find company ID in ORSR
+
+code: |-
+  (model, db, ctx) =>
+  {
+      var company = model.Entity;
+
+      OrsfUtils.SelectByIco(db, company.IdentificationNumber, company);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Company
+      defaultLabel:
+        text: Entity
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Entity)

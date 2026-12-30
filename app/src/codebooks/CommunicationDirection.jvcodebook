@@ -1,0 +1,21 @@
+id: 224f7009-c9d4-440f-b535-562c20d354b2
+displayName: Communication Direction
+displayNamePlural: Communication Directions
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 176f84e3-0a3e-4d9a-beb6-f169e99afc01
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: 5ec82a22-23d9-4fde-885d-90146ce4f6cf
+    code: OUTGOING
+    Name:
+      text: Outgoing
+
+  - id: a49ff6e1-bf05-4bdb-8b40-833283737041
+    code: INCOMING
+    Name:
+      text: Incoming

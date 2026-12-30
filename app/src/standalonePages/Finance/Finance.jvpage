@@ -1,0 +1,320 @@
+
+
+address: standalone/finance
+elements:
+  - type: PageHeader
+    title:
+      text: Finance
+
+    endActions:
+      - type: Button
+        action: ExecuteCommand
+        style: Primary
+        command: FinanceRecompute
+        label:
+          text: Recompute
+
+        visible: (financeView, db, ctx) => Access.Can(ctx, db, Permission.ReportsView)
+        completion: Stay
+      - type: Button
+        action: OpenPage
+        page: FinanceSetView
+        openTarget: Modal
+        label:
+          text: Period
+
+        visible: (model, db, ctx) => Access.Can(ctx, db, Permission.ReportsView)
+
+  - type: PageView
+    entity: FinanceView
+    value: (model, db, ctx) => FinanceLinks.On("Finance")
+    visible: (model, db, ctx) => TenantModules.MenuShows(db, ctx, TenantModules.Finance)
+    sharedView: Finance links
+  - type: NotificationBox
+    content:
+      text: Finance needs the permission ReportsView from a role of your membership.
+
+    notificationBoxType: Warning
+    visible: (model, db, ctx) => !FinanceQuery.CanSee(db, ctx)
+  - type: Stack
+    gap: Lg
+    elements:
+      - type: PageView
+        entity: FinanceView
+        value: (model, db, ctx) => FinanceQuery.View(db, ctx)
+        visible: (model, db, ctx) => FinanceQuery.CanSee(db, ctx)
+        elements:
+          - type: Stack
+            elements:
+              - type: Text
+                content: (financeView, db, ctx) => FinanceQuery.ViewText(db, ctx, financeView)
+              - type: Box
+                direction: Horizontal
+                wrap: true
+                gap: Xl
+
+                elements:
+                  - type: Box
+                    direction: Vertical
+                    gap: Sm
+                    elements:
+                      - type: Statistic
+                        label:
+                          text: Revenue
+
+                        value: (financeView, db, ctx) => FinanceUi.Kpis(db, ctx, financeView).Revenue
+                        display: (financeView, db, ctx) => FinanceUi.Kpis(db, ctx, financeView).RevenueText
+                        caption: (financeView, db, ctx) => FinanceUi.Kpis(db, ctx, financeView).RevenueCaption
+                      - type: Button
+                        action: OpenPage
+                        style: Link
+                        page: MonthlyResult
+                        label:
+                          text: 'Result'
+
+                  - type: Box
+                    direction: Vertical
+                    gap: Sm
+                    elements:
+                      - type: Statistic
+                        label:
+                          text: Costs
+
+                        value: (financeView, db, ctx) => FinanceUi.Kpis(db, ctx, financeView).Costs
+                        display: (financeView, db, ctx) => FinanceUi.Kpis(db, ctx, financeView).CostsText
+                        caption: (financeView, db, ctx) => FinanceUi.Kpis(db, ctx, financeView).CostsCaption
+                      - type: Button
+                        action: OpenPage
+                        style: Link
+                        page: MonthlyResult
+                        label:
+                          text: 'Result'
+
+                  - type: Box
+                    direction: Vertical
+                    gap: Sm
+                    elements:
+                      - type: Statistic
+                        label:
+                          text: Profit
+
+                        value: (financeView, db, ctx) => FinanceUi.Kpis(db, ctx, financeView).Profit
+                        display: (financeView, db, ctx) => FinanceUi.Kpis(db, ctx, financeView).ProfitText
+                        caption: (financeView, db, ctx) => FinanceUi.Kpis(db, ctx, financeView).ProfitCaption
+                      - type: Button
+                        action: OpenPage
+                        style: Link
+                        page: MonthlyResult
+                        label:
+                          text: 'Result'
+
+                  - type: Box
+                    direction: Vertical
+                    gap: Sm
+                    elements:
+                      - type: Statistic
+                        label:
+                          text: Monthly recurring revenue
+
+                        value: (financeView, db, ctx) => FinanceUi.Kpis(db, ctx, financeView).Mrr
+                        display: (financeView, db, ctx) => FinanceUi.Kpis(db, ctx, financeView).MrrText
+                        caption:
+                          text: running subscriptions, a yearly one as 1/12
+
+                      - type: Button
+                        action: OpenPage
+                        style: Link
+                        page: MonthlyResult
+                        label:
+                          text: 'Result'
+
+                  - type: Box
+                    direction: Vertical
+                    gap: Sm
+                    elements:
+                      - type: Statistic
+                        label:
+                          text: Cash today
+
+                        value: (financeView, db, ctx) => FinanceUi.Kpis(db, ctx, financeView).CashToday
+                        display: (financeView, db, ctx) => FinanceUi.Kpis(db, ctx, financeView).CashText
+                        caption: (financeView, db, ctx) => FinanceUi.Kpis(db, ctx, financeView).CashCaption
+                      - type: Box
+                        direction: Horizontal
+                        gap: Md
+                        wrap: true
+                        elements:
+                          - type: Button
+                            action: OpenPage
+                            style: Link
+                            page: FinanceOutlook
+                            label:
+                              text: 'Cash flow: Bank and balances'
+
+                          - type: Button
+                            action: ExecuteCommand
+                            style: Link
+                            command: CashBalanceOpen
+                            label:
+                              text: Enter account balance
+
+                            visible: (financeView, db, ctx) => Access.Can(ctx, db, Permission.ReportsView) && Access.CanWrite(ctx, db) && CashBalances.FirstAccount(db, ctx) != null
+
+                      - type: PageView
+                        visible: (financeView, db, ctx) => CashBalances.NoAccountText(db, ctx) != ""
+                        elements:
+                          - type: Text
+                            content: (financeView, db, ctx) => CashBalances.NoAccountText(db, ctx)
+                          - type: Button
+                            action: OpenPage
+                            style: Link
+                            page: Settings
+                            label: (financeView, db, ctx) => App.Translations.CashBalanceSettingsLink
+                      - type: Text
+                        content: (financeView, db, ctx) => CashBalances.TodayCaption(db, ctx)
+                        visible: (financeView, db, ctx) => CashBalances.TodayCaption(db, ctx) != ""
+                  - type: Box
+                    direction: Vertical
+                    gap: Sm
+                    elements:
+                      - type: Statistic
+                        label:
+                          text: Overdue receivables
+
+                        value: (financeView, db, ctx) => FinanceUi.Kpis(db, ctx, financeView).Overdue
+                        display: (financeView, db, ctx) => FinanceUi.Kpis(db, ctx, financeView).OverdueText
+                        caption:
+                          text: incl. VAT
+
+                      - type: Button
+                        action: OpenPage
+                        style: Link
+                        page: Finance Receivables
+                        label:
+                          text: 'Overdue receivables'
+
+                        parameters:
+                          Due: overdue
+                  - type: Box
+                    direction: Vertical
+                    gap: Sm
+                    elements:
+                      - type: Statistic
+                        label:
+                          text: Payables due (30 days)
+
+                        value: (financeView, db, ctx) => FinanceUi.Kpis(db, ctx, financeView).PayablesDue30
+                        display: (financeView, db, ctx) => FinanceUi.Kpis(db, ctx, financeView).PayablesDue30Text
+                        caption:
+                          text: incl. VAT
+
+                      - type: Button
+                        action: OpenPage
+                        style: Link
+                        page: Finance Receivables
+                        label:
+                          text: 'Receivables and payables: Payables'
+
+                  - type: Box
+                    direction: Vertical
+                    gap: Sm
+                    visible: (financeView, db, ctx) => FinanceUi.Kpis(db, ctx, financeView).HasLowest
+                    elements:
+                      - type: Statistic
+                        label:
+                          text: Lowest cash ahead
+
+                        value: (financeView, db, ctx) => FinanceUi.Kpis(db, ctx, financeView).LowestCash
+                        display: (financeView, db, ctx) => FinanceUi.Kpis(db, ctx, financeView).LowestText
+                        caption: (financeView, db, ctx) => FinanceUi.Kpis(db, ctx, financeView).LowestCaption
+                      - type: Button
+                        action: OpenPage
+                        style: Link
+                        page: FinanceOutlook
+                        label:
+                          text: 'Cash flow'
+
+              - type: NotificationBox
+                title:
+                  text: Warnings
+
+                content: (financeView, db, ctx) => FinanceUi.Warnings(db, ctx)
+                visible: (financeView, db, ctx) => FinanceUi.Warnings(db, ctx) != ""
+                notificationBoxType: Warning
+      - type: PageView
+        entity: FinanceView
+        value: (model, db, ctx) => FinanceQuery.View(db, ctx)
+        visible: (model, db, ctx) => FinanceQuery.CanSee(db, ctx)
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: BarGraph
+                  title:
+                    text: Revenue and costs
+
+                  visible: (financeView, db, ctx) => FinanceQuery.CanSee(db, ctx)
+                  typeCustomSettings:
+                    labelsSource: (financeView, _, db, ctx) => FinanceCharts.MonthLabels(financeView).Select((label, i) => new BarGraph.Label(label, i))
+                    series:
+                      - seriesTitle:
+                          text: Revenue
+
+                        lineColor: '#16a34a'
+                        fillColor: '#16a34a'
+                        seriesSource: (financeView, _, db, ctx) => FinanceCharts.Points(FinanceCharts.NonZero(FinanceQuery.MonthSeries(db, ctx, financeView, false, false)), (i, v) => new BarGraph.Point(i, v))
+                      - seriesTitle:
+                          text: Costs
+
+                        lineColor: '#dc2626'
+                        fillColor: '#dc2626'
+                        seriesSource: (financeView, _, db, ctx) => FinanceCharts.Points(FinanceCharts.NonZero(FinanceQuery.MonthSeries(db, ctx, financeView, true, false)), (i, v) => new BarGraph.Point(i, v))
+                      - seriesTitle:
+                          text: Revenue (forecast)
+
+                        lineColor: '#86efac'
+                        fillColor: '#86efac'
+                        seriesSource: (financeView, _, db, ctx) => FinanceCharts.Points(FinanceCharts.NonZero(FinanceQuery.MonthSeries(db, ctx, financeView, false, true)), (i, v) => new BarGraph.Point(i, v))
+                      - seriesTitle:
+                          text: Costs (forecast)
+
+                        lineColor: '#fca5a5'
+                        fillColor: '#fca5a5'
+                        seriesSource: (financeView, _, db, ctx) => FinanceCharts.Points(FinanceCharts.NonZero(FinanceQuery.MonthSeries(db, ctx, financeView, true, true)), (i, v) => new BarGraph.Point(i, v))
+                - type: PieGraph
+                  title:
+                    text: Revenue by customer
+
+                  visualType: Doughnut
+                  visible: (financeView, db, ctx) => FinanceQuery.CanSee(db, ctx)
+                  slices: (financeView, _, db, ctx) => FinanceCharts.Slices(FinanceQuery.RevenueByCustomer(db, ctx, financeView)).Select(s => new PieGraph.Slice(s.Label, s.Value, s.Colour))
+              - - type: LineGraph
+                  title:
+                    text: Cash ahead (end of month)
+
+                  visible: (financeView, db, ctx) => FinanceQuery.CanSee(db, ctx)
+                  typeCustomSettings:
+                    labelsSource: (financeView, _, db, ctx) => FinanceCharts.CashLabels().Select((label, i) => new LineGraph.Label(label, i))
+                    series:
+                      - seriesTitle:
+                          text: Expected
+
+                        lineColor: '#8b2252'
+                        seriesSource: (financeView, _, db, ctx) => FinanceCharts.Points(FinanceCharts.NonEmpty(FinanceQuery.CashSeries(db, ctx, financeView, false)), (i, v) => new LineGraph.Point(i, v))
+                      - seriesTitle:
+                          text: Cautious
+
+                        lineColor: '#dc2626'
+                        seriesSource: (financeView, _, db, ctx) => FinanceCharts.Points(FinanceCharts.NonEmpty(FinanceQuery.CashSeries(db, ctx, financeView, true)), (i, v) => new LineGraph.Point(i, v))
+                      - seriesTitle:
+                          text: Minimum cash
+
+                        lineColor: '#f59e0b'
+                        seriesSource: (financeView, _, db, ctx) => FinanceCharts.Points(FinanceCharts.MinimumCash(db, ctx), (i, v) => new LineGraph.Point(i, v))
+                - type: PieGraph
+                  title:
+                    text: Costs by category
+
+                  visualType: Doughnut
+                  visible: (financeView, db, ctx) => FinanceQuery.CanSee(db, ctx)
+                  slices: (financeView, _, db, ctx) => FinanceCharts.Slices(FinanceQuery.CostsByCategory(db, ctx, financeView)).Select(s => new PieGraph.Slice(s.Label, s.Value, s.Colour))
+accessCondition: (model, db, ctx) => FinanceQuery.CanSee(db, ctx)

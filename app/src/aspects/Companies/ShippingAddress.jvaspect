@@ -1,0 +1,29 @@
+displayName: Shipping Address
+displayNamePlural: Shipping Addresses
+attributes:
+  - type: String
+    id: 1bd9f294-bd59-4e1d-b33d-d14dee633870
+    name: ShippingCity
+    defaultLabel:
+      text: Shipping City
+
+  - type: String
+    id: 5020b20f-9798-44b7-a2a4-c8bb732aa51d
+    name: ShippingStreet
+    defaultLabel:
+      text: Shipping Street
+
+  - type: String
+    id: 84ed4bc2-6032-43e0-80ba-b38ccabb747f
+    name: ShippingPostalCode
+    defaultLabel:
+      text: Shipping Postal Code
+
+references:
+  - type: Codebook
+    id: c7fb364c-a7de-4906-a958-01aa3a07a7ed
+    name: ShippingCountry
+    codebook: Country
+    defaultCodebookEntry: UNKNOWN
+    defaultLabel:
+      text: Shipping Country

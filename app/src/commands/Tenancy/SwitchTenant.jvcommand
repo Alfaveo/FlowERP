@@ -1,0 +1,29 @@
+title:
+  text: Switch tenant
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var message = TenantContext.Switch(db, ctx, model.Tenant);
+
+      ctx.User.Profile.CurrentTenant = model.Tenant;
+      TenantContext.Reset(db);
+      var back = TenancyUi.SafeReturn(model.Return);
+      if (back.Length > 0)
+          return new RedirectResult(back, RedirectResult.Target.SameTab);
+      return new CommandResult(true, message);
+  }
+model:
+  attributes:
+    - type: String
+      name: Return
+  references:
+    - type: Direct
+      name: Tenant
+      entity: Tenant
+      defaultLabel:
+        text: Tenant
+
+executeCondition: (model, db, ctx) => model.Tenant == null || TenantContext.CanSwitch(db, ctx, model.Tenant)

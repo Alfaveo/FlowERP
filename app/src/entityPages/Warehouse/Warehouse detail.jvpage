@@ -1,0 +1,170 @@
+entity: Warehouse
+entityPage: Detail
+address: warehouse-detail
+accessCondition: (warehouse, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Scope.CanView(db, ctx, warehouse)
+elements:
+  - type: PageHeader
+    title: (warehouse, db, ctx) => PageTitles.Of(warehouse.Name, "Warehouse", "Warehouse")
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Warehouse list
+        label:
+          text: List
+
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: Stack
+            elements:
+              - type: Field
+                property: Name
+              - type: Field
+                property: Address
+      - type: PageView
+        entity: Warehouse
+        elements:
+          - type: SectionHeader
+            actions:
+              - type: Button
+                action: OpenPage
+                style: Primary
+                page: CreateStockTransfer
+                openTarget: Modal
+                label:
+                  text: Create Transfer
+
+                icon: Share
+                parameters:
+                  WarehouseFrom: (warehouse, db, ctx) => warehouse
+                visible: (warehouse, db, ctx) => Access.CanWrite(ctx, db)
+          - type: Stack
+            elements:
+              - type: DataGrid
+                dataSource: (warehouse, db, ctx) => Scope.InventoryItems(db, ctx, db.InventoryItemSet).Where(i => i.Warehouse == warehouse)
+                entity: InventoryItem
+                columns:
+                  - type: Entity
+                    name: Name
+                    label:
+                      text: Name
+
+                    value: (inventoryItem, model, db, ctx) => inventoryItem
+                    display: (item, model, db, ctx) => item.Name
+                    detailPage: Inventory Item detail
+                  - type: Tags
+                    name: Status
+                    label:
+                      text: Status
+
+                    tags:
+                      - label: (inventoryItem, model, db, ctx) => inventoryItem.Status.Name
+                        color: (inventoryItem, model, db, ctx) => StatusTone.Of(inventoryItem.Status.Code)
+                    customSort: (inventoryItem, model, db, ctx) => inventoryItem.Status.Name
+                  - type: Decimal
+                    name: InitialQuantity
+                    label:
+                      text: Initial Quantity
+
+                    value: (inventoryItem, model, db, ctx) => inventoryItem.InitialQuantity
+                  - type: Decimal
+                    name: QuantityAvailable
+                    label:
+                      text: Quantity Available
+
+                    value: (inventoryItem, model, db, ctx) => inventoryItem.QuantityAvailable
+                  - type: Decimal
+                    name: QuantityReserved
+                    label:
+                      text: Quantity Reserved
+
+                    value: (inventoryItem, model, db, ctx) => inventoryItem.QuantityReserved
+                  - type: Entity
+                    name: StockReceipt
+                    label:
+                      text: Stock Receipt
+
+                    value: (inventoryItem, model, db, ctx) => inventoryItem.StockReceiptItem.StockReceipt
+                    display: (inventoryItem, model, db, ctx) => inventoryItem.StockReceiptItem.StockReceipt.Number
+                    detailPage: Stock Receipt detail
+                  - type: Decimal
+                    name: QuantityIssued
+                    label:
+                      text: Quantity Issued
+
+                    value: |
+                      (inventoryItem, model, db, ctx) => inventoryItem.StockIssueItemAllocations.Where(a => a.StockIssueItem.StockIssue.Status == WarehouseDocumentStatus.FULFILLED).Select(a => a.Quantity).Sum()
+                  - type: Decimal
+                    name: QuantityTransferred
+                    label:
+                      text: Quantity Transferred
+
+                    value: (inventoryItem, model, db, ctx) => inventoryItem._StockTransferItemAllocations.Where(a => a.StockTransferItem.StockTransfer.Status == WarehouseDocumentStatus.FULFILLED).Select(a => a.Quantity).Sum()
+                  - type: Entity
+                    name: Item
+                    label:
+                      text: Item
+
+                    value: (inventoryItem, model, db, ctx) => inventoryItem.Item
+                    display: (inventoryItem, model, db, ctx) => inventoryItem.Item.Name
+                    detailPage: Item detail
+                  - type: Action
+                    name: Actions
+                    actions:
+                      - actionType: EntityDelete
+                        label:
+                          text: Delete
+
+                highlights:
+                  - name:
+                      text: Item Reserved
+
+                    shading: Warning
+                    when: (inventoryItem, model, db, ctx) => inventoryItem.QuantityAvailable == 0 && inventoryItem.QuantityReserved > 0
+                filters:
+                  - name: Name
+                    label:
+                      text: Name
+
+                    constraint: Contains
+                    value: (inventoryItem) => inventoryItem.Name
+                  - name: Status
+                    label:
+                      text: Status
+
+                    value: (inventoryItem) => inventoryItem.Status
+                  - name: Item
+                    label:
+                      text: Item
+
+                    value: (inventoryItem) => inventoryItem.Item
+                  - name: StockReceipt
+                    label:
+                      text: Stock Receipt
+
+                    value: (inventoryItem) => inventoryItem.StockReceiptItem.StockReceipt
+                filtersView:
+                  elements:
+                    - type: ColumnLayout
+                      columns:
+                        - - type: Field
+                            property: Name
+                            value: (filterModel, db, ctx) => ""
+                        - - type: Field
+                            property: StockReceipt
+                            options: (filterModel, db, ctx) => Scope.StockReceipts(db, ctx, db.StockReceiptSet).Where(r => r.Status == WarehouseDocumentStatus.RESERVED || r.Status == WarehouseDocumentStatus.FULFILLED)
+                        - - type: Field
+                            property: Item
+                        - - type: Field
+                            property: Status
+                batchActions:
+                  - actionType: EntityDelete
+                    label:
+                      text: Delete
+
+                pageSize: 20

@@ -1,0 +1,17 @@
+title:
+  text: Delete the subscription
+
+code: |-
+  (model, db, ctx) =>
+  {
+      App.Log.Info("[Process] " + CaseLines.DeleteSubscription(db, model.Subscription));
+  }
+model:
+  references:
+    - type: Direct
+      name: Subscription
+      entity: SalesSubscription
+      defaultLabel:
+        text: Subscription
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Subscription)

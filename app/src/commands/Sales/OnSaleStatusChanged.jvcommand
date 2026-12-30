@@ -1,0 +1,16 @@
+title:
+  text: On sale status changed
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      App.Log.Info("[Process] " + ProcessEvents.OnSaleStatusChanged(db, model.Entity));
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Sale
+      defaultLabel:
+        text: Business case

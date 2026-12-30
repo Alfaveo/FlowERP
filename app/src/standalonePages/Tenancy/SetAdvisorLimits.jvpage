@@ -1,0 +1,18 @@
+
+
+command: SetAdvisorLimits
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => TrustLevels.CanChange(db, ctx)
+elements:
+  - type: PageHeader
+    title:
+      text: Advisors' thresholds
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Field
+    property: InvoiceDays
+  - type: Field
+    property: RisePercent

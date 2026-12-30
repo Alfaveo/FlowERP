@@ -1,0 +1,121 @@
+entity: FinanceEntry
+entityPage: Detail
+address: finance-entry-detail
+elements:
+  - type: PageHeader
+    title:
+      text: Finance Entry
+
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Text
+                  content: (financeEntry, db, ctx) => FinanceUi.EntrySource(financeEntry)
+                - type: Stack
+                  direction: Horizontal
+                  gap: Sm
+
+                  elements:
+                    - type: Button
+                      action: OpenPage
+                      style: Link
+                      page: Outgoing Invoice detail
+                      entity: (financeEntry, db, ctx) => Scope.Own(db, ctx, financeEntry.OutgoingInvoice)
+                      label: (financeEntry, db, ctx) => FinanceUi.SourceText(App.Translations.MsgFinSourceIssued, Scope.Own(db, ctx, financeEntry.OutgoingInvoice, x => x.Number))
+                      visible: (financeEntry, db, ctx) => Scope.Own(db, ctx, financeEntry.OutgoingInvoice) != null
+                    - type: Button
+                      action: OpenPage
+                      style: Link
+                      page: Incoming Invoice detail
+                      entity: (financeEntry, db, ctx) => Scope.Own(db, ctx, financeEntry.IncomingInvoice)
+                      label: (financeEntry, db, ctx) => FinanceUi.SourceText(App.Translations.MsgFinSourceSupplier, Scope.Own(db, ctx, financeEntry.IncomingInvoice, x => x.Number))
+                      visible: (financeEntry, db, ctx) => Scope.Own(db, ctx, financeEntry.IncomingInvoice) != null
+                    - type: Button
+                      action: OpenPage
+                      style: Link
+                      page: Sales Order detail
+                      entity: (financeEntry, db, ctx) => Scope.Own(db, ctx, financeEntry.SalesOrder)
+                      label: (financeEntry, db, ctx) => FinanceUi.SourceText(App.Translations.MsgFinSourceOrder, Scope.Own(db, ctx, financeEntry.SalesOrder, x => x.Number))
+                      visible: (financeEntry, db, ctx) => Scope.Own(db, ctx, financeEntry.SalesOrder) != null
+                    - type: Button
+                      action: OpenPage
+                      style: Link
+                      page: Sales Subscription detail
+                      entity: (financeEntry, db, ctx) => Scope.Own(db, ctx, financeEntry.Subscription)
+                      label: (financeEntry, db, ctx) => FinanceUi.SourceText(App.Translations.MsgFinSourceSubscription, Scope.Own(db, ctx, financeEntry.Subscription, x => x.Name))
+                      visible: (financeEntry, db, ctx) => Scope.Own(db, ctx, financeEntry.Subscription) != null
+                    - type: Button
+                      action: OpenPage
+                      style: Link
+                      page: Finance Item detail
+                      entity: (financeEntry, db, ctx) => Scope.Own(db, ctx, financeEntry.PlanItem)
+                      label: (financeEntry, db, ctx) => FinanceUi.SourceText(App.Translations.MsgFinSourceItem, Scope.Own(db, ctx, financeEntry.PlanItem, x => x.Name))
+                      visible: (financeEntry, db, ctx) => Scope.Own(db, ctx, financeEntry.PlanItem) != null
+                    - type: Button
+                      action: OpenPage
+                      style: Link
+                      page: Sale detail
+                      entity: (financeEntry, db, ctx) => Scope.Own(db, ctx, financeEntry.Sale)
+                      label: (financeEntry, db, ctx) => FinanceUi.SaleText(Scope.Own(db, ctx, financeEntry.Sale))
+                      visible: (financeEntry, db, ctx) => Scope.Own(db, ctx, financeEntry.Sale) != null
+                    - type: Button
+                      action: OpenPage
+                      style: Link
+                      page: Company detail
+                      entity: (financeEntry, db, ctx) => Scope.Own(db, ctx, financeEntry.Company)
+                      label: '(financeEntry, db, ctx) => Scope.Own(db, ctx, financeEntry.Company, c => c.Name) ?? ""'
+                      visible: (financeEntry, db, ctx) => Scope.Own(db, ctx, financeEntry.Company) != null
+                - type: Field
+                  property: Name
+                  enabled: false
+                - type: Field
+                  property: Kind
+                  enabled: false
+                - type: Field
+                  property: Amount
+                  enabled: false
+                - type: Field
+                  property: AmountBase
+                  enabled: false
+                - type: Field
+                  property: CashDate
+                  enabled: false
+                - type: Field
+                  property: CostCategory
+                  options: (model, db, ctx) => Scope.Of(db, ctx, db.CostCategorySet)
+                  enabled: false
+                - type: Field
+                  property: Sale
+                  options: (model, db, ctx) => Scope.Of(db, ctx, db.SaleSet)
+                  enabled: false
+                - type: Field
+                  property: Scenario
+                  options: (model, db, ctx) => Scope.Of(db, ctx, db.FinanceScenarioSet)
+                  enabled: false
+              - - type: Field
+                  property: Month
+                  enabled: false
+                - type: Field
+                  property: Source
+                  enabled: false
+                - type: Field
+                  property: Currency
+                  enabled: false
+                - type: Field
+                  property: VatBase
+                  enabled: false
+                - type: Field
+                  property: Paid
+                  enabled: false
+                - type: Field
+                  property: Company
+                  options: (model, db, ctx) => Scope.Of(db, ctx, db.CompanySet)
+                  enabled: false
+                - type: Field
+                  property: Service
+                  options: (model, db, ctx) => Scope.Of(db, ctx, db.ServiceSet)
+                  enabled: false
+accessCondition: (financeEntry, db, ctx) => FinanceQuery.CanSee(db, ctx) && Scope.CanView(db, ctx, financeEntry)

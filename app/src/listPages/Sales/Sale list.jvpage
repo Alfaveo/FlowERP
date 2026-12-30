@@ -1,0 +1,299 @@
+
+
+address: sales-list
+wide: true
+model:
+  attributes:
+
+    - type: String
+      name: Tab
+      defaultLabel:
+        text: Filter
+
+elements:
+  - type: PageHeader
+    margin:
+      bottom: None
+    title: (model, db, ctx) => SaleList.Title(db, ctx, model.Tab)
+
+    startActions:
+      - type: Button
+        action: OpenPage
+        page: Sale list
+        label: (model, db, ctx) => SaleList.Chip(db, ctx, model.Tab, SaleList.ChipActive, true)
+        visible: (model, db, ctx) => SaleList.Is(model.Tab, SaleList.ChipActive)
+        parameters:
+          Tab: active
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Sale list
+        label: (model, db, ctx) => SaleList.Chip(db, ctx, model.Tab, SaleList.ChipActive, false)
+        visible: (model, db, ctx) => !SaleList.Is(model.Tab, SaleList.ChipActive)
+        parameters:
+          Tab: active
+
+      - type: Button
+        action: OpenPage
+        page: Sale list
+        label: (model, db, ctx) => SaleList.Chip(db, ctx, model.Tab, SaleList.ChipToInvoice, true)
+        visible: (model, db, ctx) => SaleList.Is(model.Tab, SaleList.ChipToInvoice)
+        parameters:
+          Tab: toinvoice
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Sale list
+        label: (model, db, ctx) => SaleList.Chip(db, ctx, model.Tab, SaleList.ChipToInvoice, false)
+        visible: (model, db, ctx) => !SaleList.Is(model.Tab, SaleList.ChipToInvoice)
+        parameters:
+          Tab: toinvoice
+
+      - type: Button
+        action: OpenPage
+        page: Sale list
+        label: (model, db, ctx) => SaleList.Chip(db, ctx, model.Tab, SaleList.ChipDelivery, true)
+        visible: (model, db, ctx) => SaleList.Is(model.Tab, SaleList.ChipDelivery)
+        parameters:
+          Tab: delivery
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Sale list
+        label: '(model, db, ctx) => SaleList.Offers(db, ctx, model.Tab, SaleList.ChipDelivery) ? SaleList.Chip(db, ctx, model.Tab, SaleList.ChipDelivery, false) : ""'
+        visible: (model, db, ctx) => !SaleList.Is(model.Tab, SaleList.ChipDelivery) && SaleList.Offers(db, ctx, model.Tab, SaleList.ChipDelivery)
+        parameters:
+          Tab: delivery
+      - type: Button
+        action: OpenPage
+        page: Sale list
+        label: (model, db, ctx) => SaleList.Chip(db, ctx, model.Tab, SaleList.ChipSubscriptions, true)
+        visible: (model, db, ctx) => SaleList.Is(model.Tab, SaleList.ChipSubscriptions)
+        parameters:
+          Tab: subscriptions
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Sale list
+        label: '(model, db, ctx) => SaleList.Offers(db, ctx, model.Tab, SaleList.ChipSubscriptions) ? SaleList.Chip(db, ctx, model.Tab, SaleList.ChipSubscriptions, false) : ""'
+        visible: (model, db, ctx) => !SaleList.Is(model.Tab, SaleList.ChipSubscriptions) && SaleList.Offers(db, ctx, model.Tab, SaleList.ChipSubscriptions)
+        parameters:
+          Tab: subscriptions
+      - type: Button
+        action: OpenPage
+        page: Sale list
+        label: (model, db, ctx) => SaleList.Chip(db, ctx, model.Tab, SaleList.ChipClosed, true)
+        visible: (model, db, ctx) => SaleList.Is(model.Tab, SaleList.ChipClosed)
+        parameters:
+          Tab: closed
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Sale list
+        label: (model, db, ctx) => SaleList.Chip(db, ctx, model.Tab, SaleList.ChipClosed, false)
+        visible: (model, db, ctx) => !SaleList.Is(model.Tab, SaleList.ChipClosed)
+        parameters:
+          Tab: closed
+      - type: Button
+        action: OpenPage
+        page: Sale list
+        label: (model, db, ctx) => SaleList.Chip(db, ctx, model.Tab, SaleList.ChipAll, true)
+        visible: (model, db, ctx) => SaleList.Is(model.Tab, SaleList.ChipAll)
+        parameters:
+          Tab: all
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Sale list
+        label: (model, db, ctx) => SaleList.Chip(db, ctx, model.Tab, SaleList.ChipAll, false)
+        visible: (model, db, ctx) => !SaleList.Is(model.Tab, SaleList.ChipAll)
+        parameters:
+          Tab: all
+    endActions:
+
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: MonthlyResult
+        label:
+          text: Margins of cases
+
+        visible: (model, db, ctx) => TenantModules.MenuShows(db, ctx, TenantModules.Finance) && FinanceQuery.CanSee(db, ctx)
+        parameters:
+          View: cases
+
+      - type: Button
+        action: OpenPage
+        page: ImportCustomerOrder
+        openTarget: Modal
+        label:
+          text: Import order (PDF)
+
+        icon: Create
+        visible: (model, db, ctx) => Access.Can(ctx, db, Permission.ConfigImport)
+      - type: Button
+        action: ExecuteCommand
+        command: SaleBuilderCreate
+        label:
+          text: Sale of goods (builder)
+
+        visible: (model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Goods) && Access.CanWrite(ctx, db)
+        icon: Create
+        invokeMode: ExecuteWithoutValidation
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: CreateBusinessCase
+        openTarget: Modal
+        label:
+          text: New case
+
+        icon: Create
+        visible: (model, db, ctx) => Access.CanWrite(ctx, db)
+  - type: DataGrid
+    dataSource: (model, db, ctx) => SaleList.ByChip(db.SaleSet, db, ctx, model.Tab)
+    entity: Sale
+    pageSize: 50
+
+    responsive:
+      mode: OverflowToPanel
+      visibleFirstColumns: 1
+      visibleLastColumns: 1
+
+    defaultSortColumn: Customer
+    columns:
+
+      - type: Entity
+        name: Case
+        label: (model, db, ctx) => App.Translations.SaleListColumnCase
+        value: (sale, model, db, ctx) => sale
+        display: '(sale, model, db, ctx) => (sale.RunningNumber == null || sale.RunningNumber == "" ? "" : sale.RunningNumber + " · ") + (sale.Name ?? "")'
+        customSort: (sale, model, db, ctx) => sale.RunningNumber
+        detailPage: Sale detail
+
+      - type: Entity
+        name: Customer
+        label:
+          text: Customer
+
+        value: (businessCase, model, db, ctx) => businessCase.Customer
+        display: (businessCase, model, db, ctx) => businessCase.Customer.Company.Name
+        customSort: '(businessCase, model, db, ctx) => (businessCase.Customer.Company.Name ?? "") + " " + (businessCase.RunningNumber ?? "")'
+        detailPage: Customer detail
+
+      - type: Text
+        name: Type
+        label:
+          text: Type
+
+        value: '(sale, model, db, ctx) => ((sale.Process != null && sale.Process.Kind == ProcessKind.SUBSCRIPTION) || sale.Subscriptions.Any() || sale.Orders.Any(o => o.Status != SalesOrderStatus.CANCELLED && o.Status != SalesOrderStatus.DECLINED && o.Items.Any(i => i.SalesSubscription == null && i.Service != null && i.Service.Type == ServiceType.SUBSCRIPTION))) ? (sale.Orders.Any(o => o.Status != SalesOrderStatus.CANCELLED && o.Status != SalesOrderStatus.DECLINED && o.Items.Any(i => i.SalesSubscription == null && (i.Service == null || i.Service.Type != ServiceType.SUBSCRIPTION))) ? App.Translations.CaseRedesignListTypeMixed : App.Translations.CaseRedesignListTypeSubscription) : App.Translations.CaseRedesignListTypeOneOff'
+
+      - type: Text
+        name: State
+        label:
+          text: State
+
+        value: '(sale, model, db, ctx) => !sale.Subscriptions.Any(x => x.ValidTo == null || x.ValidTo >= DateTime.Today) && (sale.Status == SaleStatus.DONE || sale.Status == SaleStatus.CANCELED || sale.Status == SaleStatus.PAID || (sale.Subscriptions.Any() && (sale.Process == null || sale.Process.Kind == ProcessKind.SUBSCRIPTION))) ? App.Translations.SaleListStateEnded : App.Translations.SaleListStateActive'
+
+      - type: Decimal
+        name: Value
+        label:
+          text: Value (CZK)
+
+        value: '(sale, model, db, ctx) => (sale.Orders.Where(o => o.Status != SalesOrderStatus.CANCELLED && o.Status != SalesOrderStatus.DECLINED).Sum(o => o.Items.Where(i => i.SalesSubscription == null && (i.Service == null || i.Service.Type != ServiceType.SUBSCRIPTION)).Sum(i => i.Quantity * i.UnitPrice * (100 - i.DiscountPercent) / 100)) + 12 * (sale.Subscriptions.Any(x => (x.ValidFrom == null || x.ValidFrom <= DateTime.Today) && (x.ValidTo == null || x.ValidTo >= DateTime.Today)) ? sale.Subscriptions.Where(x => (x.ValidFrom == null || x.ValidFrom <= DateTime.Today) && (x.ValidTo == null || x.ValidTo >= DateTime.Today)).Sum(x => x.Quantity * x.UnitPrice * (100 - x.DiscountPercent) / 100 / (x.BillingFrequency == BillingFrequency.QUARTERLY ? 3 : x.BillingFrequency == BillingFrequency.SEMIYEARLY ? 6 : x.BillingFrequency == BillingFrequency.YEARLY ? 12 : 1)) : sale.Subscriptions.Where(x => x.ValidTo == null || x.ValidTo >= DateTime.Today).Sum(x => x.Quantity * x.UnitPrice * (100 - x.DiscountPercent) / 100 / (x.BillingFrequency == BillingFrequency.QUARTERLY ? 3 : x.BillingFrequency == BillingFrequency.SEMIYEARLY ? 6 : x.BillingFrequency == BillingFrequency.YEARLY ? 12 : 1)))) * (sale.Currency == null || sale.Currency.Code == "CZK" ? 1m : db.ExchangeRateSet.Where(r => r.Currency != null && r.Currency.Code == sale.Currency.Code && r.Rate > 0).OrderByDescending(r => r.Date).Select(r => (decimal?)(r.Rate / (r.Units > 0 ? r.Units : 1))).FirstOrDefault() ?? 1m)'
+        display: '(sale, model, db, ctx) => SaleList.Czk((sale.Orders.Where(o => o.Status != SalesOrderStatus.CANCELLED && o.Status != SalesOrderStatus.DECLINED).Sum(o => o.Items.Where(i => i.SalesSubscription == null && (i.Service == null || i.Service.Type != ServiceType.SUBSCRIPTION)).Sum(i => i.Quantity * i.UnitPrice * (100 - i.DiscountPercent) / 100)) + 12 * (sale.Subscriptions.Any(x => (x.ValidFrom == null || x.ValidFrom <= DateTime.Today) && (x.ValidTo == null || x.ValidTo >= DateTime.Today)) ? sale.Subscriptions.Where(x => (x.ValidFrom == null || x.ValidFrom <= DateTime.Today) && (x.ValidTo == null || x.ValidTo >= DateTime.Today)).Sum(x => x.Quantity * x.UnitPrice * (100 - x.DiscountPercent) / 100 / (x.BillingFrequency == BillingFrequency.QUARTERLY ? 3 : x.BillingFrequency == BillingFrequency.SEMIYEARLY ? 6 : x.BillingFrequency == BillingFrequency.YEARLY ? 12 : 1)) : sale.Subscriptions.Where(x => x.ValidTo == null || x.ValidTo >= DateTime.Today).Sum(x => x.Quantity * x.UnitPrice * (100 - x.DiscountPercent) / 100 / (x.BillingFrequency == BillingFrequency.QUARTERLY ? 3 : x.BillingFrequency == BillingFrequency.SEMIYEARLY ? 6 : x.BillingFrequency == BillingFrequency.YEARLY ? 12 : 1)))) * (sale.Currency == null || sale.Currency.Code == "CZK" ? 1m : db.ExchangeRateSet.Where(r => r.Currency != null && r.Currency.Code == sale.Currency.Code && r.Rate > 0).OrderByDescending(r => r.Date).Select(r => (decimal?)(r.Rate / (r.Units > 0 ? r.Units : 1))).FirstOrDefault() ?? 1m))'
+        summaryType: Sum
+        summaryDisplay: (value) => SaleList.Czk(value)
+
+      - type: Decimal
+        name: Monthly
+        label:
+          text: Monthly (CZK)
+
+        value: '(sale, model, db, ctx) => (sale.Subscriptions.Any(x => (x.ValidFrom == null || x.ValidFrom <= DateTime.Today) && (x.ValidTo == null || x.ValidTo >= DateTime.Today)) ? sale.Subscriptions.Where(x => (x.ValidFrom == null || x.ValidFrom <= DateTime.Today) && (x.ValidTo == null || x.ValidTo >= DateTime.Today)).Sum(x => x.Quantity * x.UnitPrice * (100 - x.DiscountPercent) / 100 / (x.BillingFrequency == BillingFrequency.QUARTERLY ? 3 : x.BillingFrequency == BillingFrequency.SEMIYEARLY ? 6 : x.BillingFrequency == BillingFrequency.YEARLY ? 12 : 1)) : sale.Subscriptions.Where(x => x.ValidTo == null || x.ValidTo >= DateTime.Today).Sum(x => x.Quantity * x.UnitPrice * (100 - x.DiscountPercent) / 100 / (x.BillingFrequency == BillingFrequency.QUARTERLY ? 3 : x.BillingFrequency == BillingFrequency.SEMIYEARLY ? 6 : x.BillingFrequency == BillingFrequency.YEARLY ? 12 : 1))) * (sale.Currency == null || sale.Currency.Code == "CZK" ? 1m : db.ExchangeRateSet.Where(r => r.Currency != null && r.Currency.Code == sale.Currency.Code && r.Rate > 0).OrderByDescending(r => r.Date).Select(r => (decimal?)(r.Rate / (r.Units > 0 ? r.Units : 1))).FirstOrDefault() ?? 1m)'
+        display: '(sale, model, db, ctx) => SaleList.Czk((sale.Subscriptions.Any(x => (x.ValidFrom == null || x.ValidFrom <= DateTime.Today) && (x.ValidTo == null || x.ValidTo >= DateTime.Today)) ? sale.Subscriptions.Where(x => (x.ValidFrom == null || x.ValidFrom <= DateTime.Today) && (x.ValidTo == null || x.ValidTo >= DateTime.Today)).Sum(x => x.Quantity * x.UnitPrice * (100 - x.DiscountPercent) / 100 / (x.BillingFrequency == BillingFrequency.QUARTERLY ? 3 : x.BillingFrequency == BillingFrequency.SEMIYEARLY ? 6 : x.BillingFrequency == BillingFrequency.YEARLY ? 12 : 1)) : sale.Subscriptions.Where(x => x.ValidTo == null || x.ValidTo >= DateTime.Today).Sum(x => x.Quantity * x.UnitPrice * (100 - x.DiscountPercent) / 100 / (x.BillingFrequency == BillingFrequency.QUARTERLY ? 3 : x.BillingFrequency == BillingFrequency.SEMIYEARLY ? 6 : x.BillingFrequency == BillingFrequency.YEARLY ? 12 : 1))) * (sale.Currency == null || sale.Currency.Code == "CZK" ? 1m : db.ExchangeRateSet.Where(r => r.Currency != null && r.Currency.Code == sale.Currency.Code && r.Rate > 0).OrderByDescending(r => r.Date).Select(r => (decimal?)(r.Rate / (r.Units > 0 ? r.Units : 1))).FirstOrDefault() ?? 1m))'
+        summaryType: Sum
+        summaryDisplay: (value) => SaleList.Czk(value)
+
+      - type: Text
+        name: NextBilling
+        label:
+          text: Next billing
+
+        value: '(sale, model, db, ctx) => sale.Subscriptions.Where(x => (x.ValidTo == null || x.ValidTo >= DateTime.Today) && x.NextBilling != null).Min(x => x.NextBilling) == null ? "" : sale.Subscriptions.Where(x => (x.ValidTo == null || x.ValidTo >= DateTime.Today) && x.NextBilling != null).Min(x => x.NextBilling)!.Value.ToString("d. M. yyyy")'
+        customSort: '(sale, model, db, ctx) => sale.Subscriptions.Where(x => (x.ValidTo == null || x.ValidTo >= DateTime.Today) && x.NextBilling != null).Min(x => x.NextBilling) ?? new DateTime(9999, 12, 31)'
+
+      - type: Text
+        name: LastBilling
+        label:
+          text: Last billing
+
+        value: '(sale, model, db, ctx) => sale.Subscriptions.Where(x => x.LastBilling != null).Max(x => x.LastBilling) == null ? "" : sale.Subscriptions.Where(x => x.LastBilling != null).Max(x => x.LastBilling)!.Value.ToString("d. M. yyyy")'
+        customSort: '(sale, model, db, ctx) => sale.Subscriptions.Where(x => x.LastBilling != null).Max(x => x.LastBilling) ?? new DateTime(9999, 12, 31)'
+
+      - type: Action
+        name: Actions
+        actions:
+
+          - actionType: EntityDelete
+            visible: (sale, model, db, ctx) => sale.Status == SaleStatus.NEW && Access.CanWrite(ctx, db)
+            label:
+              text: Delete
+
+          - actionType: ExecuteCommand
+            parameters:
+              Sale: (row, model, db, ctx) => row
+
+            visible: (sale, model, db, ctx) => sale.Status != SaleStatus.NEW && (sale.CrmId == null || sale.CrmId == "") && (sale.DeliveryApp == null || sale.DeliveryApp == "") && !sale.SaleInvoiceBridges.Any() && Access.CanWrite(ctx, db)
+            command: DeleteCase
+            label:
+              text: Delete
+
+    filters:
+
+      - name: Search
+        label:
+          text: Search
+
+        constraint: Contains
+        value: '(sale) => (sale.RunningNumber ?? "") + " " + (sale.Name ?? "") + " " + (sale.Customer.Company.Name ?? "")'
+
+      - name: Subscription
+        label:
+          text: Subscription
+
+        dataType: Bool
+        value: '(sale) => (sale.Process != null && sale.Process.Kind == ProcessKind.SUBSCRIPTION) || sale.Subscriptions.Any() || sale.Orders.Any(o => o.Status != SalesOrderStatus.CANCELLED && o.Status != SalesOrderStatus.DECLINED && o.Items.Any(i => i.SalesSubscription == null && i.Service != null && i.Service.Type == ServiceType.SUBSCRIPTION))'
+      - name: FromMakej
+        label:
+          text: From Makej
+
+        dataType: Bool
+        value: (sale) => sale.DeliveryApp == "MAKEJ"
+      - name: FromCloseveo
+        label:
+          text: From Closeveo
+
+        dataType: Bool
+        value: (sale) => sale.CrmId != null && sale.CrmId != ""
+      - name: AwaitingPayment
+        label:
+          text: Awaiting payment
+
+        dataType: Bool
+        value: (sale) => sale.Status == SaleStatus.INVOICED || sale.Status == SaleStatus.IN_TRANSIT_INVOICED
+    filtersView:
+      elements:
+        - type: Field
+          property: Search
+        - type: Field
+          property: Subscription
+        - type: Field
+          property: AwaitingPayment
+        - type: Field
+          property: FromMakej
+        - type: Field
+          property: FromCloseveo
+    pageModel: true
+
+    density: Compact

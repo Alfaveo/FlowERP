@@ -1,0 +1,11 @@
+title:
+  text: Check the processes
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      var result = ProcessLint.Lint(db, InvoicingUi.Current(db, ctx));
+      return new CommandResult(result.Ok, result.ToString());
+  }
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage)

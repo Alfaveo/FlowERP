@@ -1,0 +1,31 @@
+id: 88215e92-5381-4807-ac2f-e3729052519a
+displayName: Finance Plan Status
+displayNamePlural: Finance Plan Statuses
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 3c5c4b89-137e-4cd9-8f70-0d6a196294dc
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: 5f052f91-7720-4090-973a-502271b9fc24
+    code: ROLLING
+    Name:
+      text: Rolling forecast
+
+  - id: 8bd75c16-604b-41c9-b474-d388b62a88c1
+    code: DRAFT
+    Name:
+      text: Draft
+
+  - id: 7df10a02-8f6b-474a-9eea-50ac48e04f01
+    code: BUDGET
+    Name:
+      text: Budget
+
+  - id: 8b8347cd-dfc6-4f3a-805e-80aea173b063
+    code: ARCHIVED
+    Name:
+      text: Archived

@@ -1,0 +1,25 @@
+address: attachment-list
+elements:
+  - type: PageHeader
+    title:
+      text: Attachments
+
+  - type: DataGrid
+    dataSource: (_, db, ctx) => Scope.Attachments(db, ctx, db.AttachmentSet)
+    entity: Attachment
+    pageSize: 50
+    columns:
+      - type: Entity
+        name: Attachment
+        label:
+          text: Attachment
+
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.Name
+        detailPage: Attachment detail
+    filtersView:
+      elements:
+        - type: Stack
+    pageModel: true
+    fullPage: true
+modalWindowSize: Small

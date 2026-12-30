@@ -1,0 +1,245 @@
+entity: Person
+entityPage: Detail
+address: person-detail
+elements:
+  - type: PageHeader
+    title: (person, db, ctx) => PageTitles.Of(person.Name, "Person", "Person")
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Text
+                  content: (person, db, ctx) => People.SummaryText(person)
+                  visible: (person, db, ctx) => People.SummaryText(person) != ""
+                - type: Field
+                  property: Name
+                - type: Field
+                  property: Status
+                - type: Field
+                  property: PrivateEmail
+                - type: Field
+                  property: BirthDate
+                - type: Field
+                  property: StartDate
+                - type: Field
+                  property: Address
+                - type: Field
+                  property: IdentificationNumber
+                  visible: (person, db, ctx) => person.Type == PersonType.CONTRACTOR
+                - type: Field
+                  property: PaysVat
+                  visible: (person, db, ctx) => person.Type == PersonType.CONTRACTOR
+                - type: Field
+                  property: Note
+              - - type: Field
+                  property: Type
+                - type: Field
+                  property: Email
+                - type: Field
+                  property: Phone
+                - type: Field
+                  property: WeeklyHours
+                - type: Field
+                  property: EndDate
+                - type: Field
+                  property: Company
+                  options: (model, db, ctx) => Scope.Of(db, ctx, db.CompanySet).Where(c => c.IsSupplier)
+                  visible: (person, db, ctx) => person.Type == PersonType.CONTRACTOR
+                - type: Field
+                  property: VatIdentificationNumber
+                  visible: (person, db, ctx) => person.Type == PersonType.CONTRACTOR
+                - type: Field
+                  property: Key
+                  enabled: false
+      - type: TabContainer
+        tabs:
+          - label:
+              text: Rates
+
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: Person Rate create
+                    openTarget: Modal
+                    label:
+                      text: New rate
+
+                    icon: Create
+                    parameters:
+                      Person: (person, db, ctx) => person
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (model, db, ctx) => db.PersonRateSet.Where(r => r.Person == model).OrderByDescending(r => r.ValidFrom)
+                        entity: PersonRate
+                        pageSize: 50
+                        columns:
+                          - type: Entity
+                            name: Company_tenant_
+                            label:
+                              text: Company (tenant)
+
+                            value: (personRate, model, db, ctx) => personRate
+                            display: '(personRate, model, db, ctx) => personRate.ForTenant != null ? personRate.ForTenant.Code : "-"'
+                            detailPage: Person Rate detail
+                            openTarget: Modal
+                          - type: Editor
+                            name: Amount
+                            label:
+                              text: Amount
+
+                            property: Amount
+                            editable: (personRate, person, db, ctx) => People.CanView(db, ctx) && Scope.CanSave(db, ctx, personRate)
+                          - type: Text
+                            name: Currency
+                            label:
+                              text: Currency
+
+                            value: '(personRate, model, db, ctx) => personRate.Currency != null ? personRate.Currency.Code : ""'
+                          - type: Text
+                            name: Monthly
+                            label:
+                              text: Monthly
+
+                            value: '(personRate, model, db, ctx) => personRate.Percent != 0m ? personRate.Percent.ToString("0.##") + " %" : personRate.Monthly ? App.Translations.ValueMonthly : App.Translations.ValuePerHour'
+                          - type: Text
+                            name: ValidFrom
+                            label:
+                              text: Valid from
+
+                            value: (personRate, model, db, ctx) => personRate.ValidFrom.ToString("d. M. yyyy")
+                          - type: Editor
+                            name: ValidTo
+                            label:
+                              text: Valid to
+
+                            property: ValidTo
+                            editable: (personRate, person, db, ctx) => People.CanView(db, ctx) && Scope.CanSave(db, ctx, personRate)
+                            display: '(personRate, model, db, ctx) => personRate.ValidTo != null ? personRate.ValidTo.Value.ToString("d. M. yyyy") : ""'
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        clientEvaluation: true
+          - label:
+              text: Contracts
+
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: Person Contract create
+                    openTarget: Modal
+                    label:
+                      text: New contract
+
+                    icon: Create
+                    parameters:
+                      Person: (person, db, ctx) => person
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (model, db, ctx) => db.PersonContractSet.Where(k => k.Person == model).OrderBy(k => k.Name)
+                        entity: PersonContract
+                        pageSize: 50
+                        columns:
+                          - type: Entity
+                            name: Name
+                            label:
+                              text: Name
+
+                            value: (personContract, model, db, ctx) => personContract
+                            display: (personContract, model, db, ctx) => personContract.Name
+                            detailPage: Person Contract detail
+                            openTarget: Modal
+                          - type: Text
+                            name: Signed
+                            label:
+                              text: Signed
+
+                            value: '(personContract, model, db, ctx) => personContract.Signed != null ? personContract.Signed.Value.ToString("d. M. yyyy") : ""'
+                          - type: Text
+                            name: ValidFrom
+                            label:
+                              text: Valid from
+
+                            value: '(personContract, model, db, ctx) => personContract.ValidFrom != null ? personContract.ValidFrom.Value.ToString("d. M. yyyy") : ""'
+                          - type: Text
+                            name: ValidTo
+                            label:
+                              text: Valid to
+
+                            value: '(personContract, model, db, ctx) => personContract.ValidTo != null ? personContract.ValidTo.Value.ToString("d. M. yyyy") : ""'
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        clientEvaluation: true
+          - label:
+              text: HR meetings
+
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: HR Meeting create
+                    openTarget: Modal
+                    label:
+                      text: New HR meeting
+
+                    icon: Create
+                    parameters:
+                      Person: (person, db, ctx) => person
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (model, db, ctx) => db.HrMeetingSet.Where(m => m.Person == model).OrderByDescending(m => m.Date)
+                        entity: HrMeeting
+                        pageSize: 50
+                        columns:
+                          - type: Text
+                            name: Date
+                            label:
+                              text: Date
+
+                            value: '(hrMeeting, model, db, ctx) => hrMeeting.Date != null ? hrMeeting.Date.Value.ToString("d. M. yyyy") : ""'
+                          - type: Entity
+                            name: Name
+                            label:
+                              text: Name
+
+                            value: (hrMeeting, model, db, ctx) => hrMeeting
+                            display: (hrMeeting, model, db, ctx) => hrMeeting.Name
+                            detailPage: HR Meeting detail
+                            openTarget: Modal
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        clientEvaluation: true
+accessCondition: (item, db, ctx) => People.CanView(db, ctx, item)

@@ -1,0 +1,39 @@
+entity: CashBalance
+entityPage: Detail
+address: cash-balance-detail
+elements:
+  - type: PageHeader
+    title:
+      text: Cash Balance
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Date
+                - type: Field
+                  property: Amount
+                - type: Field
+                  property: Note
+                - type: Text
+                  content: |-
+                    (cashBalance, db, ctx) => CashBalances.DetailText(db, ctx, cashBalance)
+              - - type: Field
+                  property: BankAccount
+                  visible: (cashBalance, db, ctx) => CashBalances.Owns(db, ctx, cashBalance)
+                  options: (cashBalance, db, ctx) => CashBalances.Accounts(db, ctx)
+                  optionLabel: (account) => CashBalances.Display(account)
+                - type: Field
+                  property: Account
+                  visible: (cashBalance, db, ctx) => CashBalances.Owns(db, ctx, cashBalance)
+                - type: Field
+                  property: Currency
+                  options: (model, db, ctx) => db.CurrencySet
+accessCondition: (cashBalance, db, ctx) => FinanceQuery.CanSee(db, ctx) && Scope.CanView(db, ctx, cashBalance)

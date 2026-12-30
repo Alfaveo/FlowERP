@@ -1,0 +1,19 @@
+title:
+  text: On draft invoice changed (cash outlook)
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      if (model.Entity?.Status == OutgoingInvoiceStatus.DRAFT)
+          FinanceForecast.OnDraftChanged(db, model.Entity);
+      else
+          FinanceForecast.OnInvoiceLeftDraft(db, model.Entity);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: OutgoingInvoice
+      defaultLabel:
+        text: Issued invoice

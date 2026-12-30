@@ -1,0 +1,18 @@
+crudlApis:
+  - endpointName: currency
+    entity: Currency
+    listActionMapping:
+      rootMapping:
+        entity: Currency
+        fields:
+          - alias: code
+            attribute: Code
+          - Name
+          - Symbol
+          - Id
+        outputType: Object
+    authentication: Custom
+    allowedUsers:
+      - API
+    customAuthentication: Partner token
+    autoAttributeCamelCase: true

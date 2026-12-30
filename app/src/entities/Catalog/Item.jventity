@@ -1,0 +1,123 @@
+id: 907deb50-c5fc-48da-a96e-10f8d7ac33c1
+displayName:
+  text: Item
+
+displayNamePlural:
+  text: Items
+
+display: (item) => item.Name
+inherits:
+  - TimeStamp
+  - ITenantOwned
+attributes:
+  - type: String
+    id: 2ee169bc-0119-47d8-885f-33a18a6a86ef
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: String
+    id: 12841cd6-db07-40e0-9348-8e48aa9115f6
+    name: EAN
+    defaultLabel:
+      text: EAN
+
+  - type: String
+    id: 89ad640c-ec68-416b-924b-e179fbc6b5be
+    name: Description
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Description
+
+  - type: Document
+    id: 8cb0b2e7-386f-4877-bcf2-48f7ea045f1d
+    name: Photo
+    defaultLabel:
+      text: Photo
+
+  - type: Decimal
+    id: b3fbdaf3-c379-4d06-980f-3269138fb315
+    name: Weight
+    defaultLabel:
+      text: Weight
+
+  - type: String
+    id: 59a6808e-7e2f-4181-a473-e36372f72519
+    name: Code
+    defaultLabel:
+      text: Code
+
+references:
+  - type: EntityComposition
+    id: 56cbe9c8-700f-409b-a801-7275f74f8330
+    name: InventoryItems
+    entity: InventoryItem
+    defaultLabel:
+      text: Inventory Items
+
+    complementary: Item
+  - type: Codebook
+    id: 03df23e0-431d-4607-82b5-7f9dae2b6c1c
+    name: BillingFrequency
+    codebook: BillingFrequency
+    defaultCodebookEntry: UNKNOWN
+    defaultLabel:
+      text: Billing Frequency
+
+  - type: EntityAggregation
+    id: 5726fd64-cb55-4885-b853-ebc963843542
+    name: Attachments
+    entity: Attachment
+    defaultLabel:
+      text: Attachments
+
+    complementary: Item
+  - type: Codebook
+    id: 4bba314c-775d-4c98-9309-f951fee794d1
+    name: ReviewStatus
+    codebook: ReviewStatus
+    defaultCodebookEntry: IS_UNKNOWN
+    defaultLabel:
+      text: Review Status
+
+  - type: Codebook
+    id: 271f4ace-fe6c-474c-9749-37f95a32cfc6
+    name: TaxType
+    codebook: TaxType
+    defaultCodebookEntry: STANDARD_RATE_21
+    defaultLabel:
+      text: Tax Type
+
+  - type: DirectNullable
+    id: 8d2aff75-d7be-4d7e-9b8b-7e0800d1c227
+    name: SaleBuilder
+    entity: SaleBuilder
+    defaultLabel:
+      text: Sale Builder
+
+  - type: Direct
+    id: ee947b45-ad3b-4de4-826d-4207886e73c3
+    name: UnitOfMeasure
+    entity: UnitOfMeasure
+    defaultLabel:
+      text: Unit Of Measure
+
+  - type: DirectNullable
+    id: 895c7b78-ae6a-4ee2-989b-d558b885bdaf
+    name: WeightUnit
+    entity: UnitOfMeasure
+    defaultLabel:
+      text: Weight Unit
+
+createCondition: (item, db, ctx) => Scope.CanSave(db, ctx, item) && Compositions.AddsOnly(db, item, item.InventoryItems, "Item", stock => ItemStock.MayAddStock(db, ctx, item, stock))
+updateCondition: (item, db, ctx) => Scope.CanSave(db, ctx, item) && Compositions.AddsOnly(db, item, item.InventoryItems, "Item", stock => ItemStock.MayAddStock(db, ctx, item, stock))
+deleteCondition: (item, db, ctx) => Scope.CanDelete(db, ctx, item)
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)
+searchIndexes:
+  - name: Items
+    entity: Item
+    detailPage: Item detail
+    title: |-
+      (item, db, ctx) => item.Name
+    attributes: [Name, EAN]

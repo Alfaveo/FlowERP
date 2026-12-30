@@ -1,0 +1,44 @@
+
+
+command: TidyTasksWithoutTemplate
+modalWindowSize: Large
+accessCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Access.Can(ctx, db, Permission.TenantManage) && TenantContext.Current(db, ctx) != null
+elements:
+  - type: PageHeader
+    title:
+      text: Tidy tasks without a template
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Text
+    content:
+      text: Tasks imported or written by hand without a template that name an invoice, a supplier invoice or a subscription. A task whose record no longer waits, or that a summary row on Today now counts, closes as replaced; as it has no template, no next step of a process follows and nothing is sent. A task whose record still waits gets the template of its kind. A task written by hand and an unclear one stay open. Before the closes, the summaries that replace them are recounted as by Recalculate, so a task WITH a template that such a summary counts closes too, by the rules of its template.
+
+  - type: Text
+    content: (model, db, ctx) => TaskTidy.Preview(db, ctx)
+  - type: SectionHeader
+    title:
+      text: What stays open
+
+  - type: DataGrid
+    dataSource: (model, db, ctx) => TaskTidy.Staying(db.ActivitySet, db, ctx)
+    entity: Activity
+    pageSize: 50
+
+    clientEvaluation: true
+    columns:
+      - type: Text
+        name: Task
+        label:
+          text: Task
+
+        value: (activity, model, db, ctx) => activity.Name
+      - type: Text
+        name: Why
+        label:
+          text: Why it stays
+
+        value: (activity, model, db, ctx) => TaskTidy.WhyStays(db, ctx, activity)
+        sortable: false

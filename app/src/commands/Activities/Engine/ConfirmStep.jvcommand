@@ -1,0 +1,21 @@
+title:
+  text: Confirm the step
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      TenantContext.WorkIn(db, ctx, Scope.TenantOf(db, model.Entity));
+
+      return new CommandResult(true, EngineQueue.Confirm(db, ctx, model.Entity));
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Activity
+      defaultLabel:
+        text: Activity
+
+executeCondition: (model, db, ctx) => Scope.CanView(db, ctx, model.Entity) && Scope.MayWriteIn(db, ctx, model.Entity) && ActivityKinds.MayHandle(db, ctx, model.Entity)

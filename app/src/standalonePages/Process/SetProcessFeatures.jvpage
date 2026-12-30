@@ -1,0 +1,41 @@
+command: SetProcessFeatures
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => Scope.Belongs(db, ctx, model.Process)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleSetProcessFeatures
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Box
+    surface: Surface
+    padding:
+      all: Md
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Lines
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Process, r => ProcessQuery.Has(r, "lines"))
+            - type: Field
+              property: Enquiries
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Process, r => ProcessQuery.Has(r, "enquiries"))
+            - type: Field
+              property: Offers
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Process, r => ProcessQuery.Has(r, "offers"))
+            - type: Field
+              property: Orders
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Process, r => ProcessQuery.Has(r, "orders"))
+            - type: Field
+              property: DeliveryNotes
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Process, r => ProcessQuery.Has(r, "deliverynotes"))
+          - - type: Field
+              property: Costs
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Process, r => ProcessQuery.Has(r, "costs"))
+            - type: Field
+              property: AutoIssue
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Process, r => ProcessQuery.Has(r, "autoissue"))
+            - type: Field
+              property: Makej
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Process, r => ProcessQuery.Has(r, "makej"))

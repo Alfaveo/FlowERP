@@ -1,0 +1,563 @@
+
+
+address: standalone/today
+wide: true
+model:
+  attributes:
+    - type: String
+      name: Area
+      defaultLabel:
+        text: Area
+
+    - type: String
+      name: Waiting
+      defaultLabel:
+        text: Waiting
+
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => TodayList.Title(db, ctx)
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Activity list
+        label:
+          text: All activities
+
+      - type: Button
+        action: OpenPage
+        page: Activity create
+        openTarget: Modal
+        label:
+          text: New activity
+
+        icon: Create
+  - type: Stack
+    gap: Md
+    elements:
+      - type: Box
+        surface: Surface
+        border: true
+        radius: Lg
+        padding: Lg
+        gap: Sm
+        visible: (model, db, ctx) => SetupWizard.IsPending(db, ctx)
+        elements:
+          - type: Text
+            style: Heading3
+            content:
+              text: Finish the initial setup of your company with AI
+
+          - type: Text
+            content:
+              text: Load company details from ARES and let AI recommend ERP modules and defaults in 2 minutes.
+
+          - type: Button
+            action: OpenPage
+            page: SetupWizard
+            style: Primary
+            icon: Magic
+            label:
+              text: Launch AI setup wizard →
+
+      - type: ColumnLayout
+        visible: (model, db, ctx) => TodayList.ShowsNumbers(db, ctx)
+        columns:
+          - - type: Box
+              surface: (model, db, ctx) => TodayList.CashSurface(db, ctx)
+              border: true
+              radius: Lg
+              padding:
+                all: Lg
+              direction: Vertical
+              gap: Sm
+              elements:
+                - type: Statistic
+                  label:
+                    text: Cash today
+
+                  value: (model, db, ctx) => TodayList.CashToday(db, ctx)
+                  display: (model, db, ctx) => TodayList.CashText(db, ctx)
+                  caption: (model, db, ctx) => TodayList.CashCaption(db, ctx)
+                - type: Box
+                  direction: Horizontal
+                  wrap: true
+                  gap: Md
+                  elements:
+                    - type: Button
+                      action: OpenPage
+                      style: Link
+                      page: Finance
+                      label:
+                        text: Overview
+
+                    - type: Button
+                      action: ExecuteCommand
+                      style: Link
+                      command: CashBalanceOpen
+                      label:
+                        text: Enter account balance
+
+                      visible: (model, db, ctx) => (!TodayList.HasCash(db, ctx) || TodayList.IsBalanceStale(db, ctx)) && Access.Can(ctx, db, Permission.ReportsView) && Access.CanWrite(ctx, db) && CashBalances.FirstAccount(db, ctx) != null
+                      parameters:
+                        Return: /app/standalone/today
+          - - type: Box
+              surface: (model, db, ctx) => TodayList.OutlookSurface(db, ctx)
+              border: true
+              radius: Lg
+              padding:
+                all: Lg
+              direction: Vertical
+              gap: Sm
+              elements:
+                - type: Statistic
+                  label: (model, db, ctx) => FinanceOutlook.QuestionText(db, ctx)
+                  display: (model, db, ctx) => FinanceOutlook.VerdictText(db, ctx)
+                  caption: (model, db, ctx) => FinanceOutlook.ReasonText(db, ctx)
+                - type: Box
+                  direction: Horizontal
+                  wrap: true
+                  gap: Md
+                  elements:
+                    - type: Button
+                      action: OpenPage
+                      style: Link
+                      page: FinanceOutlook
+                      label:
+                        text: Cash flow
+
+                    - type: Button
+                      action: OpenPage
+                      style: Link
+                      page: MonthlyResult
+                      label:
+                        text: Result
+
+                    - type: Button
+                      action: OpenUrl
+                      style: Link
+                      url: (model, db, ctx) => TodayList.OutlookTaskUrl(db, ctx)
+                      label:
+                        text: Open the task
+
+                      visible: (model, db, ctx) => TodayList.HasOutlookTask(db, ctx)
+          - - type: Box
+              surface: Info
+              border: true
+              radius: Lg
+              padding:
+                all: Lg
+              direction: Vertical
+              gap: Sm
+              elements:
+                - type: Statistic
+                  label: (model, db, ctx) => TodayList.ToInvoiceLabel(db, ctx)
+                  value: (model, db, ctx) => TodayList.ToInvoiceAmount(db, ctx)
+                  display: (model, db, ctx) => TodayList.ToInvoiceText(db, ctx)
+                  caption: (model, db, ctx) => TodayList.ToInvoiceCaption(db, ctx)
+                  visible: (model, db, ctx) => TodayList.HasToInvoice(db, ctx)
+                - type: PageView
+                  visible: (model, db, ctx) => !TodayList.HasToInvoice(db, ctx)
+                  elements:
+                    - type: Text
+                      content: (model, db, ctx) => TodayList.ToInvoiceLabel(db, ctx)
+                    - type: Text
+                      content: (model, db, ctx) => TodayList.ToInvoiceNoneText(db, ctx)
+                - type: Button
+                  action: OpenUrl
+                  style: Link
+                  url: (model, db, ctx) => TodayList.ToInvoiceUrl()
+                  label:
+                    text: Show the items
+
+          - - type: Box
+              surface: (model, db, ctx) => TodayList.OverdueSurface(db, ctx)
+              border: true
+              radius: Lg
+              padding:
+                all: Lg
+              direction: Vertical
+              gap: Sm
+              elements:
+                - type: Statistic
+                  label:
+                    text: Overdue receivables
+
+                  value: (model, db, ctx) => TodayList.Overdue(db, ctx)
+                  display: (model, db, ctx) => TodayList.OverdueText(db, ctx)
+                  caption: (model, db, ctx) => TodayList.OverdueCaption(db, ctx)
+                  visible: (model, db, ctx) => TodayList.HasOverdue(db, ctx)
+                - type: PageView
+                  visible: (model, db, ctx) => !TodayList.HasOverdue(db, ctx)
+                  elements:
+                    - type: Text
+                      content:
+                        text: Overdue receivables
+
+                    - type: Text
+                      content: (model, db, ctx) => App.Translations.TodayOverdueNone
+                - type: Button
+                  action: OpenPage
+                  style: Link
+                  page: Finance Receivables
+                  label:
+                    text: Receivables
+
+                  parameters:
+                    Due: overdue
+
+      - type: TabContainer
+        tabs:
+          - label: (model, db, ctx) => TodayList.TabActionableLabel(db, ctx, model.Area)
+            elements:
+              - type: Stack
+                gap: Md
+                elements:
+                  - type: NotificationBox
+                    content:
+                      text: Nothing waits for you today.
+
+                    notificationBoxType: Info
+                    visible: (model, db, ctx) => TodayList.ActionableCount(db, ctx, model.Area) == 0
+                  - type: Box
+                    visible: (model, db, ctx) => TodayList.ShowsAreas(db, ctx, model.Area)
+                    direction: Horizontal
+                    wrap: true
+                    gap: Sm
+                    align: Center
+                    elements:
+                      - type: Button
+                        action: OpenPage
+                        style: Link
+                        page: Today
+                        label:
+                          text: All
+
+                        visible: (model, db, ctx) => !TodayList.IsArea(model.Area, "")
+                      - type: Button
+                        action: OpenPage
+                        page: Today
+                        label: (model, db, ctx) => TodayList.AreaChip(db, ctx, "FINANCE")
+                        visible: (model, db, ctx) => TodayList.IsArea(model.Area, "FINANCE")
+                        parameters:
+                          Area: FINANCE
+                      - type: Button
+                        action: OpenPage
+                        style: Link
+                        page: Today
+                        label: (model, db, ctx) => TodayList.AreaChip(db, ctx, "FINANCE")
+                        visible: (model, db, ctx) => TodayList.OffersArea(db, ctx, model.Area, "FINANCE")
+                        parameters:
+                          Area: FINANCE
+                      - type: Button
+                        action: OpenPage
+                        page: Today
+                        label: (model, db, ctx) => TodayList.AreaChip(db, ctx, "INVOICING")
+                        visible: (model, db, ctx) => TodayList.IsArea(model.Area, "INVOICING")
+                        parameters:
+                          Area: INVOICING
+                      - type: Button
+                        action: OpenPage
+                        style: Link
+                        page: Today
+                        label: (model, db, ctx) => TodayList.AreaChip(db, ctx, "INVOICING")
+                        visible: (model, db, ctx) => TodayList.OffersArea(db, ctx, model.Area, "INVOICING")
+                        parameters:
+                          Area: INVOICING
+                      - type: Button
+                        action: OpenPage
+                        page: Today
+                        label: (model, db, ctx) => TodayList.AreaChip(db, ctx, "COSTS")
+                        visible: (model, db, ctx) => TodayList.IsArea(model.Area, "COSTS")
+                        parameters:
+                          Area: COSTS
+                      - type: Button
+                        action: OpenPage
+                        style: Link
+                        page: Today
+                        label: (model, db, ctx) => TodayList.AreaChip(db, ctx, "COSTS")
+                        visible: (model, db, ctx) => TodayList.OffersArea(db, ctx, model.Area, "COSTS")
+                        parameters:
+                          Area: COSTS
+                      - type: Button
+                        action: OpenPage
+                        page: Today
+                        label: (model, db, ctx) => TodayList.AreaChip(db, ctx, "SALES")
+                        visible: (model, db, ctx) => TodayList.IsArea(model.Area, "SALES")
+                        parameters:
+                          Area: SALES
+                      - type: Button
+                        action: OpenPage
+                        style: Link
+                        page: Today
+                        label: (model, db, ctx) => TodayList.AreaChip(db, ctx, "SALES")
+                        visible: (model, db, ctx) => TodayList.OffersArea(db, ctx, model.Area, "SALES")
+                        parameters:
+                          Area: SALES
+                      - type: Button
+                        action: OpenPage
+                        page: Today
+                        label: (model, db, ctx) => TodayList.AreaChip(db, ctx, "ORDERS")
+                        visible: (model, db, ctx) => TodayList.IsArea(model.Area, "ORDERS")
+                        parameters:
+                          Area: ORDERS
+                      - type: Button
+                        action: OpenPage
+                        style: Link
+                        page: Today
+                        label: (model, db, ctx) => TodayList.AreaChip(db, ctx, "ORDERS")
+                        visible: (model, db, ctx) => TodayList.OffersArea(db, ctx, model.Area, "ORDERS")
+                        parameters:
+                          Area: ORDERS
+                  - type: PageView
+                    entity: FinanceView
+                    value: (model, db, ctx) => TodayRows.View(TodayList.GroupToday, model.Area)
+                    visible: (model, db, ctx) => TodayList.Count(db, ctx, TodayList.GroupToday, model.Area) > 0
+                    sharedView: Today tasks
+                  - type: PageView
+                    entity: FinanceView
+                    value: (model, db, ctx) => TodayRows.View(TodayList.GroupOverdue, model.Area)
+                    visible: (model, db, ctx) => TodayList.Count(db, ctx, TodayList.GroupOverdue, model.Area) > 0
+                    sharedView: Today tasks
+                  - type: Button
+                    action: OpenPage
+                    style: Link
+                    page: TodayOlder
+                    label: (model, db, ctx) => TodayList.SortOverdueLabel(db, ctx)
+                    visible: (model, db, ctx) => TodayList.OffersSortOverdue(db, ctx, model.Area)
+          - label: (model, db, ctx) => TodayList.TabUpcomingLabel(db, ctx, model.Area)
+            visible: (model, db, ctx) => TodayList.UpcomingCount(db, ctx, model.Area) > 0
+            elements:
+              - type: Stack
+                gap: Md
+                elements:
+                  - type: PageView
+                    entity: FinanceView
+                    value: (model, db, ctx) => TodayRows.View(TodayList.GroupWeek, model.Area)
+                    visible: (model, db, ctx) => TodayList.Count(db, ctx, TodayList.GroupWeek, model.Area) > 0
+                    sharedView: Today tasks
+                  - type: PageView
+                    entity: FinanceView
+                    value: (model, db, ctx) => TodayRows.View(TodayList.GroupLater, model.Area)
+                    visible: (model, db, ctx) => TodayList.Count(db, ctx, TodayList.GroupLater, model.Area) > 0
+                    sharedView: Today tasks
+          - label: (model, db, ctx) => TodayList.TabToPayLabel(db, ctx)
+            visible: (model, db, ctx) => ActivityInbox.InvoicesToPayCount(db, ctx) > 0
+            elements:
+              - type: DataGrid
+                label: (model, db, ctx) => ActivityInbox.InvoicesToPayTitle(db, ctx)
+                dataSource: (model, db, ctx) => ActivityInbox.InvoicesToPay(db.IncomingInvoiceSet, db, ctx)
+                entity: IncomingInvoice
+                autoRefresh: true
+                clientEvaluation: true
+                displayMode: Compact
+                responsive:
+                  mode: OverflowToPanel
+                  visibleFirstColumns: 2
+                  visibleLastColumns: 1
+                pageSize: 20
+                defaultSortColumn: Due
+                columns:
+                  - type: Text
+                    name: Due
+                    label:
+                      text: Due
+
+                    value: (incomingInvoice, model, db, ctx) => ActivityInbox.ToPayDue(incomingInvoice)
+                    customSort: (incomingInvoice, model, db, ctx) => incomingInvoice.DueDate
+                  - type: RichText
+                    name: Record
+                    label:
+                      text: Record
+
+                    value: (incomingInvoice, model, db, ctx) => TodayList.ToPayCell(db, ctx, incomingInvoice)
+                    sortable: false
+                  - type: Text
+                    name: Supplier
+                    label:
+                      text: Supplier
+
+                    value: (incomingInvoice, model, db, ctx) => ActivityInbox.ToPaySupplier(incomingInvoice)
+                    sortable: false
+                  - type: Text
+                    name: Remaining
+                    label:
+                      text: To pay
+
+                    value: (incomingInvoice, model, db, ctx) => ActivityInbox.ToPayRemaining(incomingInvoice)
+                    sortable: false
+                  - type: RichText
+                    name: Step
+                    label:
+                      text: Payment step
+
+                    value: (incomingInvoice, model, db, ctx) => ActivityInbox.ToPayStepCell(db, ctx, incomingInvoice)
+                    sortable: false
+                highlights:
+                  - name:
+                      text: Overdue
+
+                    shading: Danger
+                    bold: true
+                    columns: [Due]
+                    when: (incomingInvoice, model, db, ctx) => ActivityInbox.ToPayOverdue(incomingInvoice)
+                  - name:
+                      text: Another company
+
+                    shading: Secondary
+                    columns: [Record]
+                    when: (incomingInvoice, model, db, ctx) => !ActivityInbox.ToPayInCurrentTenant(db, ctx, incomingInvoice.Id)
+          - label: (model, db, ctx) => App.Translations.TodayTabSystem
+            visible: (model, db, ctx) => TodayList.HasSystemTab(db, ctx)
+            elements:
+              - type: Stack
+                gap: Md
+                elements:
+                  - type: PageView
+                    visible: (model, db, ctx) => JournalUi.HasRecent(db, ctx)
+                    elements:
+                      - type: DataGrid
+                        label:
+                          text: Happened automatically
+
+                        dataSource: (model, db, ctx) => JournalUi.RecentOf(db.JournalEntrySet, db, ctx)
+                        entity: JournalEntry
+                        autoRefresh: true
+                        clientEvaluation: true
+                        displayMode: Compact
+                        responsive:
+                          mode: OverflowToPanel
+                          visibleFirstColumns: 1
+                          visibleLastColumns: 1
+                        pageSize: 5
+                        defaultSortColumn: When
+                        defaultSortDirection: Desc
+                        columns:
+                          - type: Text
+                            name: When
+                            label:
+                              text: When
+
+                            value: (entry, model, db, ctx) => JournalUi.When(entry.At)
+                            customSort: (entry, model, db, ctx) => entry.At
+                          - type: Text
+                            name: Who
+                            label:
+                              text: Who
+
+                            value: (entry, model, db, ctx) => JournalUi.Who(entry.Origin.Code, entry.Actor)
+                            sortable: false
+                          - type: Text
+                            name: What
+                            label:
+                              text: What
+
+                            value: (entry, model, db, ctx) => JournalUi.What(entry.Action, entry.RecordCount, entry.Inputs, JournalPage.StateName(entry.EntityType, entry.FromState), JournalPage.StateName(entry.EntityType, entry.ToState), JournalUi.Undone(db, ctx).Contains(entry.Id))
+                            sortable: false
+                          - type: RichText
+                            name: Record
+                            label:
+                              text: Record
+
+                            value: (entry, model, db, ctx) => JournalUi.RecordCell(db, ctx, entry.TenantCode, entry.Tenant.Name, entry.EntityType, entry.EntityId, entry.RecordLabel)
+                            sortable: false
+                          - type: Text
+                            name: Why
+                            label:
+                              text: Why
+
+                            value: (entry, model, db, ctx) => JournalUi.Why(entry.Action, entry.Reason)
+                            sortable: false
+                          - type: Action
+                            name: Actions
+                            actions:
+                              - actionType: ExecuteCommand
+                                command: JournalEntryUndo
+                                parameters:
+                                  Entry: (row, model, db, ctx) => row
+                                label:
+                                  text: Undo
+
+                                icon: Undo
+                                visible: (entry, model, db, ctx) => Access.CanWrite(ctx, db) && Journal.MayUndo(db, ctx, entry)
+                      - type: Button
+                        action: OpenPage
+                        style: Link
+                        page: Journal
+                        label:
+                          text: All in the journal
+
+                  - type: PageView
+                    visible: (model, db, ctx) => TodayList.WaitingCount(db, ctx) > 0
+                    elements:
+                      - type: DataGrid
+                        label: (model, db, ctx) => TodayList.WaitingLabel(db, ctx)
+                        dataSource: (model, db, ctx) => TodayList.Waiting(db.ActivitySet, db, ctx)
+                        entity: Activity
+                        autoRefresh: true
+                        clientEvaluation: true
+                        displayMode: Compact
+                        responsive:
+                          mode: OverflowToPanel
+                          visibleFirstColumns: 1
+                          visibleLastColumns: 1
+                        pageSize: 20
+                        defaultSortColumn: NextRun
+                        columns:
+                          - type: Entity
+                            name: Activity
+                            label:
+                              text: Activity
+
+                            value: (activity, model, db, ctx) => activity
+                            display: (activity, model, db, ctx) => ActivityInbox.InboxTitle(activity)
+                            customSort: (activity, model, db, ctx) => activity.Name
+                            detailPage: Activity detail
+                          - type: RichText
+                            name: Record
+                            label:
+                              text: Record
+
+                            value: (activity, model, db, ctx) => TodayList.RecordCell(db, ctx, activity)
+                            sortable: false
+                          - type: Long
+                            name: Attempts
+                            label:
+                              text: Attempts
+
+                            value: (activity, model, db, ctx) => activity.Attempts
+                          - type: Text
+                            name: NextRun
+                            label:
+                              text: Next run
+
+                            value: (activity, model, db, ctx) => TodayList.NextRun(activity)
+                            customSort: '(activity, model, db, ctx) => activity.RunAt ?? new DateTime(9999, 12, 31)'
+                          - type: Text
+                            name: Error
+                            label:
+                              text: Last error
+
+                            value: (activity, model, db, ctx) => activity.ErrorMessage
+                            sortable: false
+                  - type: Box
+                    visible: (model, db, ctx) => AiSuggestionStats.HasWeekly(db, ctx)
+                    surface: Surface
+                    border: true
+                    radius: Lg
+                    padding: Sm
+                    direction: Horizontal
+                    wrap: true
+                    gap: Sm
+                    align: Center
+                    elements:
+                      - type: Text
+                        content: (model, db, ctx) => AiSuggestionStats.WeeklyText(db, ctx)
+                      - type: Button
+                        action: OpenPage
+                        style: Link
+                        page: AutomationAndAi
+                        visible: (model, db, ctx) => TrustLevels.CanChange(db, ctx)
+                        label:
+                          text: AI advisors

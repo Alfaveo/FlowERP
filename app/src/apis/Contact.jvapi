@@ -1,0 +1,37 @@
+crudlApis:
+  - endpointName: contact
+    entity: Contact
+    createActionMapping:
+      rootMapping:
+        entity: Contact
+        fields:
+          - entity: Company
+            outputType: AttributeValue
+            virtualAttribute: Id
+            attribute: Company
+          - Email
+          - Name
+          - Phone
+          - Title
+          - Note
+        outputType: Object
+    updateActionMapping:
+      rootMapping:
+        entity: Contact
+        fields:
+          - Email
+          - Name
+          - Note
+          - Phone
+          - codebook: ContactPersonStatus
+            attribute: Status
+          - Title
+          - entity: Company
+            attribute: Company
+        outputType: Object
+    authentication: Custom
+    allowedUsers:
+      - API
+    customAuthentication: Partner token
+    dataSource: (db, ctx) => Scope.Contacts(db, ctx, db.ContactSet)
+    autoAttributeCamelCase: true

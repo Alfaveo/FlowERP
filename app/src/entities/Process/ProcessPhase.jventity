@@ -1,0 +1,60 @@
+id: 98ec4858-6117-4f66-a5ba-50d34a766c18
+displayName:
+  text: Process Phase
+
+displayNamePlural:
+  text: Process Phases
+
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 8c90921e-bc97-4e2f-a80d-b125e042592c
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: String
+    id: af5e15d7-3697-4cd1-bdca-628a6cb8e1b5
+    name: Label
+    defaultLabel:
+      text: Label
+
+  - type: String
+    id: bc6a4094-25d4-4b97-84b5-ab71796c068e
+    name: ActionLabel
+    defaultLabel:
+      text: Action Label
+
+  - type: Long
+    id: a620fcd9-b050-431b-a6ce-8bdc766a44a8
+    name: Order
+    defaultLabel:
+      text: Order
+
+references:
+  - type: Direct
+    id: 57630423-215c-4289-87d1-c9e230c64f33
+    name: Process
+    entity: Process
+    defaultLabel:
+      text: Process
+
+  - type: Codebook
+    id: 47462557-5312-43c6-abe8-514353a6c60e
+    name: Status
+    codebook: SaleStatus
+    defaultCodebookEntry: NEW
+    defaultLabel:
+      text: Status
+
+  - type: Codebook
+    id: d0f258d4-0cb6-48a4-9cc7-8da8bd40c993
+    name: Action
+    codebook: ProcessAction
+    defaultCodebookEntry: NONE
+    defaultLabel:
+      text: Action
+
+createCondition: (processPhase, db, ctx) => Scope.CanChangeLine(db, ctx, processPhase.Process, Permission.TenantManage)
+updateCondition: (processPhase, db, ctx) => Scope.CanChangeLine(db, ctx, processPhase.Process, Permission.TenantManage) && Scope.KeepsLinks(db, processPhase, "Process")
+deleteCondition: (processPhase, db, ctx) => Scope.CanChangeLine(db, ctx, processPhase.Process, Permission.TenantManage)

@@ -1,0 +1,41 @@
+id: 8d2f4a19-6c5e-4b3a-9f12-7e4b8c3d5a01
+displayName: Access Area
+displayNamePlural: Access Areas
+display: (item) => item.Name
+attributes:
+  - id: 8d2f4a19-6c5e-4b3a-9f12-7e4b8c3d5a02
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: 8d2f4a19-6c5e-4b3a-9f12-7e4b8c3d5a11
+    code: SALES
+    Name:
+      text: Sales
+
+  - id: 8d2f4a19-6c5e-4b3a-9f12-7e4b8c3d5a12
+    code: INVOICING
+    Name:
+      text: Invoicing
+
+  - id: 8d2f4a19-6c5e-4b3a-9f12-7e4b8c3d5a13
+    code: FINANCE
+    Name:
+      text: Finance
+
+  - id: 8d2f4a19-6c5e-4b3a-9f12-7e4b8c3d5a14
+    code: PURCHASING
+    Name:
+      text: Purchasing
+
+  - id: 8d2f4a19-6c5e-4b3a-9f12-7e4b8c3d5a15
+    code: HR
+    Name:
+      text: HR / People
+
+  - id: 8d2f4a19-6c5e-4b3a-9f12-7e4b8c3d5a16
+    code: PRODUCTION
+    Name:
+      text: Production & Warehouse

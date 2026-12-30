@@ -1,0 +1,322 @@
+
+address: finance/receivables
+model:
+  attributes:
+    - name: Due
+      type: String
+elements:
+  - type: PageHeader
+    title:
+      text: Receivables and payables
+
+  - type: PageView
+    entity: FinanceView
+    value: (model, db, ctx) => FinanceLinks.On("Finance Receivables")
+    visible: (model, db, ctx) => TenantModules.MenuShows(db, ctx, TenantModules.Finance)
+    sharedView: Finance links
+  - type: NotificationBox
+    content:
+      text: Finance needs the Finance role (permission ReportsView).
+
+    notificationBoxType: Warning
+    visible: (model, db, ctx) => !FinanceQuery.CanSee(db, ctx)
+  - type: Button
+    action: OpenPage
+    page: Finance Receivables
+    style: Link
+    visible: (model, db, ctx) => !string.IsNullOrEmpty(model.Due)
+    label:
+      text: All receivables
+
+  - type: PageView
+    visible: (model, db, ctx) => FinanceQuery.CanSee(db, ctx)
+    elements:
+      - type: TabContainer
+        tabs:
+          - label:
+              text: Receivables
+
+            elements:
+              - type: Stack
+                gap: Md
+                elements:
+                  - type: SectionHeader
+                    title: (model, db, ctx) => FinanceUi.ReceivablesTitle(db, ctx, model.Due)
+                  - type: Text
+                    content:
+                      text: No unpaid issued invoice.
+
+                    visible: (model, db, ctx) => FinanceUi.OpenIssued(db, ctx, model.Due).Count == 0
+                  - type: DataGrid
+                    visible: (model, db, ctx) => FinanceUi.OpenIssued(db, ctx, model.Due).Count > 0
+                    dataSource: (model, db, ctx) => FinanceUi.OpenIssued(db.OutgoingInvoiceSet, db, ctx, model.Due)
+                    entity: OutgoingInvoice
+                    clientEvaluation: true
+                    displayMode: Compact
+                    pageSize: 20
+                    defaultSortColumn: Due
+                    responsive:
+                      mode: OverflowToPanel
+                      visibleFirstColumns: 1
+                      visibleLastColumns: 1
+                    columns:
+                      - type: Entity
+                        name: Invoice
+                        label:
+                          text: Invoice
+
+                        value: (outgoingInvoice, model, db, ctx) => outgoingInvoice
+                        display: '(outgoingInvoice, model, db, ctx) => string.IsNullOrEmpty(outgoingInvoice.Number) ? "-" : outgoingInvoice.Number'
+                        customSort: (outgoingInvoice, model, db, ctx) => outgoingInvoice.Number
+                        detailPage: Outgoing Invoice detail
+                      - type: Entity
+                        name: Customer
+                        label:
+                          text: Customer
+
+                        value: (outgoingInvoice, model, db, ctx) => FinanceUi.CustomerOf(outgoingInvoice)
+                        display: (outgoingInvoice, model, db, ctx) => FinanceUi.CustomerName(outgoingInvoice)
+                        customSort: (outgoingInvoice, model, db, ctx) => outgoingInvoice.SaleInvoiceBridges.Where(b => b.Sale != null && b.Sale.Customer != null).Select(b => b.Sale.Customer.Company.Name).FirstOrDefault() ?? outgoingInvoice.SaleOrders.Where(o => o.Sale != null && o.Sale.Customer != null).Select(o => o.Sale.Customer.Company.Name).FirstOrDefault()
+                        detailPage: Company detail
+                      - type: Text
+                        name: Due
+                        label:
+                          text: Due
+
+                        value: (outgoingInvoice, model, db, ctx) => FinanceUi.DueText(db, outgoingInvoice)
+                        customSort: (outgoingInvoice, model, db, ctx) => outgoingInvoice.DueDate
+                      - type: Text
+                        name: Expected
+                        label:
+                          text: Expected
+
+                        value: (outgoingInvoice, model, db, ctx) => ReceivablesAdvisor.ExpectedText(db, ctx, outgoingInvoice)
+                        sortable: false
+                      - type: Text
+                        name: Behaviour
+                        label:
+                          text: Payment behaviour
+
+                        value: (outgoingInvoice, model, db, ctx) => FinanceDues.BehaviourText(db, ctx, outgoingInvoice)
+                        sortable: false
+                      - type: Text
+                        name: Remaining
+                        label:
+                          text: To pay
+
+                        value: (outgoingInvoice, model, db, ctx) => FinanceUi.Remaining(db, outgoingInvoice)
+                        sortable: false
+                        textAlignment: Right
+                    highlights:
+                      - name:
+                          text: Overdue
+
+                        shading: Danger
+                        bold: true
+                        columns: [Due]
+                        when: (outgoingInvoice, model, db, ctx) => FinanceQuery.IsOverdue(db, outgoingInvoice)
+                      - name:
+                          text: At risk
+
+                        shading: Danger
+                        columns: [Expected]
+                        when: (outgoingInvoice, model, db, ctx) => ReceivablesAdvisor.IsRisky(db, ctx, outgoingInvoice)
+                  - type: Stack
+                    gap: Md
+                    visible: (model, db, ctx) => string.IsNullOrEmpty(model.Due)
+                    elements:
+                      - type: SectionHeader
+                        title:
+                          text: Overdue by age
+
+                      - type: Box
+                        direction: Horizontal
+                        wrap: true
+                        gap: Xl
+                        elements:
+                          - type: Statistic
+                            label:
+                              text: Overdue in total
+
+                            value: (model, db, ctx) => FinanceDues.AgeAmount(db, ctx, -1)
+                            display: (model, db, ctx) => FinanceDues.AgeText(db, ctx, -1)
+                            caption: (model, db, ctx) => FinanceDues.AgeCaption(db, ctx, -1)
+                          - type: Statistic
+                            label:
+                              text: 1-30 days
+
+                            value: (model, db, ctx) => FinanceDues.AgeAmount(db, ctx, 0)
+                            display: (model, db, ctx) => FinanceDues.AgeText(db, ctx, 0)
+                            caption: (model, db, ctx) => FinanceDues.AgeCaption(db, ctx, 0)
+                          - type: Statistic
+                            label:
+                              text: 31-60 days
+
+                            value: (model, db, ctx) => FinanceDues.AgeAmount(db, ctx, 1)
+                            display: (model, db, ctx) => FinanceDues.AgeText(db, ctx, 1)
+                            caption: (model, db, ctx) => FinanceDues.AgeCaption(db, ctx, 1)
+                          - type: Statistic
+                            label:
+                              text: 61-90 days
+
+                            value: (model, db, ctx) => FinanceDues.AgeAmount(db, ctx, 2)
+                            display: (model, db, ctx) => FinanceDues.AgeText(db, ctx, 2)
+                            caption: (model, db, ctx) => FinanceDues.AgeCaption(db, ctx, 2)
+                          - type: Statistic
+                            label:
+                              text: Over 90 days
+
+                            value: (model, db, ctx) => FinanceDues.AgeAmount(db, ctx, 3)
+                            display: (model, db, ctx) => FinanceDues.AgeText(db, ctx, 3)
+                            caption: (model, db, ctx) => FinanceDues.AgeCaption(db, ctx, 3)
+                      - type: Stack
+                        gap: Md
+                        visible: (model, db, ctx) => FinanceDues.HasOverdue(db, ctx)
+                        elements:
+                          - type: SectionHeader
+                            title:
+                              text: Who to call and remind
+
+                          - type: DataGrid
+                            dataSource: (model, db, ctx) => FinanceDues.Overdue(db.OutgoingInvoiceSet, db, ctx)
+                            entity: OutgoingInvoice
+                            clientEvaluation: true
+                            displayMode: Compact
+                            pageSize: 20
+                            defaultSortColumn: DaysOverdue
+                            responsive:
+                              mode: OverflowToPanel
+                              visibleFirstColumns: 2
+                              visibleLastColumns: 1
+                            columns:
+                              - type: Entity
+                                name: Invoice
+                                label:
+                                  text: Invoice
+
+                                value: (outgoingInvoice, model, db, ctx) => outgoingInvoice
+                                display: '(outgoingInvoice, model, db, ctx) => string.IsNullOrEmpty(outgoingInvoice.Number) ? "-" : outgoingInvoice.Number'
+                                customSort: (outgoingInvoice, model, db, ctx) => outgoingInvoice.Number
+                                detailPage: Outgoing Invoice detail
+                              - type: Entity
+                                name: Customer
+                                label:
+                                  text: Customer
+
+                                value: (outgoingInvoice, model, db, ctx) => FinanceUi.CustomerOf(outgoingInvoice)
+                                display: (outgoingInvoice, model, db, ctx) => FinanceUi.CustomerName(outgoingInvoice)
+                                sortable: false
+                                detailPage: Company detail
+                              - type: Text
+                                name: DaysOverdue
+                                label:
+                                  text: Days overdue
+
+                                value: (outgoingInvoice, model, db, ctx) => FinanceDues.DaysOverdue(outgoingInvoice).ToString()
+                                customSort: (outgoingInvoice, model, db, ctx) => outgoingInvoice.DueDate
+                                textAlignment: Right
+                              - type: Text
+                                name: Remaining
+                                label:
+                                  text: To pay
+
+                                value: (outgoingInvoice, model, db, ctx) => FinanceUi.Remaining(db, outgoingInvoice)
+                                sortable: false
+                                textAlignment: Right
+                              - type: Text
+                                name: Contact
+                                label:
+                                  text: Contact
+
+                                value: (outgoingInvoice, model, db, ctx) => ReceivablesAdvisor.WhoText(db, ctx, outgoingInvoice)
+                                sortable: false
+                              - type: Text
+                                name: Why
+                                label:
+                                  text: Why
+
+                                value: (outgoingInvoice, model, db, ctx) => ReceivablesAdvisor.WhyText(db, ctx, outgoingInvoice)
+                                sortable: false
+                              - type: Text
+                                name: Reminder
+                                label:
+                                  text: Reminder to copy
+
+                                value: (outgoingInvoice, model, db, ctx) => ReceivablesAdvisor.ReminderText(db, ctx, outgoingInvoice)
+                                sortable: false
+          - label:
+              text: Payables
+
+            elements:
+              - type: Stack
+                gap: Md
+                elements:
+                  - type: SectionHeader
+                    title: (model, db, ctx) => FinanceUi.PayablesTitle(db, ctx)
+                  - type: Text
+                    content:
+                      text: No unpaid supplier invoice.
+
+                    visible: (model, db, ctx) => FinanceQuery.UnpaidReceived(db, ctx).Count == 0
+                  - type: DataGrid
+                    visible: (model, db, ctx) => FinanceQuery.UnpaidReceived(db, ctx).Count > 0
+                    dataSource: (model, db, ctx) => FinanceQuery.UnpaidReceived(db.IncomingInvoiceSet, db, ctx)
+                    entity: IncomingInvoice
+                    clientEvaluation: true
+                    displayMode: Compact
+                    pageSize: 20
+                    defaultSortColumn: Due
+                    responsive:
+                      mode: OverflowToPanel
+                      visibleFirstColumns: 1
+                      visibleLastColumns: 1
+                    columns:
+                      - type: Entity
+                        name: Invoice
+                        label:
+                          text: Invoice
+
+                        value: (incomingInvoice, model, db, ctx) => incomingInvoice
+                        display: '(incomingInvoice, model, db, ctx) => string.IsNullOrEmpty(incomingInvoice.Number) ? "-" : incomingInvoice.Number'
+                        customSort: (incomingInvoice, model, db, ctx) => incomingInvoice.Number
+                        detailPage: Incoming Invoice detail
+                      - type: Entity
+                        name: Supplier
+                        label:
+                          text: Supplier
+
+                        value: '(incomingInvoice, model, db, ctx) => incomingInvoice.Supplier != null && incomingInvoice.Supplier.Company != null ? incomingInvoice.Supplier.Company : incomingInvoice.Purchase != null && incomingInvoice.Purchase.Supplier != null ? incomingInvoice.Purchase.Supplier.Company : null!'
+                        display: '(incomingInvoice, model, db, ctx) => incomingInvoice.Supplier != null && incomingInvoice.Supplier.Company != null ? incomingInvoice.Supplier.Company.Name : incomingInvoice.Purchase != null && incomingInvoice.Purchase.Supplier != null && incomingInvoice.Purchase.Supplier.Company != null ? incomingInvoice.Purchase.Supplier.Company.Name : ""'
+                        customSort: '(incomingInvoice, model, db, ctx) => incomingInvoice.Supplier != null && incomingInvoice.Supplier.Company != null ? incomingInvoice.Supplier.Company.Name : incomingInvoice.Purchase != null && incomingInvoice.Purchase.Supplier != null && incomingInvoice.Purchase.Supplier.Company != null ? incomingInvoice.Purchase.Supplier.Company.Name : ""'
+                        detailPage: Company detail
+                      - type: Text
+                        name: Due
+                        label:
+                          text: Due
+
+                        value: (incomingInvoice, model, db, ctx) => FinanceUi.DueText(db, incomingInvoice)
+                        customSort: (incomingInvoice, model, db, ctx) => incomingInvoice.DueDate
+                      - type: Text
+                        name: Remaining
+                        label:
+                          text: To pay
+
+                        value: (incomingInvoice, model, db, ctx) => FinanceUi.Remaining(db, incomingInvoice)
+                        sortable: false
+                        textAlignment: Right
+                    highlights:
+                      - name:
+                          text: Overdue
+
+                        shading: Danger
+                        bold: true
+                        columns: [Due]
+                        when: (incomingInvoice, model, db, ctx) => FinanceQuery.AmountsOf(db, incomingInvoice).Overdue
+                  - type: Button
+                    action: OpenPage
+                    page: FinanceOutlook
+                    style: Link
+                    label:
+                      text: What goes out in the next months is in Cash flow
+
+accessCondition: (model, db, ctx) => FinanceQuery.CanSee(db, ctx)

@@ -1,0 +1,18 @@
+command: AddItemToCustomerPriceList
+accessCondition: (model, db, ctx) => model.CustomerPriceList != null && Scope.Belongs(db, ctx, model.CustomerPriceList, model.Item) && Scope.CanChange(db, ctx, model.CustomerPriceList)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleAddItemToCustomerPriceList
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Item
+              options: (model, db, ctx) => PriceListLines.ItemsToAdd(db, ctx, Scope.Own(db, ctx, model.CustomerPriceList))
+          - - type: Field
+              property: Price

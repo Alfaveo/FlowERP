@@ -1,0 +1,60 @@
+description: >-
+  The activities and tasks of the current tenant: what someone has to do on a business case, an offer, an order, an
+  invoice or a company, by its due date. NEW is open; done and dismissed tasks are closed through the commands.
+available: (db, ctx) => AiTools.CanRead(db, ctx)
+data:
+  - entity: Activity
+    description: The activities and tasks (the page Today shows the open BUSINESS ones)
+    read: true
+    list: true
+    create: (activity, db, ctx) => AiTools.CanChange(db, ctx, activity)
+    update: (activity, db, ctx) => activity.Status == ActivityState.NEW && AiTools.CanChange(db, ctx, activity)
+
+    src: (db, ctx) => ActivityKinds.Listed(db, ctx, Scope.Of(db, ctx, db.ActivitySet))
+    detailPage: Activity detail
+    members:
+      - member: Name
+        editable: true
+      - Description
+      - member: Type
+        editable: true
+      - Status
+      - Outcome
+      - Visibility
+      - member: PlannedDate
+        editable: true
+      - member: DueDate
+        editable: true
+      - member: Owner
+        editable: true
+      - Team
+      - member: Sale
+        editable: true
+      - member: Company
+        editable: true
+      - member: SalesOffer
+        editable: true
+      - member: SalesOrder
+        editable: true
+      - member: OutgoingInvoice
+        editable: true
+      - member: IncomingInvoice
+        editable: true
+      - ClosedAt
+      - ClosingReason
+      - ActivitySummary
+      - CreatedBy
+      - DateCreated
+commands:
+  - command: ActivityDone
+    description: Closes an open activity as done, with an optional reason (an engine step waiting for a confirmation runs)
+    available: (db, ctx) => AiTools.CanEdit(db, ctx)
+  - command: ActivityDismiss
+    description: Dismisses an open activity, with a reason
+    available: (db, ctx) => AiTools.CanEdit(db, ctx)
+  - command: ActivitySnooze
+    description: Snoozes one or more open activities until a later date
+    available: (db, ctx) => AiTools.CanEdit(db, ctx)
+  - command: JournalEntryUndo
+    description: Undoes a reversible journal entry of the current company
+    available: (db, ctx) => AiTools.CanEdit(db, ctx)

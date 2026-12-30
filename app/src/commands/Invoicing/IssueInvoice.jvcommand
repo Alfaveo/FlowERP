@@ -1,0 +1,25 @@
+title:
+  text: Issue invoice
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return new CommandResult(true, StandaloneInvoicing.Issue(db, ctx, model.Entity, model.Send));
+  }
+model:
+  attributes:
+    - type: Bool
+      name: Send
+      defaultLabel:
+        text: Send to the customer
+
+  references:
+    - type: Direct
+      name: Entity
+      entity: OutgoingInvoice
+      defaultLabel:
+        text: Invoice
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.InvoiceIssue) && Scope.Belongs(db, ctx, model.Entity)

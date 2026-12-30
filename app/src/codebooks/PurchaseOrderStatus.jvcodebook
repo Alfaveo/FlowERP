@@ -1,0 +1,41 @@
+id: 6cad3ec2-9990-48ae-a570-2f86f5b4f957
+displayName: Purchase Order Status
+displayNamePlural: Purchase Order Statuses
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: e9f57d8f-d82e-426f-9676-bd7b42d38067
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: 36b9b78c-3344-4b26-94b8-2b6735dc4ed5
+    code: NEW
+    Name:
+      text: New
+
+  - id: 8742438f-21f6-46da-bf77-cd264dfa88b8
+    code: SENT
+    Name:
+      text: Sent
+
+  - id: 769a2caf-3f31-441a-85c5-0f6c9a802446
+    code: CONFIRMED
+    Name:
+      text: Confirmed
+
+  - id: f1058650-2735-4b8f-9e4d-ffd503eac9ef
+    code: RECEIVED
+    Name:
+      text: Received
+
+  - id: 5c004c5c-da51-49df-abc0-4f33884b2791
+    code: INVOICED
+    Name:
+      text: Invoiced
+
+  - id: a90002c5-8d3f-4a82-bd8d-4002472a31c3
+    code: CANCELLED
+    Name:
+      text: Cancelled

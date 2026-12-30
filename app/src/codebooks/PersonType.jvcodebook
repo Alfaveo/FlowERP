@@ -1,0 +1,21 @@
+id: 17e4227c-4186-4abe-a277-433e565ec5c2
+displayName: Person Type
+displayNamePlural: Person Types
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: caf3aaa0-27ef-4e35-9ced-a8fcc83db8d7
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: e3b8042d-da45-4337-952a-e09a550b30cd
+    code: EMPLOYEE
+    Name:
+      text: Employee
+
+  - id: 452e3043-7db2-44c9-8bb2-a85839ee48c9
+    code: CONTRACTOR
+    Name:
+      text: Contractor

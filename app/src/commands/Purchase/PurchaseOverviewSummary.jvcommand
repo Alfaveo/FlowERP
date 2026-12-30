@@ -1,0 +1,19 @@
+title:
+  text: Purchase overview
+
+resultType: Any
+mode: AsyncRead
+model:
+  attributes:
+    - type: Long
+      name: Days
+      nullable: true
+      defaultLabel:
+        text: Period (30 or 90 days)
+
+executeCondition: (model, db, ctx) => PurchaseOverview.CanSee(db, ctx)
+code: |-
+  (model, db, ctx) =>
+  {
+      return DataResult.CommandJson(PurchaseOverview.Page(db, ctx, model.Days ?? 30).Summary(), message: "Purchase overview");
+  }

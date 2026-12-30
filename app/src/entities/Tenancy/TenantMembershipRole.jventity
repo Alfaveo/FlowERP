@@ -1,0 +1,37 @@
+id: 1cb93ce3-47c0-48c9-8793-1663b3a6b14b
+displayName:
+  text: Member Area Role
+
+displayNamePlural:
+  text: Member Area Roles
+
+display: '(item) => item.Area != null ? item.Area.Name : ""'
+attributes:
+  - type: Bool
+    id: 4a1e2f91-6c3b-4d7a-8e50-1f9a2b3c4d20
+    name: ReadOnly
+    default: false
+    defaultLabel:
+      text: Read only
+
+references:
+  - type: Direct
+    id: e70398f4-8a62-4179-944c-680fe6eaf142
+    name: Membership
+    entity: TenantMembership
+    defaultLabel:
+      text: Tenant Membership
+
+  - type: Codebook
+    id: 8d2f4a19-6c5e-4b3a-9f12-7e4b8c3d5a20
+    name: Area
+    codebook: AccessArea
+    defaultCodebookEntry: SALES
+    defaultLabel:
+      text: Area
+
+createCondition: (tenantMembershipRole, db, ctx) => !db.TenantMembershipRoleSet.Any(r => r.Id == tenantMembershipRole.Id) && tenantMembershipRole.Membership != null && TenancyAdmin.CanAdministerRolesOf(db, ctx, tenantMembershipRole.Membership.Tenant) && TenancyAdmin.CanGiveRole(db, ctx, tenantMembershipRole) && TenancyAdmin.IsOnlyArea(db, tenantMembershipRole)
+updateCondition: (tenantMembershipRole, db, ctx) => tenantMembershipRole.Membership != null && TenancyAdmin.CanAdministerRolesOf(db, ctx, tenantMembershipRole.Membership.Tenant) && TenancyAdmin.CanGiveRole(db, ctx, tenantMembershipRole) && TenancyAdmin.IsOnlyArea(db, tenantMembershipRole) && Scope.KeepsLinks(db, tenantMembershipRole, "Membership")
+deleteCondition: (tenantMembershipRole, db, ctx) => tenantMembershipRole.Membership != null && TenancyAdmin.CanAdministerRolesOf(db, ctx, tenantMembershipRole.Membership.Tenant)
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

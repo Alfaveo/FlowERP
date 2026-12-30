@@ -1,0 +1,150 @@
+id: bfc0ab9d-d617-4508-940d-3ac7f38fea1c
+displayName:
+  text: Production Order
+
+displayNamePlural:
+  text: Production Orders
+
+display: (item) => item.Number
+inherits:
+  - ITenantOwned
+  - TimeStamp
+attributes:
+  - type: String
+    id: 33d928ea-09b2-4373-abd9-db07363f0c7a
+    name: Number
+    defaultLabel:
+      text: Number
+
+  - type: DateTime
+    id: dbfc0634-075c-4735-9baa-4bcc538751bb
+    name: DueDate
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Due date
+
+  - type: Long
+    id: 191ff264-b9e3-4efd-9d35-b9334cd0edee
+    name: Priority
+    defaultLabel:
+      text: Priority
+
+    default: (productionOrder, db, ctx) => 5
+  - type: String
+    id: c241a97a-c6d4-4107-9642-23919d7d9471
+    name: MesStatus
+    defaultLabel:
+      text: Production status (MES)
+
+  - type: String
+    id: 76fa4cad-d605-42fc-ab78-0d22824e411e
+    name: MesNumber
+    defaultLabel:
+      text: MES order number
+
+  - type: Decimal
+    id: a1bd17d2-e576-4129-89f0-7ee87db98110
+    name: MesProgress
+    defaultLabel:
+      text: Progress % (MES)
+
+  - type: DateTime
+    id: d875f88d-24c1-4e50-bd3b-299018a2a726
+    name: PromisedDate
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Promised date (MES)
+
+  - type: Decimal
+    id: b93255e1-1ec4-453b-96a0-c68abceef379
+    name: QuantityDone
+    defaultLabel:
+      text: Good quantity (MES)
+
+  - type: Decimal
+    id: 3c1a2887-9f8c-4104-a4b7-42157be5c94e
+    name: QuantityScrap
+    defaultLabel:
+      text: Scrap (MES)
+
+  - type: Decimal
+    id: 50bba788-9fe1-4b6c-9025-945e3938ee54
+    name: QuantityReceived
+    defaultLabel:
+      text: Received to stock
+
+  - type: DateTime
+    id: cd34fdf4-a713-4450-a053-dd79ad45768f
+    name: MesSentAt
+    nullable: true
+    defaultLabel:
+      text: Sent to the MES at
+
+  - type: DateTime
+    id: c98ffe2a-cb50-48d1-bfd7-aeeda8c73430
+    name: MesUpdatedAt
+    nullable: true
+    defaultLabel:
+      text: Last MES report at
+
+  - type: String
+    id: 5a535d67-b01b-497d-8454-885670fdadb1
+    name: MesNote
+    defaultLabel:
+      text: MES note
+
+references:
+  - type: EntityAggregation
+    id: 07afbba3-4e2b-4b2f-85ce-6a64ea4ca0b8
+    name: Receipts
+    entity: StockReceipt
+    defaultLabel:
+      text: Receipts
+
+    complementary: ProductionRequest
+  - type: EntityAggregation
+    id: d58aabb7-d0be-43b2-86d2-fbcb869c8100
+    name: Issues
+    entity: StockIssue
+    defaultLabel:
+      text: Issues
+
+    complementary: ProductionOrder
+  - type: Codebook
+    id: 9493832c-237a-4b04-91a7-40367068854e
+    name: Status
+    codebook: ProductionOrderStatus
+    defaultCodebookEntry: NEW
+    defaultLabel:
+      text: Status
+
+  - type: DirectNullable
+    id: c22ce3b3-d22f-44fb-b9be-c7213c9bf640
+    name: Production
+    entity: Production
+    defaultLabel:
+      text: Production
+
+  - type: EntityComposition
+    id: cd53a785-28c2-4e35-b9cb-822d2b37bb45
+    name: Items
+    entity: ProductionOrderItem
+    defaultLabel:
+      text: Items
+
+    complementary: Order
+  - type: EntityAggregation
+    id: 5ff7ed81-ba39-4bf7-ad71-d32b3f6f3bbb
+    name: QueueReservations
+    entity: QueueReservation
+    defaultLabel:
+      text: Queue Reservations
+
+    complementary: ProductionOrder
+updateCondition: (productionOrder, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Production) && Scope.CanSave(db, ctx, productionOrder) && Compositions.AddsNone(db, productionOrder, productionOrder.Items, "Order")
+deleteCondition: (productionOrder, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Production) && Scope.CanDelete(db, ctx, productionOrder)
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)
+createCondition: (productionOrder, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Production) && Scope.CanSave(db, ctx, productionOrder) && Compositions.AddsNone(db, productionOrder, productionOrder.Items, "Order")

@@ -1,0 +1,29 @@
+title:
+  text: V1SubscriptionUpsert
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      TenantContext.Bind(db, ctx);
+      App.Log.Debug("v1 subscription upsert request", model.Data);
+
+      try
+      {
+          var response = V1SubscriptionHandler.UpsertHandler(db, ctx, model.Data);
+          App.Log.Debug("v1 subscription upsert response", response);
+
+          return DataResult.CommandJson(response, message: "Success");
+      }
+      catch (Exception ex)
+      {
+          App.Log.Debug("v1 subscription upsert stacktrace", ex.ToString());
+          throw;
+      }
+  }
+model:
+  attributes:
+    - type: String
+      name: Data
+      defaultLabel:
+        text: Data

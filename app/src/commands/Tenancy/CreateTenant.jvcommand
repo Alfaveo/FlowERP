@@ -1,0 +1,48 @@
+title:
+  text: New tenant
+
+resultType: RedirectResult
+code: |-
+  (model, db, ctx) =>
+  {
+      if (!TenancyAdmin.TenantCodeIsFree(db, model.Code, Guid.Empty))
+          throw new BusinessException(App.Translations.MsgTenancyCodeTaken);
+      if (string.IsNullOrWhiteSpace(model.Name))
+          throw new BusinessException(App.Translations.MsgTenancyNameMissing);
+      var tenant = TenantSeed.Found(db, model.Code, model.Name.Trim(), model.DefaultLanguage ?? Language.CZ,
+          model.DefaultCurrency ?? Currencies.InstanceDefault(db), model.Note);
+      TenantContext.Reset(db);
+      return new RedirectResult(App.Urls.Pages.Tenant_detail.Generate(tenant), RedirectResult.Target.SameTab);
+  }
+executeCondition: (model, db, ctx) => TenancyUi.IsDeveloper(ctx)
+model:
+  attributes:
+    - type: String
+      name: Code
+      defaultLabel:
+        text: Code
+
+    - type: String
+      name: Name
+      defaultLabel:
+        text: Name
+
+    - type: String
+      name: Note
+      stringKind: RichTextMarkdown
+      defaultLabel:
+        text: Note
+
+  references:
+    - type: Codebook
+      name: DefaultLanguage
+      codebook: Language
+      defaultCodebookEntry: CZ
+      defaultLabel:
+        text: Default language
+
+    - type: DirectNullable
+      name: DefaultCurrency
+      entity: Currency
+      defaultLabel:
+        text: Default currency

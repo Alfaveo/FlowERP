@@ -1,0 +1,185 @@
+address: item-list
+elements:
+  - type: PageHeader
+    title:
+      text: Goods
+
+    endActions:
+
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Item Approval
+        label:
+          text: Item approval
+
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Customer Price Lists
+        label:
+          text: Customer price lists
+
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: CreateItems
+        openTarget: Modal
+        label:
+          text: Create item
+
+        icon: Create
+        visible: (model, db, ctx) => Access.CanWrite(ctx, db)
+  - type: DataGrid
+    dataSource: (_, db, ctx) => Scope.Of(db, ctx, db.ItemSet)
+    entity: Item
+    pageSize: 50
+    columns:
+      - type: Entity
+        name: Item
+        label:
+          text: Item
+
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.Name
+        detailPage: Item detail
+      - type: Text
+        name: Code
+        label:
+          text: Code
+
+        value: (item, model, db, ctx) => item.Code
+      - type: Text
+        name: EAN
+        label:
+          text: EAN
+
+        value: (item, model, db, ctx) => item.EAN
+      - type: HtmlText
+        name: Photo
+        label:
+          text: Photo
+
+        value: "(item, model, db, ctx) => item.Photo != null ? $\"<img src='{App.Urls.Documents.Generate(item.Photo)}' style='width:100px;height:100px;object-fit:cover;'/>\" : \"\""
+      - type: RichText
+        name: Description
+        label:
+          text: Description
+
+        value: (item, model, db, ctx) => item.Description
+      - type: Decimal
+        name: QuantityIncoming
+        label:
+          text: Quantity Incoming
+
+        value: '(item, model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) ? item.InventoryItems.Where(i => i.Status == InventoryItemStatus.INCOMING).Sum(i => i.InitialQuantity) : 0'
+      - type: Decimal
+        name: QuantityOnHand
+        label:
+          text: Quantity On Hand
+
+        value: '(item, model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) ? item.InventoryItems.Sum(i => i.QuantityAvailable + i.QuantityReserved) : 0'
+      - type: Decimal
+        name: QuantityAvailable
+        label:
+          text: Quantity Available
+
+        value: '(item, model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) ? item.InventoryItems.Sum(i => i.QuantityAvailable) : 0'
+      - type: Decimal
+        name: QuantityReserved
+        label:
+          text: Quantity Reserved
+
+        value: '(item, model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) ? item.InventoryItems.Sum(i => i.QuantityReserved) : 0'
+      - type: Action
+        name: Actions
+        actions:
+          - actionType: ExecuteCommand
+            parameters:
+              Selection: (row, model, db, ctx) => new[] { row }
+            visible: (item, model, db, ctx) => item.ReviewStatus == ReviewStatus.IS_UNKNOWN && Access.CanWrite(ctx, db)
+            command: ApproveItem
+            label:
+              text: Approve Item
+
+          - actionType: EntityDelete
+            label:
+              text: Delete
+
+    highlights:
+      - name:
+          text: Available
+
+        shading: Success
+        when: (item, model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && item.InventoryItems.Any(i => i.QuantityAvailable > 0)
+      - name:
+          text: All Reserved
+
+        shading: Secondary
+        when: (item, model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && item.InventoryItems.Sum(i => i.QuantityAvailable) == 0 && item.InventoryItems.Any(i => i.QuantityReserved > 0)
+      - name:
+          text: Out Of Stock
+
+        shading: Warning
+        when: "(item, model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && item.InventoryItems.Sum(i => i.QuantityAvailable) == 0  && item.InventoryItems.Sum(i => i.QuantityReserved) == 0 "
+      - name:
+          text: Incoming
+
+        icon: ArrowRight
+        when: (item, model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && item.InventoryItems.Any(i => i.Status == InventoryItemStatus.INCOMING)
+      - name:
+          text: Item Needs Approval
+
+        icon: Warning
+        when: (item, model, db, ctx) => item.ReviewStatus == ReviewStatus.IS_UNKNOWN
+    filters:
+      - name: Name
+        label:
+          text: Name
+
+        constraint: Contains
+        value: (item) => item.Name
+      - name: EAN
+        label:
+          text: EAN
+
+        constraint: Contains
+        value: (item) => item.EAN
+      - name: Code
+        label:
+          text: Code
+
+        constraint: Contains
+        value: (item) => item.Code
+      - name: Test
+        label:
+          text: Test
+
+        dataType: TextCollection
+        constraint: Contains
+        value: (item) => new List<String>{item.Name, item.Code, item.EAN}
+    filtersView:
+      elements:
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: Code
+              - type: Field
+                property: Name
+            - - type: Field
+                property: EAN
+              - type: Field
+                property: Test
+    batchActions:
+      - actionType: ExecuteCommand
+        parameters:
+          Selection: (selection, model, db, ctx) => selection
+        enabled: (item, model, db, ctx) => item.ReviewStatus == ReviewStatus.IS_UNKNOWN
+        command: ApproveItem
+        label:
+          text: Approve Item
+
+        visible: (model, db, ctx) => Access.CanWrite(ctx, db)
+    pageModel: true
+    density: Compact
+    fullPage: true

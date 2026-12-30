@@ -1,0 +1,248 @@
+description: >-
+  Full setup of the current company: company profile, bank accounts, invoicing settings, finance settings, integrations
+  (without exposing stored secrets), AI gateway and allowed outbound hosts, AI advisors and trust levels, number series,
+  document templates, members, roles and partner synchronization triggers. Every read and write checks the same tenant
+  permissions as Settings. No stored secret (passwords, API keys, tokens) is ever returned.
+available: (db, ctx) => AiTools.CanRead(db, ctx)
+data:
+  - entity: Tenant
+    description: The current company (its code, default language and currency, modules)
+    read: true
+    list: true
+    update: |-
+      (tenant, db, ctx) => AiTools.CanEdit(db, ctx) && TenancyUi.CanManage(db, ctx, tenant)
+          && TenancyAdmin.TenantKeepsHiddenFields(db, tenant) && TenancyAdmin.TenantCodeIsFree(db, tenant)
+          && TenancyAdmin.TenantCodeKeptWhileUsed(db, tenant) && TenancyAdmin.TenantKeepsDeveloperFields(db, ctx, tenant)
+    src: (db, ctx) => AiAreaTools.CurrentTenant(db, ctx, db.TenantSet)
+    members:
+      - member: Name
+        editable: true
+      - member: Code
+        editable: |-
+          (tenant, db, ctx) => TenancyUi.IsDeveloper(ctx)
+      - member: Active
+        editable: |-
+          (tenant, db, ctx) => TenancyUi.IsDeveloper(ctx)
+      - member: Note
+        editable: true
+      - member: DefaultLanguage
+        editable: true
+      - member: DefaultCurrency
+        editable: true
+      - Modules
+  - entity: CompanyBankAccount
+    description: The bank accounts of the company (printed on its invoices); IsDefault is the account of new invoices
+    read: true
+    list: true
+    src: (db, ctx) => Scope.BankAccounts(db, ctx, db.CompanyBankAccountSet)
+    members:
+      - AccountHolder
+      - BankName
+      - AccountPrefix
+      - AccountNumber
+      - BankCode
+      - IBAN
+      - BIC
+      - Currency
+      - IsDefault
+      - Settings
+  - entity: Settings
+    description: Company profile, finance parameters, AI gateway settings and allowed outbound hosts (never exposes secrets)
+    read: true
+    list: true
+    available: (db, ctx) => AiAreaTools.Settings(db, ctx)
+    src: (db, ctx) => AiAreaTools.CompanySettings(db, ctx, db.SettingsSet)
+    members:
+      - Name
+      - Street
+      - City
+      - PostalCode
+      - Country
+      - Email
+      - PhoneNumber
+      - IdentificationNumber
+      - VATIdentificationNumber
+      - BirthdayNotifications
+      - FinanceContributionPercent
+      - FinanceMinimumCash
+      - FinanceWarningWeeks
+      - FinanceSalaryPayDay
+      - FinanceLabourFromMakej
+      - FinanceGroup
+      - FinanceFxAccounts
+      - FinanceOwnerAccounts
+      - FinanceProductWords
+      - FinanceOrdersCutoffDay
+      - FinanceClosedThrough
+      - FinanceVatPeriod
+      - AiEnabled
+      - AiGatewayUrl
+      - AiGatewayModel
+      - OutboundHosts
+  - entity: InvoicingSettings
+    description: Default and per-customer/per-case invoicing settings (VAT payer, due days, AutoIssueInvoices, InvoicesOnlyThroughFaktApp)
+    read: true
+    list: true
+    available: (db, ctx) => AiAreaTools.Settings(db, ctx)
+    src: (db, ctx) => AiAreaTools.If(AiAreaTools.Settings(db, ctx), db, ctx, db.InvoicingSettingsSet)
+    detailPage: Invoicing Settings detail
+    members:
+      - IsDefault
+      - PayVat
+      - AutoIssueInvoices
+      - AutoSendPartnerOffers
+      - InvoicesOnlyThroughFaktApp
+      - StandardDeliveryTimeDays
+      - StandardLeadTimesDays
+      - StandardRequiredDays
+      - Currency
+      - Company
+      - Sale
+  - entity: TenantIntegration
+    description: External partner integrations of the current company (FaktApp, Closeveo, Makej); API key is never returned
+    read: true
+    list: true
+    available: (db, ctx) => AiAreaTools.Integrations(db, ctx)
+    create: (ti, db, ctx) => AiAreaTools.Integrations(db, ctx) && ti.Tenant != null && TenancyUi.Can(db, ctx, ti.Tenant, Permission.IntegrationsManage) && OutboundUrls.Allowed(ti.Url, ti.Tenant, db)
+    update: (ti, db, ctx) => AiAreaTools.Integrations(db, ctx) && TenancyAdmin.KeepsTenant(db, ti) && TenancyAdmin.KeepsKey(db, ti) && TenancyUi.Can(db, ctx, ti.Tenant, Permission.IntegrationsManage) && (OutboundUrls.Allowed(ti.Url, ti.Tenant, db) || OutboundUrls.Unchanged(db, ti))
+    delete: (ti, db, ctx) => AiAreaTools.Integrations(db, ctx) && TenancyAdmin.KeepsTenant(db, ti) && TenancyUi.Can(db, ctx, ti.Tenant, Permission.IntegrationsManage)
+    src: (db, ctx) => AiAreaTools.TenantIntegrations(db, ctx, db.TenantIntegrationSet)
+    detailPage: Tenant Integration detail
+    members:
+      - member: Name
+        editable: true
+      - member: Partner
+        editable: true
+      - member: Url
+        editable: true
+      - member: RemoteTenantCode
+        editable: true
+      - member: Enabled
+        editable: true
+      - member: Note
+        editable: true
+  - entity: NumberSeries
+    description: The number series of the documents of the company (prefix, pattern, the last number used, the yearly reset)
+    read: true
+    list: true
+    available: (db, ctx) => AiAreaTools.Settings(db, ctx)
+    create: |-
+      (series, db, ctx) => AiTools.CanEdit(db, ctx) && TenancyUi.CanManage(db, ctx, series.Tenant)
+          && NumberSeriesService.IsOnlyOfItsType(db, series)
+    update: |-
+      (series, db, ctx) => AiTools.CanEdit(db, ctx) && TenancyUi.CanManage(db, ctx, series.Tenant)
+          && TenancyAdmin.KeepsTenant(db, series) && NumberSeriesService.IsOnlyOfItsType(db, series)
+    src: (db, ctx) => AiAreaTools.NumberSeries(db, ctx, db.NumberSeriesSet)
+    detailPage: Number Series detail
+    members:
+      - member: Name
+        editable: true
+      - member: DocumentType
+        editable: true
+      - member: Prefix
+        editable: true
+      - member: Pattern
+        editable: true
+      - member: Counter
+        editable: true
+      - member: YearReset
+        editable: true
+      - member: LastYear
+        editable: true
+  - entity: DocumentTemplate
+    description: The templates of the documents of the company and their mails (title, header, footer, mail subject and body)
+    read: true
+    list: true
+    update: (template, db, ctx) => AiTools.CanEdit(db, ctx) && TenancyAdmin.CanSaveTemplate(db, ctx, template)
+    available: (db, ctx) => AiAreaTools.Settings(db, ctx)
+    src: (db, ctx) => AiAreaTools.If(AiAreaTools.Settings(db, ctx), db, ctx, db.DocumentTemplateSet)
+    detailPage: Document Template detail
+    members:
+      - Name
+      - DocType
+      - Language
+      - member: Title
+        editable: true
+      - member: Header
+        editable: true
+      - member: Footer
+        editable: true
+      - member: EmailSubject
+        editable: true
+      - member: EmailBody
+        editable: true
+  - entity: TenantMembership
+    description: The members of the company and their role (OWNER, ADMIN, MEMBER, READONLY, ...)
+    read: true
+    list: true
+    create: (membership, db, ctx) => AiTools.CanEdit(db, ctx) && TenancyUi.CanManage(db, ctx, membership.Tenant)
+    update: (membership, db, ctx) => AiTools.CanEdit(db, ctx) && TenancyUi.CanManage(db, ctx, membership.Tenant)
+    src: (db, ctx) => TenancyUi.Members(db.TenantMembershipSet, db, ctx)
+    detailPage: Tenant Membership detail
+    members:
+      - Name
+      - member: Role
+        editable: true
+      - member: Active
+        editable: true
+commands:
+  - command: UpdateCompanySettings
+    description: Changes the company details (name, address, identification numbers, e-mail)
+    available: (db, ctx) => AiTools.Can(db, ctx, Permission.TenantManage)
+  - command: UpdateDefaultInvoicingSettings
+    description: Changes invoicing settings (VAT payer, due days, AutoIssueInvoices, InvoicesOnlyThroughFaktApp, currency, invoice note)
+    available: (db, ctx) => AiTools.Can(db, ctx, Permission.TenantManage)
+  - command: CreateCustomInvoicingSettings
+    description: Creates custom invoicing settings for a specific customer or business case
+    available: (db, ctx) => AiTools.Can(db, ctx, Permission.TenantManage)
+  - command: DeleteCustomInvoicingSettings
+    description: Deletes custom invoicing settings of a customer or business case
+    available: (db, ctx) => AiTools.Can(db, ctx, Permission.TenantManage)
+  - command: FinanceUpdateSettings
+    description: Changes finance settings (minimum cash, VAT period, salary pay day, contribution %, cutoff day, group, FX/owner accounts, words of the products; words left out stay, an empty text clears them)
+    available: (db, ctx) => AiTools.Can(db, ctx, Permission.TenantManage)
+  - command: SetTenantModules
+    description: Switches the modules of the company on or off (goods, services, warehouse, purchase, production, finance)
+    available: (db, ctx) => AiTools.Can(db, ctx, Permission.TenantManage)
+  - command: UpdateTenantAiAndHosts
+    description: Configures the company AI gateway (enabled, URL, model, API key) and allowed outbound hosts
+    available: (db, ctx) => AiTools.Can(db, ctx, Permission.IntegrationsManage)
+  - command: UpdateEmailSettings
+    description: Configures outgoing SMTP/email settings of the current company
+    available: (db, ctx) => AiTools.Can(db, ctx, Permission.IntegrationsManage)
+  - command: SetAdvisor
+    description: Turns a specific AI advisor on or off for the current company (ADVISOR:INVOICING, ADVISOR:COSTS, ADVISOR:RECEIVABLES, ADVISOR:CASH, ADVISOR:BRIEF, ADVISOR:CONFIG, ADVISOR:DATA, ADVISOR:SALES, ADVISOR:MONTHLY)
+    available: (db, ctx) => TrustLevels.CanChange(db, ctx)
+  - command: SetAdvisorLimits
+    description: Sets the thresholds for AI advisors (invoicing wait days and supplier price rise %)
+    available: (db, ctx) => TrustLevels.CanChange(db, ctx)
+  - command: SetTrustLevel
+    description: Sets the automation trust level of an AI action (SUGGEST vs EXECUTE)
+    available: (db, ctx) => TrustLevels.CanChange(db, ctx)
+  - command: AddDefaultNumberSeries
+    description: Adds the default number series the company lacks
+    available: (db, ctx) => AiTools.Can(db, ctx, Permission.TenantManage)
+  - command: AddCompanyBankAccount
+    description: Adds a bank account of the company
+    available: (db, ctx) => AiTools.Can(db, ctx, Permission.TenantManage)
+  - command: EditCompanyBankAccount
+    description: Changes a bank account of the company
+    available: (db, ctx) => AiTools.Can(db, ctx, Permission.TenantManage)
+  - command: SetDefaultCompanyBankAccount
+    description: Makes a bank account the default one of new invoices
+    available: (db, ctx) => AiTools.Can(db, ctx, Permission.TenantManage)
+  - command: RemoveCompanyBankAccount
+    description: Removes a bank account of the company
+    available: (db, ctx) => AiTools.Can(db, ctx, Permission.TenantManage)
+  - command: LoadSupplierInvoicesFromFaktApp
+    description: Triggers immediate import of received supplier invoices from FaktApp
+    available: (db, ctx) => AiTools.Can(db, ctx, Permission.CostsView)
+  - command: FinanceLoadPayments
+    description: Triggers immediate sync of invoice payment dates from FaktApp
+    available: (db, ctx) => AiTools.Can(db, ctx, Permission.InvoiceIssue)
+  - command: FinanceLoadRates
+    description: Loads latest CNB exchange rates
+    available: (db, ctx) => AiTools.Can(db, ctx, Permission.ReportsView)
+  - command: RetryConnectionStep
+    description: Retries a failed integration/connection step
+    available: (db, ctx) => AiTools.Can(db, ctx, Permission.IntegrationsManage)

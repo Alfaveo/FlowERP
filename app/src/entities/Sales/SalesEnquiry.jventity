@@ -1,0 +1,98 @@
+id: e14511ca-433f-4e09-a477-fc197e3ab3e6
+displayName:
+  text: Sales Enquiry
+
+displayNamePlural:
+  text: Sales Enquiries
+
+display: (item) => item.Number
+inherits:
+  - TimeStamp
+  - IBusinessDocument
+  - IEnquiry
+  - ITenantOwned
+references:
+  - type: DirectNullable
+    id: 4f4ff905-5991-4f67-9b30-0bae7b43fbb4
+    name: Sale
+    entity: Sale
+    defaultLabel:
+      text: Sale
+
+  - type: Codebook
+    id: 2318fd69-4c4b-4ca5-9da6-fb52a00e5d08
+    name: Status
+    codebook: EnquiryStatus
+    defaultCodebookEntry: NEW
+    defaultLabel:
+      text: Status
+
+  - type: EntityComposition
+    id: 16bd1034-cec6-4aac-b39b-b3f7dcf7b673
+    name: Items
+    entity: SalesEnquiryItem
+    implements:
+      - IBusinessDocument.DocumentItems
+    defaultLabel:
+      text: Items
+
+    complementary: Enquiry
+  - type: EntityAggregation
+    id: 0eb753ff-68ef-4d91-a34e-b3cb90dee523
+    name: Offers
+    entity: SalesOffer
+    defaultLabel:
+      text: Offers
+
+    complementary: Enquiry
+  - type: EntityAggregation
+    id: 6fac46fc-bce1-4a7e-99fb-88fac67c54b1
+    name: Communications
+    entity: Communication
+    defaultLabel:
+      text: Communications
+
+    complementary: SalesEnquiry
+  - type: DirectNullable
+    id: 3cf69b5e-e0d5-46de-b28b-785f4eef6f99
+    name: Currency
+    entity: Currency
+    defaultLabel:
+      text: Currency
+
+createCondition: (salesEnquiry, db, ctx) => Scope.CanSave(db, ctx, salesEnquiry) && Compositions.AddsOnly(db, salesEnquiry, salesEnquiry.Items, "Enquiry", line => CompositionRules.MayAddSalesEnquiryLine(db, ctx, salesEnquiry, line))
+updateCondition: (salesEnquiry, db, ctx) => Scope.CanSave(db, ctx, salesEnquiry) && Scope.KeepsLinks(db, salesEnquiry, "Sale") && Compositions.AddsOnly(db, salesEnquiry, salesEnquiry.Items, "Enquiry", line => CompositionRules.MayAddSalesEnquiryLine(db, ctx, salesEnquiry, line))
+deleteCondition: (salesEnquiry, db, ctx) => Scope.CanDelete(db, ctx, salesEnquiry)
+workflow:
+  stateReference: Status
+  states:
+    - state: PROCESSED
+      onEnter: (salesEnquiry, db, ctx, previousState) => StateHistory.Record(db, ctx, salesEnquiry, previousState?.Code, EnquiryStatus.PROCESSED.Code)
+    - state: NEW
+      onEnter: (salesEnquiry, db, ctx, previousState) => StateHistory.Record(db, ctx, salesEnquiry, previousState?.Code, EnquiryStatus.NEW.Code)
+    - state: CANCELLED
+      onEnter: (salesEnquiry, db, ctx, previousState) => StateHistory.Record(db, ctx, salesEnquiry, previousState?.Code, EnquiryStatus.CANCELLED.Code)
+    - state: DECLINED
+      onEnter: (salesEnquiry, db, ctx, previousState) => StateHistory.Record(db, ctx, salesEnquiry, previousState?.Code, EnquiryStatus.DECLINED.Code)
+  transitions:
+    - originalState: NEW
+      destinationState: PROCESSED
+      onTransition: |-
+        (salesEnquiry, db, ctx) =>
+        {
+            SaleWorkflowHandler.EnquiryToOffer(db, salesEnquiry);
+        }
+    - originalState: NEW
+      destinationState: CANCELLED
+    - originalState: PROCESSED
+      destinationState: DECLINED
+    - originalState: DECLINED
+      destinationState: PROCESSED
+businessEvents:
+  - command: OnSalesEnquiryCreated
+    triggers:
+      - type: EntityCreated
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

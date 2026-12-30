@@ -1,0 +1,32 @@
+entity: PriceList
+entityPage: Create
+address: price-list-create
+elements:
+  - type: PageHeader
+    title: (priceList, db, ctx) => App.Translations.UnifiedPriceListNew
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Price List detail
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Code
+                - type: Field
+                  property: Name
+                - type: Field
+                  property: Currency
+                  value: (priceList, db, ctx) => Currencies.DefaultOf(db, TenantContext.Current(db, ctx))!
+              - - type: Field
+                  property: Priority
+                - type: Field
+                  property: ValidFrom
+                - type: Field
+                  property: ValidTo
+accessCondition: (priceList, db, ctx) => Access.CanWrite(ctx, db) && TenantContext.Current(db, ctx) != null
+modalWindowSize: Medium

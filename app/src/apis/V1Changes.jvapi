@@ -1,0 +1,11 @@
+commandApis:
+  - type: CommandPOST
+    name: V1Changes
+    endpointName: v1-changes
+    command: V1Changes
+    authentication: Custom
+    allowedUsers:
+      - API
+    customAuthentication: Partner token
+    modelMapping: MapBodyText
+    modelMappingAttribute: Data

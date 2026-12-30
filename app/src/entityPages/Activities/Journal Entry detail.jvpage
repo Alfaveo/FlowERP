@@ -1,0 +1,53 @@
+
+
+entity: JournalEntry
+entityPage: Detail
+address: standalone/journal/entry
+accessCondition: (entry, db, ctx) => Journal.CanRead(db, ctx, entry)
+elements:
+  - type: PageHeader
+    title: (entry, db, ctx) => JournalPage.Title(db, ctx, entry)
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Journal
+        label:
+          text: AI journal
+
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: JournalEntryUndo
+        openTarget: Modal
+        icon: Undo
+        label:
+          text: Undo
+
+        parameters:
+          Entry: (entry, db, ctx) => entry
+        visible: (entry, db, ctx) => Access.CanWrite(ctx, db) && Journal.MayUndo(db, ctx, entry)
+  - type: PageContent
+    elements:
+      - type: NotificationBox
+        notificationBoxType: Info
+        content: (entry, db, ctx) => JournalPage.UndoNote(db, ctx, entry)
+        visible: (entry, db, ctx) => JournalPage.UndoNote(db, ctx, entry) != ""
+      - type: SectionHeader
+        title:
+          text: The step
+
+      - type: NotificationBox
+        content: (entry, db, ctx) => JournalPage.Facts(db, ctx, entry)
+      - type: SectionHeader
+        title:
+          text: State before and after
+
+      - type: NotificationBox
+        content: (entry, db, ctx) => JournalPage.Changes(db, ctx, entry)
+      - type: SectionHeader
+        title:
+          text: Input data
+
+      - type: NotificationBox
+        content: (entry, db, ctx) => JournalPage.Inputs(db, ctx, entry)

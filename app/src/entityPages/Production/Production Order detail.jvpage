@@ -1,0 +1,108 @@
+entity: ProductionOrder
+entityPage: Detail
+address: production-order-detail
+elements:
+  - type: PageHeader
+    title: (productionOrder, db, ctx) => PageTitles.Doc(productionOrder.Number, "Production Order", "Production Order")
+    endActions:
+      - type: Button
+        action: ExecuteCommand
+        style: Primary
+        command: ReleaseProductionOrder
+        label:
+          text: Release to production
+
+        icon: Industry
+        visible: (productionOrder, db, ctx) => MesProduction.CanRelease(productionOrder) && Access.Can(ctx, db, Permission.ProductionPlan)
+        parameters:
+          Entity: (productionOrder, db, ctx) => productionOrder
+      - type: Button
+        action: Submit
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Number
+                - type: Field
+                  property: Status
+                - type: Field
+                  property: MesStatus
+                  enabled: false
+                - type: Field
+                  property: MesProgress
+                  enabled: false
+                - type: Field
+                  property: QuantityDone
+                  enabled: false
+                - type: Field
+                  property: QuantityReceived
+                  enabled: false
+                - type: Field
+                  property: MesSentAt
+                  enabled: false
+              - - type: Field
+                  property: DueDate
+                - type: Field
+                  property: Priority
+                - type: Field
+                  property: MesNumber
+                  enabled: false
+                - type: Field
+                  property: PromisedDate
+                  enabled: false
+                - type: Field
+                  property: QuantityScrap
+                  enabled: false
+                - type: Field
+                  property: MesUpdatedAt
+                  enabled: false
+                - type: Field
+                  property: MesNote
+                  enabled: false
+      - type: Stack
+        elements:
+          - type: Stack
+            elements:
+              - type: DataGrid
+                dataSource: (productionRequest, db, ctx) => db.ProductionOrderItemSet.Where(i => i.Order == productionRequest)
+                entity: ProductionOrderItem
+                pageSize: 50
+                columns:
+                  - type: Text
+                    name: Name
+                    label:
+                      text: Name
+
+                    value: (productionRequestItem, model, db, ctx) => productionRequestItem.Name
+                  - type: Decimal
+                    name: Quantity
+                    label:
+                      text: Quantity
+
+                    value: (productionRequestItem, model, db, ctx) => productionRequestItem.Quantity
+                  - type: Text
+                    name: MESStatus
+                    label:
+                      text: MES status
+
+                    value: (productionRequestItem, model, db, ctx) => productionRequestItem.MesStatus
+                  - type: Decimal
+                    name: Good
+                    label:
+                      text: Good
+
+                    value: (productionRequestItem, model, db, ctx) => productionRequestItem.QuantityDone
+                  - type: Decimal
+                    name: Received
+                    label:
+                      text: Received
+
+                    value: (productionRequestItem, model, db, ctx) => productionRequestItem.QuantityReceived
+                filtersView:
+                  elements:
+                    - type: Stack
+accessCondition: (productionOrder, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Production) && Scope.CanView(db, ctx, productionOrder)
+modalWindowSize: Small

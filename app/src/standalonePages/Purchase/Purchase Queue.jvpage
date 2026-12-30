@@ -1,0 +1,80 @@
+address: standalone/purchase-queue
+elements:
+  - type: PageHeader
+    title:
+      text: Purchase queue
+
+  - type: Stack
+    elements:
+      - type: Stack
+        elements:
+          - type: DataGrid
+            dataSource: (model, db, ctx) => Scope.QueueItems(db, ctx, db.QueueReservationItemSet).Where(i => i.Reservation.Type == QueueReservationType.PURCHASE && i.Status == QueueReservationItemStatus.NEW)
+            entity: QueueReservationItem
+            pageSize: 50
+            columns:
+              - type: Text
+                name: Name
+                label:
+                  text: Name
+
+                value: (queueReservationItem, model, db, ctx) => queueReservationItem.Name
+              - type: Decimal
+                name: Quantity
+                label:
+                  text: Quantity
+
+                value: (queueReservationItem, model, db, ctx) => queueReservationItem.Quantity
+              - type: Entity
+                name: Issue
+                label:
+                  text: Issue
+
+                value: (queueReservationItem, model, db, ctx) => queueReservationItem.Reservation.StockIssue
+                display: (queueReservationItem, model, db, ctx) => queueReservationItem.Reservation.StockIssue.Number
+                detailPage: Stock Issue detail
+                openTarget: Modal
+              - type: Entity
+                name: Order
+                label:
+                  text: Order
+
+                value: (queueReservationItem, model, db, ctx) => queueReservationItem.Reservation.StockIssue.Order
+                display: (queueReservationItem, model, db, ctx) => queueReservationItem.Reservation.StockIssue.Order.Number
+                detailPage: Sales Order detail
+                openTarget: Modal
+              - type: Text
+                name: Suppliers
+                label:
+                  text: Suppliers
+
+                value: |-
+                  (queueReservationItem, model, db, ctx) => String.Join(", ", queueReservationItem.Suppliers
+                      .Where(s => s.Company.Tenant.Id == TenantContext.CurrentId(db, ctx))
+                      .Select(s => s.Company.Name))
+                sortable: false
+            filters:
+              - name: Suppliers
+                label:
+                  text: Suppliers
+
+                constraint: AnyOf
+                value: (queueReservationItem) => queueReservationItem.Suppliers
+            filtersView:
+              elements:
+                - type: Stack
+                  elements:
+                    - type: Field
+                      property: Suppliers
+                      options: (model, db, ctx) => Scope.Suppliers(db, ctx, db.SupplierSet)
+            batchActions:
+              - actionType: ExecuteCommand
+                parameters:
+                  Selection: (selection, model, db, ctx) => selection
+                command: CreatePurchaseOrdersBySupplier
+                label:
+                  text: Create Purchase Orders By Supplier
+
+                visible: (model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Access.CanWrite(ctx, db)
+
+accessCondition: (model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Access.CanWrite(ctx, db)

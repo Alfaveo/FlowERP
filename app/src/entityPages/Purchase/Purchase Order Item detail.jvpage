@@ -1,0 +1,18 @@
+entity: PurchaseOrderItem
+entityPage: Detail
+address: purchaseorderitem-detail
+elements:
+  - type: PageHeader
+    title:
+      text: Purchase Order Item
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: Stack
+accessCondition: (purchaseOrderItem, db, ctx) => Scope.CanView(db, ctx, purchaseOrderItem.Order)

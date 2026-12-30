@@ -1,0 +1,31 @@
+id: f08a7a59-41f7-4ae9-abae-e889f22678aa
+displayName: Finance Insight Status
+displayNamePlural: Finance Insight Statuses
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 9e6b1849-84d9-407f-87b7-1f0811c45d99
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: 540edc80-0355-4733-8ae1-a6e59e00f027
+    code: NEW
+    Name:
+      text: New
+
+  - id: b76ff43a-8176-43c2-8beb-c4f4538ae20d
+    code: ACCEPTED
+    Name:
+      text: Accepted
+
+  - id: 3b602e85-e783-44d9-9fca-2803f3e1270d
+    code: REJECTED
+    Name:
+      text: Rejected
+
+  - id: e699e61f-7fa7-4d24-8943-2412e9ef0c92
+    code: DONE
+    Name:
+      text: Done

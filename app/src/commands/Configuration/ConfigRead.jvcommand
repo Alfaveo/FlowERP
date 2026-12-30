@@ -1,0 +1,20 @@
+title:
+  text: Company configuration
+
+resultType: Any
+
+mode: AsyncRead
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return DataResult.CommandJson(ConfigTools.Read(db, ctx, model.Section), message: "Company configuration");
+  }
+model:
+  attributes:
+    - type: String
+      name: Section
+      defaultLabel:
+        text: Section
+
+executeCondition: (model, db, ctx) => ConfigTools.CanUse(db, ctx)

@@ -1,0 +1,66 @@
+command: UpdateEmailSettings
+accessCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.IntegrationsManage) && model.Settings != null && Scope.Belongs(db, ctx, model.Settings)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleUpdateEmailSettings
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: ConnectionType
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Settings, r => r.ConnectionType)
+            - type: Field
+              property: ImapPort
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Settings, r => r.ImapPort)
+            - type: Field
+              property: ImapServer
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Settings, r => r.ImapServer)
+            - type: Field
+              property: ImapSentFolder
+              tooltip:
+                text: Folder of the mailbox for a copy of every mail FlowERP sends (e.g. Sent). Empty = no copy.
+
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Settings, r => r.ImapSentFolder)
+          - - type: Field
+              property: ImapLogin
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Settings, r => r.ImapLogin)
+            - type: Field
+              property: ImapPassword
+              tooltip:
+                text: Leave empty to keep the stored password.
+
+              visible: (model, db, ctx) => Access.Can(ctx, db, Permission.SecretsView)
+              value: '(model, db, ctx) => ""'
+            - type: Field
+              property: ImapEmail
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Settings, r => r.ImapEmail)
+      - type: SectionHeader
+        title:
+          text: Outgoing mail (SMTP)
+
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: SmtpServer
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Settings, r => r.SmtpServer)
+            - type: Field
+              property: SmtpPort
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Settings, r => r.SmtpPort)
+            - type: Field
+              property: SmtpEmail
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Settings, r => r.SmtpEmail)
+          - - type: Field
+              property: SmtpLogin
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Settings, r => r.SmtpLogin)
+            - type: Field
+              property: SmtpPassword
+              tooltip:
+                text: Leave empty to keep the stored password.
+
+              visible: (model, db, ctx) => Access.Can(ctx, db, Permission.SecretsView)
+              value: '(model, db, ctx) => ""'

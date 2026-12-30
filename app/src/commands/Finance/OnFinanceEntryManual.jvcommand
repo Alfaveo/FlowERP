@@ -1,0 +1,16 @@
+title:
+  text: On a change of a finance entry (outlook)
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      FinanceManual.Stamp(db, ctx, model.Entity);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: FinanceEntry
+      defaultLabel:
+        text: Finance entry

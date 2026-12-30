@@ -1,0 +1,11 @@
+commandApis:
+  - type: CommandPOST
+    name: V1OperationCompleted
+    endpointName: v1-operation-completed
+    command: V1OperationCompleted
+    authentication: Custom
+    allowedUsers:
+      - API
+    customAuthentication: Partner token
+    modelMapping: MapBodyText
+    modelMappingAttribute: Data

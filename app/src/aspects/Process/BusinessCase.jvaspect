@@ -1,0 +1,32 @@
+displayName: BusinessCase
+displayNamePlural: BusinessCases
+attributes:
+  - type: Long
+    id: ac9c54fe-efaf-4adb-9dde-9e4dc82d24eb
+    name: Number
+    defaultLabel:
+      text: Number
+
+  - type: String
+    id: 8f0eb260-d030-42c8-a708-93d7dbd44775
+    name: Prefix
+    defaultLabel:
+      text: Prefix
+
+  - type: String
+    id: 9cb6c15b-935a-4ac0-9235-2c9c345c4527
+    name: RunningNumber
+    defaultLabel:
+      text: Running Number
+
+  - type: String
+    id: 112c4cbc-f25c-4078-9ab1-5f39df44761e
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: String
+    id: e5534e82-fd4f-4081-92a9-a372f09c541f
+    name: CrmId
+    defaultLabel:
+      text: CRM ID

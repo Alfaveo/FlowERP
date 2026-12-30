@@ -1,0 +1,43 @@
+command: UpdateTenantAiAndHosts
+accessCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.IntegrationsManage) && model.Settings != null && Scope.Belongs(db, ctx, model.Settings)
+elements:
+  - type: PageHeader
+    title:
+      text: AI gateway and allowed hosts
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: AiEnabled
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Settings, r => r.AiEnabled)
+            - type: Field
+              property: AiGatewayUrl
+              tooltip:
+                text: 'Base URL of the LiteLLM gateway (https://...), e.g. https://ai.example.invalid'
+
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Settings, r => r.AiGatewayUrl)
+            - type: Field
+              property: AiGatewayModel
+              tooltip:
+                text: 'Model name in the gateway, e.g. gemini/gemini-3.7-flash'
+
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Settings, r => r.AiGatewayModel)
+          - - type: Field
+              property: AiGatewayApiKey
+              tooltip:
+                text: Leave empty to keep the stored API key.
+
+              visible: (model, db, ctx) => Access.Can(ctx, db, Permission.SecretsView)
+              value: '(model, db, ctx) => ""'
+            - type: Field
+              property: OutboundHosts
+              tooltip:
+                text: 'Allowed external hosts for integrations and API steps, separated by commas (e.g. *.example.com, faktapp.example.com).'
+
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Settings, r => r.OutboundHosts)

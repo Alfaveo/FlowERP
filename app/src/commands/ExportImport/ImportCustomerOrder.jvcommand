@@ -1,0 +1,39 @@
+title:
+  text: Import a customer order (PDF)
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var message = CustomerOrderImport.Run(db, ctx, model.File, model.Service, model.Lines, model.DryRun, out var sale);
+      if (!model.DryRun && sale != null)
+          return new RedirectResult(ProcessUi.Path(App.Urls.Pages.Sale_detail.Generate(sale)), RedirectResult.Target.SameTab);
+      return new CommandResult(true, message);
+  }
+model:
+  attributes:
+    - type: Document
+      name: File
+      defaultLabel:
+        text: Order (PDF)
+
+    - type: Bool
+      name: Lines
+      defaultLabel:
+        text: Lines (invoice line by line, not a subscription)
+
+    - type: Bool
+      name: DryRun
+      defaultLabel:
+        text: Only validate
+
+  references:
+    - type: DirectNullable
+      name: Service
+      entity: Service
+      options: (model, db, ctx) => ServiceArchive.Offered(Scope.Of(db, ctx, db.ServiceSet)).Where(s => s.Code != null && s.Code != "").OrderBy(s => s.Name)
+      defaultLabel:
+        text: Service of the lines (empty = by the order text)
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.ConfigImport) && Scope.Belongs(db, ctx, model.Service)

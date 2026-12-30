@@ -1,0 +1,39 @@
+id: 3f5d901b-4448-4866-9d63-e4679daf88e6
+displayName:
+  text: Sale Builder Item
+
+displayNamePlural:
+  text: Sale Builder Items
+
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: ab6d5fc3-887d-4d75-94e1-bfee384fe138
+    name: Name
+    defaultLabel:
+      text: Name
+
+references:
+  - type: Direct
+    id: a35b4e18-8aff-4cf1-b56b-cc618218663a
+    name: SaleBuilder
+    entity: SaleBuilder
+    defaultLabel:
+      text: Sale Builder
+
+  - type: DirectNullable
+    id: 91315248-c5c4-4482-aac6-ff86487fbf50
+    name: Item
+    entity: Item
+    defaultLabel:
+      text: Item
+
+  - type: DirectNullable
+    id: 38f26113-8d8d-4ccc-b32d-585ba59ac73b
+    name: Service
+    entity: Service
+    defaultLabel:
+      text: Service
+
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

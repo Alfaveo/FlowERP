@@ -1,0 +1,93 @@
+id: b131a111-c0c7-4e57-98b3-b1e67aa7c415
+displayName:
+  text: Inventory Item
+
+displayNamePlural:
+  text: Inventory Items
+
+display: (item) => item.Name
+inherits:
+  - TimeStamp
+attributes:
+  - type: Decimal
+    id: 1364df42-db44-4a6a-8f40-f41fec200086
+    name: InitialQuantity
+    defaultLabel:
+      text: Initial Quantity
+
+  - type: Decimal
+    id: 3d03e706-7885-42ad-830f-137a9f28a541
+    name: QuantityReserved
+    defaultLabel:
+      text: Quantity Reserved
+
+  - type: Decimal
+    id: 81bca528-8ede-476c-9909-d25aa5e5c82a
+    name: QuantityAvailable
+    defaultLabel:
+      text: Quantity Available
+
+  - type: String
+    id: b1f48a58-bb65-4cc3-88b5-c467ca02d123
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: Decimal
+    id: 4412477e-e4db-4973-a338-a49107838270
+    name: BuyPrice
+    defaultLabel:
+      text: Buy Price
+
+references:
+  - type: Direct
+    id: da7b0fb2-6552-440b-8031-119388d7d1cd
+    name: Item
+    entity: Item
+    defaultLabel:
+      text: Item
+
+  - type: EntityComposition
+    id: e017d75b-89c4-49b6-a2fa-b68250c7d087
+    name: StockIssueItemAllocations
+    entity: StockIssueItemAllocation
+    defaultLabel:
+      text: Stock Issue Item Allocations
+
+    complementary: InventoryItem
+  - type: Direct
+    id: 2da9e19d-7a69-4922-8e27-ea5e39bf5a7a
+    name: StockReceiptItem
+    entity: StockReceiptItem
+    defaultLabel:
+      text: Stock Receipt Item
+
+  - type: Direct
+    id: 16d7ebe9-9c5b-41ad-ac04-7e6c0c23e4ca
+    name: Warehouse
+    entity: Warehouse
+    defaultLabel:
+      text: Warehouse
+
+  - type: EntityComposition
+    id: 691e56da-5df1-42b3-9ea8-1a8cec0a1cb6
+    name: _StockTransferItemAllocations
+    entity: StockTransferItemAllocation
+    defaultLabel:
+      text: Stock Transfer Item Allocations
+
+    complementary: InventoryItem
+  - type: Codebook
+    id: 872039a8-c913-4732-ac44-b1145a9b5059
+    name: Status
+    codebook: InventoryItemStatus
+    defaultCodebookEntry: INCOMING
+    defaultLabel:
+      text: Status
+
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)
+
+createCondition: (inventoryItem, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, inventoryItem.Item, inventoryItem.Warehouse) && (inventoryItem.StockReceiptItem == null || Scope.CanView(db, ctx, inventoryItem.StockReceiptItem.StockReceipt)) && Compositions.AddsNone(db, inventoryItem, inventoryItem.StockIssueItemAllocations, "InventoryItem") && Compositions.AddsNone(db, inventoryItem, inventoryItem._StockTransferItemAllocations, "InventoryItem")
+updateCondition: (inventoryItem, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Access.CanWrite(ctx, db) && Scope.KeepsReferences(db, inventoryItem, TenantContext.Current(db, ctx)) && (inventoryItem.StockReceiptItem == null || Scope.CanView(db, ctx, inventoryItem.StockReceiptItem.StockReceipt)) && Compositions.AddsNone(db, inventoryItem, inventoryItem.StockIssueItemAllocations, "InventoryItem") && Compositions.AddsNone(db, inventoryItem, inventoryItem._StockTransferItemAllocations, "InventoryItem")
+deleteCondition: (inventoryItem, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Scope.CanChangeLine(db, ctx, inventoryItem.Item) && Scope.Belongs(db, ctx, inventoryItem.Warehouse)

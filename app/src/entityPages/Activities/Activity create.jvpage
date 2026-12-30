@@ -1,0 +1,47 @@
+entity: Activity
+entityPage: Create
+address: activity-create
+elements:
+  - type: PageHeader
+    title:
+      text: Activity
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Activity detail
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Name
+                - type: Field
+                  property: Type
+                - type: Field
+                  property: DueDate
+                - type: Field
+                  property: Description
+              - - type: Field
+                  property: Owner
+                  options: (activity, db, ctx) => Scope.ActivityOwnerOptions(db, ctx, activity)
+                - type: Field
+                  property: Team
+                - type: Field
+                  property: Sale
+                  options: (activity, db, ctx) => Scope.Of(db, ctx, db.SaleSet)
+                - type: Field
+                  property: Company
+                  options: (activity, db, ctx) => Scope.Of(db, ctx, db.CompanySet)
+                - type: Field
+                  property: SalesOrder
+                  options: (activity, db, ctx) => Scope.Of(db, ctx, db.SalesOrderSet)
+                - type: Field
+                  property: SalesOffer
+                  options: (activity, db, ctx) => Scope.Of(db, ctx, db.SalesOfferSet)
+                - type: Field
+                  property: OutgoingInvoice
+                  options: (activity, db, ctx) => Scope.Of(db, ctx, db.OutgoingInvoiceSet)

@@ -1,0 +1,36 @@
+title:
+  text: Change API key
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var integration = model.Integration;
+      if (integration == null || !TenancyUi.CanManage(db, ctx, integration.Tenant))
+      {
+          integration = Scope.Own(db, ctx, integration) ?? throw new BusinessException(App.Translations.MsgTenancyRecordNotOwn);
+          Access.Require(ctx, db, Permission.IntegrationsManage);
+          Access.Require(ctx, db, Permission.SecretsView);
+      }
+
+      if (string.IsNullOrWhiteSpace(model.NewApiKey))
+          return new CommandResult(true, App.Translations.MsgTenancyIntegrationKeyKept);
+      integration.ApiKey = model.NewApiKey;
+      return new CommandResult(true, string.Format(App.Translations.MsgTenancyIntegrationKeyChanged, integration.Partner.Name));
+  }
+model:
+  attributes:
+    - type: String
+      name: NewApiKey
+      defaultLabel:
+        text: New API key
+
+  references:
+    - type: Direct
+      name: Integration
+      entity: TenantIntegration
+      defaultLabel:
+        text: Integration
+
+executeCondition: (model, db, ctx) => model.Integration != null && (TenancyUi.CanManage(db, ctx, model.Integration.Tenant) || TenancyUi.IsCurrent(db, ctx, model.Integration.Tenant) && Access.Can(ctx, db, Permission.IntegrationsManage) && Access.Can(ctx, db, Permission.SecretsView))

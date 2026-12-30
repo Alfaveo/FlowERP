@@ -1,0 +1,51 @@
+id: ca33aca7-d0d8-4bc0-ae89-173096299f10
+displayName: Activity Outcome
+displayNamePlural: Activity Outcomes
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 5c0edbbb-8bfa-4253-a571-ed49709e1ccd
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: 978f29a7-bd00-4c7b-8824-551ee1bde280
+    code: NONE
+    Name:
+      text: None
+
+  - id: e312e115-d27b-4fa4-b112-f78309b5b7ff
+    code: DONE
+    Name:
+      text: Done
+
+  - id: b5a357b4-3aa8-4a18-8753-524b3efba04c
+    code: DISMISSED
+    Name:
+      text: Dismissed
+
+  - id: 6468d5a7-b3ae-4b46-8816-bc33e1b03b4d
+    code: CONFIRMED
+    Name:
+      text: Confirmed
+
+  - id: 65143c04-b954-43e5-9a00-269d6a0b4d13
+    code: DECLINED
+    Name:
+      text: Declined
+
+  - id: 626b5111-e598-4470-8f7b-c1f89ac7971b
+    code: EXPIRED
+    Name:
+      text: Expired
+
+  - id: d0d17b4b-1ac4-499f-84e2-635223691ec5
+    code: CANCELLED
+    Name:
+      text: Cancelled
+
+  - id: 2ffe89be-a022-4900-a6e2-337b2707c1f1
+    code: SUPERSEDED
+    Name:
+      text: Superseded

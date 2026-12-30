@@ -1,0 +1,22 @@
+command: CancelIssuedInvoice
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => InvoiceCorrections.CanCancel(db, ctx, model.Invoice)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.InvoiceCancelIssued
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label: (model, db, ctx) => App.Translations.InvoiceCancelIssued
+  - type: Stack
+    gap: Md
+    elements:
+      - type: Text
+        content: (model, db, ctx) => string.Format(App.Translations.InvoiceCancelIssuedIntro, model.Invoice.Number)
+      - type: Field
+        property: Reason
+        validators:
+          - message: (model, db, ctx) => App.Translations.InvoiceCancelReasonMissing
+            severity: Error
+            when: (model, db, ctx) => !string.IsNullOrWhiteSpace(model.Reason)

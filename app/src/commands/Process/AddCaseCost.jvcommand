@@ -1,0 +1,48 @@
+title:
+  text: Book a cost
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      Access.Require(ctx, db, Permission.CostsView);
+      var cost = OrderMargin.AddCost(db, CaseLines.CostOrder(db, model.Sale), model.Name, model.Quantity, model.UnitCost, model.Date, model.Note);
+      App.Log.Info($"[Process] {model.Sale.RunningNumber}: cost {cost.Name}");
+  }
+model:
+  attributes:
+    - type: String
+      name: Name
+      defaultLabel:
+        text: What was done or bought
+
+    - type: DateTime
+      name: Date
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Date
+
+    - type: Decimal
+      name: Quantity
+      defaultLabel:
+        text: Quantity (hours)
+
+    - type: Decimal
+      name: UnitCost
+      defaultLabel:
+        text: Unit cost
+
+    - type: String
+      name: Note
+      defaultLabel:
+        text: Note
+
+  references:
+    - type: Direct
+      name: Sale
+      entity: Sale
+      defaultLabel:
+        text: Business case
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.CostsView) && Scope.Belongs(db, ctx, model.Sale)

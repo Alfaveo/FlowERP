@@ -1,0 +1,438 @@
+entity: IncomingInvoice
+entityPage: Detail
+address: incominginvoice-detail
+elements:
+  - type: PageHeader
+    title: (incomingInvoice, db, ctx) => PurchaseCases.DetailTitle(Scope.Intact(db, ctx, incomingInvoice))
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Incoming Invoice list
+        label:
+          text: Supplier invoices
+
+      - type: Button
+        action: ExecuteCommand
+        style: Primary
+        command: ConfirmCostClassification
+        label:
+          text: Confirm classification
+
+        visible: (incomingInvoice, db, ctx) => CostsUi.CanConfirm(incomingInvoice) && Access.Can(ctx, db, Permission.CostsView)
+        parameters:
+          Invoice: (incomingInvoice, db, ctx) => incomingInvoice
+        completion: Stay
+      - type: Button
+        action: ExecuteCommand
+        command: SuggestCostsWithAi
+        label:
+          text: Suggest with AI
+
+        visible: (incomingInvoice, db, ctx) => CostsUi.CanSuggest(incomingInvoice) && Access.Can(ctx, db, Permission.CostsView)
+        parameters:
+          Invoice: (incomingInvoice, db, ctx) => incomingInvoice
+        completion: Stay
+      - type: Button
+        action: ExecuteCommand
+        command: SetSupplierInvoiceStatus
+        label:
+          text: Cancel the invoice
+
+        visible: (incomingInvoice, db, ctx) => (incomingInvoice.Status == IncomingInvoiceStatus.NEW || incomingInvoice.Status == IncomingInvoiceStatus.APPROVED) && Access.Can(ctx, db, Permission.CostsView)
+        parameters:
+          Invoice: (incomingInvoice, db, ctx) => incomingInvoice
+          Status: CANCELLED
+        completion: Stay
+      - type: Button
+        action: ExecuteCommand
+        command: SetSupplierInvoiceStatus
+        label:
+          text: Reopen
+
+        visible: (incomingInvoice, db, ctx) => (incomingInvoice.Status == IncomingInvoiceStatus.APPROVED || incomingInvoice.Status == IncomingInvoiceStatus.CANCELLED) && Access.Can(ctx, db, Permission.CostsView)
+        parameters:
+          Invoice: (incomingInvoice, db, ctx) => incomingInvoice
+          Status: NEW
+        completion: Stay
+      - type: Button
+        action: ExecuteCommand
+        command: SetSupplierInvoiceStatus
+        label:
+          text: Mark paid
+
+        visible: (incomingInvoice, db, ctx) => (incomingInvoice.Status == IncomingInvoiceStatus.NEW || incomingInvoice.Status == IncomingInvoiceStatus.APPROVED) && Access.Can(ctx, db, Permission.CostsView) && PurchaseCases.WhyNotPaid(db, ctx, incomingInvoice) == null
+        parameters:
+          Invoice: (incomingInvoice, db, ctx) => incomingInvoice
+          Status: PAID
+        completion: Stay
+      - type: Button
+        action: ExecuteCommand
+        style: Primary
+        command: SetSupplierInvoiceStatus
+        label:
+          text: Approve
+
+        visible: (incomingInvoice, db, ctx) => incomingInvoice.Status == IncomingInvoiceStatus.NEW && Access.Can(ctx, db, Permission.CostsView)
+        parameters:
+          Invoice: (incomingInvoice, db, ctx) => incomingInvoice
+          Status: APPROVED
+        completion: Stay
+      - type: Button
+        action: Submit
+        style: Link
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Supplier
+                  options: (incomingInvoice, db, ctx) => CompanyActivity.Suppliers(db, ctx, incomingInvoice.Supplier)
+                  enabled: (incomingInvoice, db, ctx) => incomingInvoice.Status == IncomingInvoiceStatus.NEW
+                - type: Field
+                  property: Sale
+                  options: (incomingInvoice, db, ctx) => Scope.Of(db, ctx, db.SaleSet)
+                  enabled: (incomingInvoice, db, ctx) => incomingInvoice.Status == IncomingInvoiceStatus.NEW
+                - type: Field
+                  property: Currency
+                  enabled: (incomingInvoice, db, ctx) => incomingInvoice.Status == IncomingInvoiceStatus.NEW
+                - type: Field
+                  property: Note
+                - type: Field
+                  property: VariableSymbol
+                  enabled: false
+              - - type: Field
+                  property: SupplierNumber
+                  enabled: (incomingInvoice, db, ctx) => incomingInvoice.Status == IncomingInvoiceStatus.NEW
+                - type: Field
+                  property: IssueDate
+                  enabled: (incomingInvoice, db, ctx) => incomingInvoice.Status == IncomingInvoiceStatus.NEW
+                - type: Field
+                  property: TaxPointDate
+                  enabled: (incomingInvoice, db, ctx) => incomingInvoice.Status == IncomingInvoiceStatus.NEW
+                - type: Statistic
+                  label:
+                    text: Total excl. VAT
+
+                  value: (incomingInvoice, db, ctx) => PurchaseCases.Total(incomingInvoice)
+                  display: (incomingInvoice, db, ctx) => PurchaseCases.TotalText(incomingInvoice)
+
+                  caption: (incomingInvoice, db, ctx) => PurchaseCases.CostNote(db, Scope.Intact(db, ctx, incomingInvoice))
+              - - type: Field
+                  property: Status
+                  enabled: false
+                - type: Field
+                  property: DueDate
+                  enabled: (incomingInvoice, db, ctx) => incomingInvoice.Status == IncomingInvoiceStatus.NEW
+                - type: Field
+                  property: Number
+                  enabled: false
+                - type: Statistic
+                  label:
+                    text: Total incl. VAT
+
+                  value: (incomingInvoice, db, ctx) => incomingInvoice.TotalWithTax
+                  display: '(incomingInvoice, db, ctx) => InvoicingUi.Money(incomingInvoice.TotalWithTax, incomingInvoice.Currency != null ? incomingInvoice.Currency.Code : "")'
+      - type: TabContainer
+        tabs:
+          - label:
+              text: Invoice Items
+
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: AddSupplierInvoiceLine
+                    openTarget: Modal
+                    label:
+                      text: Add an invoice line
+
+                    icon: Create
+                    visible: (incomingInvoice, db, ctx) => incomingInvoice.Status == IncomingInvoiceStatus.NEW && Access.CanWrite(ctx, db)
+                    parameters:
+                      Invoice: (incomingInvoice, db, ctx) => incomingInvoice
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+
+                      - type: DataGrid
+                        visible: (incomingInvoice, db, ctx) => Access.Can(ctx, db, Permission.CostsView)
+                        dataSource: '(incomingInvoice, db, ctx) => Access.Can(ctx, db, Permission.CostsView) ? db.IncomingInvoiceItemSet.Where(i => i.Invoice == incomingInvoice) : db.IncomingInvoiceItemSet.Where(i => false)'
+                        entity: IncomingInvoiceItem
+                        pageSize: 50
+                        clientEvaluation: true
+                        displayMode: Compact
+                        responsive:
+                          mode: OverflowToPanel
+                          visibleFirstColumns: 4
+                          visibleLastColumns: 1
+                        columns:
+                          - type: Entity
+                            name: Name
+                            label:
+                              text: Name
+
+                            value: (incomingInvoiceItem, model, db, ctx) => incomingInvoiceItem
+                            display: (incomingInvoiceItem, model, db, ctx) => incomingInvoiceItem.Name
+                            detailPage: Incoming Invoice Item detail
+                          - type: Editor
+                            name: Quantity
+                            label:
+                              text: Quantity
+
+                            property: Quantity
+                            editable: (incomingInvoiceItem, invoice, db, ctx) => PurchaseCases.CanEditIncomingLine(db, ctx, incomingInvoiceItem)
+                          - type: Editor
+                            name: UnitPrice
+                            label:
+                              text: Unit Price
+
+                            property: UnitPrice
+                            editable: (incomingInvoiceItem, invoice, db, ctx) => PurchaseCases.CanEditIncomingLine(db, ctx, incomingInvoiceItem)
+                          - type: Decimal
+                            name: TotalPrice
+                            label:
+                              text: Total Price
+
+                            value: (incomingInvoiceItem, model, db, ctx) => incomingInvoiceItem.UnitPrice * incomingInvoiceItem.Quantity
+                          - type: Editor
+                            name: CostCategory
+                            label:
+                              text: Cost category
+
+                            property: CostCategory
+                            editable: (incomingInvoiceItem, invoice, db, ctx) => PurchaseCases.CanClassifyIncomingLine(db, ctx, incomingInvoiceItem)
+                            options: (incomingInvoiceItem, db, ctx) => CostsUi.Categories(db.CostCategorySet, db, ctx).Where(c => !c.Archived || c == incomingInvoiceItem.CostCategory)
+                            display: '(incomingInvoiceItem, model, db, ctx) => !Access.Can(ctx, db, Permission.CostsView) ? "" : incomingInvoiceItem.CostCategory != null ? incomingInvoiceItem.CostCategory.Name : App.Translations.MsgFinClassify'
+                          - type: Text
+                            name: BusinessCase
+                            label:
+                              text: Business case
+
+                            value: '(incomingInvoiceItem, model, db, ctx) => PurchaseCases.OwnCaseOf(db, incomingInvoiceItem.Invoice, incomingInvoiceItem) != null ? PurchaseCases.OwnCaseOf(db, incomingInvoiceItem.Invoice, incomingInvoiceItem).RunningNumber : ""'
+                          - type: Text
+                            name: Classification
+                            label:
+                              text: Classification
+
+                            value: '(incomingInvoiceItem, model, db, ctx) => Access.Can(ctx, db, Permission.CostsView) && incomingInvoiceItem.Classification != null ? incomingInvoiceItem.Classification.Name : ""'
+                          - type: Text
+                            name: Why
+                            label:
+                              text: Why
+
+                            value: '(incomingInvoiceItem, model, db, ctx) => Access.Can(ctx, db, Permission.CostsView) ? incomingInvoiceItem.ClassificationNote : ""'
+                          - type: Text
+                            name: Account
+                            label:
+                              text: Account
+
+                            value: '(incomingInvoiceItem, model, db, ctx) => incomingInvoiceItem.Account != null ? incomingInvoiceItem.Account.Code : ""'
+                          - type: Action
+                            name: Actions
+                            actions:
+                              - actionType: EntityDelete
+                                enabled: (incomingInvoiceItem, model, db, ctx) => incomingInvoiceItem.Invoice.Status == IncomingInvoiceStatus.NEW
+                                label:
+                                  text: Delete
+
+                        highlights:
+                          - name:
+                              text: AI suggestion
+
+                            shading: Warning
+                            when: '(incomingInvoiceItem, model, db, ctx) => incomingInvoiceItem.Classification == CostClassification.AI || (incomingInvoiceItem.CostCategory == null && (incomingInvoiceItem.Classification == null || incomingInvoiceItem.Classification == CostClassification.NONE) && incomingInvoiceItem.ClassificationNote != null && incomingInvoiceItem.ClassificationNote.Contains(" Category "))'
+                          - name:
+                              text: Not classified
+
+                            shading: Danger
+                            when: (incomingInvoiceItem, model, db, ctx) => incomingInvoiceItem.CostCategory == null && incomingInvoiceItem.Invoice.Status != IncomingInvoiceStatus.CANCELLED
+                        filtersView:
+                          elements:
+                            - type: Stack
+                      - type: DataGrid
+                        visible: (incomingInvoice, db, ctx) => !Access.Can(ctx, db, Permission.CostsView)
+                        dataSource: '(incomingInvoice, db, ctx) => !Access.Can(ctx, db, Permission.CostsView) ? db.IncomingInvoiceItemSet.Where(i => i.Invoice == incomingInvoice) : db.IncomingInvoiceItemSet.Where(i => false)'
+                        entity: IncomingInvoiceItem
+                        pageSize: 50
+                        clientEvaluation: true
+                        displayMode: Compact
+                        responsive:
+                          mode: OverflowToPanel
+                          visibleFirstColumns: 4
+                          visibleLastColumns: 1
+                        columns:
+                          - type: Entity
+                            name: Name
+                            label:
+                              text: Name
+
+                            value: (incomingInvoiceItem, model, db, ctx) => incomingInvoiceItem
+                            display: (incomingInvoiceItem, model, db, ctx) => incomingInvoiceItem.Name
+                            detailPage: Incoming Invoice Item detail
+                          - type: Editor
+                            name: Quantity
+                            label:
+                              text: Quantity
+
+                            property: Quantity
+                            editable: (incomingInvoiceItem, invoice, db, ctx) => PurchaseCases.CanEditIncomingLine(db, ctx, incomingInvoiceItem)
+                          - type: Editor
+                            name: UnitPrice
+                            label:
+                              text: Unit Price
+
+                            property: UnitPrice
+                            editable: (incomingInvoiceItem, invoice, db, ctx) => PurchaseCases.CanEditIncomingLine(db, ctx, incomingInvoiceItem)
+                          - type: Decimal
+                            name: TotalPrice
+                            label:
+                              text: Total Price
+
+                            value: (incomingInvoiceItem, model, db, ctx) => incomingInvoiceItem.UnitPrice * incomingInvoiceItem.Quantity
+                          - type: Text
+                            name: BusinessCase
+                            label:
+                              text: Business case
+
+                            value: '(incomingInvoiceItem, model, db, ctx) => PurchaseCases.OwnCaseOf(db, incomingInvoiceItem.Invoice, incomingInvoiceItem) != null ? PurchaseCases.OwnCaseOf(db, incomingInvoiceItem.Invoice, incomingInvoiceItem).RunningNumber : ""'
+                          - type: Text
+                            name: Account
+                            label:
+                              text: Account
+
+                            value: '(incomingInvoiceItem, model, db, ctx) => incomingInvoiceItem.Account != null ? incomingInvoiceItem.Account.Code : ""'
+                          - type: Action
+                            name: Actions
+                            actions:
+                              - actionType: EntityDelete
+                                enabled: (incomingInvoiceItem, model, db, ctx) => incomingInvoiceItem.Invoice.Status == IncomingInvoiceStatus.NEW
+                                label:
+                                  text: Delete
+
+                        filtersView:
+                          elements:
+                            - type: Stack
+
+          - label:
+              text: Payments
+
+            visible: (incomingInvoice, db, ctx) => FinanceQuery.Payments(db.InvoicePaymentSet, db, ctx, incomingInvoice).Any()
+
+            elements:
+              - type: DataGrid
+                visible: (incomingInvoice, db, ctx) => FinanceQuery.Payments(db.InvoicePaymentSet, db, ctx, incomingInvoice).Any(p => p.CancelledAt != null)
+                dataSource: (incomingInvoice, db, ctx) => FinanceQuery.Payments(db.InvoicePaymentSet, db, ctx, incomingInvoice)
+                entity: InvoicePayment
+                pageSize: 50
+                clientEvaluation: true
+                displayMode: Compact
+                defaultSortColumn: Date
+                responsive:
+                  mode: OverflowToPanel
+                  visibleFirstColumns: 2
+                columns:
+                  - type: Entity
+                    name: Date
+                    label:
+                      text: Date
+
+                    value: (invoicePayment, model, db, ctx) => invoicePayment
+                    display: (invoicePayment, model, db, ctx) => FinanceUi.Day(invoicePayment.Date)
+                    customSort: (invoicePayment, model, db, ctx) => invoicePayment.Date
+                    detailPage: Invoice Payment detail
+                  - type: Text
+                    name: Amount
+                    label:
+                      text: Amount
+
+                    value: (invoicePayment, model, db, ctx) => FinanceUi.PaymentAmount(invoicePayment)
+                    customSort: (invoicePayment, model, db, ctx) => invoicePayment.Amount
+                    textAlignment: Right
+                  - type: Text
+                    name: Source
+                    label:
+                      text: Source
+
+                    value: '(invoicePayment, model, db, ctx) => invoicePayment.Source != null ? invoicePayment.Source.Name : ""'
+                  - type: Text
+                    name: Note
+                    label:
+                      text: Note
+
+                    value: (invoicePayment, model, db, ctx) => invoicePayment.Note
+                  - type: Text
+                    name: Cancelled
+                    label:
+                      text: Cancelled
+
+                    value: (invoicePayment, model, db, ctx) => FinanceUi.PaymentCancelled(invoicePayment)
+                    customSort: (invoicePayment, model, db, ctx) => invoicePayment.CancelledAt
+                highlights:
+                  - name:
+                      text: Cancelled
+
+                    shading: Secondary
+                    italic: true
+                    when: (invoicePayment, model, db, ctx) => invoicePayment.CancelledAt != null
+              - type: DataGrid
+                visible: (incomingInvoice, db, ctx) => !FinanceQuery.Payments(db.InvoicePaymentSet, db, ctx, incomingInvoice).Any(p => p.CancelledAt != null)
+                dataSource: (incomingInvoice, db, ctx) => FinanceQuery.Payments(db.InvoicePaymentSet, db, ctx, incomingInvoice)
+                entity: InvoicePayment
+                pageSize: 50
+                clientEvaluation: true
+                displayMode: Compact
+                defaultSortColumn: Date
+                responsive:
+                  mode: OverflowToPanel
+                  visibleFirstColumns: 2
+                columns:
+                  - type: Entity
+                    name: Date
+                    label:
+                      text: Date
+
+                    value: (invoicePayment, model, db, ctx) => invoicePayment
+                    display: (invoicePayment, model, db, ctx) => FinanceUi.Day(invoicePayment.Date)
+                    customSort: (invoicePayment, model, db, ctx) => invoicePayment.Date
+                    detailPage: Invoice Payment detail
+                  - type: Text
+                    name: Amount
+                    label:
+                      text: Amount
+
+                    value: (invoicePayment, model, db, ctx) => FinanceUi.PaymentAmount(invoicePayment)
+                    customSort: (invoicePayment, model, db, ctx) => invoicePayment.Amount
+                    textAlignment: Right
+                  - type: Text
+                    name: Source
+                    label:
+                      text: Source
+
+                    value: '(invoicePayment, model, db, ctx) => invoicePayment.Source != null ? invoicePayment.Source.Name : ""'
+                  - type: Text
+                    name: Note
+                    label:
+                      text: Note
+
+                    value: (invoicePayment, model, db, ctx) => invoicePayment.Note
+          - label:
+              text: Document
+
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DocumentViewer
+                        documentAttribute: Document
+                        height: 100vh
+accessCondition: (incomingInvoice, db, ctx) => Scope.CanView(db, ctx, incomingInvoice)

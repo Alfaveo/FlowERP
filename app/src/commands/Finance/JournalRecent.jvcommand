@@ -1,0 +1,27 @@
+title:
+  text: Recent journal entries
+
+resultType: Any
+
+mode: AsyncRead
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return DataResult.CommandJson(FinanceTools.Journal(db, ctx, model.Days ?? 7, model.Count ?? 20), message: "Recent journal entries");
+  }
+model:
+  attributes:
+    - type: Long
+      name: Days
+      nullable: true
+      defaultLabel:
+        text: Days
+
+    - type: Long
+      name: Count
+      nullable: true
+      defaultLabel:
+        text: Count
+
+executeCondition: (model, db, ctx) => JournalUi.MenuShows(db, ctx)

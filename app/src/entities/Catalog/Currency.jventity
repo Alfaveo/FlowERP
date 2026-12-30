@@ -1,0 +1,44 @@
+id: 3f1ee2ba-2b8d-4851-af92-5d88e84bec26
+displayName:
+  text: Currency
+
+displayNamePlural:
+  text: Currencies
+
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 2611541d-b640-43eb-9060-344d9cfaaf7b
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: String
+    id: 91e10663-36a0-4134-b3a7-22d0fd4f6538
+    name: Symbol
+    defaultLabel:
+      text: Symbol
+
+  - type: Bool
+    id: a8fe6dee-0ee2-4299-9320-1226e1750358
+    name: IsDefault
+    defaultLabel:
+      text: Is Default
+
+  - type: String
+    id: 8d6c791e-4229-453f-9dbd-8e0452e8c469
+    name: Code
+    defaultLabel:
+      text: Code
+
+references:
+  - type: Codebook
+    id: f595adbb-54fd-4a53-9875-15eb20ff3fbf
+    name: ReviewStatus
+    codebook: ReviewStatus
+    defaultCodebookEntry: IS_UNKNOWN
+    defaultLabel:
+      text: Review Status
+
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

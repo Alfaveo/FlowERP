@@ -1,0 +1,53 @@
+
+
+address: sales-subscription-missing-list
+accessCondition: (model, db, ctx) => FinanceQuery.CanSee(db, ctx)
+elements:
+  - type: PageHeader
+    title:
+      text: Companies
+
+  - type: PageView
+    entity: FinanceView
+    value: (model, db, ctx) => FinanceLinks.On("Sales Subscription Missing list")
+    visible: (model, db, ctx) => TenantModules.MenuShows(db, ctx, TenantModules.Finance)
+    sharedView: Finance links
+  - type: DataGrid
+    dataSource: (_, db, ctx) => SubscriptionReview.CompaniesMissing(db.CompanySet, db, ctx)
+    entity: Company
+    pageSize: 50
+    columns:
+      - type: Entity
+        name: Customer
+        label:
+          text: Customer
+
+        value: (company, model, db, ctx) => company
+        display: (company, model, db, ctx) => company.Name
+        detailPage: Company detail
+      - type: Text
+        name: InvoicedRegularlyWithoutASubscription
+        label:
+          text: Invoiced regularly without a subscription
+
+        value: (company, model, db, ctx) => SubscriptionReview.MissingText(db, company)
+        sortable: false
+      - type: Action
+        name: Actions
+        actions:
+          - actionType: OpenPage
+            parameters:
+              Company: (row, model, db, ctx) => row
+            enabled: (row, model, db, ctx) => SubscriptionReview.FirstEnded(db, row) != null
+            page: SalesSubscriptionCreateEnded
+            openTarget: Modal
+            label:
+              text: Create the ended subscription
+
+            visible: (row, model, db, ctx) => Access.Can(ctx, db, Permission.ReportsView)
+    filtersView:
+      elements:
+        - type: Stack
+    clientEvaluation: true
+    pageModel: true
+    fullPage: true

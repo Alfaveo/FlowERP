@@ -1,0 +1,36 @@
+id: 7e9d5300-ae47-42b5-864e-c14cc6d1f765
+displayName: Finance Period
+displayNamePlural: Finance Periods
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: bd6d873a-0110-44d4-bb8a-26f74969519b
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: fbe21dd8-9e42-4b79-a264-642a46f4949e
+    code: THIS_YEAR
+    Name:
+      text: This year
+
+  - id: 9fa5d4f9-c3f5-4fbe-9f81-93fa26151e5e
+    code: LAST_12M
+    Name:
+      text: Last 12 months
+
+  - id: 2564d1bc-85df-42cf-b06d-3085d43a0d4b
+    code: LAST_YEAR
+    Name:
+      text: Last year
+
+  - id: 53c7f0b5-3bfe-48ad-aa92-5b8113d2b846
+    code: NEXT_12M
+    Name:
+      text: Next 12 months
+
+  - id: b8d8596b-0fc3-4fc1-bc6c-2de86053a39e
+    code: CUSTOM
+    Name:
+      text: Custom

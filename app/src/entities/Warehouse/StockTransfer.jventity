@@ -1,0 +1,99 @@
+id: 1b91fc41-2db6-4307-a70a-0009ef46c4e0
+displayName:
+  text: Stock Transfer
+
+displayNamePlural:
+  text: Stock Transfers
+
+display: (item) => item.Number
+inherits:
+  - ITenantOwned
+  - TimeStamp
+attributes:
+  - type: String
+    id: d45abf15-ed25-4c82-8481-f548dfd14411
+    name: Number
+    defaultLabel:
+      text: Number
+
+references:
+  - type: EntityComposition
+    id: 7284c217-02c5-4fff-9850-d6a18dad38ea
+    name: Items
+    entity: StockTransferItem
+    defaultLabel:
+      text: Items
+
+    complementary: StockTransfer
+  - type: Direct
+    id: 1541c111-5d70-458f-8776-c7c0ad55a869
+    name: SourceWarehouse
+    entity: Warehouse
+    defaultLabel:
+      text: Source Warehouse
+
+  - type: Direct
+    id: 8e25a4dd-c771-4758-8db0-ae8dc66723f2
+    name: DestinationWarehouse
+    entity: Warehouse
+    defaultLabel:
+      text: Destination Warehouse
+
+  - type: Codebook
+    id: 4d2951ee-cb88-4912-8627-295aaaeb140b
+    name: Status
+    codebook: WarehouseDocumentStatus
+    defaultCodebookEntry: DRAFT
+    defaultLabel:
+      text: Status
+
+workflow:
+  stateReference: Status
+  states:
+    - state: RESERVED
+    - state: DRAFT
+    - state: CANCELED
+    - state: FULFILLED
+  transitions:
+    - originalState: DRAFT
+      destinationState: RESERVED
+      onTransition: |-
+        (stockTransfer, db, ctx) =>
+        {
+            InventoryManagementService.ReserveTransfer(db, stockTransfer);
+        }
+    - originalState: DRAFT
+      destinationState: CANCELED
+    - originalState: DRAFT
+      destinationState: FULFILLED
+      onTransition: |-
+        (stockTransfer, db, ctx) =>
+        {
+           InventoryManagementService.Transfer(db, stockTransfer);
+        }
+    - originalState: RESERVED
+      destinationState: FULFILLED
+      onTransition: |-
+        (stockTransfer, db, ctx) =>
+        {
+            InventoryManagementService.CommitTransferReservation(db,stockTransfer);
+        }
+    - originalState: RESERVED
+      destinationState: CANCELED
+      onTransition: |-
+        (stockTransfer, db, ctx) =>
+        {
+            App.Log.Debug("Status", stockTransfer.Status.Code);
+            InventoryManagementService.CancelTransferReservation(db, stockTransfer);
+        }
+businessEvents:
+  - command: OnStockTransferCreated
+    triggers:
+      - type: EntityCreated
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)
+createCondition: (stockTransfer, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Scope.CanSave(db, ctx, stockTransfer) && Compositions.AddsOnly(db, stockTransfer, stockTransfer.Items, "StockTransfer", line => StockRows.MayAddStockTransferItem(db, ctx, stockTransfer, line))
+updateCondition: (stockTransfer, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Scope.CanSave(db, ctx, stockTransfer) && Compositions.AddsOnly(db, stockTransfer, stockTransfer.Items, "StockTransfer", line => StockRows.MayAddStockTransferItem(db, ctx, stockTransfer, line))
+deleteCondition: (stockTransfer, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Scope.CanDelete(db, ctx, stockTransfer)

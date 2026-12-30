@@ -1,0 +1,11 @@
+commandApis:
+  - type: CommandPOST
+    name: v1 Customer Service Price List Update
+    endpointName: v1-customer-service-price-list-update
+    command: V1CustomerServicePriceListUpdate
+    authentication: Custom
+    allowedUsers:
+      - API
+    customAuthentication: Partner token
+    modelMapping: MapBodyText
+    modelMappingAttribute: Data

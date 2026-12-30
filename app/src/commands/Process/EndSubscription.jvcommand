@@ -1,0 +1,26 @@
+title:
+  text: End the subscription
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var subscription = Scope.Own(db, ctx, model.Subscription) ?? throw new BusinessException(App.Translations.MsgTenancyRecordNotOwn);
+      App.Log.Info("[Process] " + CaseLines.End(db, subscription, model.LastDay));
+  }
+model:
+  attributes:
+    - type: DateTime
+      name: LastDay
+      dateTimeKind: DateOnly
+      defaultLabel:
+        text: Last day
+
+  references:
+    - type: Direct
+      name: Subscription
+      entity: SalesSubscription
+      defaultLabel:
+        text: Subscription
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Subscription)

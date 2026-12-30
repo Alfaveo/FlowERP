@@ -1,0 +1,42 @@
+displayName: Customer Price List
+displayNamePlural: Customer Price Lists
+attributes:
+  - type: Bool
+    id: e66a85b7-c6b0-40ae-8aa2-84f359a3f388
+    name: IsDefault
+    defaultLabel:
+      text: Is Default
+
+  - type: Decimal
+    id: 2a52eefe-2128-4c2f-8ae0-d47dd0af88b7
+    name: DiscountPercent
+    defaultLabel:
+      text: Discount Percent
+
+  - type: DateTime
+    id: 04b11c81-6811-425d-bb80-68df81e208c4
+    name: ValidFrom
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Valid From
+
+  - type: DateTime
+    id: a8860bc6-d1b3-4fdd-8aa4-cc12be55e385
+    name: ValidTo
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Valid To
+
+  - type: String
+    id: 57d0bcd4-e240-4f7f-ad91-48c494a707f2
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: String
+    id: f2850a1d-12a3-4c77-84aa-2e150605640f
+    name: CrmId
+    defaultLabel:
+      text: CRM ID

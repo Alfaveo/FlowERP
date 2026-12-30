@@ -1,0 +1,26 @@
+id: 7ced72af-a6fd-4ec5-9328-520642b24576
+displayName: Activity Source
+displayNamePlural: Activity Sources
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 6276f91a-b624-49be-b812-d88f4cdb628f
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: 95ce53c6-77a0-48be-96f3-d505fb2b9a05
+    code: HUMAN
+    Name:
+      text: Human
+
+  - id: f785fb91-c0c3-45ef-b593-a594d36d5276
+    code: SYSTEM
+    Name:
+      text: System
+
+  - id: afef7401-005f-40eb-bce5-e7038ff81073
+    code: AI
+    Name:
+      text: AI

@@ -1,0 +1,27 @@
+title:
+  text: Merge into another company
+
+resultType: RedirectResult
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var target = CompanyMerge.Merge(db, ctx, model.Company, model.Target);
+      return new RedirectResult(AppUrls.Path(App.Urls.Pages.Company_detail.Generate(target)), RedirectResult.Target.SameTab);
+  }
+model:
+  references:
+    - type: Direct
+      name: Company
+      entity: Company
+      defaultLabel:
+        text: Company
+
+    - type: Direct
+      name: Target
+      entity: Company
+      options: (model, db, ctx) => Scope.Of(db, ctx, db.CompanySet).Where(c => model.Company == null || c.Id != model.Company.Id)
+      defaultLabel:
+        text: Merge into
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Company, model.Target)

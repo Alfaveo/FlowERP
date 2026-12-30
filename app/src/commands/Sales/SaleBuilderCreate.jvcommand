@@ -1,0 +1,12 @@
+title:
+  text: Create business case
+
+resultType: RedirectResult
+code: |-
+  (model, db, ctx) =>
+  {
+      var newBuilder = db.SaleBuilderSet.Add(new SaleBuilder());
+
+      return new RedirectResult(App.Urls.Pages.Sale_Builder_detail.Generate(newBuilder), RedirectResult.Target.SameTab);
+  }
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db)

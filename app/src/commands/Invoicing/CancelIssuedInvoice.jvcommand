@@ -1,0 +1,26 @@
+title:
+  text: Cancel invoice
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return new CommandResult(true, InvoiceCorrections.Cancel(db, ctx, model.Invoice, model.Reason));
+  }
+model:
+  attributes:
+    - type: String
+      name: Reason
+      stringKind: Multiline
+      defaultLabel:
+        text: Reason for cancellation
+
+  references:
+    - type: Direct
+      name: Invoice
+      entity: OutgoingInvoice
+      defaultLabel:
+        text: Invoice
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.InvoiceCancel) && Scope.Belongs(db, ctx, model.Invoice)

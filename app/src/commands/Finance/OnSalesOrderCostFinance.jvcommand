@@ -1,0 +1,22 @@
+title:
+  text: On order cost changed (finance journal)
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      FinanceLedger.OnOrderCostChanged(db, model.Entity, model.Deleted);
+  }
+model:
+  attributes:
+    - type: Bool
+      name: Deleted
+      defaultLabel:
+        text: Deleted
+
+  references:
+    - type: Direct
+      name: Entity
+      entity: SalesOrderCost
+      defaultLabel:
+        text: Order cost

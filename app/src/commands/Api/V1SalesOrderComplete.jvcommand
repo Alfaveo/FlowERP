@@ -1,0 +1,18 @@
+title:
+  text: v1 Sales Order Complete
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      TenantContext.Bind(db, ctx);
+      App.Log.Debug("v1 sales order complete request", model.Data);
+      var response = V1ApiHandler.OrderCompleteHandler(db, model.Data);
+      return DataResult.CommandJson(response, message: "Success");
+  }
+model:
+  attributes:
+    - type: String
+      name: Data
+      defaultLabel:
+        text: Data

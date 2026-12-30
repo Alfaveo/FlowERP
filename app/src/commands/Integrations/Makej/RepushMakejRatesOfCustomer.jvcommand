@@ -1,0 +1,16 @@
+title:
+  text: Re-send the hourly rates of the customer
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      MakejRates.Repush(db, new[] { model.Entity });
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Customer
+      defaultLabel:
+        text: Entity

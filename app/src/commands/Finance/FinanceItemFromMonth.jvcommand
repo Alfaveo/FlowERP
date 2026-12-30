@@ -1,0 +1,33 @@
+title:
+  text: From this month
+
+resultType: RedirectResult
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return FinanceItems.SplitFrom(db, ctx, model.Item, model.Amount, model.From);
+  }
+model:
+  attributes:
+    - type: Decimal
+      name: Amount
+      nullable: true
+      defaultLabel:
+        text: New amount
+
+    - type: DateTime
+      name: From
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: From the month
+
+  references:
+    - type: Direct
+      name: Item
+      entity: FinanceItem
+      defaultLabel:
+        text: Finance item
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.ReportsView) && Access.CanWrite(ctx, db) && FinanceOutlook.CanAddItem(db, ctx) && Scope.Belongs(db, ctx, model.Item)

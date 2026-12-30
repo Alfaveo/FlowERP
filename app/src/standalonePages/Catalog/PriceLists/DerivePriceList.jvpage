@@ -1,0 +1,31 @@
+command: DerivePriceList
+address: standalone/derive-price-list
+accessCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && (model.SourcePriceList == null || Scope.CanView(db, ctx, model.SourcePriceList))
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.UnifiedPriceListDerive
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: SourcePriceList
+              options: (model, db, ctx) => Scope.Of(db, ctx, db.PriceListSet)
+            - type: Field
+              property: Code
+            - type: Field
+              property: Name
+          - - type: Field
+              property: Priority
+              value: (model, db, ctx) => 10L
+            - type: Field
+              property: ModifierPercent
+            - type: Field
+              property: ValidFrom
+            - type: Field
+              property: ValidTo
+modalWindowSize: Medium

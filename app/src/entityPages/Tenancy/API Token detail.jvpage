@@ -1,0 +1,55 @@
+entity: ApiToken
+entityPage: Detail
+address: api-token-detail
+elements:
+  - type: PageHeader
+    title:
+      text: API Token
+
+    endActions:
+      - type: Button
+        action: ExecuteCommand
+        command: RevokeApiToken
+        label:
+          text: Revoke
+
+        icon: Lock
+        visible: (apiToken, db, ctx) => apiToken.Active && Access.Can(ctx, db, Permission.IntegrationsManage)
+        parameters:
+          Entity: (apiToken, db, ctx) => apiToken
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Name
+                  validators:
+                    - message:
+                        text: Only the name of a token changes here; revoke it with Revoke.
+
+                      severity: Error
+                      when: (apiToken, db, ctx) => TenancyAdmin.TokenKeepsAllButName(db, apiToken)
+                - type: Field
+                  property: Tenant
+                  enabled: false
+                - type: Field
+                  property: Type
+                  enabled: false
+              - - type: Field
+                  property: Prefix
+                  enabled: false
+                - type: Field
+                  property: Active
+                  enabled: false
+                - type: Field
+                  property: RevokedAt
+                  enabled: false
+                - type: Field
+                  property: LastUsedAt
+                  enabled: false
+accessCondition: (apiToken, db, ctx) => TenancyUi.CanManage(db, ctx, apiToken.Tenant)

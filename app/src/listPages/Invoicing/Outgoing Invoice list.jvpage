@@ -1,0 +1,336 @@
+
+
+address: outgoing-invoices-list
+model:
+  attributes:
+
+    - type: String
+      name: Tab
+      defaultLabel:
+        text: Tab
+
+elements:
+  - type: PageHeader
+    margin:
+      bottom: None
+    title: (model, db, ctx) => InvoicingUi.ListTitle(db, ctx, model.Tab)
+
+    startActions:
+      - type: Button
+        action: OpenPage
+        page: Outgoing Invoice list
+        label: (model, db, ctx) => InvoicingUi.TabLabel(db, ctx, InvoicingUi.TabDrafts)
+        visible: (model, db, ctx) => InvoicingUi.IsTab(db, ctx, model.Tab, InvoicingUi.TabDrafts)
+        parameters:
+          Tab: drafts
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Outgoing Invoice list
+        label: (model, db, ctx) => InvoicingUi.TabLabel(db, ctx, InvoicingUi.TabDrafts)
+        visible: (model, db, ctx) => !InvoicingUi.IsTab(db, ctx, model.Tab, InvoicingUi.TabDrafts)
+        parameters:
+          Tab: drafts
+      - type: Button
+        action: OpenPage
+        page: Outgoing Invoice list
+        label: (model, db, ctx) => InvoicingUi.TabLabel(db, ctx, InvoicingUi.TabUnpaid)
+        visible: (model, db, ctx) => InvoicingUi.IsTab(db, ctx, model.Tab, InvoicingUi.TabUnpaid)
+        parameters:
+          Tab: unpaid
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Outgoing Invoice list
+        label: (model, db, ctx) => InvoicingUi.TabLabel(db, ctx, InvoicingUi.TabUnpaid)
+        visible: (model, db, ctx) => !InvoicingUi.IsTab(db, ctx, model.Tab, InvoicingUi.TabUnpaid)
+        parameters:
+          Tab: unpaid
+      - type: Button
+        action: OpenPage
+        page: Outgoing Invoice list
+        label: (model, db, ctx) => InvoicingUi.TabLabel(db, ctx, InvoicingUi.TabAll)
+        visible: (model, db, ctx) => InvoicingUi.IsTab(db, ctx, model.Tab, InvoicingUi.TabAll)
+        parameters:
+          Tab: all
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Outgoing Invoice list
+        label: (model, db, ctx) => InvoicingUi.TabLabel(db, ctx, InvoicingUi.TabAll)
+        visible: (model, db, ctx) => !InvoicingUi.IsTab(db, ctx, model.Tab, InvoicingUi.TabAll)
+        parameters:
+          Tab: all
+    endActions:
+
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Credit Note list
+        label:
+          text: Credit notes
+
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: SendInvoices
+        openTarget: Modal
+        label:
+          text: Issue and send drafts
+
+        visible: (model, db, ctx) => InvoicingUi.IsTab(db, ctx, model.Tab, InvoicingUi.TabDrafts) && InvoicingUi.TabCount(db, ctx, InvoicingUi.TabDrafts) > 0 && Access.Can(ctx, db, Permission.InvoiceIssue)
+        parameters:
+          Selection: (model, db, ctx) => StandaloneInvoicing.Drafts(db, ctx)
+
+  - type: Text
+    content: (model, db, ctx) => App.Translations.InvoiceNoDrafts
+    visible: (model, db, ctx) => InvoicingUi.IsTab(db, ctx, model.Tab, InvoicingUi.TabDrafts) && InvoicingUi.TabCount(db, ctx, InvoicingUi.TabDrafts) == 0
+  - type: Text
+    content: (model, db, ctx) => App.Translations.InvoiceNoUnpaid
+    visible: (model, db, ctx) => InvoicingUi.IsTab(db, ctx, model.Tab, InvoicingUi.TabUnpaid) && InvoicingUi.TabCount(db, ctx, InvoicingUi.TabUnpaid) == 0
+  - type: Text
+    content: (model, db, ctx) => App.Translations.InvoiceNoInvoices
+    visible: (model, db, ctx) => InvoicingUi.IsTab(db, ctx, model.Tab, InvoicingUi.TabAll) && InvoicingUi.TabCount(db, ctx, InvoicingUi.TabAll) == 0
+
+  - type: DataGrid
+    visible: (model, db, ctx) => InvoicingUi.IsTab(db, ctx, model.Tab, InvoicingUi.TabDrafts) && InvoicingUi.TabCount(db, ctx, InvoicingUi.TabDrafts) > 0
+    dataSource: (model, db, ctx) => InvoicingUi.Drafts(Scope.Of(db, ctx, db.OutgoingInvoiceSet))
+    entity: OutgoingInvoice
+    autoRefresh: true
+    pageSize: 50
+    defaultSortColumn: DueDate
+    columns:
+      - type: Entity
+        name: OutgoingInvoice
+        label:
+          text: Number
+
+        value: (invoice, model, db, ctx) => invoice
+        display: '(invoice, model, db, ctx) => string.IsNullOrEmpty(invoice.Number) ? "–" : invoice.Number'
+        detailPage: Outgoing Invoice detail
+      - type: Text
+        name: Customer
+        label: (model, db, ctx) => App.Translations.InvoiceColCustomerCase
+        value: (invoice, model, db, ctx) => invoice.SaleInvoiceBridges.Where(b => b.Sale != null && b.Sale.Customer != null).Select(b => b.Sale.Customer.Company.Name + " · " + b.Sale.RunningNumber).FirstOrDefault() ?? ""
+        customSort: (invoice, model, db, ctx) => invoice.SaleInvoiceBridges.Where(b => b.Sale != null && b.Sale.Customer != null).Select(b => b.Sale.Customer.Company.Name).FirstOrDefault()
+
+      - type: Decimal
+        name: Net
+        label: (model, db, ctx) => App.Translations.InvoiceColNet
+        value: (invoice, model, db, ctx) => invoice.Items.Sum(i => i.UnitPrice * i.Quantity * (100 - i.DiscountPercent) / 100)
+        display: '(invoice, model, db, ctx) => InvoicingUi.Money(invoice.Items.Sum(i => i.UnitPrice * i.Quantity * (100 - i.DiscountPercent) / 100), invoice.Currency != null ? invoice.Currency.Code : invoice.SaleInvoiceBridges.Where(b => b.Sale != null && b.Sale.Currency != null).Select(b => b.Sale.Currency.Code).FirstOrDefault() ?? "")'
+      - type: Text
+        name: DueDate
+        label:
+          text: Due date
+
+        value: (invoice, model, db, ctx) => invoice.DueDate.ToString("d. M. yyyy")
+        customSort: (invoice, model, db, ctx) => invoice.DueDate
+    highlights:
+      - name:
+          text: Zero amount
+
+        shading: Warning
+        columns: [Net]
+        when: (invoice, model, db, ctx) => !invoice.Items.Any() || invoice.Items.Sum(i => i.UnitPrice * i.Quantity * (100 - i.DiscountPercent) / 100) <= 0
+      - name:
+          text: Due date in the past
+
+        shading: Danger
+        bold: true
+        columns: [DueDate]
+        when: (invoice, model, db, ctx) => invoice.DueDate < DateTime.Today
+
+    batchActions:
+      - actionType: OpenPage
+        page: SendInvoices
+        openTarget: Modal
+        label:
+          text: Issue and send selected
+
+        visible: (model, db, ctx) => Access.Can(ctx, db, Permission.InvoiceIssue)
+        parameters:
+          Selection: (selection, model, db, ctx) => selection
+    filters:
+      - name: Number
+        label:
+          text: Number
+
+        constraint: Contains
+        value: (invoice) => invoice.Number
+      - name: Customer
+        label:
+          text: Customer
+
+        constraint: Contains
+        value: (invoice) => invoice.SaleInvoiceBridges.Where(b => b.Sale != null && b.Sale.Customer != null).Select(b => b.Sale.Customer.Company.Name).FirstOrDefault()
+    filtersView:
+      elements:
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: Number
+            - - type: Field
+                property: Customer
+    density: Compact
+
+  - type: DataGrid
+    visible: (model, db, ctx) => InvoicingUi.IsTab(db, ctx, model.Tab, InvoicingUi.TabUnpaid) && InvoicingUi.TabCount(db, ctx, InvoicingUi.TabUnpaid) > 0
+    dataSource: (model, db, ctx) => InvoicingUi.Unpaid(Scope.Of(db, ctx, db.OutgoingInvoiceSet))
+    entity: OutgoingInvoice
+    autoRefresh: true
+    pageSize: 50
+    defaultSortColumn: DueDate
+    columns:
+      - type: Entity
+        name: OutgoingInvoice
+        label:
+          text: Number
+
+        value: (invoice, model, db, ctx) => invoice
+        display: '(invoice, model, db, ctx) => string.IsNullOrEmpty(invoice.Number) ? "–" : invoice.Number'
+        detailPage: Outgoing Invoice detail
+      - type: Text
+        name: Customer
+        label: (model, db, ctx) => App.Translations.InvoiceColCustomerCase
+        value: (invoice, model, db, ctx) => invoice.SaleInvoiceBridges.Where(b => b.Sale != null && b.Sale.Customer != null).Select(b => b.Sale.Customer.Company.Name + " · " + b.Sale.RunningNumber).FirstOrDefault() ?? ""
+        customSort: (invoice, model, db, ctx) => invoice.SaleInvoiceBridges.Where(b => b.Sale != null && b.Sale.Customer != null).Select(b => b.Sale.Customer.Company.Name).FirstOrDefault()
+      - type: Decimal
+        name: Net
+        label: (model, db, ctx) => App.Translations.InvoiceColNet
+        value: (invoice, model, db, ctx) => invoice.Items.Sum(i => i.UnitPrice * i.Quantity * (100 - i.DiscountPercent) / 100)
+        display: '(invoice, model, db, ctx) => InvoicingUi.Money(invoice.Items.Sum(i => i.UnitPrice * i.Quantity * (100 - i.DiscountPercent) / 100), invoice.Currency != null ? invoice.Currency.Code : invoice.SaleInvoiceBridges.Where(b => b.Sale != null && b.Sale.Currency != null).Select(b => b.Sale.Currency.Code).FirstOrDefault() ?? "")'
+      - type: Tags
+        name: State
+        label:
+          text: State
+
+        tags:
+          - label: (invoice, model, db, ctx) => InvoicingUi.StateCell(invoice.Status.Name, true, invoice.Status == OutgoingInvoiceStatus.OVERDUE, invoice.DueDate)
+            color: (invoice, model, db, ctx) => StatusTone.OfInvoice(invoice.Status.Code, true, invoice.DueDate)
+        sortable: false
+      - type: Text
+        name: IssueDate
+        label:
+          text: Issue date
+
+        value: '(invoice, model, db, ctx) => invoice.IssueDate.HasValue ? invoice.IssueDate.Value.ToString("d. M. yyyy") : ""'
+        customSort: (invoice, model, db, ctx) => invoice.IssueDate
+      - type: Text
+        name: DueDate
+        label:
+          text: Due date
+
+        value: (invoice, model, db, ctx) => invoice.DueDate.ToString("d. M. yyyy")
+        customSort: (invoice, model, db, ctx) => invoice.DueDate
+    filters:
+      - name: Number
+        label:
+          text: Number
+
+        constraint: Contains
+        value: (invoice) => invoice.Number
+      - name: Customer
+        label:
+          text: Customer
+
+        constraint: Contains
+        value: (invoice) => invoice.SaleInvoiceBridges.Where(b => b.Sale != null && b.Sale.Customer != null).Select(b => b.Sale.Customer.Company.Name).FirstOrDefault()
+    filtersView:
+      elements:
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: Number
+            - - type: Field
+                property: Customer
+    density: Compact
+
+  - type: DataGrid
+    visible: (model, db, ctx) => InvoicingUi.IsTab(db, ctx, model.Tab, InvoicingUi.TabAll) && InvoicingUi.TabCount(db, ctx, InvoicingUi.TabAll) > 0
+    dataSource: (model, db, ctx) => Scope.Of(db, ctx, db.OutgoingInvoiceSet)
+    entity: OutgoingInvoice
+    autoRefresh: true
+    pageSize: 50
+    defaultSortColumn: IssueDate
+    defaultSortDirection: Desc
+    columns:
+      - type: Entity
+        name: OutgoingInvoice
+        label:
+          text: Number
+
+        value: (invoice, model, db, ctx) => invoice
+        display: '(invoice, model, db, ctx) => string.IsNullOrEmpty(invoice.Number) ? "–" : invoice.Number'
+        detailPage: Outgoing Invoice detail
+      - type: Text
+        name: Customer
+        label: (model, db, ctx) => App.Translations.InvoiceColCustomerCase
+        value: (invoice, model, db, ctx) => invoice.SaleInvoiceBridges.Where(b => b.Sale != null && b.Sale.Customer != null).Select(b => b.Sale.Customer.Company.Name + " · " + b.Sale.RunningNumber).FirstOrDefault() ?? ""
+        customSort: (invoice, model, db, ctx) => invoice.SaleInvoiceBridges.Where(b => b.Sale != null && b.Sale.Customer != null).Select(b => b.Sale.Customer.Company.Name).FirstOrDefault()
+      - type: Decimal
+        name: Net
+        label: (model, db, ctx) => App.Translations.InvoiceColNet
+        value: (invoice, model, db, ctx) => invoice.Items.Sum(i => i.UnitPrice * i.Quantity * (100 - i.DiscountPercent) / 100)
+        display: '(invoice, model, db, ctx) => InvoicingUi.Money(invoice.Items.Sum(i => i.UnitPrice * i.Quantity * (100 - i.DiscountPercent) / 100), invoice.Currency != null ? invoice.Currency.Code : invoice.SaleInvoiceBridges.Where(b => b.Sale != null && b.Sale.Currency != null).Select(b => b.Sale.Currency.Code).FirstOrDefault() ?? "")'
+      - type: Tags
+        name: State
+        label:
+          text: State
+
+        tags:
+          - label: (invoice, model, db, ctx) => InvoicingUi.StateCell(invoice.Status.Name, invoice.Status == OutgoingInvoiceStatus.ISSUED || invoice.Status == OutgoingInvoiceStatus.OVERDUE || invoice.Status == OutgoingInvoiceStatus.PARTIALLY_PAID, invoice.Status == OutgoingInvoiceStatus.OVERDUE, invoice.DueDate)
+            color: (invoice, model, db, ctx) => StatusTone.OfInvoice(invoice.Status.Code, invoice.Status == OutgoingInvoiceStatus.ISSUED || invoice.Status == OutgoingInvoiceStatus.OVERDUE || invoice.Status == OutgoingInvoiceStatus.PARTIALLY_PAID, invoice.DueDate)
+        sortable: false
+      - type: Text
+        name: IssueDate
+        label:
+          text: Issue date
+
+        value: '(invoice, model, db, ctx) => invoice.IssueDate.HasValue ? invoice.IssueDate.Value.ToString("d. M. yyyy") : ""'
+        customSort: (invoice, model, db, ctx) => invoice.IssueDate
+      - type: Text
+        name: DueDate
+        label:
+          text: Due date
+
+        value: (invoice, model, db, ctx) => invoice.DueDate.ToString("d. M. yyyy")
+        customSort: (invoice, model, db, ctx) => invoice.DueDate
+    filters:
+      - name: Number
+        label:
+          text: Number
+
+        constraint: Contains
+        value: (invoice) => invoice.Number
+      - name: Customer
+        label:
+          text: Customer
+
+        constraint: Contains
+        value: (invoice) => invoice.SaleInvoiceBridges.Where(b => b.Sale != null && b.Sale.Customer != null).Select(b => b.Sale.Customer.Company.Name).FirstOrDefault()
+
+      - name: State
+        label:
+          text: State
+
+        constraint: AnyOf
+        value: (invoice) => invoice.Status
+      - name: Currency
+        label:
+          text: Currency
+
+        value: (invoice) => invoice.Currency
+    filtersView:
+      elements:
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: Number
+            - - type: Field
+                property: Customer
+            - - type: Field
+                property: State
+            - - type: Field
+                property: Currency
+    density: Compact

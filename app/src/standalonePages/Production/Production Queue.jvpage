@@ -1,0 +1,121 @@
+address: standalone/production-queue
+elements:
+  - type: PageHeader
+    title:
+      text: Production queue
+
+  - type: Stack
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: DataGrid
+              pageSize: 100
+              label:
+                text: Queue Items
+
+              dataSource: |-
+                (model, db, ctx) => Scope.QueueItems(db, ctx, db.QueueReservationItemSet)
+                    .Where(i => i.Reservation.Type == QueueReservationType.PRODUCTION
+                        && i.Status == QueueReservationItemStatus.NEW)
+              entity: QueueReservationItem
+              columns:
+                - type: Text
+                  name: Name
+                  label:
+                    text: Name
+
+                  value: (queueReservationItem, model, db, ctx) => queueReservationItem.Name
+                - type: Decimal
+                  name: Quantity
+                  label:
+                    text: Quantity
+
+                  value: (queueReservationItem, model, db, ctx) => queueReservationItem.Quantity
+                - type: Entity
+                  name: Issue
+                  label:
+                    text: Issue
+
+                  value: (queueReservationItem, model, db, ctx) => queueReservationItem.Reservation.StockIssue
+                  display: (queueReservationItem, model, db, ctx) => queueReservationItem.Reservation.StockIssue.Number
+                  detailPage: Stock Issue detail
+                  openTarget: Modal
+                - type: Entity
+                  name: Order
+                  label:
+                    text: Order
+
+                  value: (queueReservationItem, model, db, ctx) => queueReservationItem.Reservation.StockIssue.Order
+                  display: (queueReservationItem, model, db, ctx) => queueReservationItem.Reservation.StockIssue.Order.Number
+                  detailPage: Sales Order detail
+                  openTarget: Modal
+              filtersView:
+                elements:
+                  - type: Stack
+              batchActions:
+                - actionType: ExecuteCommand
+                  parameters:
+                    Selection: (selection, model, db, ctx) => selection
+                  command: CreateProductionOrdersIndividually
+                  label:
+                    text: Create Production Orders Individually
+
+                  visible: (model, db, ctx) => Access.Can(ctx, db, Permission.ProductionPlan)
+                - actionType: ExecuteCommand
+                  parameters:
+                    Selection: (selection, model, db, ctx) => selection
+                  command: CreateBatchProductionOrder
+                  label:
+                    text: Create Batch Production Order
+
+                  visible: (model, db, ctx) => Access.Can(ctx, db, Permission.ProductionPlan)
+              batchActionsAlwaysVisible: true
+          - - type: DataGrid
+              pageSize: 100
+              label:
+                text: In Production
+
+              dataSource: |-
+                (model, db, ctx) => Scope.QueueItems(db, ctx, db.QueueReservationItemSet)
+                    .Where(i => i.Reservation.Type == QueueReservationType.PRODUCTION
+                        && i.Status == QueueReservationItemStatus.ORDERED)
+              entity: QueueReservationItem
+              columns:
+                - type: Text
+                  name: Name
+                  label:
+                    text: Name
+
+                  value: (queueReservationItem, model, db, ctx) => queueReservationItem.Name
+                - type: Decimal
+                  name: Quantity
+                  label:
+                    text: Quantity
+
+                  value: (queueReservationItem, model, db, ctx) => queueReservationItem.Quantity
+                - type: Entity
+                  name: Issue
+                  label:
+                    text: Issue
+
+                  value: (queueReservationItem, model, db, ctx) => queueReservationItem.Reservation.StockIssue
+                  display: (queueReservationItem, model, db, ctx) => queueReservationItem.Reservation.StockIssue.Number
+                  detailPage: Stock Issue detail
+                  openTarget: Modal
+                - type: Entity
+                  name: Order
+                  label:
+                    text: Order
+
+                  value: (queueReservationItem, model, db, ctx) => queueReservationItem.Reservation.StockIssue.Order
+                  display: (queueReservationItem, model, db, ctx) => queueReservationItem.Reservation.StockIssue.Order.Number
+                  detailPage: Sales Order detail
+                  openTarget: Modal
+              filtersView:
+                elements:
+                  - type: Stack
+              batchActionsAlwaysVisible: true
+  - type: Stack
+    elements:
+      - type: Stack
+accessCondition: (model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Production) && Access.Can(ctx, db, Permission.ProductionPlan)

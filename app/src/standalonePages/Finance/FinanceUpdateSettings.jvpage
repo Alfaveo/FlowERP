@@ -1,0 +1,49 @@
+command: FinanceUpdateSettings
+accessCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) && model.Settings != null && Scope.Belongs(db, ctx, model.Settings)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleFinanceUpdateSettings
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: FinanceContributionPercent
+              value: (model, db, ctx) => Fin.ContributionPercent(Scope.Own(db, ctx, model.Settings))
+            - type: Field
+              property: FinanceWarningWeeks
+              value: (model, db, ctx) => (long)Fin.WarningWeeks(Scope.Own(db, ctx, model.Settings))
+            - type: Field
+              property: FinanceLabourFromMakej
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Settings, r => r.FinanceLabourFromMakej)
+            - type: Field
+              property: FinanceFxAccounts
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Settings, r => r.FinanceFxAccounts)
+            - type: Field
+              property: FinanceProductWords
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Settings, r => r.FinanceProductWords)
+          - - type: Field
+              property: FinanceMinimumCash
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Settings, r => r.FinanceMinimumCash)
+            - type: Field
+              property: FinanceSalaryPayDay
+              value: (model, db, ctx) => (long)Fin.SalaryPayDay(Scope.Own(db, ctx, model.Settings))
+            - type: Field
+              property: FinanceOrdersCutoffDay
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Settings, r => r.FinanceOrdersCutoffDay)
+              validators:
+                - message:
+                    text: The cutoff day of the orders is a day of a month, 1 to 31.
+
+                  severity: Error
+                  when: (model, db, ctx) => Fin.OrdersCutoffDayValid(model.FinanceOrdersCutoffDay)
+            - type: Field
+              property: FinanceGroup
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Settings, r => r.FinanceGroup)
+            - type: Field
+              property: FinanceOwnerAccounts
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Settings, r => r.FinanceOwnerAccounts)

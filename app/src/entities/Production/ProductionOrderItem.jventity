@@ -1,0 +1,96 @@
+id: 9283d383-c26d-478b-9c89-2ebe28f0b5ab
+displayName:
+  text: Production Order Item
+
+displayNamePlural:
+  text: Production Order Items
+
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: f7a8ded0-7f39-4a9a-8908-eabe3459cd6d
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: Decimal
+    id: d877e48a-8018-40b8-86d4-7af526096c58
+    name: Quantity
+    defaultLabel:
+      text: Quantity
+
+  - type: String
+    id: 41004b2a-5adb-46fc-9263-92ec989d6768
+    name: MesExternalId
+    defaultLabel:
+      text: External id (MES)
+
+  - type: String
+    id: ce6cf8bf-fa69-4cc1-a726-683dff469460
+    name: MesNumber
+    defaultLabel:
+      text: MES order number
+
+  - type: String
+    id: 669e8346-db4a-4154-936d-496d5a2aa5eb
+    name: MesStatus
+    defaultLabel:
+      text: Production status (MES)
+
+  - type: Decimal
+    id: 865b1eec-e5bf-422d-96cd-4889cb449fa9
+    name: QuantityDone
+    defaultLabel:
+      text: Good quantity (MES)
+
+  - type: Decimal
+    id: e60fa7ff-1958-44df-8738-d9cc455e5e19
+    name: QuantityReceived
+    defaultLabel:
+      text: Received to stock
+
+  - type: DateTime
+    id: 336a8a8d-b3d7-4710-96ae-5e1fb871452b
+    name: PromisedDate
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Promised date (MES)
+
+references:
+  - type: EntityAggregation
+    id: eddb28b1-bbc5-4a66-b9b1-efd73ec74341
+    name: StockReceiptItems
+    entity: StockReceiptItem
+    defaultLabel:
+      text: Stock Receipt Items
+
+    complementary: ProductionRequestItem
+  - type: Direct
+    id: 25250a00-bdc6-43e6-af51-758d13cb6ae5
+    name: Order
+    entity: ProductionOrder
+    defaultLabel:
+      text: Order
+
+  - type: Direct
+    id: 6587d5fc-50a2-489f-91e2-e86aa5abb993
+    name: BillOfMaterials
+    entity: BillOfMaterials
+    defaultLabel:
+      text: Bill Of Materials
+
+  - type: EntityAggregation
+    id: 03486c25-e2e4-430b-823b-786d9d327ce4
+    name: QueueReservationItems
+    entity: QueueReservationItem
+    defaultLabel:
+      text: Queue Reservation Items
+
+    complementary: ProductionOrderItem
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)
+
+createCondition: (productionOrderItem, db, ctx) => false
+updateCondition: (productionOrderItem, db, ctx) => false
+deleteCondition: (productionOrderItem, db, ctx) => false

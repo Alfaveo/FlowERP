@@ -1,0 +1,136 @@
+entity: PurchaseOrder
+entityPage: Detail
+address: purchaseorder-detail
+elements:
+  - type: PageHeader
+    title: (purchaseOrder, db, ctx) => PageTitles.Doc(purchaseOrder.Number, "Purchase Order", "Purchase Order")
+    toolbar:
+      type: WorkflowToolbar
+    endActions:
+      - type: Button
+        action: ExecuteCommand
+        command: CopyPurchaseOrder
+        label:
+          text: Copy
+
+        icon: Clone
+        visible: (purchaseOrder, db, ctx) => purchaseOrder.Status == PurchaseOrderStatus.CANCELLED && Access.CanWrite(ctx, db)
+        parameters:
+          Entity: (model, db, ctx) => model
+        invokeMode: Validate
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Purchase detail
+        entity: (purchaseOrder, db, ctx) => purchaseOrder.Purchase
+        label:
+          text: Business Case
+
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: Stack
+      - type: TabContainer
+        tabs:
+          - label:
+              text: Order Items
+
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (purchaseOrder, db, ctx) => db.PurchaseOrderItemSet.Where(i => i.Order == purchaseOrder)
+                        entity: PurchaseOrderItem
+                        pageSize: 50
+                        columns:
+                          - type: Entity
+                            name: Name
+                            label:
+                              text: Name
+
+                            value: (purchaseOrderItem, model, db, ctx) => purchaseOrderItem
+                            display: (orderItem, model, db, ctx) => orderItem.Name
+                            detailPage: Purchase Order Item detail
+                            openTarget: Modal
+                          - type: Editor
+                            name: Quantity
+                            label:
+                              text: Quantity
+
+                            property: Quantity
+                            editable: (purchaseOrderItem, purchaseOrder, db, ctx) => PurchaseCases.CanEditPurchaseOrderLines(db, ctx, purchaseOrder.Id)
+                          - type: Editor
+                            name: UnitPrice
+                            label:
+                              text: Unit Price
+
+                            property: UnitPrice
+                            editable: (purchaseOrderItem, purchaseOrder, db, ctx) => PurchaseCases.CanEditPurchaseOrderLines(db, ctx, purchaseOrder.Id)
+                        highlights:
+                          - name:
+                              text: Unmatched Items
+
+                            shading: Danger
+                            when: (purchaseOrderItem, model, db, ctx) => purchaseOrderItem.Item == null
+                        filtersView:
+                          elements:
+                            - type: Stack
+          - label:
+              text: Available Items
+
+            visible: (purchaseOrder, db, ctx) => purchaseOrder.Status == PurchaseOrderStatus.NEW
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (purchaseOrder, db, ctx) => Scope.Of(db, ctx, db.ItemSet).Where(i => !purchaseOrder.Items.Select(ei => ei.Item).Contains(i))
+                        entity: Item
+                        pageSize: 50
+                        columns:
+                          - type: Text
+                            name: Name
+                            label:
+                              text: Name
+
+                            value: (item, model, db, ctx) => item.Name
+                          - type: HtmlText
+                            name: Photo
+                            label:
+                              text: Photo
+
+                            value: " (item, model, db, ctx) =>  item.Photo != null ? $\"<img src='{App.Urls.Documents.Generate(item.Photo)}' style='width:100px;height:100px;object-fit:cover;'/>\" : \"\""
+                            sortable: false
+                          - type: Text
+                            name: EAN
+                            label:
+                              text: EAN
+
+                            value: (item, model, db, ctx) => item.EAN
+                          - type: RichText
+                            name: Description
+                            label:
+                              text: Description
+
+                            value: (item, model, db, ctx) => item.Description
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        batchActions:
+                          - actionType: ExecuteCommand
+                            parameters:
+                              Selection: (selection, model, db, ctx) => selection
+                              Parent: (selection, model, db, ctx) => model
+                            command: AddItemsToPurchaseOrder
+                            label:
+                              text: Add Items To Order
+
+                            visible: (model, db, ctx) => Access.CanWrite(ctx, db)
+accessCondition: (purchaseOrder, db, ctx) => Scope.CanView(db, ctx, purchaseOrder)

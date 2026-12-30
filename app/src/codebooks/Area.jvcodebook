@@ -1,0 +1,41 @@
+id: 5ca3968c-bdbc-4401-9c4b-9e74a4b134f6
+displayName: Area
+displayNamePlural: Areas
+display: (item) => item.Name
+attributes:
+  - id: de2127d0-53ca-430a-a910-68e5548d855a
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: 2b680da8-d6ca-4697-8621-ad35ac052556
+    code: NONE
+    Name:
+      text: No area
+
+  - id: 31ace40f-1a58-47a7-9dd1-0aa65d8880fc
+    code: SALES
+    Name:
+      text: Sales
+
+  - id: a4c006e9-6d17-4c71-a3b8-ef169d87c0c4
+    code: ORDERS
+    Name:
+      text: Orders
+
+  - id: c06e2191-5bea-4e88-9f7b-3ee44c2d10e1
+    code: INVOICING
+    Name:
+      text: Invoicing
+
+  - id: c54623e0-d14e-4f44-b413-6e7bbf2c2cc3
+    code: COSTS
+    Name:
+      text: Costs
+
+  - id: 6387b047-b452-4b8f-bba0-4b11656ee71d
+    code: FINANCE
+    Name:
+      text: Finance

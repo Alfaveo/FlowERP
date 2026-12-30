@@ -1,0 +1,61 @@
+id: 7d316e3c-b135-436e-a254-62258455be1c
+displayName: Process Action
+displayNamePlural: Process Actions
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 78ac2679-a580-426a-b977-b3a3caecbd76
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: 675d73d4-7813-4815-ba0d-18a2161d3154
+    code: NONE
+    Name:
+      text: None
+
+  - id: eafbd237-69c6-45ca-b1ef-3c147a78c18b
+    code: CONFIRM
+    Name:
+      text: Confirm
+
+  - id: 25d08045-b37b-4e89-b8ce-1484a03151d3
+    code: COMPLETE
+    Name:
+      text: Complete
+
+  - id: cb93da0f-d8b0-43c4-aaa6-c1c7d32a2513
+    code: CREATE_INVOICE
+    Name:
+      text: Invoice
+
+  - id: 0baf14c0-fc0b-4137-9aba-29ac2b84a245
+    code: SEND_OFFER
+    Name:
+      text: Send the offer
+
+  - id: 508958b5-84ec-4468-8b5e-5bd552e66aab
+    code: CLOSE
+    Name:
+      text: Close
+
+  - id: 60b7060b-944d-4d2b-9025-37475abdf879
+    code: CANCEL
+    Name:
+      text: Cancel
+
+  - id: c15d0eaa-de2e-422d-8c7c-66acb9387fe2
+    code: ORDER
+    Name:
+      text: Order
+
+  - id: 71715001-8381-4bc8-a840-81162f6c1f83
+    code: RECORD_INVOICE
+    Name:
+      text: Record the invoice
+
+  - id: d2b9078b-171c-474b-8ccf-783439016563
+    code: PAY
+    Name:
+      text: Pay

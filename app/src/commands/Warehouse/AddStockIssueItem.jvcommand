@@ -1,0 +1,38 @@
+title:
+  text: Add Stock Issue Item
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      if (model.StockIssue == null || !Scope.CanChangeLine(db, ctx, model.StockIssue.Order))
+          throw new BusinessException(App.Translations.MsgTenancyRecordNotOwn);
+      model.StockIssue.Items.Add(new StockIssueItem
+      {
+          Item = model.Item,
+          Name = model.Item.Name,
+          Quantity = model.Quantity
+      });
+  }
+model:
+  attributes:
+    - type: Decimal
+      name: Quantity
+      defaultLabel:
+        text: Quantity
+
+  references:
+    - type: Direct
+      name: StockIssue
+      entity: StockIssue
+      defaultLabel:
+        text: Stock Issue
+
+    - type: Direct
+      name: Item
+      entity: Item
+      options: (model, db, ctx) => Scope.Of(db, ctx, db.ItemSet)
+      defaultLabel:
+        text: Item
+
+executeCondition: (model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Item) && (model.StockIssue == null || Scope.CanChangeLine(db, ctx, model.StockIssue.Order))

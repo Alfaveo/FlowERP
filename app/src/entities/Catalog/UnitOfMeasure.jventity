@@ -1,0 +1,44 @@
+id: c3c52dee-47b0-428f-8e17-279c245d5dd8
+displayName:
+  text: Unit Of Measure
+
+displayNamePlural:
+  text: Units Of Measure
+
+display: '(item) => string.IsNullOrWhiteSpace(item.Symbol) ? item.Name : item.Symbol'
+attributes:
+  - type: String
+    id: 25530ccf-8aee-43f4-82ba-2a6346821dd1
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: String
+    id: ab3d3034-84be-4cc9-9673-26e971888b02
+    name: Symbol
+    defaultLabel:
+      text: Symbol
+
+  - type: Bool
+    id: 499d348e-c1e0-47a6-b7bf-9521975d3d8b
+    name: DefaultForDocument
+    defaultLabel:
+      text: Default For Document
+
+  - type: Bool
+    id: b355c43d-8d77-43be-88f5-fc2770939ea4
+    name: DefaultWeightUnit
+    defaultLabel:
+      text: Default Weight Unit
+
+references:
+  - type: Codebook
+    id: 63c82922-f69a-42ec-8413-fc903cd2a5d7
+    name: ReviewStatus
+    codebook: ReviewStatus
+    defaultCodebookEntry: IS_UNKNOWN
+    defaultLabel:
+      text: Review Status
+
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

@@ -1,0 +1,26 @@
+id: 42392e0b-9b42-4581-8a52-09c5619b3ea0
+displayName: Inventory Item Status
+displayNamePlural: Inventory Item Statuses
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: dcdb9c2a-3aca-4c33-9110-12f2c5028283
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: e677cf46-e800-4a0d-861d-dba0b4b2b74a
+    code: INCOMING
+    Name:
+      text: Incoming
+
+  - id: c7f9fb3e-8d23-4a82-9415-be809b226b6a
+    code: STOCKED
+    Name:
+      text: Stocked
+
+  - id: 82e34073-d5d7-47bc-a9f4-7372871e45e8
+    code: DEPLETED
+    Name:
+      text: Depleted

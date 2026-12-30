@@ -1,0 +1,18 @@
+title:
+  text: Reopen the case
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      App.Log.Info("[Process] " + model.Sale.RunningNumber + ": " + CaseState.Reopen(model.Sale));
+  }
+model:
+  references:
+    - type: Direct
+      name: Sale
+      entity: Sale
+      defaultLabel:
+        text: Business case
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Sale)

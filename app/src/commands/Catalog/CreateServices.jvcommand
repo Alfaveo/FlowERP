@@ -1,0 +1,318 @@
+title:
+  text: Add services
+
+code: (model, db, ctx) => CatalogCreate.Services(db, ctx, model)
+model:
+  attributes:
+    - type: String
+      name: Service1Name
+      defaultLabel:
+        text: Service 1 Name
+
+    - type: String
+      name: Service1Description
+      stringKind: RichTextMarkdown
+      defaultLabel:
+        text: Service 1 Description
+
+    - type: String
+      name: Service2Name
+      defaultLabel:
+        text: Service 2 Name
+
+    - type: String
+      name: Service3Name
+      defaultLabel:
+        text: Service 3 Name
+
+    - type: String
+      name: Service4Name
+      defaultLabel:
+        text: Service 4 Name
+
+    - type: String
+      name: Service5Name
+      defaultLabel:
+        text: Service 5 Name
+
+    - type: String
+      name: Service6Name
+      defaultLabel:
+        text: Service 6 Name
+
+    - type: String
+      name: Service7Name
+      defaultLabel:
+        text: Service 7 Name
+
+    - type: String
+      name: Service8Name
+      defaultLabel:
+        text: Service 8 Name
+
+    - type: String
+      name: Service9Name
+      defaultLabel:
+        text: Service 9 Name
+
+    - type: String
+      name: Service10Name
+      defaultLabel:
+        text: Service 10 Name
+
+    - type: String
+      name: Service2Description
+      stringKind: RichTextMarkdown
+      defaultLabel:
+        text: Service 2 Description
+
+    - type: String
+      name: Service3Description
+      stringKind: RichTextMarkdown
+      defaultLabel:
+        text: Service 3 Description
+
+    - type: String
+      name: Service4Description
+      stringKind: RichTextMarkdown
+      defaultLabel:
+        text: Service 4 Description
+
+    - type: String
+      name: Service5Description
+      stringKind: RichTextMarkdown
+      defaultLabel:
+        text: Service 5 Description
+
+    - type: String
+      name: Service6Description
+      stringKind: RichTextMarkdown
+      defaultLabel:
+        text: Service 6 Description
+
+    - type: String
+      name: Service7Description
+      stringKind: RichTextMarkdown
+      defaultLabel:
+        text: Service 7 Description
+
+    - type: String
+      name: Service8Description
+      stringKind: RichTextMarkdown
+      defaultLabel:
+        text: Service 8 Description
+
+    - type: String
+      name: Service9Description
+      stringKind: RichTextMarkdown
+      defaultLabel:
+        text: Service 9 Description
+
+    - type: String
+      name: Service10Description
+      stringKind: RichTextMarkdown
+      defaultLabel:
+        text: Service 10 Description
+
+  references:
+    - type: Codebook
+      name: Service1Type
+      codebook: ServiceType
+      defaultCodebookEntry: SERVICE
+      defaultLabel:
+        text: Service 1 Type
+
+    - type: Codebook
+      name: Service2Type
+      codebook: ServiceType
+      defaultCodebookEntry: SERVICE
+      defaultLabel:
+        text: Service 2 Type
+
+    - type: Codebook
+      name: Service3Type
+      codebook: ServiceType
+      defaultCodebookEntry: SERVICE
+      defaultLabel:
+        text: Service 3 Type
+
+    - type: Codebook
+      name: Service4Type
+      codebook: ServiceType
+      defaultCodebookEntry: SERVICE
+      defaultLabel:
+        text: Service 4 Type
+
+    - type: Codebook
+      name: Service5Type
+      codebook: ServiceType
+      defaultCodebookEntry: SERVICE
+      defaultLabel:
+        text: Service 5 Type
+
+    - type: Codebook
+      name: Service6Type
+      codebook: ServiceType
+      defaultCodebookEntry: SERVICE
+      defaultLabel:
+        text: Service 6 Type
+
+    - type: Codebook
+      name: Service7Type
+      codebook: ServiceType
+      defaultCodebookEntry: SERVICE
+      defaultLabel:
+        text: Service 7 Type
+
+    - type: Codebook
+      name: Service8Type
+      codebook: ServiceType
+      defaultCodebookEntry: SERVICE
+      defaultLabel:
+        text: Service 8 Type
+
+    - type: Codebook
+      name: Service9Type
+      codebook: ServiceType
+      defaultCodebookEntry: SERVICE
+      defaultLabel:
+        text: Service 9 Type
+
+    - type: Codebook
+      name: Service10Type
+      codebook: ServiceType
+      defaultCodebookEntry: SERVICE
+      defaultLabel:
+        text: Service 10 Type
+
+    - type: Codebook
+      name: Service1BillingFrequency
+      codebook: BillingFrequency
+      defaultCodebookEntry: MONTHLY
+      defaultLabel:
+        text: Service 1 Billing Frequency
+
+    - type: Codebook
+      name: Service2BillingFrequency
+      codebook: BillingFrequency
+      defaultCodebookEntry: MONTHLY
+      defaultLabel:
+        text: Service 2 Billing Frequency
+
+    - type: Codebook
+      name: Service7BillingFrequency
+      codebook: BillingFrequency
+      defaultCodebookEntry: MONTHLY
+      defaultLabel:
+        text: Service 7 Billing Frequency
+
+    - type: Codebook
+      name: Service3BillingFrequency
+      codebook: BillingFrequency
+      defaultCodebookEntry: MONTHLY
+      defaultLabel:
+        text: Service 3 Billing Frequency
+
+    - type: Codebook
+      name: Service9BillingFrequency
+      codebook: BillingFrequency
+      defaultCodebookEntry: MONTHLY
+      defaultLabel:
+        text: Service 9 Billing Frequency
+
+    - type: Codebook
+      name: Service5BillingFrequency
+      codebook: BillingFrequency
+      defaultCodebookEntry: MONTHLY
+      defaultLabel:
+        text: Service 5 Billing Frequency
+
+    - type: Codebook
+      name: Service8BillingFrequency
+      codebook: BillingFrequency
+      defaultCodebookEntry: MONTHLY
+      defaultLabel:
+        text: Service 8 Billing Frequency
+
+    - type: Codebook
+      name: Service4BillingFrequency
+      codebook: BillingFrequency
+      defaultCodebookEntry: MONTHLY
+      defaultLabel:
+        text: Service 4 Billing Frequency
+
+    - type: Codebook
+      name: Service10BillingFrequency
+      codebook: BillingFrequency
+      defaultCodebookEntry: MONTHLY
+      defaultLabel:
+        text: Service 10 Billing Frequency
+
+    - type: Codebook
+      name: Service6BillingFrequency
+      codebook: BillingFrequency
+      defaultCodebookEntry: MONTHLY
+      defaultLabel:
+        text: Service 6 Billing Frequency
+
+    - type: Direct
+      name: Service1UnitOfMeasure
+      entity: UnitOfMeasure
+      defaultLabel:
+        text: Service 1 Unit Of Measure
+
+    - type: Direct
+      name: Service2UnitOfMeasure
+      entity: UnitOfMeasure
+      defaultLabel:
+        text: Service 2 Unit Of Measure
+
+    - type: Direct
+      name: Service3UnitOfMeasure
+      entity: UnitOfMeasure
+      defaultLabel:
+        text: Service 3 Unit Of Measure
+
+    - type: Direct
+      name: Service4UnitOfMeasure
+      entity: UnitOfMeasure
+      defaultLabel:
+        text: Service 4 Unit Of Measure
+
+    - type: Direct
+      name: Service5UnitOfMeasure
+      entity: UnitOfMeasure
+      defaultLabel:
+        text: Service 5 Unit Of Measure
+
+    - type: Direct
+      name: Service6UnitOfMeasure
+      entity: UnitOfMeasure
+      defaultLabel:
+        text: Service 6 Unit Of Measure
+
+    - type: Direct
+      name: Service7UnitOfMeasure
+      entity: UnitOfMeasure
+      defaultLabel:
+        text: Service 7 Unit Of Measure
+
+    - type: Direct
+      name: Service8UnitOfMeasure
+      entity: UnitOfMeasure
+      defaultLabel:
+        text: Service 8 Unit Of Measure
+
+    - type: Direct
+      name: Service9UnitOfMeasure
+      entity: UnitOfMeasure
+      defaultLabel:
+        text: Service 9 Unit Of Measure
+
+    - type: Direct
+      name: Service10UnitOfMeasure
+      entity: UnitOfMeasure
+      defaultLabel:
+        text: Service 10 Unit Of Measure
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && TenancyUi.HasCurrent(db, ctx)

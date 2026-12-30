@@ -1,0 +1,18 @@
+command: AddServiceToCustomerPriceList
+accessCondition: (model, db, ctx) => model.CustomerServicePriceList != null && Scope.Belongs(db, ctx, model.Service, model.CustomerServicePriceList) && Scope.CanChange(db, ctx, model.CustomerServicePriceList)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleAddServiceToCustomerPriceList
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Service
+              options: (model, db, ctx) => Scope.Of(db, ctx, db.ServiceSet)
+          - - type: Field
+              property: Price

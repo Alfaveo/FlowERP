@@ -1,0 +1,23 @@
+title:
+  text: Set the advisors' thresholds
+
+resultType: Any
+
+code: |-
+  (model, db, ctx) =>
+  {
+      return new CommandResult(true, Advisors.SetLimits(db, ctx, model.InvoiceDays, model.RisePercent));
+  }
+model:
+  attributes:
+    - type: Long
+      name: InvoiceDays
+      defaultLabel:
+        text: Days without an invoice
+
+    - type: Long
+      name: RisePercent
+      defaultLabel:
+        text: Price rise from (%)
+
+executeCondition: (model, db, ctx) => TrustLevels.CanChange(db, ctx)

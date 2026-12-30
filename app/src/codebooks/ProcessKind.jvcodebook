@@ -1,0 +1,41 @@
+id: 0a2a5814-06dd-4937-abef-50e5a1ad3ab0
+displayName: Process Kind
+displayNamePlural: Process Kinds
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 6981abb2-5a35-44b7-a603-aa3c0a30b6f2
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: 743c7f57-4a45-4589-af27-e0b640d39083
+    code: SERVICE
+    Name:
+      text: Service
+
+  - id: e74228f0-59ce-4743-8d15-b046b023f956
+    code: GOODS
+    Name:
+      text: Goods
+
+  - id: 8ca4f495-3ca7-4d4c-ac0c-7c81f8bc71bd
+    code: PROJECT
+    Name:
+      text: Project
+
+  - id: e7d64974-fa61-44b1-ae81-e15077cce28a
+    code: SUBSCRIPTION
+    Name:
+      text: Subscription
+
+  - id: 3a4dc876-4eb6-4812-a2e6-5d22e9274af0
+    code: PURCHASE
+    Name:
+      text: Purchase
+
+  - id: 3162bd02-ff45-46b4-ae39-4c109a009653
+    code: CUSTOM
+    Name:
+      text: Custom

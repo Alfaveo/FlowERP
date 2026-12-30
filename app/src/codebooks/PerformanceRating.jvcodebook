@@ -1,0 +1,41 @@
+id: 43203275-08d7-4806-9eb0-067a65f30965
+displayName: Performance Rating
+displayNamePlural: Performance Ratings
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 61aca485-a2ad-4d3d-84f9-e16d05df6f7b
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: 01646703-e3ee-4f78-b1a8-c48aed01d7fb
+    code: UNKNOWN
+    Name:
+      text: Unknown
+
+  - id: 77058644-bcd6-4f79-b21b-20568f79e8ff
+    code: ONE
+    Name:
+      text: One
+
+  - id: 44faabe1-43f8-4730-a2ce-8d71084261c6
+    code: TWO
+    Name:
+      text: Two
+
+  - id: 195c6914-a48b-49c4-a3b7-86bd66857bb1
+    code: THREE
+    Name:
+      text: Three
+
+  - id: c063c72e-d25a-4cde-95b8-248fe23b9c1c
+    code: FOUR
+    Name:
+      text: Four
+
+  - id: a2ded441-2c89-494d-81c0-f22778398f55
+    code: FIVE
+    Name:
+      text: Five

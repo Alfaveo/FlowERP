@@ -1,0 +1,56 @@
+id: 2daae9c9-d2bd-48e6-88a7-9be96cc4841f
+displayName:
+  text: Tenant Membership
+
+displayNamePlural:
+  text: Tenant Memberships
+
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 530bf95e-773b-4cb7-aac8-318dee69a232
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: User
+    id: f3f24e72-bde3-42c3-b835-9efc3e6f36f7
+    name: User
+    defaultLabel:
+      text: User
+
+  - type: Bool
+    id: a4a118a6-c0f7-4d7c-bcbd-118dc7b7aac7
+    name: Active
+    defaultLabel:
+      text: Active
+
+references:
+  - type: Direct
+    id: 00472c42-e943-45ca-8c44-eaf899ca7d30
+    name: Tenant
+    entity: Tenant
+    defaultLabel:
+      text: Tenant
+
+  - type: Codebook
+    id: 62d9d8d3-704c-4480-9928-11219332144d
+    name: Role
+    codebook: TenantRole
+    defaultCodebookEntry: MEMBER
+    defaultLabel:
+      text: Access level
+
+  - type: EntityComposition
+    id: 381832ae-5fa1-45d5-bf4e-eb492afffe96
+    name: Roles
+    entity: TenantMembershipRole
+    defaultLabel:
+      text: Area roles
+
+    complementary: Membership
+createCondition: (tenantMembership, db, ctx) => !db.TenantMembershipSet.Any(m => m.Id == tenantMembership.Id) && tenantMembership.Tenant != null && tenantMembership.User != null && TenancyUi.Can(db, ctx, tenantMembership.Tenant, Permission.MembersManage) && TenancyUi.CanSaveMembership(db, ctx, tenantMembership) && TenancyAdmin.IsOnlyMembership(db, tenantMembership) && Compositions.AddsOnly(db, tenantMembership, tenantMembership.Roles, "Membership", role => TenancyAdmin.MayAddRole(db, ctx, tenantMembership, role))
+updateCondition: (tenantMembership, db, ctx) => tenantMembership.Tenant != null && TenancyAdmin.KeepsTenant(db, tenantMembership) && TenancyAdmin.KeepsUser(db, tenantMembership) && TenancyUi.CanManage(db, ctx, tenantMembership.Tenant) && TenancyUi.CanSaveMembership(db, ctx, tenantMembership) && TenancyAdmin.IsOnlyMembership(db, tenantMembership) && TenancyAdmin.KeepsAnOwner(db, tenantMembership, false) && Compositions.AddsOnly(db, tenantMembership, tenantMembership.Roles, "Membership", role => TenancyAdmin.MayAddRole(db, ctx, tenantMembership, role))
+deleteCondition: (tenantMembership, db, ctx) => tenantMembership.Tenant != null && TenancyUi.CanManage(db, ctx, tenantMembership.Tenant) && TenancyUi.CanSaveMembership(db, ctx, tenantMembership) && TenancyAdmin.KeepsAnOwner(db, tenantMembership, true)
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

@@ -1,0 +1,18 @@
+title:
+  text: Send price list to Closeveo
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      return new CommandResult(true, CrmPush.Push(db, "pricelist", model.CustomerServicePriceList.Id));
+  }
+model:
+  references:
+    - type: Direct
+      name: CustomerServicePriceList
+      entity: CustomerServicePriceList
+      defaultLabel:
+        text: Customer Service Price List
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.CustomerServicePriceList)

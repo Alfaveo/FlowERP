@@ -1,0 +1,42 @@
+entity: CustomerItemPriceListItem
+entityPage: Detail
+address: customer-item-price-list-item-detail
+elements:
+  - type: PageHeader
+    title:
+      text: Customer Item Price List Item
+
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Customer Item Price List Item list
+        label:
+          text: List
+
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: Stack
+            elements:
+              - type: Field
+                property: Name
+              - type: Field
+                property: Price
+              - type: Field
+                property: DiscountAmount
+                visible: |
+                  (customerPriceListItem, db, ctx) => customerPriceListItem.PriceList.Type == PriceListType.ITEM_PERCENTAGE || customerPriceListItem.PriceList.Type == PriceListType.GLOBAL_PERCENTAGE
+                enabled: |
+                  (customerPriceListItem, db, ctx) => customerPriceListItem.PriceList.Type == PriceListType.ITEM_PERCENTAGE
+              - type: Field
+                property: DiscountPercent
+                visible: |
+                  (customerPriceListItem, db, ctx) => customerPriceListItem.PriceList.Type == PriceListType.ITEM_PERCENTAGE || customerPriceListItem.PriceList.Type == PriceListType.GLOBAL_PERCENTAGE
+                enabled: |
+                  (customerPriceListItem, db, ctx) => customerPriceListItem.PriceList.Type == PriceListType.ITEM_PERCENTAGE
+accessCondition: (customerItemPriceListItem, db, ctx) => Scope.CanView(db, ctx, customerItemPriceListItem.PriceList)

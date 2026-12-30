@@ -1,0 +1,74 @@
+entity: StockIssueItem
+entityPage: Detail
+address: stock-issue-item-detail
+elements:
+  - type: PageHeader
+    title:
+      text: Stock Issue Item
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Name
+                  enabled: false
+              - - type: Field
+                  property: Quantity
+                  enabled: false
+              - - type: Field
+                  property: StockIssue
+                  options: (model, db, ctx) => Scope.StockIssues(db, ctx, db.StockIssueSet)
+                  enabled: false
+      - type: Stack
+        elements:
+          - type: Stack
+            elements:
+              - type: DataGrid
+                label:
+                  text: Allocations
+
+                dataSource: (stockIssueItem, db, ctx) => db.StockIssueItemAllocationSet.Where(a => a.StockIssueItem == stockIssueItem)
+                entity: StockIssueItemAllocation
+                pageSize: 50
+                columns:
+                  - type: Entity
+                    name: InventoryItem
+                    label:
+                      text: Inventory Item
+
+                    value: (stockIssueItemAllocation, model, db, ctx) => stockIssueItemAllocation.InventoryItem
+                    display: (stockIssueItemAllocation, model, db, ctx) => stockIssueItemAllocation.InventoryItem.Name
+                    detailPage: Inventory Item detail
+                  - type: Decimal
+                    name: Quantity
+                    label:
+                      text: Quantity
+
+                    value: (stockIssueItemAllocation, model, db, ctx) => stockIssueItemAllocation.Quantity
+                  - type: Entity
+                    name: Warehouse
+                    label:
+                      text: Warehouse
+
+                    value: (stockIssueItemAllocation, model, db, ctx) => stockIssueItemAllocation.Warehouse
+                    display: (stockIssueItemAllocation, model, db, ctx) => stockIssueItemAllocation.Warehouse.Name
+                    detailPage: Warehouse detail
+                  - type: Entity
+                    name: SourceItem
+                    label:
+                      text: Source Item
+
+                    value: (stockIssueItemAllocation, model, db, ctx) => stockIssueItemAllocation.InventoryItem
+                    display: (stockIssueItemAllocation, model, db, ctx) => stockIssueItemAllocation.InventoryItem.Name
+                    detailPage: Inventory Item detail
+                filtersView:
+                  elements:
+                    - type: Stack
+accessCondition: (stockIssueItem, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && stockIssueItem.Item != null && Scope.CanView(db, ctx, stockIssueItem.Item) && Scope.Belongs(db, ctx, stockIssueItem.StockIssue)

@@ -1,0 +1,19 @@
+title:
+  text: Copy Purchase Order
+
+code: |-
+  (model, db, ctx) =>
+  {
+      var purchaseOrder = model.Entity;
+
+      DocumentCloner.OrderNewVersionGenerate(db, purchaseOrder);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: PurchaseOrder
+      defaultLabel:
+        text: Entity
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Entity)

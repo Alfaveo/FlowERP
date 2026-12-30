@@ -1,0 +1,10 @@
+title:
+  text: Suggest regular suppliers to plan
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      return FinancePlanHelper.SuggestRegularSuppliers(db, ctx);
+  }
+executeCondition: (model, db, ctx) => FinanceQuery.CanSee(db, ctx) && Access.CanWrite(ctx, db) && Fin.Current(db, ctx) != null

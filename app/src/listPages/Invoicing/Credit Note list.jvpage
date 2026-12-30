@@ -1,0 +1,69 @@
+address: credit-notes-list
+elements:
+  - type: PageHeader
+    title:
+      text: Credit Notes
+
+  - type: DataGrid
+    dataSource: (_, db, ctx) => InvoicingUi.CreditNoteList(db.CreditNoteSet, db, ctx)
+    entity: CreditNote
+    pageSize: 50
+    columns:
+      - type: Entity
+        name: CreditNote
+        label:
+          text: Credit note
+
+        value: (creditNote, model, db, ctx) => creditNote
+        display: (creditNote, model, db, ctx) => creditNote.Number
+        detailPage: Credit Note detail
+      - type: Entity
+        name: Invoice
+        label:
+          text: Invoice
+
+        value: (creditNote, model, db, ctx) => creditNote.Invoice
+        display: (outgoingInvoice, model, db, ctx) => outgoingInvoice.Number
+        detailPage: Outgoing Invoice detail
+      - type: Text
+        name: IssueDate
+        label:
+          text: Issue date
+
+        value: '(creditNote, model, db, ctx) => creditNote.IssueDate.HasValue ? creditNote.IssueDate.Value.ToString("dd.MM.yyyy") : ""'
+      - type: Text
+        name: TotalWithVAT
+        label:
+          text: Total with VAT
+
+        value: (creditNote, model, db, ctx) => creditNote.TotalWithVat.ToString("0.00")
+      - type: Text
+        name: Reason
+        label:
+          text: Reason
+
+        value: (creditNote, model, db, ctx) => creditNote.Reason
+    filters:
+      - name: Number
+        label:
+          text: Number
+
+        constraint: Contains
+        value: (creditNote) => creditNote.Number
+      - name: Reason
+        label:
+          text: Reason
+
+        constraint: Contains
+        value: (creditNote) => creditNote.Reason
+    filtersView:
+      elements:
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: Number
+            - - type: Field
+                property: Reason
+    pageModel: true
+    density: Compact
+    fullPage: true

@@ -1,0 +1,15 @@
+command: ImportActivityTemplatesYaml
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleImportActivityTemplatesYaml
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: Stack
+        elements:
+          - type: Field
+            property: Yaml
+accessCondition: (model, db, ctx) => TenancyUi.IsDeveloper(ctx)

@@ -1,0 +1,47 @@
+id: 794d9973-c932-4d49-9842-a4afd8108a68
+displayName: AI action
+displayNamePlural: AI actions
+display: (item) => item.Name
+
+attributes:
+  - id: 76e89436-8126-4349-8459-aabcf22ed04c
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: 5a5b3ed2-4d29-4a7e-bdc2-31ba2be4d88b
+    code: COST_CLASSIFICATION
+    Name:
+      text: Cost classification
+
+  - id: 239d2534-8aff-4ef0-84d1-291c0364c295
+    code: INVOICE_DRAFT
+    Name:
+      text: Invoice draft
+
+  - id: fe18837f-28f3-467c-b68f-85a6dc162067
+    code: MERGE_DRAFTS
+    Name:
+      text: Merging invoice drafts
+
+  - id: b9a7ac5d-3458-4e8d-9fcd-55749383faca
+    code: OUTLOOK_EXPLANATION
+    Name:
+      text: Outlook explanation
+
+  - id: 672151a3-c12d-43ea-bed3-039ed475ad81
+    code: PRICE_CHANGE
+    Name:
+      text: Price change
+
+  - id: 1b583696-a80d-4b7c-b5db-8dca94a43b9f
+    code: PURPOSE_ASSIGNMENT
+    Name:
+      text: Purpose assignment
+
+  - id: 8725114d-af09-4d0b-88d8-3ed1c5614ad3
+    code: PAYMENT_RECORD
+    Name:
+      text: Payment record

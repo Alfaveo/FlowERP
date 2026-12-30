@@ -1,0 +1,65 @@
+entity: Production
+entityPage: Detail
+address: production-detail
+accessCondition: (production, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Production) && Scope.CanView(db, ctx, production)
+elements:
+  - type: PageHeader
+    title: (production, db, ctx) => PageTitles.Doc(production.RunningNumber, "Production", "Production")
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Production list
+        label:
+          text: List
+
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: Stack
+            elements:
+              - type: Field
+                property: Number
+              - type: Field
+                property: RunningNumber
+              - type: Field
+                property: Prefix
+      - type: TabContainer
+        tabs:
+          - label:
+              text: Production Orders
+
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (production, db, ctx) => Scope.Of(db, ctx, db.ProductionOrderSet).Where(r => r.Production == production)
+                        entity: ProductionOrder
+                        pageSize: 50
+                        columns:
+                          - type: Entity
+                            name: Number
+                            label:
+                              text: Number
+
+                            value: (productionRequest, model, db, ctx) => productionRequest
+                            display: (item, model, db, ctx) => item.Number
+                            detailPage: Production Order detail
+                          - type: Tags
+                            name: Status
+                            label:
+                              text: Status
+
+                            tags:
+                              - label: (productionRequest, model, db, ctx) => productionRequest.Status.Name
+                                color: (productionRequest, model, db, ctx) => StatusTone.Of(productionRequest.Status.Code)
+                            customSort: (productionRequest, model, db, ctx) => productionRequest.Status.Name
+                        filtersView:
+                          elements:
+                            - type: Stack

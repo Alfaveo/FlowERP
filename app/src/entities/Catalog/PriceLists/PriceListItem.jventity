@@ -1,0 +1,60 @@
+id: 89949050-9d15-46cc-beae-37071ca5a041
+displayName:
+  text: Price List Item
+
+displayNamePlural:
+  text: Price List Items
+
+display: (item) => item.Name
+attributes:
+  - id: 6ce13239-1879-4034-b399-0572ebf12d4d
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - id: 248c9737-f992-43c5-b52a-3bf4c14814f0
+    type: Decimal
+    name: Price
+    defaultLabel:
+      text: Price (excl. VAT)
+
+  - id: 206eafc1-9bbc-4f16-928b-20cdbeae3c22
+    type: Decimal
+    name: MinQuantity
+    nullable: true
+    defaultLabel:
+      text: Min. quantity
+
+references:
+  - id: 16e3aa04-2421-4695-aba8-79cf2fb68e5e
+    type: Direct
+    name: PriceList
+    entity: PriceList
+    defaultLabel:
+      text: Price list
+
+  - id: 6291bfd9-f8d4-4349-8fbf-ea8cdd71ed3a
+    type: DirectNullable
+    name: Service
+    entity: Service
+    options: (line, db, ctx) => ServiceArchive.Offered(Scope.Of(db, ctx, db.ServiceSet))
+    defaultLabel:
+      text: Service
+
+  - id: a9fc3af5-30ae-4f0c-9449-c2cd4912b383
+    type: DirectNullable
+    name: Item
+    entity: Item
+    options: (line, db, ctx) => Scope.Of(db, ctx, db.ItemSet)
+    defaultLabel:
+      text: Goods
+
+indexes:
+  - members: [PriceList, Service]
+  - members: [PriceList, Item]
+createCondition: (line, db, ctx) => Scope.CanChange(db, ctx, line) && Scope.MayWrite(db, ctx, line) && line.PriceList != null && Scope.KeepsReferences(db, line, line.PriceList.Tenant) && PriceListRules.ValidLine(line)
+updateCondition: (line, db, ctx) => Scope.CanChange(db, ctx, line) && Scope.MayWrite(db, ctx, line) && line.PriceList != null && Scope.KeepsReferences(db, line, line.PriceList.Tenant) && Scope.KeepsLinks(db, line, "PriceList") && PriceListRules.ValidLine(line)
+deleteCondition: (line, db, ctx) => Scope.CanChange(db, ctx, line) && Scope.MayWrite(db, ctx, line)
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

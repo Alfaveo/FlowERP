@@ -1,0 +1,47 @@
+command: UpdateDefaultInvoicingSettings
+accessCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) && model.InvoicingSettings != null && Scope.Belongs(db, ctx, model.InvoicingSettings, model.Sale, model.Company)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleUpdateDefaultInvoicingSettings
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: StandardDeliveryTimeDays
+              value: |
+                (model, db, ctx) => Scope.Own(db, ctx, model.InvoicingSettings, r => r.StandardDeliveryTimeDays)
+            - type: Field
+              property: StandardLeadTimesDays
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.InvoicingSettings, r => r.StandardLeadTimesDays)
+            - type: Field
+              property: StandardRequiredDays
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.InvoicingSettings, r => r.StandardRequiredDays)
+            - type: Field
+              property: AutoIssueInvoices
+              tooltip:
+                text: "For the whole tenant: drafts of subscriptions and of order lines (items from the CRM) go on by themselves as soon as they are made. With FaktApp on for the tenant the draft goes to FaktApp as a draft - it is checked, issued and sent there, and FaktApp reports the issue back. Without FaktApp FlowERP issues and mails it (not with Invoices only through FaktApp). Never the customer's monthly draft (the lines of a service with Monthly Invoicing) - it collects the month's work and a person issues it."
+
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.InvoicingSettings, r => r.AutoIssueInvoices)
+            - type: Field
+              property: InvoicesOnlyThroughFaktApp
+              tooltip:
+                text: 'For the whole tenant: FlowERP never mails an invoice - not on issue, not by Send by mail or Send again, not after the automatic issuing. FaktApp sends the invoices. Without FaktApp connected the invoices are issued but nobody sends them.'
+
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.InvoicingSettings, r => r.InvoicesOnlyThroughFaktApp)
+          - - type: Field
+              property: PayVat
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.InvoicingSettings, r => r.PayVat)
+            - type: Field
+              property: InvoiceNote
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.InvoicingSettings, r => r.InvoiceNote)
+            - type: Field
+              property: AutoSendPartnerOffers
+              tooltip:
+                text: "For the whole tenant: an offer a partner (Makej) creates goes to the customer by itself - to the approver contact, else to the company's e-mail. Without an e-mail, a validity date or lines it stays New and waits for a person."
+
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.InvoicingSettings, r => r.AutoSendPartnerOffers)

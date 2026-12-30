@@ -1,0 +1,19 @@
+title:
+  text: Import Companies
+
+resultType: ReportResult
+code: |-
+  (model, db, ctx) =>
+  {
+
+      Access.Require(ctx, db, Permission.DataImport);
+      return XlsxCompaniesImporter.ImportReport(db, ctx, model.File);
+  }
+model:
+  attributes:
+    - type: Document
+      name: File
+      defaultLabel:
+        text: File
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.DataImport)

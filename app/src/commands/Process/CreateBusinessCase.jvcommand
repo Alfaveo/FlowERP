@@ -1,0 +1,39 @@
+title:
+  text: Create business case
+
+resultType: RedirectResult
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var sale = ProcessUi.CreateCase(db, ctx, model.Customer, model.Name, model.Process, model.Currency);
+      return new RedirectResult(ProcessUi.Path(App.Urls.Pages.Sale_detail.Generate(sale)), RedirectResult.Target.SameTab);
+  }
+model:
+  attributes:
+    - type: String
+      name: Name
+      defaultLabel:
+        text: Name
+
+  references:
+    - type: Direct
+      name: Customer
+      entity: Customer
+      options: (model, db, ctx) => CompanyActivity.Customers(db, ctx, model.Customer)
+      defaultLabel:
+        text: Customer
+
+    - type: DirectNullable
+      name: Process
+      entity: Process
+      defaultLabel:
+        text: Process
+
+    - type: DirectNullable
+      name: Currency
+      entity: Currency
+      defaultLabel:
+        text: Currency
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Customer, model.Process)

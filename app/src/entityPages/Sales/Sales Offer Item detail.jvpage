@@ -1,0 +1,51 @@
+entity: SalesOfferItem
+entityPage: Detail
+address: sales-offeritem-detail
+elements:
+  - type: PageHeader
+    title:
+      text: Sales Offer Item
+
+    endActions:
+      - type: Button
+        action: ExecuteCommand
+        command: AskProductionOfferLine
+        openTarget: Modal
+        label:
+          text: Ask production
+
+        visible: (salesOfferItem, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Production) && Access.CanWrite(ctx, db)
+        icon: Industry
+        parameters:
+          Entity: (salesOfferItem, db, ctx) => salesOfferItem
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: AtpPromiseDate
+                  enabled: false
+                - type: Field
+                  property: AtpQuote
+                  enabled: false
+              - - type: Field
+                  property: AtpBottleneck
+                  enabled: false
+                - type: Field
+                  property: AtpQuotedAt
+                  enabled: false
+      - type: Stack
+        elements:
+          - type: Stack
+            elements:
+              - type: NotificationBox
+                title: '(salesOfferItem, db, ctx) => string.Format(App.Translations.OrderLineAvailableItems, ItemStock.Available(db, ctx, Scope.Own(db, ctx, salesOfferItem.Item)))'
+                notificationBoxType: Info
+
+                visible: (salesOfferItem, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && salesOfferItem.Item != null
+accessCondition: (salesOfferItem, db, ctx) => Scope.CanView(db, ctx, salesOfferItem.Offer)

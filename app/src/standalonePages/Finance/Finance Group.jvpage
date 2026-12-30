@@ -1,0 +1,70 @@
+address: standalone/finance-group
+wide: true
+elements:
+  - type: PageHeader
+    title:
+      text: Group of companies
+
+  - type: PageView
+    entity: FinanceView
+    value: (model, db, ctx) => FinanceLinks.On("Finance Group")
+    visible: (model, db, ctx) => TenantModules.MenuShows(db, ctx, TenantModules.Finance)
+    sharedView: Finance links
+  - type: Stack
+    elements:
+      - type: NotificationBox
+        content: (model, db, ctx) => App.Translations.FinGrNoGroup
+        notificationBoxType: Info
+        visible: (model, db, ctx) => !FinanceGroup.ReportOf(db, ctx).HasGroup
+      - type: NotificationBox
+        content: (model, db, ctx) => App.Translations.FinGrNoAccess
+        notificationBoxType: Info
+        visible: (model, db, ctx) => FinanceGroup.ReportOf(db, ctx).HasGroup && !FinanceGroup.ReportOf(db, ctx).Ok
+      - type: PageView
+        visible: (model, db, ctx) => FinanceGroup.ReportOf(db, ctx).Ok
+        elements:
+          - type: SectionHeader
+            title: (model, db, ctx) => FinanceGroup.Title(db, ctx)
+            description: (model, db, ctx) => App.Translations.FinGrNote
+          - type: SectionHeader
+            title: (model, db, ctx) => App.Translations.FinGrPnl
+
+          - type: NotificationBox
+            content: (model, db, ctx) => FinanceGroup.BankWithoutDocumentText(db, ctx)
+            notificationBoxType: Warning
+            visible: (model, db, ctx) => FinanceGroup.BankWithoutDocumentText(db, ctx) != ""
+          - type: HtmlBox
+            htmlContent: (model, db, ctx) => FinanceGroup.PnlHtml(db, ctx)
+            stylesheet: (model, db, ctx) => FinanceBank.Stylesheet
+          - type: SectionHeader
+            title: (model, db, ctx) => App.Translations.FinGrByCompany
+            description: (model, db, ctx) => App.Translations.FinGrByCompanyNote
+          - type: HtmlBox
+            htmlContent: (model, db, ctx) => FinanceGroup.ByCompanyHtml(db, ctx)
+            stylesheet: (model, db, ctx) => FinanceBank.Stylesheet
+
+          - type: SectionHeader
+            title: (model, db, ctx) => App.Translations.FinGrBetween
+            description: (model, db, ctx) => App.Translations.FinGrBetweenNote
+          - type: Text
+            content: (model, db, ctx) => App.Translations.FinGrBetweenNone
+            visible: (model, db, ctx) => !FinanceGroup.HasBetween(db, ctx)
+          - type: HtmlBox
+            htmlContent: (model, db, ctx) => FinanceGroup.BetweenHtml(db, ctx)
+            stylesheet: (model, db, ctx) => FinanceBank.Stylesheet
+            visible: (model, db, ctx) => FinanceGroup.HasBetween(db, ctx)
+          - type: SectionHeader
+            title: (model, db, ctx) => App.Translations.FinGrCash
+          - type: NotificationBox
+            content: (model, db, ctx) => App.Translations.FinBkNoData
+            notificationBoxType: Warning
+            visible: (model, db, ctx) => !FinanceGroup.ReportOf(db, ctx).HasMovements
+          - type: HtmlBox
+            htmlContent: (model, db, ctx) => FinanceGroup.CashHtml(db, ctx)
+            stylesheet: (model, db, ctx) => FinanceBank.Stylesheet
+            visible: (model, db, ctx) => FinanceGroup.ReportOf(db, ctx).HasMovements
+          - type: HtmlBox
+            htmlContent: (model, db, ctx) => FinanceGroup.BalanceHtml(db, ctx)
+            stylesheet: (model, db, ctx) => FinanceBreakdown.Stylesheet
+            visible: (model, db, ctx) => FinanceGroup.ReportOf(db, ctx).HasMovements
+accessCondition: (model, db, ctx) => FinanceQuery.CanSee(db, ctx)

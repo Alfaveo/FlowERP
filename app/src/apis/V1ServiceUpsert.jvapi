@@ -1,0 +1,11 @@
+commandApis:
+  - type: CommandPOST
+    name: V1ServiceUpsert
+    endpointName: v1-service-upsert
+    command: V1ServiceUpsert
+    authentication: Custom
+    allowedUsers:
+      - API
+    customAuthentication: Partner token
+    modelMapping: MapBodyText
+    modelMappingAttribute: Data

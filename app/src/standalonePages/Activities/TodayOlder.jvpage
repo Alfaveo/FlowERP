@@ -1,0 +1,86 @@
+
+
+address: standalone/today-older
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => TodayList.SortOverdueLabel(db, ctx)
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Today
+        label:
+          text: Back
+
+  - type: NotificationBox
+    content:
+      text: No task is overdue.
+
+    notificationBoxType: Info
+    visible: (model, db, ctx) => TodayList.OverdueCount(db, ctx) == 0
+  - type: DataGrid
+    visible: (model, db, ctx) => TodayList.OverdueCount(db, ctx) > 0
+    dataSource: (model, db, ctx) => TodayList.Of(db.ActivitySet, db, ctx, TodayList.GroupOverdue, "")
+    entity: Activity
+    autoRefresh: true
+    clientEvaluation: true
+    displayMode: Compact
+    responsive:
+      mode: OverflowToPanel
+      visibleFirstColumns: 1
+      visibleLastColumns: 1
+    pageSize: 50
+    defaultSortColumn: Due
+    columns:
+      - type: Entity
+        name: Activity
+        label:
+          text: Activity
+
+        value: (activity, model, db, ctx) => activity
+        display: (activity, model, db, ctx) => ActivityInbox.InboxTitle(activity)
+        customSort: (activity, model, db, ctx) => activity.Name
+        detailPage: Activity detail
+
+      - type: RichText
+        name: Record
+        label:
+          text: Record
+
+        value: (activity, model, db, ctx) => TodayList.RecordCell(db, ctx, activity)
+        sortable: false
+      - type: Text
+        name: Area
+        label:
+          text: Area
+
+        value: (activity, model, db, ctx) => TodayList.AreaLabel(activity)
+        sortable: false
+      - type: Text
+        name: Due
+        label:
+          text: Due
+
+        value: (activity, model, db, ctx) => ActivityInbox.DueLabel(activity)
+        customSort: '(activity, model, db, ctx) => (activity.DueDate ?? new DateTime(9999, 12, 31)).ToString() + activity.DateCreated.ToString() + activity.Id.ToString()'
+    batchActionsAlwaysVisible: true
+    batchActions:
+      - actionType: OpenPage
+        page: ActivitySnooze
+        openTarget: Modal
+        label:
+          text: Snooze
+
+        icon: Redo
+        parameters:
+          Selection: (selection, model, db, ctx) => selection
+          Until: (selection, model, db, ctx) => ActivityTriage.Tomorrow()
+      - actionType: OpenPage
+        page: ActivityDismissMany
+        openTarget: Modal
+        label:
+          text: Dismiss
+
+        icon: ProblemCircle
+        parameters:
+          Selection: (selection, model, db, ctx) => selection

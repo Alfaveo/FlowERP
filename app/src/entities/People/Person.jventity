@@ -1,0 +1,156 @@
+id: 9ce9a5fd-836c-4e8d-8c80-b89135112679
+displayName:
+  text: Person
+
+displayNamePlural:
+  text: People
+
+display: (item) => item.Name
+inherits:
+  - ITenantOwned
+  - TimeStamp
+attributes:
+  - type: String
+    id: 99d73b8f-98d3-44f9-94a8-342b2f11e8ad
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: String
+    id: fe2d2572-4f96-4cb5-981d-ae5554b345c2
+    name: Key
+    defaultLabel:
+      text: Key
+
+  - type: String
+    id: c61c245d-606a-4381-a39b-82193e683081
+    name: Email
+    defaultLabel:
+      text: Account e-mail
+
+  - type: String
+    id: 3ce0bee4-b971-423f-956c-8312d694c445
+    name: PrivateEmail
+    defaultLabel:
+      text: Private e-mail
+
+  - type: DateTime
+    id: d1a9c950-7e4e-4e32-9583-de8840f63410
+    name: StartDate
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Start
+
+  - type: DateTime
+    id: d7dcdc9f-ed97-4551-9381-e42fdac40357
+    name: EndDate
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: End
+
+  - type: DateTime
+    id: b198b79e-21bc-4c79-8c33-2baa1b70f713
+    name: BirthDate
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Birth date
+
+  - type: String
+    id: 75004dd5-682f-4b8b-9460-366f55e4da38
+    name: Phone
+    defaultLabel:
+      text: Phone
+
+  - type: String
+    id: fb5cd133-e343-4594-9a8c-9c5583410627
+    name: Address
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Address
+
+  - type: String
+    id: b06514cf-9960-4ba2-8d43-71448442b181
+    name: IdentificationNumber
+    defaultLabel:
+      text: Identification number
+
+  - type: String
+    id: 365f4790-f79e-4e99-a7d7-4a696124f2cd
+    name: VatIdentificationNumber
+    defaultLabel:
+      text: VAT number
+
+  - type: Bool
+    id: 8953b598-c359-4c95-a237-4f63b3f07c0f
+    name: PaysVat
+    defaultLabel:
+      text: VAT payer
+
+  - type: Decimal
+    id: c787c2f2-20aa-4432-bd4f-496d240af6b5
+    name: WeeklyHours
+    defaultLabel:
+      text: Hours a week
+
+  - type: String
+    id: f04b8b4a-5f32-4bea-9c43-f157ddbd0cd3
+    name: Note
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Note
+
+references:
+  - type: DirectNullable
+    id: 53a6ce90-96f2-4f2a-9244-5d4b1adce676
+    name: Company
+    entity: Company
+    options: (person, db, ctx) => Scope.Of(db, ctx, db.CompanySet).Where(c => c.IsSupplier)
+    defaultLabel:
+      text: Supplier company
+
+  - type: Codebook
+    id: eb8e18a4-2ee2-4c5a-bea1-0e8e2fb6b1cc
+    name: Type
+    codebook: PersonType
+    defaultCodebookEntry: EMPLOYEE
+    defaultLabel:
+      text: Type
+
+  - type: Codebook
+    id: 77bafd67-5a40-414a-9bd0-60b86107c81d
+    name: Status
+    codebook: PersonStatus
+    defaultCodebookEntry: ACTIVE
+    defaultLabel:
+      text: Status
+
+  - type: EntityComposition
+    id: 0f465dcc-0f44-47ec-a997-1f582ff26b7e
+    name: Rates
+    entity: PersonRate
+    defaultLabel:
+      text: Rates
+
+    complementary: Person
+  - type: EntityComposition
+    id: bceb5dc6-ee7f-4c1b-9378-58e73655d978
+    name: HrMeetings
+    entity: HrMeeting
+    defaultLabel:
+      text: HR meetings
+
+    complementary: Person
+  - type: EntityComposition
+    id: 75f1ae89-cad3-46c7-b5bd-8132a044838e
+    name: Contracts
+    entity: PersonContract
+    defaultLabel:
+      text: Contracts
+
+    complementary: Person
+createCondition: (person, db, ctx) => People.CanView(db, ctx) && Scope.CanSave(db, ctx, person) && Compositions.AddsOnly(db, person, person.Rates, "Person", rate => People.MayAddRate(db, ctx, person, rate)) && Compositions.AddsOnly(db, person, person.Contracts, "Person", contract => CompositionRules.MayAddContract(db, ctx, person, contract)) && Compositions.AddsOnly(db, person, person.HrMeetings, "Person", meeting => CompositionRules.MayAddHrMeeting(db, ctx, person, meeting))
+updateCondition: (person, db, ctx) => People.CanView(db, ctx) && Scope.CanSave(db, ctx, person) && Compositions.AddsOnly(db, person, person.Rates, "Person", rate => People.MayAddRate(db, ctx, person, rate)) && Compositions.AddsOnly(db, person, person.Contracts, "Person", contract => CompositionRules.MayAddContract(db, ctx, person, contract)) && Compositions.AddsOnly(db, person, person.HrMeetings, "Person", meeting => CompositionRules.MayAddHrMeeting(db, ctx, person, meeting))
+deleteCondition: (person, db, ctx) => People.CanView(db, ctx) && Scope.CanDelete(db, ctx, person)

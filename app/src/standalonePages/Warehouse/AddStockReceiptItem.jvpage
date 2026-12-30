@@ -1,0 +1,18 @@
+command: AddStockReceiptItem
+accessCondition: (model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Scope.Belongs(db, ctx, model.SupplierPriceListItem, model.Supplier) && Scope.CanView(db, ctx, model.StockReceipt)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleAddStockReceiptItem
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: Stack
+        elements:
+          - type: Field
+            property: SupplierPriceListItem
+            options: (model, db, ctx) => Scope.Of(db, ctx, db.SupplierPriceListSet).Where(sp => sp.Supplier == model.Supplier).SelectMany(sp => sp.Items)
+          - type: Field
+            property: Quantity

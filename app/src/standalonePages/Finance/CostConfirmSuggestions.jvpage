@@ -1,0 +1,17 @@
+command: CostConfirmSuggestions
+
+accessCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Access.Can(ctx, db, Permission.CostsView) && Scope.Belongs(db, ctx, model.Lines)
+elements:
+  - type: PageHeader
+    title:
+      text: Confirm the selected suggestions
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+
+      - type: Text
+        content: (model, db, ctx) => CostClassifier.ConfirmPreview(db, Scope.IncomingInvoiceItems(db, ctx, model.Lines.Query()).ToList())

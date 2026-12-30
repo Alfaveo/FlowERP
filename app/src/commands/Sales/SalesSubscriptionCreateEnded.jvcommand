@@ -1,0 +1,68 @@
+title:
+  text: Create the ended subscription
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      Access.Require(ctx, db, Permission.ReportsView);
+
+      if (!Scope.Belongs(db, ctx, model.Company, model.Sale, model.Service))
+          throw new BusinessException(App.Translations.MsgTenancyRecordNotOwn);
+      return new CommandResult(true, SubscriptionReview.CreateEnded(db, model.Company, model.Sale, model.Name, model.Amount, model.Frequency, model.ValidFrom, model.ValidTo, model.Service));
+  }
+model:
+  attributes:
+    - type: String
+      name: Name
+      defaultLabel:
+        text: Name
+
+    - type: Decimal
+      name: Amount
+      defaultLabel:
+        text: Amount per period
+
+    - type: DateTime
+      name: ValidFrom
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: From
+
+    - type: DateTime
+      name: ValidTo
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: To
+
+  references:
+    - type: Direct
+      name: Company
+      entity: Company
+      defaultLabel:
+        text: Customer
+
+    - type: DirectNullable
+      name: Sale
+      entity: Sale
+      defaultLabel:
+        text: Business case
+
+    - type: DirectNullable
+      name: Service
+      entity: Service
+      options: (model, db, ctx) => ServiceArchive.Offered(Scope.Of(db, ctx, db.ServiceSet))
+      defaultLabel:
+        text: Service
+
+    - type: Codebook
+      name: Frequency
+      codebook: BillingFrequency
+      defaultCodebookEntry: MONTHLY
+      defaultLabel:
+        text: Frequency
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.ReportsView) && Scope.Belongs(db, ctx, model.Company, model.Sale, model.Service)

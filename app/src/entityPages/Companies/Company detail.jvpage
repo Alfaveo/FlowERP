@@ -1,0 +1,1576 @@
+entity: Company
+entityPage: Detail
+address: company-detail
+elements:
+
+  - type: PageHeader
+    title: (company, db, ctx) => CompanyPage.Title(company)
+    subtitle: (company, db, ctx) => CompanyPage.Status(company)
+    endActions:
+      - type: Button
+        action: ExecuteCommand
+        command: PushCompany
+        label:
+          text: Send to Closeveo
+
+        visible: (company, db, ctx) => CrmPush.TargetFor(db, company.Tenant).Enabled && Access.CanWrite(ctx, db)
+        parameters:
+          Company: (company, db, ctx) => company
+        completion: Stay
+
+      - type: Button
+        action: ExecuteCommand
+        command: ApproveCompany
+        label:
+          text: Approve
+
+        icon: CheckCircle
+        visible: (company, db, ctx) => company.ReviewStatus == ReviewStatus.IS_UNKNOWN && Access.CanWrite(ctx, db)
+        parameters:
+          Selection: (model, db, ctx) => new[] { model }
+        invokeMode: Validate
+
+      - type: Button
+        action: OpenPage
+        page: Customer create
+        openTarget: Modal
+        label:
+          text: Add Company As Customer
+
+        icon: Create
+        visible: (company, db, ctx) => company.Customer == null
+        parameters:
+          Company: (company, db, ctx) => company
+
+      - type: Button
+        action: OpenPage
+        page: MergeCompanies
+        openTarget: Modal
+        label:
+          text: Merge into another company
+
+        visible: (company, db, ctx) => Access.CanWrite(ctx, db)
+        parameters:
+          Company: (company, db, ctx) => company
+
+      - type: Button
+        action: EntityDelete
+        page: Company list
+        style: Danger
+        label:
+          text: Delete
+
+        confirmationQuestion: (company, db, ctx) => string.Format(App.Translations.CompanyDeleteQuestion, company.Name)
+        visible: (company, db, ctx) => Access.CanWrite(ctx, db) && CompanyRules.CanDelete(db, company)
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Company list
+        label:
+          text: List
+
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+
+      - type: PageView
+        entity: Company
+        visible: |-
+          (company, db, ctx) => company.Customer != null && (CustomerUi.Summary(db, CompanyPage.OwnCustomer(db, ctx, company)).Subscriptions > 0
+            || CustomerUi.Summary(db, CompanyPage.OwnCustomer(db, ctx, company)).HasUninvoiced || CustomerUi.Summary(db, CompanyPage.OwnCustomer(db, ctx, company)).HasUnpaid)
+        elements:
+          - type: Box
+            direction: Horizontal
+            wrap: true
+            gap: Xl
+            elements:
+              - type: Statistic
+                label: (company, db, ctx) => CompanyPage.Count(App.Translations.CompanySubscriptions, App.Translations.CompanySubscriptionsCount, CustomerUi.Summary(db, CompanyPage.OwnCustomer(db, ctx, company)).Subscriptions)
+                value: (company, db, ctx) => CustomerUi.Summary(db, CompanyPage.OwnCustomer(db, ctx, company)).Subscriptions
+                display: (company, db, ctx) => CustomerUi.Summary(db, CompanyPage.OwnCustomer(db, ctx, company)).SubscriptionsText
+                caption: (company, db, ctx) => CompanyPage.NextInvoice(CustomerUi.Summary(db, CompanyPage.OwnCustomer(db, ctx, company)))
+                visible: (company, db, ctx) => CustomerUi.Summary(db, CompanyPage.OwnCustomer(db, ctx, company)).Subscriptions > 0
+
+              - type: Statistic
+                label: (company, db, ctx) => App.Translations.CompanyNotInvoiced
+                value: (company, db, ctx) => CustomerUi.Summary(db, CompanyPage.OwnCustomer(db, ctx, company)).Uninvoiced.Count
+                display: (company, db, ctx) => CustomerUi.Summary(db, CompanyPage.OwnCustomer(db, ctx, company)).UninvoicedText
+                visible: (company, db, ctx) => CustomerUi.Summary(db, CompanyPage.OwnCustomer(db, ctx, company)).HasUninvoiced
+              - type: Statistic
+                label: (company, db, ctx) => App.Translations.CompanyUnpaid
+                value: (company, db, ctx) => CustomerUi.Summary(db, CompanyPage.OwnCustomer(db, ctx, company)).Unpaid.Count
+                display: (company, db, ctx) => CustomerUi.Summary(db, CompanyPage.OwnCustomer(db, ctx, company)).UnpaidText
+                caption: (company, db, ctx) => CustomerUi.Summary(db, CompanyPage.OwnCustomer(db, ctx, company)).OverdueText
+                visible: (company, db, ctx) => CustomerUi.Summary(db, CompanyPage.OwnCustomer(db, ctx, company)).HasUnpaid
+      - type: PageView
+        entity: Company
+        sharedView: Company
+      - type: TabContainer
+        tabs:
+
+          - label:
+              text: Customer
+
+            visible: (company, db, ctx) => company.Customer != null
+            elements:
+
+              - type: Field
+                property: CustomerActive
+                visible: (company, db, ctx) => company.Customer != null
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    page: CreateBusinessCase
+                    openTarget: Modal
+                    label:
+                      text: New case
+
+                    icon: Create
+                    visible: (company, db, ctx) => company.Customer != null && Access.CanWrite(ctx, db)
+                    parameters:
+                      Customer: (company, db, ctx) => company.Customer
+              - type: Stack
+                visible: (company, db, ctx) => company.Customer != null
+                gap: Sm
+                elements:
+                  - type: Stack
+                    direction: Horizontal
+                    gap: Md
+                    align: Center
+                    elements:
+                      - type: Text
+                        width: 220px
+                        content:
+                          text: Currency
+
+                      - type: Text
+                        style: Important
+                        content: '(company, db, ctx) => CustomerUi.Summary(db, CompanyPage.OwnCustomer(db, ctx, company)).Currency.Length > 0 ? CustomerUi.Summary(db, CompanyPage.OwnCustomer(db, ctx, company)).Currency : "-"'
+                      - type: Button
+                        action: OpenPage
+                        style: Link
+                        page: Customer detail
+                        entity: (company, db, ctx) => company.Customer
+                        openTarget: Modal
+                        label:
+                          text: Edit customer
+
+                        icon: Edit
+                        visible: (company, db, ctx) => company.Customer != null
+                  - type: Stack
+                    direction: Horizontal
+                    gap: Md
+                    align: Center
+                    elements:
+                      - type: Text
+                        width: 220px
+                        content:
+                          text: Price lists
+
+                      - type: Text
+                        style: Important
+                        content: (company, db, ctx) => CustomerUi.Summary(db, CompanyPage.OwnCustomer(db, ctx, company)).Prices
+                      - type: Button
+                        action: OpenPage
+                        style: Link
+                        page: AssignPriceListsToCustomer
+                        openTarget: Modal
+                        label: (company, db, ctx) => App.Translations.UnifiedPriceListAssignToCustomer
+                        icon: Create
+                        visible: (company, db, ctx) => company.Customer != null && Access.CanWrite(ctx, db)
+                        parameters:
+                          Customer: (company, db, ctx) => company.Customer
+                      - type: Button
+                        action: OpenPage
+                        style: Link
+                        page: AddCustomerIndividualPrice
+                        openTarget: Modal
+                        label: (company, db, ctx) => App.Translations.IndivPriceAdd
+                        icon: Create
+                        visible: (company, db, ctx) => company.Customer != null && Access.CanWrite(ctx, db)
+                        parameters:
+                          Customer: (company, db, ctx) => company.Customer
+                          Currency: '(company, db, ctx) => company.Customer != null ? company.Customer.Currency : null'
+                  - type: Stack
+                    visible: (company, db, ctx) => CustomerUi.Summary(db, CompanyPage.OwnCustomer(db, ctx, company)).Invoicing != null
+                    direction: Horizontal
+                    gap: Md
+                    align: Center
+                    elements:
+                      - type: Text
+                        width: 220px
+                        content:
+                          text: Invoicing
+
+                      - type: Text
+                        style: Important
+                        content: (company, db, ctx) => CustomerUi.Summary(db, CompanyPage.OwnCustomer(db, ctx, company)).Invoicing
+                  - type: Stack
+                    direction: Horizontal
+                    gap: Md
+                    align: Center
+                    elements:
+                      - type: Text
+                        width: 220px
+                        content:
+                          text: Process of new cases
+
+                      - type: Text
+                        style: Important
+                        content: (company, db, ctx) => CustomerUi.Summary(db, CompanyPage.OwnCustomer(db, ctx, company)).Process
+                  - type: Stack
+                    direction: Horizontal
+                    gap: Md
+                    align: Center
+                    elements:
+                      - type: Text
+                        width: 220px
+                        content:
+                          text: Supplier Number
+
+                      - type: Text
+                        style: Important
+                        content: '(company, db, ctx) => CompanyFacts.Text(Scope.Own(db, ctx, CompanyPage.OwnCustomer(db, ctx, company), c => c.SupplierNumber))'
+              - type: DataGrid
+                label: (company, db, ctx) => string.Format(App.Translations.CompanySubscriptionsCount, CustomerServicesQuery.Subscriptions(db, company).Count())
+                entity: SalesSubscription
+                pageSize: 50
+                dataSource: (company, db, ctx) => CustomerServicesQuery.Subscriptions(db, company)
+                clientEvaluation: true
+                displayMode: Compact
+                margin:
+                  top: Lg
+                visible: (company, db, ctx) => company.Customer != null && CustomerServicesQuery.Subscriptions(db, company).Any() && !CompanyPage.EndedSubscriptions(db, ctx, company).Any()
+                columns:
+                  - type: Entity
+                    name: Name
+                    label:
+                      text: Name
+
+                    value: (subscription, company, db, ctx) => subscription
+                    display: (subscription, company, db, ctx) => subscription.Name
+                    detailPage: Sales Subscription detail
+                  - type: Entity
+                    name: Sale
+                    label:
+                      text: Sale
+
+                    value: (subscription, company, db, ctx) => subscription.Sale
+                    display: (subscription, company, db, ctx) => subscription.Sale.RunningNumber
+                    detailPage: Sale detail
+                  - type: Decimal
+                    name: Quantity
+                    label:
+                      text: Quantity
+
+                    value: (subscription, company, db, ctx) => subscription.Quantity
+                    display: (subscription, company, db, ctx) => CustomerServicesQuery.Num(subscription.Quantity)
+                  - type: Decimal
+                    name: PricePerPeriod
+                    label:
+                      text: Price per period
+
+                    value: (subscription, company, db, ctx) => subscription.UnitPrice
+                    display: (subscription, company, db, ctx) => CustomerServicesQuery.Money(subscription.UnitPrice, company)
+                  - type: Decimal
+                    name: PerPeriod
+                    label:
+                      text: Total per period
+
+                    value: (subscription, company, db, ctx) => subscription.Quantity * subscription.UnitPrice * (100 - subscription.DiscountPercent) / 100
+                    display: (subscription, company, db, ctx) => CustomerServicesQuery.Money(subscription.Quantity * subscription.UnitPrice * (100 - subscription.DiscountPercent) / 100, company)
+
+                  - type: Text
+                    name: Recurrence
+                    label:
+                      text: Recurrence
+
+                    value: (subscription, company, db, ctx) => CaseLines.Recurrence(db, subscription)
+                    sortable: false
+                  - type: Text
+                    name: NextInvoice
+                    label:
+                      text: Next invoice
+
+                    value: (subscription, company, db, ctx) => CompanyPage.Day(subscription.NextBilling)
+                    customSort: (subscription, company, db, ctx) => subscription.NextBilling
+                  - type: Text
+                    name: Until
+                    label:
+                      text: Valid to
+
+                    value: (subscription, company, db, ctx) => CompanyPage.Until(subscription.ValidTo)
+                    customSort: (subscription, company, db, ctx) => subscription.ValidTo
+
+              - type: PageView
+                visible: (company, db, ctx) => company.Customer != null && CompanyPage.EndedSubscriptions(db, ctx, company).Any()
+                margin:
+                  top: Lg
+                elements:
+                  - type: TabContainer
+                    tabs:
+                      - label: (company, db, ctx) => string.Format(App.Translations.CompanySubscriptionsCount, CustomerServicesQuery.Subscriptions(db, company).Count())
+                        elements:
+                          - type: DataGrid
+                            entity: SalesSubscription
+                            pageSize: 50
+                            dataSource: (company, db, ctx) => CustomerServicesQuery.Subscriptions(db, company)
+                            clientEvaluation: true
+                            displayMode: Compact
+                            columns:
+                              - type: Entity
+                                name: Name
+                                label:
+                                  text: Name
+
+                                value: (subscription, company, db, ctx) => subscription
+                                display: (subscription, company, db, ctx) => subscription.Name
+                                detailPage: Sales Subscription detail
+                              - type: Entity
+                                name: Sale
+                                label:
+                                  text: Sale
+
+                                value: (subscription, company, db, ctx) => subscription.Sale
+                                display: (subscription, company, db, ctx) => subscription.Sale.RunningNumber
+                                detailPage: Sale detail
+                              - type: Decimal
+                                name: Quantity
+                                label:
+                                  text: Quantity
+
+                                value: (subscription, company, db, ctx) => subscription.Quantity
+                                display: (subscription, company, db, ctx) => CustomerServicesQuery.Num(subscription.Quantity)
+                              - type: Decimal
+                                name: PricePerPeriod
+                                label:
+                                  text: Price per period
+
+                                value: (subscription, company, db, ctx) => subscription.UnitPrice
+                                display: (subscription, company, db, ctx) => CustomerServicesQuery.Money(subscription.UnitPrice, company)
+                              - type: Decimal
+                                name: PerPeriod
+                                label:
+                                  text: Total per period
+
+                                value: (subscription, company, db, ctx) => subscription.Quantity * subscription.UnitPrice * (100 - subscription.DiscountPercent) / 100
+                                display: (subscription, company, db, ctx) => CustomerServicesQuery.Money(subscription.Quantity * subscription.UnitPrice * (100 - subscription.DiscountPercent) / 100, company)
+                              - type: Text
+                                name: Recurrence
+                                label:
+                                  text: Recurrence
+
+                                value: (subscription, company, db, ctx) => CaseLines.Recurrence(db, subscription)
+                                sortable: false
+                              - type: Text
+                                name: NextInvoice
+                                label:
+                                  text: Next invoice
+
+                                value: (subscription, company, db, ctx) => CompanyPage.Day(subscription.NextBilling)
+                                customSort: (subscription, company, db, ctx) => subscription.NextBilling
+                              - type: Text
+                                name: Until
+                                label:
+                                  text: Valid to
+
+                                value: (subscription, company, db, ctx) => CompanyPage.Until(subscription.ValidTo)
+                                customSort: (subscription, company, db, ctx) => subscription.ValidTo
+                      - label: (company, db, ctx) => CompanyPage.Count(App.Translations.CompanyEndedSubscriptions, App.Translations.CompanyEndedSubscriptionsCount, CompanyPage.EndedSubscriptions(db, ctx, company).Count())
+                        elements:
+                          - type: DataGrid
+                            entity: SalesSubscription
+                            pageSize: 50
+                            dataSource: (company, db, ctx) => CompanyPage.EndedSubscriptions(db, ctx, company)
+                            clientEvaluation: true
+                            displayMode: Compact
+                            defaultSortColumn: Until
+                            defaultSortDirection: Desc
+                            columns:
+                              - type: Entity
+                                name: Name
+                                label:
+                                  text: Name
+
+                                value: (subscription, company, db, ctx) => subscription
+                                display: (subscription, company, db, ctx) => subscription.Name
+                                detailPage: Sales Subscription detail
+                              - type: Entity
+                                name: Sale
+                                label:
+                                  text: Sale
+
+                                value: (subscription, company, db, ctx) => subscription.Sale
+                                display: (subscription, company, db, ctx) => subscription.Sale.RunningNumber
+                                detailPage: Sale detail
+                              - type: Decimal
+                                name: Quantity
+                                label:
+                                  text: Quantity
+
+                                value: (subscription, company, db, ctx) => subscription.Quantity
+                                display: (subscription, company, db, ctx) => CustomerServicesQuery.Num(subscription.Quantity)
+                              - type: Decimal
+                                name: PricePerPeriod
+                                label:
+                                  text: Price per period
+
+                                value: (subscription, company, db, ctx) => subscription.UnitPrice
+                                display: (subscription, company, db, ctx) => CustomerServicesQuery.Money(subscription.UnitPrice, company)
+                              - type: Text
+                                name: Recurrence
+                                label:
+                                  text: Recurrence
+
+                                value: (subscription, company, db, ctx) => CaseLines.Recurrence(db, subscription)
+                                sortable: false
+                              - type: Text
+                                name: Until
+                                label:
+                                  text: Ended
+
+                                value: (subscription, company, db, ctx) => CompanyPage.Until(subscription.ValidTo)
+                                customSort: (subscription, company, db, ctx) => subscription.ValidTo
+
+              - type: DataGrid
+                label: (company, db, ctx) => CompanyPage.Cases(Scope.Of(db, ctx, db.SaleSet).Count(s => company.Customer != null && s.Customer == company.Customer), CustomerUi.Summary(db, CompanyPage.OwnCustomer(db, ctx, company)).OpenCases)
+                visible: (company, db, ctx) => Scope.Of(db, ctx, db.SaleSet).Any(s => company.Customer != null && s.Customer == company.Customer)
+                dataSource: (company, db, ctx) => Scope.Of(db, ctx, db.SaleSet).Where(sales => company.Customer != null && sales.Customer == company.Customer)
+                entity: Sale
+                pageSize: 50
+                displayMode: Compact
+                margin:
+                  top: Lg
+                columns:
+                  - type: Entity
+                    name: RunningNumber
+                    label:
+                      text: Running Number
+
+                    value: (salesBusinessCase, model, db, ctx) => salesBusinessCase
+                    display: (item, model, db, ctx) => item.RunningNumber
+                    detailPage: Sale detail
+                  - type: Text
+                    name: Name
+                    label:
+                      text: Name
+
+                    value: (sale, model, db, ctx) => sale.Name
+                  - type: Text
+                    name: Phase
+                    label:
+                      text: Phase
+
+                    value: (sale, model, db, ctx) => ProcessQuery.Label(db, sale)
+                    sortable: false
+                  - type: Text
+                    name: Process
+                    label:
+                      text: Process
+
+                    value: '(sale, model, db, ctx) => sale.Process != null ? sale.Process.Name : ""'
+                filtersView:
+                  elements:
+                    - type: Stack
+                clientEvaluation: true
+              - type: DataGrid
+                label: (company, db, ctx) => string.Format(App.Translations.CompanyOpenOffersCount, CustomerServicesQuery.OpenOffers(db, company).Count())
+                entity: SalesOffer
+                pageSize: 50
+                dataSource: (company, db, ctx) => CustomerServicesQuery.OpenOffers(db, company)
+                clientEvaluation: true
+                displayMode: Compact
+                margin:
+                  top: Lg
+                visible: (company, db, ctx) => company.Customer != null && CustomerServicesQuery.OpenOffers(db, company).Any()
+                columns:
+                  - type: Entity
+                    name: Offer
+                    label:
+                      text: Offer
+
+                    value: (offer, company, db, ctx) => offer
+                    display: (offer, company, db, ctx) => offer.Number
+                    detailPage: Sales Offer detail
+                  - type: Tags
+                    name: Status
+                    label:
+                      text: Status
+
+                    tags:
+                      - label: (offer, company, db, ctx) => offer.Status.Name
+                        color: (offer, company, db, ctx) => StatusTone.Of(offer.Status.Code)
+                    customSort: (offer, company, db, ctx) => offer.Status.Name
+                  - type: Text
+                    name: ValidUntil
+                    label:
+                      text: Valid until
+
+                    value: (offer, company, db, ctx) => CompanyPage.Day(offer.ValidUntil)
+                    customSort: (offer, company, db, ctx) => offer.ValidUntil
+                  - type: Text
+                    name: Invoiced
+                    label:
+                      text: Invoicing
+
+                    value: (offer, company, db, ctx) => CompanyPage.OfferInvoicing(offer.InvoiceOnCompletion)
+                    customSort: (offer, company, db, ctx) => offer.InvoiceOnCompletion
+              - type: DataGrid
+                label: (company, db, ctx) => string.Format(App.Translations.CompanyOpenOrdersCount, CustomerServicesQuery.OpenOrders(db, company).Count())
+                entity: SalesOrder
+                pageSize: 50
+                dataSource: (company, db, ctx) => CustomerServicesQuery.OpenOrders(db, company)
+                clientEvaluation: true
+                displayMode: Compact
+                margin:
+                  top: Lg
+                visible: (company, db, ctx) => company.Customer != null && CustomerServicesQuery.OpenOrders(db, company).Any()
+                columns:
+                  - type: Entity
+                    name: Order
+                    label:
+                      text: Order
+
+                    value: (order, company, db, ctx) => order
+                    display: (order, company, db, ctx) => order.Number
+                    detailPage: Sales Order detail
+                  - type: Tags
+                    name: Status
+                    label:
+                      text: Status
+
+                    tags:
+                      - label: (order, company, db, ctx) => order.Status.Name
+                        color: (order, company, db, ctx) => StatusTone.Of(order.Status.Code)
+                    customSort: (order, company, db, ctx) => order.Status.Name
+                  - type: Text
+                    name: Lines
+                    label:
+                      text: Items
+
+                    value: (order, company, db, ctx) => string.Join(", ", order.Items.Select((i) => i.Name))
+                    sortable: false
+                  - type: Text
+                    name: Invoice
+                    label:
+                      text: Invoice
+
+                    value: (order, company, db, ctx) => CustomerServicesQuery.OrderInvoice(order)
+                    sortable: false
+
+              - type: DataGrid
+                label: (company, db, ctx) => App.Translations.UnifiedPriceListsTitle
+                entity: CustomerPriceListLink
+                pageSize: 50
+                dataSource: (company, db, ctx) => PriceListLines.CustomerLinksOf(db, ctx, CompanyPage.OwnCustomer(db, ctx, company))
+                displayMode: Compact
+                margin:
+                  top: Lg
+                visible: (company, db, ctx) => company.Customer != null
+                columns:
+                  - type: Text
+                    name: Code
+                    label:
+                      text: Code
+
+                    value: (link, company, db, ctx) => link.PriceList.Code
+                  - type: Entity
+                    name: PriceList
+                    label:
+                      text: Price list
+
+                    value: (link, company, db, ctx) => link.PriceList
+                    display: (link, company, db, ctx) => link.PriceList.Name
+                    detailPage: Price List detail
+                  - type: Text
+                    name: Currency
+                    label:
+                      text: Currency
+
+                    value: (link, company, db, ctx) => link.PriceList.Currency.Code
+                  - type: Long
+                    name: Priority
+                    label:
+                      text: Priority
+
+                    value: (link, company, db, ctx) => link.PriceList.Priority
+                  - type: Text
+                    name: Validity
+                    label:
+                      text: Validity
+
+                    value: |-
+                      (link, company, db, ctx) => link.PriceList.ValidTo < Clock.Today ? App.Translations.PriceListEnded
+                          : link.PriceList.ValidFrom > Clock.Today ? App.Translations.PriceListNotYetValid
+                          : App.Translations.PriceListValid
+                filtersView:
+                  elements:
+                    - type: Stack
+                batchActions:
+                  - actionType: EntityDelete
+                    label: (company, db, ctx) => App.Translations.UnifiedPriceListRemove
+              - type: DataGrid
+                label: (company, db, ctx) => App.Translations.IndivPriceTitle
+                entity: CustomerIndividualPrice
+                clientEvaluation: true
+                pageSize: 50
+                dataSource: (company, db, ctx) => PriceListLines.IndividualPricesOf(db, ctx, CompanyPage.OwnCustomer(db, ctx, company)).ToList().AsQueryable()
+                displayMode: Compact
+                margin:
+                  top: Lg
+                visible: (company, db, ctx) => company.Customer != null
+                columns:
+                  - type: Entity
+                    name: Product
+                    label: (company, db, ctx) => App.Translations.IndivPriceProduct
+                    value: (p, company, db, ctx) => p
+                    display: '(p, company, db, ctx) => p.Service != null ? p.Service.Name : p.Item != null ? p.Item.Name : ""'
+                    detailPage: Customer Individual Price detail
+                  - type: Text
+                    name: Kind
+                    label:
+                      text: Kind
+
+                    value: (p, company, db, ctx) => PriceListLines.KindText(p.Service, p.Item)
+                  - type: Text
+                    name: Price
+                    label: (company, db, ctx) => App.Translations.IndivPriceFixedPrice
+                    value: '(p, company, db, ctx) => p.Price.HasValue ? p.Price.Value.ToString("0.##") : ""'
+                    customSort: (p, company, db, ctx) => p.Price
+                  - type: Text
+                    name: DiscountPercent
+                    label: (company, db, ctx) => App.Translations.IndivPriceDiscount
+                    value: '(p, company, db, ctx) => p.DiscountPercent.HasValue ? p.DiscountPercent.Value.ToString("0.##") + " %" : ""'
+                    customSort: (p, company, db, ctx) => p.DiscountPercent
+                  - type: Text
+                    name: Currency
+                    label:
+                      text: Currency
+
+                    value: (p, company, db, ctx) => p.Currency.Code
+                  - type: Text
+                    name: Note
+                    label:
+                      text: Note
+
+                    value: (p, company, db, ctx) => p.Note
+                filtersView:
+                  elements:
+                    - type: Stack
+                batchActions:
+                  - actionType: EntityDelete
+                    label:
+                      text: Delete
+
+              - type: DataGrid
+                label: (company, db, ctx) => string.Format(App.Translations.CompanyAgreedRatesCount, CustomerServicesQuery.Rates(db, company).Count())
+                entity: SalesOrderItem
+                pageSize: 50
+                dataSource: (company, db, ctx) => CustomerServicesQuery.Rates(db, company)
+                clientEvaluation: true
+                displayMode: Compact
+                margin:
+                  top: Lg
+                visible: (company, db, ctx) => company.Customer != null && CustomerServicesQuery.Rates(db, company).Any()
+                columns:
+                  - type: Entity
+                    name: Name
+                    label:
+                      text: Name
+
+                    value: (line, company, db, ctx) => line
+                    display: (line, company, db, ctx) => line.Name
+                    detailPage: Sales Order Item detail
+                  - type: Decimal
+                    name: Rate
+                    label:
+                      text: Rate
+
+                    value: (line, company, db, ctx) => line.UnitPrice
+                    display: (line, company, db, ctx) => CustomerServicesQuery.Money(line.UnitPrice, company)
+                  - type: Text
+                    name: Unit
+                    label:
+                      text: Unit
+
+                    value: (line, company, db, ctx) => CustomerServicesQuery.LineUnit(line)
+                    sortable: false
+                  - type: Entity
+                    name: Order
+                    label:
+                      text: Order
+
+                    value: (line, company, db, ctx) => line.Order
+                    display: (line, company, db, ctx) => line.Order.Number
+                    detailPage: Sales Order detail
+              - type: DataGrid
+                label:
+                  text: History Of Orders
+
+                visible: (company, db, ctx) => company.Customer != null && TenancyUi.IsDeveloper(ctx) && Scope.Of(db, ctx, db.SalesOrderSet).Any(o => o.Sale.Customer == company.Customer && o.Status == SalesOrderStatus.PROCESSED)
+
+                dataSource: '(company, db, ctx) => TenancyUi.IsDeveloper(ctx) ? Scope.Of(db, ctx, db.SalesOrderSet).Where(o => company.Customer != null && o.Sale.Customer == company.Customer && o.Status == SalesOrderStatus.PROCESSED) : db.SalesOrderSet.Where(o => false)'
+                entity: SalesOrder
+                pageSize: 50
+                displayMode: Compact
+                margin:
+                  top: Lg
+                columns:
+                  - type: Entity
+                    name: Number
+                    label:
+                      text: Number
+
+                    value: (salesOrder, model, db, ctx) => salesOrder
+                    display: (item, model, db, ctx) => item.Number
+                    detailPage: Sales Order detail
+                  - type: Text
+                    name: DateCreated
+                    label:
+                      text: Date Created
+
+                    value: (salesOrder, model, db, ctx) => salesOrder.DateCreated.ToShortDateString()+ " " + salesOrder.DateCreated.ToShortTimeString()
+                    customSort: (salesOrder, model, db, ctx) => salesOrder.DateCreated
+                  - type: Document
+                    name: Document
+                    label:
+                      text: Document
+
+                    value: (salesOrder, model, db, ctx) => salesOrder.Document
+                    display: '(document) => document == null ? "" : document.FileName'
+                  - type: Entity
+                    name: Sale
+                    label:
+                      text: Sale
+
+                    value: (salesOrder, model, db, ctx) => salesOrder.Sale
+                    display: (salesOrder, model, db, ctx) => salesOrder.Sale.RunningNumber
+                    detailPage: Sale detail
+                filtersView:
+                  elements:
+                    - type: Stack
+          - label: (company, db, ctx) => CompanyPage.Count(App.Translations.CompanyContacts, App.Translations.CompanyContactsCount, company.Contacts.Query().Count())
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    page: Contact create
+                    openTarget: Modal
+                    label:
+                      text: Create Contact
+
+                    parameters:
+                      Company: (company, db, ctx) => company
+              - type: Text
+                content:
+                  text: No contacts
+
+                visible: (company, db, ctx) => !company.Contacts.Query().Any()
+              - type: DataGrid
+                visible: (company, db, ctx) => company.Contacts.Query().Any()
+                dataSource: (company, db, ctx) => company.Contacts.Query()
+                entity: Contact
+                pageSize: 50
+                displayMode: Compact
+                clientEvaluation: true
+                columns:
+                  - type: Editor
+                    name: Title
+                    label:
+                      text: Title
+
+                    property: Title
+                    editable: (contactPerson, company, db, ctx) => Scope.Belongs(db, ctx, company) && Scope.MayWrite(db, ctx, contactPerson)
+                  - type: Entity
+                    name: Name
+                    label:
+                      text: Name
+
+                    value: (contactPerson, model, db, ctx) => contactPerson
+                    display: (item, model, db, ctx) => item.Name
+                    detailPage: Contact detail
+                  - type: Editor
+                    name: Email
+                    label:
+                      text: Email
+
+                    property: Email
+                    editable: (contactPerson, company, db, ctx) => Scope.Belongs(db, ctx, company) && Scope.MayWrite(db, ctx, contactPerson)
+                  - type: Editor
+                    name: Phone
+                    label:
+                      text: Phone
+
+                    property: Phone
+                    editable: (contactPerson, company, db, ctx) => Scope.Belongs(db, ctx, company) && Scope.MayWrite(db, ctx, contactPerson)
+                  - type: RichText
+                    name: Note
+                    label:
+                      text: Note
+
+                    value: (contactPerson, model, db, ctx) => contactPerson.Note
+                  - type: Text
+                    name: ReceivesCommunicationFor
+                    label:
+                      text: Receives Communication For
+
+                    value: (contactPerson, model, db, ctx) => string.Join(", ", contactPerson.ReceivesCommunicationFor.Select((item) => item.Name))
+                    sortable: false
+                  - type: Text
+                    name: Roles
+                    label:
+                      text: Roles
+
+                    value: (contactPerson, model, db, ctx) => string.Join(", ", contactPerson.Roles.Select((item) => item.Name))
+                    sortable: false
+
+                  - type: Text
+                    name: Status
+                    label:
+                      text: Status
+
+                    value: '(contactPerson, model, db, ctx) => contactPerson.Status == ContactPersonStatus.DISABLED ? App.Translations.CompanyContactDisabled : ""'
+                    sortable: false
+                filtersView:
+                  elements:
+                    - type: Stack
+
+          - label: (company, db, ctx) => CompanyPage.Count(App.Translations.CompanyInvoices, App.Translations.CompanyInvoicesCount, Scope.Of(db, ctx, db.OutgoingInvoiceSet).Count(i => company.Customer != null && i.SaleInvoiceBridges.Any(b => b.Sale.Customer == company.Customer)))
+            visible: (company, db, ctx) => company.Customer != null
+            elements:
+              - type: Text
+                content:
+                  text: No invoices
+
+                visible: (company, db, ctx) => !Scope.Of(db, ctx, db.OutgoingInvoiceSet).Any(i => company.Customer != null && i.SaleInvoiceBridges.Any(b => b.Sale.Customer == company.Customer))
+              - type: DataGrid
+                visible: (company, db, ctx) => Scope.Of(db, ctx, db.OutgoingInvoiceSet).Any(i => company.Customer != null && i.SaleInvoiceBridges.Any(b => b.Sale.Customer == company.Customer))
+                dataSource: (company, db, ctx) => Scope.Of(db, ctx, db.OutgoingInvoiceSet).Where(i => company.Customer != null && i.SaleInvoiceBridges.Any(b => b.Sale.Customer == company.Customer))
+                entity: OutgoingInvoice
+                displayMode: Compact
+                pageSize: 20
+                clientEvaluation: true
+                defaultSortColumn: Issued
+                defaultSortDirection: Desc
+                columns:
+                  - type: Entity
+                    name: Invoice
+                    label:
+                      text: Invoice
+
+                    value: (invoice, company, db, ctx) => invoice
+                    display: '(invoice, company, db, ctx) => string.IsNullOrEmpty(invoice.Number) ? "-" : invoice.Number'
+                    detailPage: Outgoing Invoice detail
+                  - type: Tags
+                    name: Status
+                    label:
+                      text: Status
+
+                    tags:
+                      - label: (invoice, company, db, ctx) => CompanyPage.InvoiceStatus(invoice.Status)
+                        color: (invoice, company, db, ctx) => StatusTone.Of(invoice.Status.Code)
+                    sortable: false
+                  - type: Text
+                    name: Issued
+                    label:
+                      text: Issue date
+
+                    value: (invoice, company, db, ctx) => CompanyPage.Day(invoice.IssueDate)
+                    customSort: (invoice, company, db, ctx) => invoice.IssueDate ?? invoice.DateCreated
+                  - type: Text
+                    name: Due
+                    label:
+                      text: Due date
+
+                    value: (invoice, company, db, ctx) => CompanyPage.Day(invoice.DueDate)
+                    customSort: (invoice, company, db, ctx) => invoice.DueDate
+                  - type: Decimal
+                    name: Total
+                    label:
+                      text: Total
+
+                    value: (invoice, company, db, ctx) => invoice.Items.Sum(i => i.UnitPrice * i.Quantity * (100 - i.DiscountPercent) / 100)
+                    display: (invoice, company, db, ctx) => CustomerServicesQuery.Money(CustomerServicesQuery.InvoiceTotal(invoice), company)
+                highlights:
+                  - name:
+                      text: Overdue
+
+                    shading: Danger
+                    columns: [Due]
+                    when: |-
+                      (invoice, company, db, ctx) => (invoice.Status == OutgoingInvoiceStatus.ISSUED || invoice.Status == OutgoingInvoiceStatus.PARTIALLY_PAID || invoice.Status == OutgoingInvoiceStatus.OVERDUE)
+                        && invoice.DueDate.Date < DateTime.Today
+          - label: (company, db, ctx) => CompanyPage.Count(App.Translations.CompanyActivities, App.Translations.CompanyActivitiesCount, ActivityKinds.Listed(db, ctx, Scope.Of(db, ctx, db.ActivitySet)).Count(a => a.Company == company))
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    page: Activity create
+                    openTarget: Modal
+                    label:
+                      text: Activity
+
+                    icon: Create
+                    parameters:
+                      Company: (company, db, ctx) => company
+              - type: Text
+                content:
+                  text: No activities
+
+                visible: (company, db, ctx) => !ActivityKinds.Listed(db, ctx, Scope.Of(db, ctx, db.ActivitySet)).Any(a => a.Company == company)
+              - type: DataGrid
+                visible: (company, db, ctx) => ActivityKinds.Listed(db, ctx, Scope.Of(db, ctx, db.ActivitySet)).Any(a => a.Company == company)
+                dataSource: (company, db, ctx) => ActivityKinds.Listed(db, ctx, Scope.Of(db, ctx, db.ActivitySet)).Where(a => a.Company == company)
+                entity: Activity
+                pageSize: 50
+
+                clientEvaluation: true
+                displayMode: Compact
+                defaultSortColumn: Created
+                defaultSortDirection: Desc
+                columns:
+                  - type: Text
+                    name: Created
+                    label:
+                      text: Created
+
+                    value: (activity, model, db, ctx) => activity.DateCreated.ToString("d. M. yyyy HH:mm")
+                    customSort: (activity, model, db, ctx) => activity.DateCreated
+                  - type: Entity
+                    name: Activity
+                    label:
+                      text: Activity
+
+                    value: (activity, model, db, ctx) => activity
+                    display: (activity, model, db, ctx) => ActivityTexts.Name(activity)
+                    customSort: (activity, model, db, ctx) => activity.Name
+                    detailPage: Activity detail
+                  - type: Tags
+                    name: Status
+                    label:
+                      text: Status
+
+                    tags:
+                      - label: '(activity, model, db, ctx) => activity.Status.Name + (activity.Outcome == null || activity.Outcome == ActivityOutcome.NONE || activity.Outcome == ActivityOutcome.DONE || activity.Outcome == ActivityOutcome.DISMISSED ? "" : " (" + activity.Outcome.Name + ")")'
+                        color: (activity, model, db, ctx) => StatusTone.Of(activity.Status.Code)
+                    customSort: '(activity, model, db, ctx) => activity.Status.Name + (activity.Outcome == null || activity.Outcome == ActivityOutcome.NONE || activity.Outcome == ActivityOutcome.DONE || activity.Outcome == ActivityOutcome.DISMISSED ? "" : " (" + activity.Outcome.Name + ")")'
+                  - type: Text
+                    name: Due
+                    label:
+                      text: Due
+
+                    value: (activity, model, db, ctx) => CompanyPage.Day(activity.DueDate)
+                    customSort: (activity, model, db, ctx) => activity.DueDate
+                  - type: Text
+                    name: Owner
+                    label:
+                      text: Owner
+
+                    value: (activity, model, db, ctx) => CompanyPage.Team(activity.Team)
+                    customSort: (activity, model, db, ctx) => activity.Team
+                  - type: Action
+                    name: Actions
+                    actions:
+                      - actionType: ExecuteCommand
+                        parameters:
+                          Entity: (row, model, db, ctx) => row
+                        enabled: (activity, model, db, ctx) => activity.Status == ActivityState.NEW
+                        visible: (activity, model, db, ctx) => !(activity.Template != null && activity.Template.StepOperation == StepOperation.PROCESS_ACTION && activity.Template.Action == ProcessAction.PAY) && Access.CanWrite(ctx, db) && ActivityKinds.MayHandle(db, ctx, activity) && (activity.Template == null || activity.Template.StepOperation == null || activity.Template.StepOperation == StepOperation.NONE || !activity.Template.Confirm || activity.Status != ActivityState.NEW || activity.RunAt != null || (activity.ErrorMessage != null && activity.ErrorMessage != "") || activity.ActivitySummary == null || activity.ActivitySummary.Trim() == "" || Access.Can(ctx, db, Permission.ApiStepConfirm))
+                        command: ActivityDone
+                        label:
+                          text: Done
+
+                        icon: CheckCircle
+                      - actionType: OpenPage
+                        page: Activity detail
+                        entity: (row, model, db, ctx) => row
+                        enabled: '(activity, model, db, ctx) => activity.Status == ActivityState.NEW && activity.RunAt == null && (activity.ErrorMessage == null || activity.ErrorMessage == "") && activity.ActivitySummary != null && activity.ActivitySummary.Trim() != ""'
+                        visible: (activity, model, db, ctx) => activity.Template != null && activity.Template.StepOperation == StepOperation.PROCESS_ACTION && activity.Template.Action == ProcessAction.PAY
+                        label: (model, db, ctx) => App.Translations.ActivityOpenStep
+                        icon: CheckCircle
+
+                highlights:
+                  - name:
+                      text: Overdue
+
+                    shading: Danger
+                    columns: [Due]
+                    when: (activity, model, db, ctx) => activity.Status == ActivityState.NEW && activity.DueDate.HasValue && activity.DueDate.Value.Date < DateTime.Today
+                filtersView:
+                  elements:
+                    - type: Stack
+          - label: (company, db, ctx) => CompanyPage.Count(App.Translations.CompanyCommunication, App.Translations.CompanyCommunicationCount, Scope.Communications(db, ctx, db.CommunicationSet).Count(c => c.Supplier == company.Supplier || c.Customer == company.Customer))
+            elements:
+              - type: Text
+                content:
+                  text: No communication
+
+                visible: (company, db, ctx) => !Scope.Communications(db, ctx, db.CommunicationSet).Any(c => c.Supplier == company.Supplier || c.Customer == company.Customer)
+              - type: DataGrid
+                visible: (company, db, ctx) => Scope.Communications(db, ctx, db.CommunicationSet).Any(c => c.Supplier == company.Supplier || c.Customer == company.Customer)
+                dataSource: (company, db, ctx) => Scope.Communications(db, ctx, db.CommunicationSet).Where(c => c.Supplier == company.Supplier || c.Customer == company.Customer)
+                entity: Communication
+                pageSize: 50
+                displayMode: Compact
+
+                defaultSortColumn: DateCreated
+                defaultSortDirection: Desc
+                columns:
+                  - type: Text
+                    name: DateCreated
+                    label:
+                      text: Date Created
+
+                    value: (communication, model, db, ctx) => communication.DateCreated.ToShortDateString()+ " " + communication.DateCreated.ToShortTimeString()
+                    customSort: (communication, model, db, ctx) => communication.DateCreated
+                  - type: Entity
+                    name: Subject
+                    label:
+                      text: Subject
+
+                    value: (communication, model, db, ctx) => communication
+                    display: '(communication, model, db, ctx) => string.IsNullOrWhiteSpace(communication.EmailSubject) ? "-" : communication.EmailSubject'
+                    detailPage: Communication detail
+                  - type: Text
+                    name: Contact
+                    label:
+                      text: Contact
+
+                    value: '(communication, model, db, ctx) => communication.Contact == null ? "" : communication.Contact.Name'
+                  - type: Text
+                    name: CommunicationDirection
+                    label:
+                      text: Communication Direction
+
+                    value: (communication, model, db, ctx) => communication.CommunicationDirection.Name
+                filtersView:
+                  elements:
+                    - type: Stack
+          - label:
+              text: Supplier
+
+            visible: (company, db, ctx) => company.Supplier != null || TenantModules.IsOn(db, ctx, TenantModules.Purchase)
+
+            elements:
+
+              - type: Field
+                property: SupplierActive
+                visible: (company, db, ctx) => company.Supplier != null
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Box
+                    direction: Horizontal
+                    gap: Xs
+                    align: Center
+                    wrap: true
+                    elements:
+                      - type: Button
+                        action: OpenPage
+                        page: Supplier Price List detail
+                        entity: (company, db, ctx) => CompanyPage.SupplierPrices(db, ctx, company)!
+                        openTarget: Modal
+                        label:
+                          text: Update Price List
+
+                        visible: (company, db, ctx) => CompanyPage.SupplierPrices(db, ctx, company) != null
+                      - type: Button
+                        action: ExecuteCommand
+                        command: CreateSupplierPriceList
+                        label:
+                          text: Create Price List
+
+                        icon: Create
+                        visible: (company, db, ctx) => CompanyPage.SupplierPrices(db, ctx, company) == null && Scope.Own(db, ctx, company.Supplier) != null && Access.CanWrite(ctx, db)
+                        parameters:
+                          Supplier: (company, db, ctx) => Scope.Own(db, ctx, company.Supplier)
+                          Name: (company, db, ctx) => $"S-PL-{company.Name}"
+                        invokeMode: ExecuteWithoutValidation
+                      - type: Button
+                        action: OpenPage
+                        page: Supplier create
+                        openTarget: Modal
+                        label:
+                          text: Add Company As Supplier
+
+                        icon: Create
+                        visible: (company, db, ctx) => company.Supplier == null
+                        parameters:
+                          Company: (company, db, ctx) => company
+                      - type: Button
+                        action: OpenPage
+                        page: Supplier detail
+                        entity: (company, db, ctx) => company.Supplier
+                        openTarget: Modal
+                        label:
+                          text: Update Supplier Info
+
+                        icon: Info
+                        visible: (company, db, ctx) => company.Supplier != null
+              - type: FieldGridLayout
+                visible: (company, db, ctx) => company.Supplier != null
+                elements:
+                - row: 0
+                  column: 0
+                  element:
+                    type: Text
+                    content:
+                      text: Currency
+
+                - row: 0
+                  column: 1
+                  element:
+                    type: Text
+                    style: Important
+                    content: (company, db, ctx) => CompanyFacts.Supplier(Scope.Intact(db, ctx, company)).Currency
+                - row: 0
+                  column: 2
+                  element:
+                    type: Text
+                    content:
+                      text: Performance Rating
+
+                - row: 0
+                  column: 3
+                  element:
+                    type: Text
+                    style: Important
+                    content: (company, db, ctx) => CompanyFacts.Supplier(Scope.Intact(db, ctx, company)).PerformanceRating
+                - row: 1
+                  column: 0
+                  element:
+                    type: Text
+                    content:
+                      text: Standard Due Days
+
+                - row: 1
+                  column: 1
+                  element:
+                    type: Text
+                    style: Important
+                    content: (company, db, ctx) => CompanyFacts.Supplier(Scope.Intact(db, ctx, company)).StandardDueDays
+                - row: 1
+                  column: 2
+                  element:
+                    type: Text
+                    content:
+                      text: Standard Lead Time Days
+
+                - row: 1
+                  column: 3
+                  element:
+                    type: Text
+                    style: Important
+                    content: (company, db, ctx) => CompanyFacts.Supplier(Scope.Intact(db, ctx, company)).StandardLeadTimeDays
+                - row: 2
+                  column: 0
+                  element:
+                    type: Text
+                    content:
+                      text: Minimum Order Amount
+
+                - row: 2
+                  column: 1
+                  element:
+                    type: Text
+                    style: Important
+                    content: (company, db, ctx) => CompanyFacts.Supplier(Scope.Intact(db, ctx, company)).MinimumOrderAmount
+                - row: 2
+                  column: 2
+                  element:
+                    type: Text
+                    content:
+                      text: Default Discount Percent
+
+                - row: 2
+                  column: 3
+                  element:
+                    type: Text
+                    style: Important
+                    content: (company, db, ctx) => CompanyFacts.Supplier(Scope.Intact(db, ctx, company)).DefaultDiscountPercent
+              - type: ColumnLayout
+                visible: (company, db, ctx) => company.Supplier != null
+                columns:
+                  - - type: DataGrid
+                      pageSize: 100
+                      label:
+                        text: Business Cases
+
+                      visible: (company, db, ctx) => company.Supplier != null && Scope.Of(db, ctx, db.PurchaseSet).Any(p => p.Supplier == company.Supplier)
+                      dataSource: (company, db, ctx) => Scope.Of(db, ctx, db.PurchaseSet).Where(p => company.Supplier != null && p.Supplier == company.Supplier)
+                      entity: Purchase
+                      displayMode: Compact
+                      columns:
+                        - type: Entity
+                          name: RunningNumber
+                          label:
+                            text: Running Number
+
+                          value: (salesBusinessCase, model, db, ctx) => salesBusinessCase
+                          display: (item, model, db, ctx) => item.RunningNumber
+                          detailPage: Purchase detail
+                        - type: Tags
+                          name: Status
+                          label:
+                            text: Status
+
+                          tags:
+                            - label: (purchaseBusinessCase, model, db, ctx) => purchaseBusinessCase.Status.Name
+                              color: (purchaseBusinessCase, model, db, ctx) => StatusTone.Of(purchaseBusinessCase.Status.Code)
+                          customSort: (purchaseBusinessCase, model, db, ctx) => purchaseBusinessCase.Status.Name
+                        - type: Entity
+                          name: Sale
+                          label:
+                            text: Sale
+
+                          value: (purchase, model, db, ctx) => purchase.Sale
+                          display: (purchaseBusinessCase, model, db, ctx) => purchaseBusinessCase.Sale.RunningNumber
+                          detailPage: Sale detail
+                      filtersView:
+                        elements:
+                          - type: Stack
+                    - type: Text
+                      content:
+                        text: No purchase cases
+
+                      visible: (company, db, ctx) => company.Supplier == null || !Scope.Of(db, ctx, db.PurchaseSet).Any(p => p.Supplier == company.Supplier)
+                  - - type: DataGrid
+                      pageSize: 100
+                      label:
+                        text: Prices
+
+                      visible: (company, db, ctx) => company.Supplier != null && Scope.SupplierPriceListItems(db, ctx, db.SupplierPriceListItemSet).Any(i => i.PriceList.Supplier == company.Supplier)
+                      dataSource: (company, db, ctx) => Scope.SupplierPriceListItems(db, ctx, db.SupplierPriceListItemSet).Where(i => company.Supplier != null && i.PriceList.Supplier == company.Supplier)
+                      entity: SupplierPriceListItem
+                      displayMode: Compact
+                      columns:
+                        - type: Text
+                          name: Name
+                          label:
+                            text: Name
+
+                          value: (supplierPriceListItem, model, db, ctx) => supplierPriceListItem.Name
+                        - type: Decimal
+                          name: Price
+                          label:
+                            text: Price
+
+                          value: (supplierPriceListItem, model, db, ctx) => supplierPriceListItem.Price
+                        - type: Entity
+                          name: Item
+                          label:
+                            text: Item
+
+                          value: (supplierPriceListItem, model, db, ctx) => supplierPriceListItem.Item
+                          display: (supplierPriceListItem, model, db, ctx) => supplierPriceListItem.Item.Name
+                          detailPage: Item detail
+                      filtersView:
+                        elements:
+                          - type: Stack
+                    - type: Text
+                      content:
+                        text: No supplier prices
+
+                      visible: (company, db, ctx) => company.Supplier == null || !Scope.SupplierPriceListItems(db, ctx, db.SupplierPriceListItemSet).Any(i => i.PriceList.Supplier == company.Supplier)
+          - label:
+              text: Invoicing
+
+            elements:
+
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Box
+                    direction: Horizontal
+                    gap: Xs
+                    align: Center
+                    wrap: true
+                    elements:
+                      - type: Button
+                        action: OpenPage
+                        page: CreateCustomInvoicingSettings
+                        openTarget: Modal
+                        label:
+                          text: Create Custom Invoicing Settings
+
+                        visible: (company, db, ctx) => !db.InvoicingSettingsSet.Any(s => s.Company == company) && Access.Can(ctx, db, Permission.TenantManage)
+                        parameters:
+                          Company: (company, db, ctx) => company
+                      - type: Button
+                        action: OpenPage
+                        page: Invoicing Settings detail
+                        entity: (company, db, ctx) => db.InvoicingSettingsSet.FirstOrDefault(s => s.Company == company)!
+                        openTarget: Modal
+                        label:
+                          text: Update Settings
+
+                        visible: (company, db, ctx) => db.InvoicingSettingsSet.Any(s => s.Company == company)
+                      - type: Button
+                        action: ExecuteCommand
+                        style: Danger
+                        command: DeleteCustomInvoicingSettings
+                        label:
+                          text: Delete Custom Invoicing Settings
+
+                        confirmationQuestion:
+                          text: Delete Settings?
+
+                        visible: (company, db, ctx) => db.InvoicingSettingsSet.Any(s => s.Company == company) && Access.Can(ctx, db, Permission.TenantManage)
+                        parameters:
+                          Company: (company, db, ctx) => company
+                        invokeMode: ExecuteWithoutValidation
+              - type: FieldGridLayout
+                visible: (company, db, ctx) => db.InvoicingSettingsSet.Any(s => s.Company == company)
+                elements:
+                - row: 0
+                  column: 0
+                  element:
+                    type: Text
+                    content:
+                      text: Delivery time (days)
+
+                - row: 0
+                  column: 1
+                  element:
+                    type: Text
+                    style: Important
+                    content: (company, db, ctx) => CompanyFacts.Invoicing(db, company).StandardDeliveryTimeDays
+                - row: 0
+                  column: 2
+                  element:
+                    type: Text
+                    content:
+                      text: Invoice Note
+
+                - row: 0
+                  column: 3
+                  element:
+                    type: Text
+                    style: Important
+                    content: (company, db, ctx) => CompanyFacts.Invoicing(db, company).InvoiceNote
+                - row: 1
+                  column: 0
+                  element:
+                    type: Text
+                    content:
+                      text: Invoice due days
+
+                - row: 1
+                  column: 1
+                  element:
+                    type: Text
+                    style: Important
+                    content: (company, db, ctx) => CompanyFacts.Invoicing(db, company).StandardLeadTimesDays
+                - row: 1
+                  column: 2
+                  element:
+                    type: Text
+                    content:
+                      text: VAT payer
+
+                - row: 1
+                  column: 3
+                  element:
+                    type: Stack
+                    elements:
+                      - type: Text
+                        style: Important
+                        content:
+                          text: "Yes"
+
+                        visible: (company, db, ctx) => CompanyFacts.Invoicing(db, company).PayVat
+                      - type: Text
+                        style: Important
+                        content:
+                          text: "No"
+
+                        visible: (company, db, ctx) => !CompanyFacts.Invoicing(db, company).PayVat
+                - row: 2
+                  column: 0
+                  element:
+                    type: Text
+                    content:
+                      text: Required lead time (days)
+
+                - row: 2
+                  column: 1
+                  element:
+                    type: Text
+                    style: Important
+                    content: (company, db, ctx) => CompanyFacts.Invoicing(db, company).StandardRequiredDays
+
+              - type: FieldGridLayout
+                visible: (company, db, ctx) => company.Customer != null
+                elements:
+                - row: 0
+                  column: 0
+                  element:
+                    type: Text
+                    content:
+                      text: Services invoiced monthly (one draft a month, issued by a person)
+
+                - row: 0
+                  column: 1
+                  element:
+                    type: Stack
+                    elements:
+                      - type: Text
+                        style: Important
+                        content:
+                          text: "Yes"
+
+                        visible: (company, db, ctx) => CompanyFacts.HasMonthlyServices(db, company)
+                      - type: Text
+                        style: Important
+                        content:
+                          text: "No"
+
+                        visible: (company, db, ctx) => !CompanyFacts.HasMonthlyServices(db, company)
+                - row: 1
+                  column: 0
+                  element:
+                    type: Text
+                    content:
+                      text: Makej task invoicing
+
+                - row: 1
+                  column: 1
+                  element:
+                    type: Box
+                    direction: Horizontal
+                    gap: Sm
+                    align: Center
+                    elements:
+                      - type: Text
+                        style: Important
+                        content:
+                          text: Summary line per project
+
+                        visible: (company, db, ctx) => company.Customer != null && company.Customer.MakejInvoiceSummary
+                      - type: Text
+                        style: Important
+                        content:
+                          text: Itemized per task (default)
+
+                        visible: (company, db, ctx) => company.Customer != null && !company.Customer.MakejInvoiceSummary
+                      - type: Button
+                        action: ExecuteCommand
+                        style: Link
+                        command: ToggleCustomerMakejSummary
+                        label:
+                          text: Switch
+
+                        visible: (company, db, ctx) => company.Customer != null && Access.CanWrite(ctx, db) && Scope.CanSave(db, ctx, company)
+                        parameters:
+                          Company: (company, db, ctx) => company
+                        completion: Stay
+
+              - type: PageView
+                entity: Company
+                margin:
+                  top: Lg
+                elements:
+                  - type: ColumnLayout
+                    columns:
+                      - - type: SectionHeader
+                          title:
+                            text: Bank account
+
+                        - type: Field
+                          property: BankAccountNumber
+                        - type: Field
+                          property: BankCode
+                        - type: SectionHeader
+                          title:
+                            text: New business cases
+
+                        - type: Field
+                          property: Process
+                          options: (model, db, ctx) => ProcessUi.SaleProcesses(db.ProcessSet, db, ctx)
+                      - - type: SectionHeader
+                          title:
+                            text: Shipping address
+
+                        - type: Field
+                          property: ShippingStreet
+                        - type: Stack
+                          direction: Horizontal
+                          gap: Sm
+                          elements:
+                            - type: Field
+                              property: ShippingPostalCode
+                              width: calc(30% - 4px)
+                            - type: Field
+                              property: ShippingCity
+                              width: calc(70% - 4px)
+                        - type: Field
+                          property: ShippingCountry
+
+          - label: (company, db, ctx) => CompanyPage.Count(App.Translations.CompanyAttachments, App.Translations.CompanyAttachmentsCount, Scope.Attachments(db, ctx, db.AttachmentSet).Count(a => a.Company == company))
+            elements:
+              - type: DataGrid
+                label:
+                  text: Attachments
+
+                visible: (company, db, ctx) => Scope.Attachments(db, ctx, db.AttachmentSet).Any(a => a.Company == company)
+                dataSource: (company, db, ctx) => Scope.Attachments(db, ctx, db.AttachmentSet).Where(a => a.Company == company)
+                entity: Attachment
+                pageSize: 50
+                displayMode: Compact
+                columns:
+                  - type: Entity
+                    name: Name
+                    label:
+                      text: Name
+
+                    value: (attachment, model, db, ctx) => attachment
+                    display: '(item, model, db, ctx) => string.IsNullOrEmpty(item.Name) ? "Detail" : item.Name'
+                    detailPage: Attachment detail
+                  - type: Text
+                    name: DateCreated
+                    label:
+                      text: Date Created
+
+                    value: (attachment, model, db, ctx) => attachment.DateCreated.ToShortDateString() + " " + attachment.DateCreated.ToShortTimeString()
+                    customSort: (attachment, model, db, ctx) => attachment.DateCreated
+                  - type: Document
+                    name: Document
+                    label:
+                      text: Document
+
+                    value: (attachment, model, db, ctx) => attachment.Document
+                    display: '(document) => document == null ? "" : document.FileName'
+                filtersView:
+                  elements:
+                    - type: Stack
+                batchActions:
+                  - actionType: EntityDelete
+                    label:
+                      text: Delete
+
+              - type: DocumentList
+                itemEntity: Attachment
+                documentAttribute: Document
+                parentEntityReference: Company
+                createdByAttribute: CreatedBy
+                createdOnAttribute: DateCreated
+                enabled: (company, db, ctx) => Scope.Belongs(db, ctx, company)
+accessCondition: (item, db, ctx) => Scope.CanView(db, ctx, item)

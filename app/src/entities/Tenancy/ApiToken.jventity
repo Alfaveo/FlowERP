@@ -1,0 +1,65 @@
+id: 53d2bc8e-ce33-44e8-b9ac-7bf362d96b85
+displayName:
+  text: API Token
+
+displayNamePlural:
+  text: API Tokens
+
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: ad016695-4ffa-40bd-ae04-4d5da327514f
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: String
+    id: a0934f25-de2b-4f20-8a83-283d210ba058
+    name: Hash
+    defaultLabel:
+      text: Hash
+
+  - type: String
+    id: dca84b9a-f1ee-4ce4-8208-9a9c60714744
+    name: Prefix
+    defaultLabel:
+      text: Prefix
+
+  - type: Bool
+    id: 7f8c4182-c157-40bd-831a-9d058c3c45e1
+    name: Active
+    defaultLabel:
+      text: Active
+
+  - type: DateTime
+    id: a8cbf9b6-3a7e-43b4-8f06-7cf2f7130744
+    name: RevokedAt
+    nullable: true
+    defaultLabel:
+      text: Revoked
+
+  - type: DateTime
+    id: beaed3ef-1b69-49cc-b0f6-fae0944b4b6e
+    name: LastUsedAt
+    nullable: true
+    defaultLabel:
+      text: Last Used
+
+references:
+  - type: Direct
+    id: c4c4af2c-8e53-4240-b598-fc1c0dc770c3
+    name: Tenant
+    entity: Tenant
+    defaultLabel:
+      text: Tenant
+
+  - type: Codebook
+    id: 82accc66-7922-446a-8ffc-72dcb14e96b9
+    name: Type
+    codebook: ApiTokenType
+    defaultCodebookEntry: PARTNER
+    defaultLabel:
+      text: Type
+
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

@@ -1,0 +1,18 @@
+title:
+  text: v1 Labour Costs
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      TenantContext.Bind(db, ctx);
+      App.Log.Debug("v1 labour costs request", model.Data);
+      var response = MakejLabour.Handle(db, model.Data);
+      return DataResult.CommandJson(response, message: "Success");
+  }
+model:
+  attributes:
+    - type: String
+      name: Data
+      defaultLabel:
+        text: Data

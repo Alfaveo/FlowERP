@@ -1,0 +1,50 @@
+title:
+  text: Update AI gateway and allowed hosts
+
+code: |-
+  (model, db, ctx) =>
+  {
+      Access.Require(ctx, db, Permission.IntegrationsManage);
+      var settings = Scope.Own(db, ctx, model.Settings) ?? throw new BusinessException(App.Translations.MsgTenancyRecordNotOwn);
+      settings.AiEnabled = model.AiEnabled;
+      settings.AiGatewayUrl = (model.AiGatewayUrl ?? "").Trim();
+      if (Access.Can(ctx, db, Permission.SecretsView) && !string.IsNullOrEmpty(model.AiGatewayApiKey))
+          settings.AiGatewayApiKey = model.AiGatewayApiKey.Trim();
+      settings.AiGatewayModel = (model.AiGatewayModel ?? "").Trim();
+      settings.OutboundHosts = (model.OutboundHosts ?? "").Trim();
+  }
+model:
+  attributes:
+    - type: Bool
+      name: AiEnabled
+      defaultLabel:
+        text: AI gateway enabled
+
+    - type: String
+      name: AiGatewayUrl
+      defaultLabel:
+        text: AI gateway URL
+
+    - type: String
+      name: AiGatewayApiKey
+      defaultLabel:
+        text: AI gateway API key
+
+    - type: String
+      name: AiGatewayModel
+      defaultLabel:
+        text: AI gateway model
+
+    - type: String
+      name: OutboundHosts
+      defaultLabel:
+        text: Allowed outbound hosts
+
+  references:
+    - type: Direct
+      name: Settings
+      entity: Settings
+      defaultLabel:
+        text: Settings
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.IntegrationsManage) && Scope.Belongs(db, ctx, model.Settings)

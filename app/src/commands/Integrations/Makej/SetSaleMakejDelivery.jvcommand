@@ -1,0 +1,25 @@
+title:
+  text: Makej delivery
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return new CommandResult(true, PartnerEvents.SetSaleDelivery(db, ctx, model.Sale, model.ThroughMakej));
+  }
+model:
+  attributes:
+    - type: Bool
+      name: ThroughMakej
+      defaultLabel:
+        text: Deliver through Makej
+
+  references:
+    - type: Direct
+      name: Sale
+      entity: Sale
+      defaultLabel:
+        text: Sale
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Sale)

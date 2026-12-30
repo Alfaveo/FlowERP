@@ -1,0 +1,18 @@
+entity: PurchaseOrder
+entityPage: Create
+address: purchaseorder-create
+elements:
+  - type: PageHeader
+    title:
+      text: Purchase Order
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Purchase Order detail
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: Stack

@@ -1,0 +1,97 @@
+id: dc66d828-b2c8-43d1-8e10-4b190c9eb304
+displayName:
+  text: Invoice Payment
+
+displayNamePlural:
+  text: Invoice Payments
+
+display: |-
+  (payment) => (payment.OutgoingInvoice != null ? payment.OutgoingInvoice.Number : payment.IncomingInvoice != null ? payment.IncomingInvoice.Number : "") + " " + payment.Date.ToString("d. M. yyyy")
+inherits:
+  - ITenantOwned
+  - TimeStamp
+  - Originated
+attributes:
+  - id: c4ab9c2f-a215-45fc-985f-2228b575b733
+    type: DateTime
+    name: Date
+    dateTimeKind: DateOnly
+    defaultLabel:
+      text: Date
+
+  - id: 495fcd19-ce1e-4606-b327-987e341043bb
+    type: Decimal
+    name: Amount
+    defaultLabel:
+      text: Amount
+
+  - id: 751642c6-97d3-4d98-b311-abcac2d9cb58
+    type: String
+    name: Note
+    defaultLabel:
+      text: Note
+
+  - id: 81ed9eeb-3bfc-405e-bb7e-195d4512a6db
+    type: DateTime
+    name: CancelledAt
+    nullable: true
+    defaultLabel:
+      text: Cancelled at
+
+  - id: 215932e0-6c1a-4738-b3df-0ea2cc193dbd
+    type: User
+    name: CancelledBy
+    nullable: true
+    defaultLabel:
+      text: Cancelled by
+
+  - id: 9acc673b-e9ff-4592-9386-f12976bbd994
+    type: String
+    name: CancelReason
+    defaultLabel:
+      text: Reason for cancellation
+
+references:
+  - id: 08d2ece0-9c02-4e9f-8d41-4960ee40c1f1
+    type: DirectNullable
+    name: OutgoingInvoice
+    entity: OutgoingInvoice
+    options: (invoicePayment, db, ctx) => Scope.Of(db, ctx, db.OutgoingInvoiceSet)
+    defaultLabel:
+      text: Issued invoice
+
+  - id: 4b9f9d80-e542-49b4-b37c-70569a91dfda
+    type: DirectNullable
+    name: IncomingInvoice
+    entity: IncomingInvoice
+    options: (invoicePayment, db, ctx) => Scope.Of(db, ctx, db.IncomingInvoiceSet)
+    defaultLabel:
+      text: Supplier invoice
+
+  - id: 9a49d59f-2dfa-4c93-bce3-1bcf1e26e33c
+    type: DirectNullable
+    name: Currency
+    entity: Currency
+    defaultLabel:
+      text: Currency
+
+  - id: 7a25db9f-7b7e-452f-b9f7-7d5e2f1d6759
+    type: Codebook
+    name: Source
+    codebook: InvoicePaymentSource
+    defaultCodebookEntry: MANUAL
+    defaultLabel:
+      text: Source
+
+createCondition: false
+updateCondition: false
+deleteCondition: false
+businessEvents:
+
+  - command: OnInvoicePaymentFinance
+    triggers:
+      - type: EntityCreated
+      - type: EntityUpdated
+    executionMode: Inline
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity

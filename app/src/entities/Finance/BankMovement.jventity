@@ -1,0 +1,130 @@
+id: a72695f0-da07-4b04-8b0b-528c7b0e4493
+displayName:
+  text: Bank Movement
+
+displayNamePlural:
+  text: Bank Movements
+
+display: |
+  (item) => item.Date.ToString("yyyy-MM-dd") + "  " + item.Amount.ToString("0.00") + "  " + item.CounterpartyName + " " + item.CounterpartyAccount + "  " + item.Message
+inherits:
+  - ITenantOwned
+  - TimeStamp
+  - Originated
+attributes:
+  - type: String
+    id: 60f673ce-9a5e-4c81-9eb8-273c927dac30
+    name: Name
+  - type: String
+    id: f0f7d51f-249c-4903-a827-4a984bc6a736
+    name: Key
+    defaultLabel:
+      text: Key
+
+  - type: DateTime
+    id: 5c35a8fc-3a7e-45a5-aa79-e279757270b6
+    name: Date
+    dateTimeKind: DateOnly
+    defaultLabel:
+      text: Date
+
+  - type: String
+    id: 12ed4832-c3de-4067-b078-e17d40d68f17
+    name: Account
+    defaultLabel:
+      text: Account
+
+  - type: Decimal
+    id: 6d63929e-ac87-402d-854d-c307930624e3
+    name: Amount
+    defaultLabel:
+      text: Amount
+
+  - type: Decimal
+    id: d675329f-ea28-465a-a02c-2ae357104e80
+    name: AmountBase
+    defaultLabel:
+      text: Amount (CZK)
+
+  - type: String
+    id: 58d1bc52-2453-48f4-8a2a-489d44cd92ce
+    name: CounterpartyAccount
+    defaultLabel:
+      text: Counterparty account
+
+  - type: String
+    id: b5912ce3-ad3d-41cf-8db1-a5216de9ecb8
+    name: CounterpartyName
+    defaultLabel:
+      text: Counterparty
+
+  - type: String
+    id: 0924f073-1bb1-45b3-b26e-de9d5dbbda22
+    name: Message
+    defaultLabel:
+      text: Message
+
+  - type: String
+    id: 26dc7660-bbcb-4faa-9fc5-56c6b16906bf
+    name: BankType
+    defaultLabel:
+      text: Bank type
+
+  - type: String
+    id: 30f607f5-c9dd-4cd0-beae-d440934887e0
+    name: Class
+    defaultLabel:
+      text: Class
+
+  - type: String
+    id: d28bc1ab-2830-4c6f-9a59-7212e62cc8ba
+    name: ClassManual
+    defaultLabel:
+      text: Class set by hand
+
+  - type: DateTime
+    id: d0ad711c-203c-42bc-87b5-8cce8082d3d4
+    name: Period
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Period
+
+  - type: String
+    id: 4b4789f5-ee34-40d7-9822-a3b4c0e1e648
+    name: ExternalId
+    defaultLabel:
+      text: Id at the bank
+
+references:
+  - type: DirectNullable
+    id: f2c18153-a81f-46e0-84ad-6f7a2e650909
+    name: Currency
+    entity: Currency
+    defaultLabel:
+      text: Currency
+
+  - type: DirectNullable
+    id: 26bfac02-b952-45d8-997f-684d07df9ba9
+    name: Company
+    entity: Company
+    defaultLabel:
+      text: Company
+
+  - type: DirectNullable
+    id: 87d0330e-495b-439c-a98b-2ae4f0c15c0d
+    name: OutgoingInvoice
+    entity: OutgoingInvoice
+    defaultLabel:
+      text: Issued invoice
+
+  - type: DirectNullable
+    id: 6c10ed2b-73b9-464b-8a83-dd00edc5299b
+    name: IncomingInvoice
+    entity: IncomingInvoice
+    defaultLabel:
+      text: Received invoice
+
+createCondition: (bankMovement, db, ctx) => Scope.CanSave(db, ctx, bankMovement, Permission.ReportsView) && Origins.KeepsNew(bankMovement, ctx)
+updateCondition: (bankMovement, db, ctx) => Scope.CanSave(db, ctx, bankMovement, Permission.ReportsView) && Origins.KeepsStored(db, bankMovement)
+deleteCondition: (bankMovement, db, ctx) => Scope.CanDelete(db, ctx, bankMovement, Permission.ReportsView)

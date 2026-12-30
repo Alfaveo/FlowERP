@@ -1,0 +1,27 @@
+title:
+  text: Correct invoice
+
+resultType: RedirectResult
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var draft = InvoiceCorrections.Correct(db, ctx, model.Invoice, model.Reason);
+      return new RedirectResult(App.Urls.Pages.Outgoing_Invoice_detail.Generate(draft.Id), RedirectResult.Target.SameTab);
+  }
+model:
+  attributes:
+    - type: String
+      name: Reason
+      stringKind: Multiline
+      defaultLabel:
+        text: Reason for the correction
+
+  references:
+    - type: Direct
+      name: Invoice
+      entity: OutgoingInvoice
+      defaultLabel:
+        text: Invoice
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.InvoiceCancel) && Access.Can(ctx, db, Permission.InvoiceDraftEdit) && Scope.Belongs(db, ctx, model.Invoice)

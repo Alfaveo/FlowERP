@@ -1,0 +1,24 @@
+title:
+  text: Approve Item
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      foreach (var item in model.Selection.Query().ToList())
+      {
+          item.ReviewStatus = ReviewStatus.IS_KNOWN;
+          db.SaveChanges();
+      }
+      return new CommandResult(true, "");
+  }
+model:
+  references:
+    - type: EntityManyToMany
+      name: Selection
+      entity: Item
+      defaultLabel:
+        text: Selection
+
+executeCondition: (model, db, ctx) => Scope.CanChange(db, ctx, model.Selection) && Scope.MayWrite(db, ctx, model.Selection)

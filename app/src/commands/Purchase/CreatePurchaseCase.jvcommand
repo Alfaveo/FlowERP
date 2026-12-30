@@ -1,0 +1,45 @@
+title:
+  text: Create purchase
+
+resultType: RedirectResult
+code: |-
+  (model, db, ctx) =>
+  {
+      var purchase = ProcessUi.CreatePurchase(db, ctx, model.Supplier, model.Name, model.Process, model.Currency, model.Sale);
+      return new RedirectResult(ProcessUi.Path(App.Urls.Pages.Purchase_detail.Generate(purchase)), RedirectResult.Target.SameTab);
+  }
+model:
+  attributes:
+    - type: String
+      name: Name
+      defaultLabel:
+        text: Name
+
+  references:
+    - type: Direct
+      name: Supplier
+      entity: Supplier
+      options: (model, db, ctx) => CompanyActivity.Suppliers(db, ctx, model.Supplier)
+      defaultLabel:
+        text: Supplier
+
+    - type: DirectNullable
+      name: Process
+      entity: Process
+      defaultLabel:
+        text: Process
+
+    - type: DirectNullable
+      name: Currency
+      entity: Currency
+      defaultLabel:
+        text: Currency
+
+    - type: DirectNullable
+      name: Sale
+      entity: Sale
+      options: (model, db, ctx) => Scope.Of(db, ctx, db.SaleSet)
+      defaultLabel:
+        text: Business case
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Supplier, model.Process, model.Sale)

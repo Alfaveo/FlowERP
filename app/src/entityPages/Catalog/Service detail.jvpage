@@ -1,0 +1,333 @@
+entity: Service
+entityPage: Detail
+address: service-detail
+elements:
+  - type: PageHeader
+    title: (service, db, ctx) => PageTitles.Of(service.Name, "Service", "Service")
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Service list
+        label:
+          text: List
+
+      - type: Button
+        action: EntityDelete
+        style: Link
+        page: Service list
+        label:
+          text: Delete
+
+        confirmationQuestion: '(service, db, ctx) => string.Format(App.Translations.ServiceDeleteQuestion, service.Name)'
+        visible: (service, db, ctx) => ServiceArchive.CanDelete(db, ctx, service)
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: NotificationBox
+    content:
+      text: The service is archived. The lines that hold it keep it, but no new line offers it. To offer it again, untick Archived and save.
+
+    notificationBoxType: Warning
+    visible: (service, db, ctx) => service.Archived
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Name
+                - type: Field
+                  property: Code
+                - type: Field
+                  property: ProductFamily
+                - type: Field
+                  property: Description
+
+                - type: Field
+                  property: Archived
+                  tooltip:
+                    text: "An archived service is not offered for a new line (offer, order, invoice, subscription, price list) and is hidden from the list of services; the lines that hold it keep it. A service nothing holds can be deleted instead."
+
+                - type: Field
+                  property: ValidFrom
+                - type: Field
+                  property: ValidTo
+                  validators:
+                    - message:
+                        text: Valid to must not be before Valid from.
+
+                      severity: Error
+                      when: (service, db, ctx) => ServiceArchive.DatesInOrder(service)
+              - - type: Field
+                  property: Type
+                  enabled: (service, db, ctx) => !service.MonthlyInvoicing || ServiceMonthlyInvoicing.CanSwitch(db, ctx)
+                - type: Field
+                  property: BillingFrequency
+                - type: Field
+                  property: TaxType
+                - type: Field
+                  property: UnitOfMeasure
+                - type: Field
+                  property: Delivery
+                  tooltip:
+                    text: "Project or Support: a confirmed order line of this service raises the customer's application in Makej. Hourly rate: the service is the rate of development - its price in the customer's price list goes to Makej as the hourly rate of the application (one list per kind of customer: DE, CZ small, CZ normal)."
+
+                - type: Field
+                  property: MonthlyInvoicing
+                  enabled: (service, db, ctx) => ServiceMonthlyInvoicing.CanSwitch(db, ctx)
+                  tooltip:
+                    text: "One-off lines of this service (type Service) go on the customer's draft of the month instead of an invoice per order; a person issues and sends it at the end of the month, never the automatic issuing. Subscriptions and the other services are invoiced as before (Auto Issue Invoices, the subscription's day)."
+
+      - type: TabContainer
+        tabs:
+
+          - label:
+              text: Customers
+
+            elements:
+              - type: DataGrid
+                visible: (service, db, ctx) => !SubscriptionReview.Subscriptions(db.SalesSubscriptionSet, db, ctx).Any(s => s.Service == service && s.ValidTo != null && s.ValidTo < Clock.Today)
+                dataSource: (service, db, ctx) => SubscriptionReview.Subscriptions(db.SalesSubscriptionSet, db, ctx).Where(s => s.Service == service && (s.ValidTo == null || s.ValidTo >= Clock.Today))
+                entity: SalesSubscription
+                pageSize: 50
+                clientEvaluation: true
+                columns:
+                  - type: Entity
+                    name: Customer
+                    label:
+                      text: Customer
+
+                    value: (subscription, service, db, ctx) => SubscriptionReview.CompanyOf(subscription)
+                    display: (subscription, service, db, ctx) => SubscriptionReview.CompanyOf(subscription).Name
+                    detailPage: Company detail
+                  - type: Entity
+                    name: Sale
+                    label:
+                      text: Sale
+
+                    value: (subscription, service, db, ctx) => subscription.Sale
+                    display: (subscription, service, db, ctx) => subscription.Sale.RunningNumber
+                    detailPage: Sale detail
+                  - type: Entity
+                    name: Subscription
+                    label:
+                      text: Subscription
+
+                    value: (subscription, service, db, ctx) => subscription
+                    display: (subscription, service, db, ctx) => subscription.Name
+                    detailPage: Sales Subscription detail
+                  - type: Text
+                    name: State
+                    label:
+                      text: State
+
+                    value: (subscription, service, db, ctx) => SubscriptionReview.StateText(db, subscription)
+                    customSort: (subscription, service, db, ctx) => SubscriptionReview.StateRank(subscription)
+                  - type: Text
+                    name: Price
+                    label:
+                      text: Price per period
+
+                    value: (subscription, service, db, ctx) => SubscriptionReview.AmountText(db, subscription)
+                    customSort: (subscription, service, db, ctx) => SubscriptionReview.Monthly(subscription)
+                  - type: Text
+                    name: NextInvoice
+                    label:
+                      text: Next invoice
+
+                    value: (subscription, service, db, ctx) => CompanyPage.Day(subscription.NextBilling)
+                    customSort: (subscription, service, db, ctx) => subscription.NextBilling
+                  - type: Text
+                    name: Until
+                    label:
+                      text: Valid to
+
+                    value: (subscription, service, db, ctx) => CompanyPage.Until(subscription.ValidTo)
+                    customSort: (subscription, service, db, ctx) => subscription.ValidTo
+              - type: PageView
+                visible: (service, db, ctx) => SubscriptionReview.Subscriptions(db.SalesSubscriptionSet, db, ctx).Any(s => s.Service == service && s.ValidTo != null && s.ValidTo < Clock.Today)
+                elements:
+                  - type: TabContainer
+                    tabs:
+                      - label: (service, db, ctx) => string.Format(App.Translations.CompanySubscriptionsCount, SubscriptionReview.Subscriptions(db.SalesSubscriptionSet, db, ctx).Count(s => s.Service == service && (s.ValidTo == null || s.ValidTo >= Clock.Today)))
+                        elements:
+                          - type: DataGrid
+                            dataSource: (service, db, ctx) => SubscriptionReview.Subscriptions(db.SalesSubscriptionSet, db, ctx).Where(s => s.Service == service && (s.ValidTo == null || s.ValidTo >= Clock.Today))
+                            entity: SalesSubscription
+                            pageSize: 50
+                            clientEvaluation: true
+                            columns:
+                              - type: Entity
+                                name: Customer
+                                label:
+                                  text: Customer
+
+                                value: (subscription, service, db, ctx) => SubscriptionReview.CompanyOf(subscription)
+                                display: (subscription, service, db, ctx) => SubscriptionReview.CompanyOf(subscription).Name
+                                detailPage: Company detail
+                              - type: Entity
+                                name: Sale
+                                label:
+                                  text: Sale
+
+                                value: (subscription, service, db, ctx) => subscription.Sale
+                                display: (subscription, service, db, ctx) => subscription.Sale.RunningNumber
+                                detailPage: Sale detail
+                              - type: Entity
+                                name: Subscription
+                                label:
+                                  text: Subscription
+
+                                value: (subscription, service, db, ctx) => subscription
+                                display: (subscription, service, db, ctx) => subscription.Name
+                                detailPage: Sales Subscription detail
+                              - type: Text
+                                name: State
+                                label:
+                                  text: State
+
+                                value: (subscription, service, db, ctx) => SubscriptionReview.StateText(db, subscription)
+                                customSort: (subscription, service, db, ctx) => SubscriptionReview.StateRank(subscription)
+                              - type: Text
+                                name: Price
+                                label:
+                                  text: Price per period
+
+                                value: (subscription, service, db, ctx) => SubscriptionReview.AmountText(db, subscription)
+                                customSort: (subscription, service, db, ctx) => SubscriptionReview.Monthly(subscription)
+                              - type: Text
+                                name: NextInvoice
+                                label:
+                                  text: Next invoice
+
+                                value: (subscription, service, db, ctx) => CompanyPage.Day(subscription.NextBilling)
+                                customSort: (subscription, service, db, ctx) => subscription.NextBilling
+                              - type: Text
+                                name: Until
+                                label:
+                                  text: Valid to
+
+                                value: (subscription, service, db, ctx) => CompanyPage.Until(subscription.ValidTo)
+                                customSort: (subscription, service, db, ctx) => subscription.ValidTo
+                      - label: (service, db, ctx) => CompanyPage.Count(App.Translations.CompanyEndedSubscriptions, App.Translations.CompanyEndedSubscriptionsCount, SubscriptionReview.Subscriptions(db.SalesSubscriptionSet, db, ctx).Count(s => s.Service == service && s.ValidTo != null && s.ValidTo < Clock.Today))
+                        elements:
+                          - type: DataGrid
+                            dataSource: (service, db, ctx) => SubscriptionReview.Subscriptions(db.SalesSubscriptionSet, db, ctx).Where(s => s.Service == service && s.ValidTo != null && s.ValidTo < Clock.Today)
+                            entity: SalesSubscription
+                            pageSize: 50
+                            clientEvaluation: true
+                            columns:
+                              - type: Entity
+                                name: Customer
+                                label:
+                                  text: Customer
+
+                                value: (subscription, service, db, ctx) => SubscriptionReview.CompanyOf(subscription)
+                                display: (subscription, service, db, ctx) => SubscriptionReview.CompanyOf(subscription).Name
+                                detailPage: Company detail
+                              - type: Entity
+                                name: Sale
+                                label:
+                                  text: Sale
+
+                                value: (subscription, service, db, ctx) => subscription.Sale
+                                display: (subscription, service, db, ctx) => subscription.Sale.RunningNumber
+                                detailPage: Sale detail
+                              - type: Entity
+                                name: Subscription
+                                label:
+                                  text: Subscription
+
+                                value: (subscription, service, db, ctx) => subscription
+                                display: (subscription, service, db, ctx) => subscription.Name
+                                detailPage: Sales Subscription detail
+                              - type: Text
+                                name: State
+                                label:
+                                  text: State
+
+                                value: (subscription, service, db, ctx) => SubscriptionReview.StateText(db, subscription)
+                                customSort: (subscription, service, db, ctx) => SubscriptionReview.StateRank(subscription)
+                              - type: Text
+                                name: Price
+                                label:
+                                  text: Price per period
+
+                                value: (subscription, service, db, ctx) => SubscriptionReview.AmountText(db, subscription)
+                                customSort: (subscription, service, db, ctx) => SubscriptionReview.Monthly(subscription)
+                              - type: Text
+                                name: Until
+                                label:
+                                  text: Valid to
+
+                                value: (subscription, service, db, ctx) => CompanyPage.Until(subscription.ValidTo)
+                                customSort: (subscription, service, db, ctx) => subscription.ValidTo
+          - label:
+              text: Price Lists
+
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (service, db, ctx) => Scope.UnifiedPriceListItems(db, ctx, db.PriceListItemSet).Where(i => i.Service == service && !i.PriceList.Archived).OrderBy(i => i.PriceList.Priority).ThenBy(i => i.PriceList.Name)
+                        entity: PriceListItem
+                        pageSize: 50
+                        columns:
+                          - type: Entity
+                            name: PriceList
+                            label:
+                              text: Price List
+
+                            value: (priceListItem, model, db, ctx) => priceListItem.PriceList
+                            display: (priceListItem, model, db, ctx) => priceListItem.PriceList.Name
+                            detailPage: Price List detail
+                          - type: Text
+                            name: Code
+                            label:
+                              text: Code
+
+                            value: (priceListItem, model, db, ctx) => priceListItem.PriceList.Code
+                          - type: Long
+                            name: Priority
+                            label:
+                              text: Priority
+
+                            value: (priceListItem, model, db, ctx) => priceListItem.PriceList.Priority
+                          - type: Text
+                            name: Currency
+                            label:
+                              text: Currency
+
+                            value: (priceListItem, model, db, ctx) => priceListItem.PriceList.Currency.Code
+                          - type: Editor
+                            name: Price
+                            label:
+                              text: Price (excl. VAT)
+
+                            property: Price
+                            editable: (priceListItem, service, db, ctx) => PriceListLines.CanEditUnifiedRow(db, ctx, priceListItem)
+                          - type: Editor
+                            name: MinQuantity
+                            label:
+                              text: Min. quantity
+
+                            property: MinQuantity
+                            editable: (priceListItem, service, db, ctx) => PriceListLines.CanEditUnifiedRow(db, ctx, priceListItem)
+                          - type: Text
+                            name: Validity
+                            label:
+                              text: Validity
+
+                            value: |-
+                              (priceListItem, model, db, ctx) => priceListItem.PriceList.ValidTo < Clock.Today ? App.Translations.PriceListEnded
+                                  : priceListItem.PriceList.ValidFrom > Clock.Today ? App.Translations.PriceListNotYetValid
+                                  : App.Translations.PriceListValid
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        clientEvaluation: true
+accessCondition: (service, db, ctx) => Scope.CanView(db, ctx, service)

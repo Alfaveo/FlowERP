@@ -1,0 +1,16 @@
+title:
+  text: Enter account balance
+
+resultType: RedirectResult
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return CashBalances.Open(db, ctx, model.Return);
+  }
+model:
+  attributes:
+
+    - type: String
+      name: Return
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.ReportsView) && Access.CanWrite(ctx, db)

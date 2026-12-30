@@ -1,0 +1,20 @@
+title:
+  text: Toggle Makej summary invoicing
+
+resultType: Any
+model:
+  references:
+    - name: Company
+      type: Direct
+      entity: Company
+code: |-
+  (model, db, ctx) =>
+  {
+      var customer = model.Company?.Customer;
+      if (customer == null || !Scope.CanSave(db, ctx, model.Company))
+          throw new BusinessException("Customer not found.");
+      customer.MakejInvoiceSummary = !customer.MakejInvoiceSummary;
+      db.SaveChanges();
+      return new CommandResult(true, customer.MakejInvoiceSummary ? "Makej project totals" : "Makej individual tasks");
+  }
+executeCondition: (model, db, ctx) => model.Company != null && model.Company.Customer != null && Scope.CanSave(db, ctx, model.Company) && Access.CanWrite(ctx, db)

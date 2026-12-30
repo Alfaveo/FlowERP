@@ -1,0 +1,25 @@
+title:
+  text: Run the action
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return new CommandResult(true, ProcessActions.Run(db, ctx, model.Sale, ProcessActions.Parse(model.Action)));
+  }
+model:
+  attributes:
+    - type: String
+      name: Action
+      defaultLabel:
+        text: Action
+
+  references:
+    - type: Direct
+      name: Sale
+      entity: Sale
+      defaultLabel:
+        text: Business case
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Sale)

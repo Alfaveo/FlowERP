@@ -1,0 +1,19 @@
+title:
+  text: Send the offer again
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return new CommandResult(true, Mailer.Resend(db, ctx, model.Entity));
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: SalesOffer
+      defaultLabel:
+        text: Offer
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.OfferSend) && Scope.Belongs(db, ctx, model.Entity)

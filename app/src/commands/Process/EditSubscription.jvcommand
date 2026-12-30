@@ -1,0 +1,61 @@
+title:
+  text: Change the subscription
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var subscription = Scope.Own(db, ctx, model.Subscription) ?? throw new BusinessException(App.Translations.MsgTenancyRecordNotOwn);
+      var service = model.Service != null ? Scope.Own(db, ctx, model.Service) : null;
+      App.Log.Info("[Process] " + CaseLines.EditSubscription(db, subscription, model.Name, model.Description, model.Quantity, model.UnitPrice, model.DiscountPercent, service));
+
+      if (model.Payment != null && model.Payment != subscription.Payment)
+          subscription.Payment = model.Payment;
+  }
+model:
+  attributes:
+    - type: String
+      name: Name
+      defaultLabel:
+        text: Name
+
+    - type: String
+      name: Description
+      defaultLabel:
+        text: Description
+
+    - type: Decimal
+      name: Quantity
+      defaultLabel:
+        text: Quantity
+
+    - type: Decimal
+      name: UnitPrice
+      defaultLabel:
+        text: Unit price
+
+    - type: Decimal
+      name: DiscountPercent
+      defaultLabel:
+        text: Discount %
+
+  references:
+    - type: Direct
+      name: Subscription
+      entity: SalesSubscription
+      defaultLabel:
+        text: Subscription
+
+    - type: DirectNullable
+      name: Service
+      entity: Service
+      defaultLabel:
+        text: Service
+
+    - type: Codebook
+      name: Payment
+      codebook: SubscriptionPayment
+      defaultLabel:
+        text: Payment
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Subscription)

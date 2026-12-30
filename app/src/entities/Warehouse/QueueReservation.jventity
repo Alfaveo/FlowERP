@@ -1,0 +1,69 @@
+id: 4d33d463-91f6-489a-83c7-35ea6392c773
+displayName:
+  text: Queue Reservation
+
+displayNamePlural:
+  text: Queue Reservations
+
+display: (item) => item.Number
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: 0cae6b62-c562-4d61-9188-b2285b155cb0
+    name: Number
+    defaultLabel:
+      text: Number
+
+references:
+  - type: EntityComposition
+    id: 80d74f17-c8af-4aa7-903b-5fe36bfb7649
+    name: Items
+    entity: QueueReservationItem
+    defaultLabel:
+      text: Items
+
+    complementary: Reservation
+  - type: Codebook
+    id: 3aa74b68-dd11-4aac-a291-703882919ee9
+    name: Type
+    codebook: QueueReservationType
+    defaultCodebookEntry: PRODUCTION
+    defaultLabel:
+      text: Type
+
+  - type: Direct
+    id: 92a0d401-e967-4b5c-ad8b-66cc34288fbb
+    name: StockIssue
+    entity: StockIssue
+    defaultLabel:
+      text: Stock Issue
+
+  - type: Codebook
+    id: 983f8d89-77b1-4f4d-bb27-da69f8174def
+    name: Status
+    codebook: QueueReservationStatus
+    defaultCodebookEntry: NEW
+    defaultLabel:
+      text: Status
+
+  - type: DirectNullable
+    id: 50cbc1f3-c192-4fc6-b181-0372f1c7e3ec
+    name: ProductionOrder
+    entity: ProductionOrder
+    defaultLabel:
+      text: Production Order
+
+  - type: DirectNullable
+    id: 242fce11-19cd-4f92-82b0-e0247c08d4c8
+    name: PurchaseOrder
+    entity: PurchaseOrder
+    defaultLabel:
+      text: Purchase Order
+
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)
+
+createCondition: (queueReservation, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Access.CanWrite(ctx, db) && Scope.KeepsReferences(db, queueReservation, TenantContext.Current(db, ctx)) && Compositions.AddsNone(db, queueReservation, queueReservation.Items, "Reservation")
+updateCondition: (queueReservation, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Access.CanWrite(ctx, db) && Scope.KeepsReferences(db, queueReservation, TenantContext.Current(db, ctx)) && Compositions.AddsNone(db, queueReservation, queueReservation.Items, "Reservation")
+deleteCondition: (queueReservation, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse)

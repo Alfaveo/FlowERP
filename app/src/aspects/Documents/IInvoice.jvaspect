@@ -1,0 +1,30 @@
+displayName: IInvoice
+displayNamePlural: IInvoices
+attributes:
+  - type: DateTime
+    id: f7e34bfd-ec55-45e4-aa02-d41469c7497b
+    name: DueDate
+    dateTimeKind: DateOnly
+    defaultLabel:
+      text: Due Date
+
+  - type: DateTime
+    id: becd4dc2-7003-4ee2-a084-5df05907d74b
+    name: TaxPointDate
+    dateTimeKind: DateOnly
+    defaultLabel:
+      text: Tax Point Date
+
+  - type: DateTime
+    id: 2c75fcb8-3ec3-4b9a-a753-d0e08dce16b0
+    name: IssueDate
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Issue Date
+
+  - type: String
+    id: e0eb7f9d-169c-407f-82b7-7f7e2cd49565
+    name: FaktAppID
+    defaultLabel:
+      text: FaktApp ID

@@ -1,0 +1,72 @@
+id: 2eb73b88-5c1d-45a4-94c5-fdac6e776b8e
+displayName:
+  text: Purchase Offer
+
+displayNamePlural:
+  text: Purchase Offers
+
+display: (item) => item.Number
+inherits:
+  - TimeStamp
+  - IBusinessDocument
+  - IOffer
+  - ITenantOwned
+references:
+  - type: DirectNullable
+    id: a94a5f71-7773-4e34-b3f5-b01d00e42d60
+    name: Enquiry
+    entity: PurchaseEnquiry
+    defaultLabel:
+      text: Enquiry
+
+  - type: DirectNullable
+    id: 92037fee-dda4-4c71-b16c-85f903196175
+    name: Purchase
+    entity: Purchase
+    defaultLabel:
+      text: Purchase
+
+  - type: EntityAggregation
+    id: c5c2832d-8eb7-4aae-801b-ef70b5cdb4fe
+    name: Orders
+    entity: PurchaseOrder
+    defaultLabel:
+      text: Orders
+
+    complementary: Offer
+  - type: EntityAggregation
+    id: 7709da25-d332-4bd8-8af6-008bb5971db6
+    name: Communications
+    entity: Communication
+    defaultLabel:
+      text: Communications
+
+    complementary: PurchaseOffer
+  - type: EntityComposition
+    id: 2a44b578-ca64-4afe-aea3-9715e4f01ff7
+    name: Items
+    entity: PurchaseOfferItem
+    implements:
+      - IBusinessDocument.DocumentItems
+    defaultLabel:
+      text: Items
+
+    complementary: PurchaseOffer
+  - type: DirectNullable
+    id: 0e214ec8-2e6a-47d8-a346-9c03d901619b
+    name: Currency
+    entity: Currency
+    defaultLabel:
+      text: Currency
+
+createCondition: (purchaseOffer, db, ctx) => Scope.CanSave(db, ctx, purchaseOffer) && Scope.KeepsLinks(db, purchaseOffer, "Enquiry") && Compositions.AddsOnly(db, purchaseOffer, purchaseOffer.Items, "PurchaseOffer", line => CompositionRules.MayAddPurchaseOfferLine(db, ctx, purchaseOffer, line))
+updateCondition: (purchaseOffer, db, ctx) => Scope.CanSave(db, ctx, purchaseOffer) && Scope.KeepsLinks(db, purchaseOffer, "Purchase", "Enquiry") && Compositions.AddsOnly(db, purchaseOffer, purchaseOffer.Items, "PurchaseOffer", line => CompositionRules.MayAddPurchaseOfferLine(db, ctx, purchaseOffer, line))
+deleteCondition: (purchaseOffer, db, ctx) => Scope.CanDelete(db, ctx, purchaseOffer)
+businessEvents:
+  - command: OnPurchaseOfferCreated
+    triggers:
+      - type: EntityCreated
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

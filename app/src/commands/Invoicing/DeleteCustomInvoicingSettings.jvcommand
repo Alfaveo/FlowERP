@@ -1,0 +1,32 @@
+title:
+  text: Delete Custom Invoicing Settings
+
+code: |-
+  (model, db, ctx) =>
+  {
+      if (model.Company != null)
+      {
+          var companySettings = db.InvoicingSettingsSet.FirstOrDefault(s => s.Company == model.Company);
+          if (companySettings != null) db.InvoicingSettingsSet.Delete(companySettings);
+      }
+      if (model.Sale != null)
+      {
+          var saleSettings = db.InvoicingSettingsSet.FirstOrDefault(s => s.Sale == model.Sale);
+          if (saleSettings != null) db.InvoicingSettingsSet.Delete(saleSettings);
+      }
+  }
+model:
+  references:
+    - type: DirectNullable
+      name: Company
+      entity: Company
+      defaultLabel:
+        text: Company
+
+    - type: DirectNullable
+      name: Sale
+      entity: Sale
+      defaultLabel:
+        text: Sale
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) && Scope.Belongs(db, ctx, model.Company, model.Sale)

@@ -1,0 +1,24 @@
+title:
+  text: On subscription changed (cash outlook)
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      FinanceForecast.OnSubscriptionChanged(db, model.Entity);
+
+      if (model.Entity != null)
+      {
+          ActivitySummaries.SyncIfOpen(db, model.Entity.Tenant, ActivityEngine.SubscriptionEnding);
+
+          if (!ActivitySummaries.Ending(model.Entity, Clock.Today))
+              ActivityEngine.CloseOpen(db, ActivityEngine.SubscriptionEnding, ActivityEngine.Links.Of(model.Entity), ActivityOutcome.SUPERSEDED, "The end date of the subscription has changed.");
+      }
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: SalesSubscription
+      defaultLabel:
+        text: Subscription

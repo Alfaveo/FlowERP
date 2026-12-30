@@ -1,0 +1,41 @@
+id: b7a40448-dae4-440f-ac57-c432f1329f57
+displayName: Outgoing Invoice Status
+displayNamePlural: Outgoing Invoice Statuses
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 73f78b1e-1b17-4567-a957-d785c03ffb69
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: a202f1ef-8a5a-41eb-8f9a-28e4559b8996
+    code: CANCELLED
+    Name:
+      text: Cancelled
+
+  - id: a01dcb5c-267b-4b5d-8c47-544c3360aeee
+    code: DRAFT
+    Name:
+      text: Draft
+
+  - id: 4de40e41-23c1-418e-8216-9fa1ba5d6956
+    code: OVERDUE
+    Name:
+      text: Overdue
+
+  - id: f5eb2a45-b34e-42eb-a750-a7ef25b629af
+    code: PAID
+    Name:
+      text: Paid
+
+  - id: 9de7016a-d524-446e-9092-79be131417b1
+    code: ISSUED
+    Name:
+      text: Issued
+
+  - id: c29fcb8d-8df7-466f-af86-b039ead5b26e
+    code: PARTIALLY_PAID
+    Name:
+      text: Partially Paid

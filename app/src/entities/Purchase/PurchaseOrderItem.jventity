@@ -1,0 +1,54 @@
+id: 2ab3b4fb-117f-4392-a435-0dbf872c17cd
+displayName:
+  text: Purchase Order Item
+
+displayNamePlural:
+  text: Purchase Order Items
+
+display: (item) => item.Name
+inherits:
+  - IBusinessDocumentItem
+references:
+  - type: Direct
+    id: 246dafde-57f5-401c-a527-be7599ee7edf
+    name: Order
+    entity: PurchaseOrder
+    defaultLabel:
+      text: Order
+
+  - type: DirectNullable
+    id: 599e2598-694c-45cb-aae7-5aabf684c77a
+    name: OfferItem
+    entity: PurchaseOfferItem
+    defaultLabel:
+      text: Offer Item
+
+  - type: EntityAggregation
+    id: a36fb6df-e18e-4947-bdc2-26feadd96365
+    name: StockReceiptItems
+    entity: StockReceiptItem
+    defaultLabel:
+      text: Stock Receipt Items
+
+    complementary: OrderItem
+  - type: EntityAggregation
+    id: 08f90dcf-1f58-439a-901b-cab81fc4c6e5
+    name: InvoiceItems
+    entity: IncomingInvoiceItem
+    defaultLabel:
+      text: Invoice Items
+
+    complementary: OrderItem
+  - type: EntityAggregation
+    id: 43e5e5f1-1728-4d9b-8fe8-e52132cab4b2
+    name: QueueReservationItems
+    entity: QueueReservationItem
+    defaultLabel:
+      text: Queue Reservation Items
+
+    complementary: PurchaseOrderItem
+createCondition: (purchaseOrderItem, db, ctx) => Scope.CanChangeLine(db, ctx, purchaseOrderItem.Order) && Scope.KeepsReferences(db, purchaseOrderItem, purchaseOrderItem.Order.Tenant) && Scope.KeepsLinks(db, purchaseOrderItem, "OfferItem")
+updateCondition: (purchaseOrderItem, db, ctx) => Scope.CanChangeLine(db, ctx, purchaseOrderItem.Order) && Scope.KeepsReferences(db, purchaseOrderItem, purchaseOrderItem.Order.Tenant) && Scope.KeepsLinks(db, purchaseOrderItem, "Order", "OfferItem")
+deleteCondition: (purchaseOrderItem, db, ctx) => Scope.CanChangeLine(db, ctx, purchaseOrderItem.Order) && purchaseOrderItem.Order.Status == PurchaseOrderStatus.NEW
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

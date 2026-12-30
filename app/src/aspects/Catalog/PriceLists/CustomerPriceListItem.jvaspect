@@ -1,0 +1,26 @@
+displayName: Customer Price List Item
+displayNamePlural: Customer Price List Items
+attributes:
+  - type: String
+    id: 3fbe1d32-7a6f-4568-a9e4-5f621c5919db
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: Decimal
+    id: 2c0735d2-fac1-4793-9507-dd9c7beaaddd
+    name: Price
+    defaultLabel:
+      text: Price
+
+  - type: Decimal
+    id: 63da7920-2234-47bf-ba1b-4de273fb9be2
+    name: DiscountPercent
+    defaultLabel:
+      text: Discount Percent
+
+  - type: Decimal
+    id: 09d122e5-3b32-4d90-834f-259e8c1688d1
+    name: DiscountAmount
+    defaultLabel:
+      text: Discount Amount

@@ -1,0 +1,97 @@
+
+
+address: cost-suppliers-to-classify-list
+accessCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.CostsView)
+elements:
+  - type: PageHeader
+    title:
+      text: Costs to classify
+
+    endActions:
+      - type: Button
+        action: ExecuteCommand
+        command: CostSuggestAll
+        visible: (model, db, ctx) => Access.Can(ctx, db, Permission.CostsView)
+        label:
+          text: Suggest categories with AI
+
+        completion: Stay
+
+  - type: PageView
+    entity: FinanceView
+    value: (model, db, ctx) => FinanceLinks.On("Cost Suppliers To Classify list")
+    visible: (model, db, ctx) => TenantModules.MenuShows(db, ctx, TenantModules.Finance)
+    sharedView: Finance links
+  - type: PageView
+    visible: (model, db, ctx) => CostClassifier.WithoutSupplierNotice(db, ctx) != ""
+    elements:
+      - type: NotificationBox
+        content: (model, db, ctx) => CostClassifier.WithoutSupplierNotice(db, ctx)
+        notificationBoxType: Warning
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Incoming Invoice list
+        label:
+          text: Open supplier invoices to classify
+
+        parameters:
+          Tab: toclassify
+  - type: DataGrid
+    dataSource: (_, db, ctx) => CostClassifier.SuppliersToClassify(db.SupplierSet, db, ctx)
+    entity: Supplier
+    pageSize: 50
+    columns:
+      - type: Entity
+        name: Supplier
+        label:
+          text: Supplier
+
+        value: (supplier, model, db, ctx) => supplier
+        display: '(supplier, model, db, ctx) => supplier.Company != null ? supplier.Company.Name : "?"'
+        detailPage: Supplier detail
+        openTarget: Modal
+      - type: Text
+        name: ToClassify
+        label:
+          text: To classify
+
+        value: (supplier, model, db, ctx) => CostClassifier.OpenSummary(db, supplier)
+        sortable: false
+      - type: Text
+        name: ProposedCategory
+        label:
+          text: Proposed category
+
+        value: '(supplier, model, db, ctx) => CostClassifier.Suggested(db, supplier) != null ? CostClassifier.Suggested(db, supplier).Name : ""'
+        sortable: false
+      - type: Action
+        name: Actions
+        actions:
+          - actionType: OpenPage
+            parameters:
+              Supplier: (row, model, db, ctx) => row
+            enabled: true
+            visible: (row, model, db, ctx) => Access.Can(ctx, db, Permission.CostsView)
+            page: CostClassifySupplier
+
+            openTarget: SameTab
+            label:
+              text: Review suggestions
+
+    filters:
+      - name: Supplier
+        label:
+          text: Supplier
+
+        constraint: Contains
+        value: (supplier) => supplier.Company.Name
+    filtersView:
+      elements:
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: Supplier
+    clientEvaluation: true
+    pageModel: true
+    density: Compact

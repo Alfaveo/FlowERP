@@ -1,0 +1,143 @@
+id: e089f5d0-0fd3-4d32-9209-819a541c27e8
+displayName:
+  text: Purchase Order
+
+displayNamePlural:
+  text: Purchase Orders
+
+display: (item) => item.Number
+inherits:
+  - TimeStamp
+  - IBusinessDocument
+  - IOrder
+  - ITenantOwned
+references:
+  - type: EntityComposition
+    id: 6be75d59-22ee-4d15-a0d8-836e97454ab5
+    name: Items
+    entity: PurchaseOrderItem
+    implements:
+      - IBusinessDocument.DocumentItems
+    defaultLabel:
+      text: Items
+
+    complementary: Order
+  - type: DirectNullable
+    id: 8c100056-f3d9-4b5f-b30a-fc3b21a59341
+    name: Purchase
+    entity: Purchase
+    defaultLabel:
+      text: Purchase
+
+  - type: DirectNullable
+    id: 54381cd9-f689-4f0d-b5b2-0d3aaa455676
+    name: StockReceipt
+    entity: StockReceipt
+    defaultLabel:
+      text: Stock Receipt
+
+  - type: Codebook
+    id: 7892e4e9-3a6d-4c0a-babe-5d668a4b157e
+    name: Status
+    codebook: PurchaseOrderStatus
+    defaultCodebookEntry: NEW
+    defaultLabel:
+      text: Status
+
+  - type: DirectNullable
+    id: 9201586d-3ecd-45d4-aa0f-d9cd86262ab4
+    name: Offer
+    entity: PurchaseOffer
+    defaultLabel:
+      text: Offer
+
+  - type: EntityAggregation
+    id: 9d2b8a24-d06a-46ad-a769-717e597d58bd
+    name: Invoices
+    entity: IncomingInvoice
+    defaultLabel:
+      text: Invoices
+
+    complementary: Order
+  - type: EntityAggregation
+    id: 9569fe60-01fc-4e06-a138-15081c278f30
+    name: Communications
+    entity: Communication
+    defaultLabel:
+      text: Communications
+
+    complementary: PurchaseOrder
+  - type: EntityAggregation
+    id: f4189a59-06a9-468c-920d-e2c6a415e591
+    name: QueueReservations
+    entity: QueueReservation
+    defaultLabel:
+      text: Queue Reservations
+
+    complementary: PurchaseOrder
+  - type: DirectNullable
+    id: e09e1af3-1188-45e1-970f-c3cef97fdf3b
+    name: Currency
+    entity: Currency
+    defaultLabel:
+      text: Currency
+
+createCondition: (purchaseOrder, db, ctx) => Scope.CanSave(db, ctx, purchaseOrder) && Scope.KeepsLinks(db, purchaseOrder, "StockReceipt", "Offer") && Compositions.AddsOnly(db, purchaseOrder, purchaseOrder.Items, "Order", line => CompositionRules.MayAddPurchaseOrderLine(db, ctx, purchaseOrder, line))
+updateCondition: (purchaseOrder, db, ctx) => Scope.CanSave(db, ctx, purchaseOrder) && Scope.KeepsLinks(db, purchaseOrder, "Purchase", "StockReceipt", "Offer") && Compositions.AddsOnly(db, purchaseOrder, purchaseOrder.Items, "Order", line => CompositionRules.MayAddPurchaseOrderLine(db, ctx, purchaseOrder, line))
+deleteCondition: (purchaseOrder, db, ctx) => Scope.CanDelete(db, ctx, purchaseOrder) && purchaseOrder.Status == PurchaseOrderStatus.NEW
+workflow:
+  stateReference: Status
+  states:
+    - state: CANCELLED
+      onEnter: |-
+        (purchaseOrder, db, ctx, previousState) =>
+        {
+
+            if (purchaseOrder.StockReceipt != null)
+                purchaseOrder.StockReceipt.Status = WarehouseDocumentStatus.CANCELED;
+            StateHistory.Record(db, ctx, purchaseOrder, previousState?.Code, PurchaseOrderStatus.CANCELLED.Code);
+        }
+    - state: CONFIRMED
+      onEnter: |-
+        (purchaseOrder, db, ctx, previousState) =>
+        {
+            InventoryManagementService.ReserveReceipt(db, purchaseOrder);
+            StateHistory.Record(db, ctx, purchaseOrder, previousState?.Code, PurchaseOrderStatus.CONFIRMED.Code);
+        }
+    - state: SENT
+      onEnter: (purchaseOrder, db, ctx, previousState) => StateHistory.Record(db, ctx, purchaseOrder, previousState?.Code, PurchaseOrderStatus.SENT.Code)
+    - state: NEW
+      onEnter: (purchaseOrder, db, ctx, previousState) => StateHistory.Record(db, ctx, purchaseOrder, previousState?.Code, PurchaseOrderStatus.NEW.Code)
+    - state: INVOICED
+      onEnter: (purchaseOrder, db, ctx, previousState) => StateHistory.Record(db, ctx, purchaseOrder, previousState?.Code, PurchaseOrderStatus.INVOICED.Code)
+    - state: RECEIVED
+      onEnter: (purchaseOrder, db, ctx, previousState) => StateHistory.Record(db, ctx, purchaseOrder, previousState?.Code, PurchaseOrderStatus.RECEIVED.Code)
+  transitions:
+    - originalState: NEW
+      destinationState: SENT
+    - originalState: SENT
+      destinationState: CONFIRMED
+    - originalState: CONFIRMED
+      destinationState: INVOICED
+    - originalState: INVOICED
+      destinationState: RECEIVED
+    - originalState: NEW
+      destinationState: CANCELLED
+    - originalState: SENT
+      destinationState: CANCELLED
+    - originalState: CONFIRMED
+      destinationState: CANCELLED
+    - originalState: RECEIVED
+      destinationState: CANCELLED
+    - originalState: INVOICED
+      destinationState: CANCELLED
+    - originalState: NEW
+      destinationState: CONFIRMED
+businessEvents:
+  - command: OnPurchaseOrderCreated
+    triggers:
+      - type: EntityCreated
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

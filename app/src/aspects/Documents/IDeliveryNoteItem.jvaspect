@@ -1,0 +1,22 @@
+displayName: IDeliveryNoteItem
+displayNamePlural: IDeliveryNoteItems
+attributes:
+  - type: Decimal
+    id: d3989714-0037-4fcc-80ae-d0b3f04cafb5
+    name: Weight
+    defaultLabel:
+      text: Weight
+
+  - type: String
+    id: 1fb8f0fe-f0de-4e4d-a214-025a998ef5cf
+    name: WeightUnitStringToResolve
+    defaultLabel:
+      text: Weight Unit String To Resolve
+
+references:
+  - type: DirectNullable
+    id: 5110112b-8f52-4409-97e7-f28482868cf7
+    name: WeightUnit
+    entity: UnitOfMeasure
+    defaultLabel:
+      text: Weight Unit

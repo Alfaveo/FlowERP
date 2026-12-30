@@ -1,0 +1,11 @@
+title:
+  text: On Stock Transfer Created
+
+code: (model, db, ctx) => NumberSeriesService.Assign(db, model.Entity)
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: StockTransfer
+      defaultLabel:
+        text: Entity

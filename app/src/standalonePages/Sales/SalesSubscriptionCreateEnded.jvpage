@@ -1,0 +1,43 @@
+command: SalesSubscriptionCreateEnded
+
+accessCondition: (model, db, ctx) => FinanceQuery.CanSee(db, ctx) && model.Company != null && Scope.Belongs(db, ctx, model.Company, model.Sale, model.Service)
+elements:
+  - type: PageHeader
+    title:
+      text: Create the ended subscription
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Company
+              options: (model, db, ctx) => Scope.Of(db, ctx, db.CompanySet)
+              enabled: false
+            - type: Field
+              property: Name
+              value: '(model, db, ctx) => SubscriptionReview.FirstEnded(db, Scope.Own(db, ctx, model.Company)) != null ? SubscriptionReview.FirstEnded(db, Scope.Own(db, ctx, model.Company)).Name : ""'
+            - type: Field
+              property: Frequency
+              value: '(model, db, ctx) => SubscriptionReview.FrequencyOf(SubscriptionReview.FirstEnded(db, Scope.Own(db, ctx, model.Company)) != null ? SubscriptionReview.FirstEnded(db, Scope.Own(db, ctx, model.Company)).Step : 1)'
+            - type: Field
+              property: ValidFrom
+              value: '(model, db, ctx) => SubscriptionReview.FirstEnded(db, Scope.Own(db, ctx, model.Company)) != null ? (DateTime?)SubscriptionReview.FirstEnded(db, Scope.Own(db, ctx, model.Company)).First : null'
+          - - type: Field
+              property: Sale
+
+              options: (model, db, ctx) => Scope.Of(db, ctx, db.SaleSet).Where(s => s.Customer != null && s.Customer.Company == model.Company)
+              value: '(model, db, ctx) => (SubscriptionReview.FirstEnded(db, Scope.Own(db, ctx, model.Company)) != null ? SubscriptionReview.FirstEnded(db, Scope.Own(db, ctx, model.Company)).Sale : null)!'
+            - type: Field
+              property: Amount
+              value: '(model, db, ctx) => SubscriptionReview.FirstEnded(db, Scope.Own(db, ctx, model.Company)) != null ? SubscriptionReview.FirstEnded(db, Scope.Own(db, ctx, model.Company)).Amount : 0m'
+            - type: Field
+              property: Service
+              options: (model, db, ctx) => ServiceArchive.Offered(Scope.Of(db, ctx, db.ServiceSet))
+            - type: Field
+              property: ValidTo
+              value: '(model, db, ctx) => SubscriptionReview.FirstEnded(db, Scope.Own(db, ctx, model.Company)) != null ? (DateTime?)SubscriptionReview.FirstEnded(db, Scope.Own(db, ctx, model.Company)).Ended : null'

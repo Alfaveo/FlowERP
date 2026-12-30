@@ -1,0 +1,74 @@
+title:
+  text: Change features
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      if (!TenancyUi.CanManage(db, ctx, InvoicingUi.Current(db, ctx)))
+          throw new BusinessException(App.Translations.MsgProcessChangeOwnerOnly);
+      var on = new System.Collections.Generic.List<string>();
+      if (model.Lines) on.Add("lines");
+      if (model.Offers) on.Add("offers");
+      if (model.Orders) on.Add("orders");
+      if (model.Enquiries) on.Add("enquiries");
+      if (model.DeliveryNotes) on.Add("deliverynotes");
+      if (model.Costs) on.Add("costs");
+      if (model.AutoIssue) on.Add("autoissue");
+      if (model.Makej) on.Add("makej");
+
+      var process = Scope.Own(db, ctx, model.Process) ?? throw new BusinessException(App.Translations.MsgTenancyRecordNotOwn);
+      process.Features = ProcessFeatures.Format(on);
+      return new CommandResult(true, string.Format(App.Translations.MsgProcessFeaturesSet, process.Features));
+  }
+model:
+  attributes:
+    - type: Bool
+      name: Lines
+      defaultLabel:
+        text: Lines on the case
+
+    - type: Bool
+      name: Offers
+      defaultLabel:
+        text: Offers
+
+    - type: Bool
+      name: Orders
+      defaultLabel:
+        text: Orders as documents
+
+    - type: Bool
+      name: Enquiries
+      defaultLabel:
+        text: Enquiries
+
+    - type: Bool
+      name: DeliveryNotes
+      defaultLabel:
+        text: Delivery notes
+
+    - type: Bool
+      name: Costs
+      defaultLabel:
+        text: Costs and margin
+
+    - type: Bool
+      name: AutoIssue
+      defaultLabel:
+        text: Invoice at once
+
+    - type: Bool
+      name: Makej
+      defaultLabel:
+        text: Delivered through Makej
+
+  references:
+    - type: Direct
+      name: Process
+      entity: Process
+      defaultLabel:
+        text: Process
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) && Scope.Belongs(db, ctx, model.Process)

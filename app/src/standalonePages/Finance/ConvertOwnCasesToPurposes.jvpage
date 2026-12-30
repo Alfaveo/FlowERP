@@ -1,0 +1,20 @@
+
+
+command: ConvertOwnCasesToPurposes
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Access.Can(ctx, db, Permission.TenantManage) && TenantContext.Current(db, ctx) != null
+elements:
+  - type: PageHeader
+    title:
+      text: Convert own business cases to purposes
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Convert
+
+  - type: Text
+    content:
+      text: Each business case whose customer is your own company (the same company ID) gets an internal product as its purpose. Its supplier invoice lines stay with the business case. Nothing is deleted; a business case that has a purpose stays as it is.

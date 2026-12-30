@@ -1,0 +1,351 @@
+title:
+  text: New customer service price list
+
+resultType: RedirectResult
+code: (model, db, ctx) => CustomerPriceListCreate.Services(db, ctx, model)
+model:
+  attributes:
+    - type: Bool
+      name: CreateAllItemsWithoutPrice
+      defaultLabel:
+        text: Create All Items Without Price
+
+    - type: Bool
+      name: IsDefault
+      defaultLabel:
+        text: Is Default
+
+    - type: Bool
+      name: RedirectToCompany
+      defaultLabel:
+        text: Redirect To Company
+
+    - type: Bool
+      name: SetValidityPeriod
+      defaultLabel:
+        text: Set Validity Period
+
+    - type: Bool
+      name: UseDiscountForAllItems
+      defaultLabel:
+        text: Use Discount For All Items
+
+    - type: DateTime
+      name: ValidFrom
+      dateTimeKind: DateOnly
+      defaultLabel:
+        text: Valid From
+
+    - type: DateTime
+      name: ValidTo
+      dateTimeKind: DateOnly
+      defaultLabel:
+        text: Valid To
+
+    - type: String
+      name: PriceListName
+      defaultLabel:
+        text: Price List Name
+
+    - type: Decimal
+      name: ServicePrice1
+      defaultLabel:
+        text: Service Price 1
+
+    - type: Decimal
+      name: ServicePrice2
+      defaultLabel:
+        text: Service Price 2
+
+    - type: Decimal
+      name: ServicePrice10
+      defaultLabel:
+        text: Service Price 10
+
+    - type: Decimal
+      name: ServicePrice3
+      defaultLabel:
+        text: Service Price 3
+
+    - type: Decimal
+      name: ServicePrice4
+      defaultLabel:
+        text: Service Price 4
+
+    - type: Decimal
+      name: ServicePrice5
+      defaultLabel:
+        text: Service Price 5
+
+    - type: Decimal
+      name: ServicePrice9
+      defaultLabel:
+        text: Service Price 9
+
+    - type: Decimal
+      name: ServicePrice8
+      defaultLabel:
+        text: Service Price 8
+
+    - type: Decimal
+      name: ServicePrice7
+      defaultLabel:
+        text: Service Price 7
+
+    - type: Decimal
+      name: ServicePrice6
+      defaultLabel:
+        text: Service Price 6
+
+    - type: Decimal
+      name: ServiceDiscountAmount1
+      defaultLabel:
+        text: Service Discount Amount 1
+
+    - type: Decimal
+      name: ServiceDiscountAmount2
+      defaultLabel:
+        text: Service Discount Amount 2
+
+    - type: Decimal
+      name: ServiceDiscountAmount7
+      defaultLabel:
+        text: Service Discount Amount 7
+
+    - type: Decimal
+      name: ServiceDiscountAmount3
+      defaultLabel:
+        text: Service Discount Amount 3
+
+    - type: Decimal
+      name: ServiceDiscountAmount9
+      defaultLabel:
+        text: Service Discount Amount 9
+
+    - type: Decimal
+      name: ServiceDiscountAmount5
+      defaultLabel:
+        text: Service Discount Amount 5
+
+    - type: Decimal
+      name: ServiceDiscountAmount8
+      defaultLabel:
+        text: Service Discount Amount 8
+
+    - type: Decimal
+      name: ServiceDiscountAmount4
+      defaultLabel:
+        text: Service Discount Amount 4
+
+    - type: Decimal
+      name: ServiceDiscountAmount10
+      defaultLabel:
+        text: Service Discount Amount 10
+
+    - type: Decimal
+      name: ServiceDiscountAmount6
+      defaultLabel:
+        text: Service Discount Amount 6
+
+    - type: Decimal
+      name: ServiceDiscountPercent1
+      defaultLabel:
+        text: Service Discount Percent 1
+
+    - type: Decimal
+      name: ServiceDiscountPercent2
+      defaultLabel:
+        text: Service Discount Percent 2
+
+    - type: Decimal
+      name: ServiceDiscountPercent7
+      defaultLabel:
+        text: Service Discount Percent 7
+
+    - type: Decimal
+      name: ServiceDiscountPercent3
+      defaultLabel:
+        text: Service Discount Percent 3
+
+    - type: Decimal
+      name: ServiceDiscountPercent9
+      defaultLabel:
+        text: Service Discount Percent 9
+
+    - type: Decimal
+      name: ServiceDiscountPercent5
+      defaultLabel:
+        text: Service Discount Percent 5
+
+    - type: Decimal
+      name: ServiceDiscountPercent8
+      defaultLabel:
+        text: Service Discount Percent 8
+
+    - type: Decimal
+      name: ServiceDiscountPercent4
+      defaultLabel:
+        text: Service Discount Percent 4
+
+    - type: Decimal
+      name: ServiceDiscountPercent10
+      defaultLabel:
+        text: Service Discount Percent 10
+
+    - type: Decimal
+      name: ServiceDiscountPercent6
+      defaultLabel:
+        text: Service Discount Percent 6
+
+    - type: Decimal
+      name: DiscountPercent
+      defaultLabel:
+        text: Discount Percent
+
+  references:
+    - type: DirectNullable
+      name: Service1
+      entity: Service
+      defaultLabel:
+        text: Service 1
+
+    - type: DirectNullable
+      name: Service2
+      entity: Service
+      defaultLabel:
+        text: Service 2
+
+    - type: DirectNullable
+      name: Service7
+      entity: Service
+      defaultLabel:
+        text: Service 7
+
+    - type: DirectNullable
+      name: Service3
+      entity: Service
+      defaultLabel:
+        text: Service 3
+
+    - type: DirectNullable
+      name: Service9
+      entity: Service
+      defaultLabel:
+        text: Service 9
+
+    - type: DirectNullable
+      name: Service5
+      entity: Service
+      defaultLabel:
+        text: Service 5
+
+    - type: DirectNullable
+      name: Service8
+      entity: Service
+      defaultLabel:
+        text: Service 8
+
+    - type: DirectNullable
+      name: Service4
+      entity: Service
+      defaultLabel:
+        text: Service 4
+
+    - type: DirectNullable
+      name: Service10
+      entity: Service
+      defaultLabel:
+        text: Service 10
+
+    - type: DirectNullable
+      name: Service6
+      entity: Service
+      defaultLabel:
+        text: Service 6
+
+    - type: EntityManyToMany
+      name: Customers
+      entity: Customer
+      defaultLabel:
+        text: Customers
+
+    - type: DirectNullable
+      name: CustomerToRedirect
+      entity: Customer
+      defaultLabel:
+        text: Customer To Redirect
+
+    - type: DirectNullable
+      name: OriginService1
+      entity: CustomerServicePriceListItem
+      defaultLabel:
+        text: Origin Service 1
+
+    - type: DirectNullable
+      name: OriginService2
+      entity: CustomerServicePriceListItem
+      defaultLabel:
+        text: Origin Service 2
+
+    - type: DirectNullable
+      name: OriginService3
+      entity: CustomerServicePriceListItem
+      defaultLabel:
+        text: Origin Service 3
+
+    - type: DirectNullable
+      name: OriginService4
+      entity: CustomerServicePriceListItem
+      defaultLabel:
+        text: Origin Service 4
+
+    - type: DirectNullable
+      name: OriginService5
+      entity: CustomerServicePriceListItem
+      defaultLabel:
+        text: Origin Service 5
+
+    - type: DirectNullable
+      name: OriginService6
+      entity: CustomerServicePriceListItem
+      defaultLabel:
+        text: Origin Service 6
+
+    - type: DirectNullable
+      name: OriginService7
+      entity: CustomerServicePriceListItem
+      defaultLabel:
+        text: Origin Service 7
+
+    - type: DirectNullable
+      name: OriginService8
+      entity: CustomerServicePriceListItem
+      defaultLabel:
+        text: Origin Service 8
+
+    - type: DirectNullable
+      name: OriginService9
+      entity: CustomerServicePriceListItem
+      defaultLabel:
+        text: Origin Service 9
+
+    - type: DirectNullable
+      name: OriginService10
+      entity: CustomerServicePriceListItem
+      defaultLabel:
+        text: Origin Service 10
+
+    - type: Codebook
+      name: PriceListType
+      codebook: PriceListType
+      defaultCodebookEntry: ITEM_FIXED
+      defaultLabel:
+        text: Price List Type
+
+    - type: DirectNullable
+      name: OriginPriceList
+      entity: CustomerServicePriceList
+      defaultLabel:
+        text: Origin Price List
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Service1, model.Service2, model.Service3, model.Service4, model.Service5, model.Service6, model.Service7, model.Service8, model.Service9, model.Service10, model.Customers, model.CustomerToRedirect, model.OriginService1, model.OriginService2, model.OriginService3, model.OriginService4, model.OriginService5, model.OriginService6, model.OriginService7, model.OriginService8, model.OriginService9, model.OriginService10, model.OriginPriceList)

@@ -1,0 +1,16 @@
+displayName: IOrder
+displayNamePlural: IOrders
+attributes:
+  - type: DateTime
+    id: c51a2d77-283d-4c4b-8593-95c00b6da24b
+    name: RequiredDate
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Required Date
+
+  - type: String
+    id: c8a4a264-96fb-4a59-bbf3-f120f10c3273
+    name: CrmId
+    defaultLabel:
+      text: CRM ID

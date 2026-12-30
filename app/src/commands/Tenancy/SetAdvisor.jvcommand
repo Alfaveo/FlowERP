@@ -1,0 +1,23 @@
+title:
+  text: Turn the advisor on or off
+
+resultType: Any
+
+code: |-
+  (model, db, ctx) =>
+  {
+      return new CommandResult(true, Advisors.Set(db, ctx, model.Advisor, model.On));
+  }
+model:
+  attributes:
+    - type: String
+      name: Advisor
+      defaultLabel:
+        text: Advisor
+
+    - type: Bool
+      name: On
+      defaultLabel:
+        text: On
+
+executeCondition: (model, db, ctx) => TrustLevels.CanChange(db, ctx)

@@ -1,0 +1,45 @@
+address: upcoming-birthdays-list
+
+accessCondition: (model, db, ctx) => People.CanView(db, ctx)
+elements:
+  - type: PageHeader
+    title:
+      text: People
+
+  - type: DataGrid
+    dataSource: (_, db, ctx) => People.List(db.PersonSet, db, ctx).Where(p => p.Status == PersonStatus.ACTIVE && p.BirthDate != null).ToList().OrderBy(p => People.DaysToBirthday(p) ?? 999).AsQueryable()
+    entity: Person
+    pageSize: 50
+    columns:
+      - type: Entity
+        name: Name
+        label:
+          text: Name
+
+        value: (person, model, db, ctx) => person
+        display: (person, model, db, ctx) => person.Name
+        detailPage: Person detail
+      - type: Text
+        name: Birthday
+        label:
+          text: Birthday
+
+        value: (person, model, db, ctx) => People.BirthdayText(person)
+      - type: Decimal
+        name: Days
+        label:
+          text: Days
+
+        value: (person, model, db, ctx) => People.DaysToBirthday(person) ?? 0
+      - type: Text
+        name: AccountE_mail
+        label:
+          text: Account e-mail
+
+        value: (person, model, db, ctx) => person.Email
+    filtersView:
+      elements:
+        - type: Stack
+    clientEvaluation: true
+    pageModel: true
+    fullPage: true

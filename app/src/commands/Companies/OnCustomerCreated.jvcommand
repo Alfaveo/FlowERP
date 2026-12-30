@@ -1,0 +1,21 @@
+title:
+  text: On Customer Created
+
+code: |-
+  (model, db, ctx) =>
+  {
+      var customer = model.Entity;
+
+      if (customer.Company != null)
+      {
+          customer.Company.Customer = customer;
+      }
+
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Customer
+      defaultLabel:
+        text: Entity

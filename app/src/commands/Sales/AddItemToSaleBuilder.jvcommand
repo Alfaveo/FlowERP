@@ -1,0 +1,36 @@
+title:
+  text: Add Item To Sale Builder
+
+code: |-
+  (model, db, ctx) =>
+  {
+      var itemSet = model.Selection.Query();
+      var saleBuilder = model.Parent;
+
+      GoodsSales.Require(itemSet.Any(), GoodsSales.Sells(saleBuilder), "sale builder");
+
+      foreach (var item in itemSet)
+      {
+          saleBuilder.Items.Add(new SaleBuilderItem
+          {
+              Item = item,
+              Name = item.Name,
+              SaleBuilder = saleBuilder,
+          });
+      }
+  }
+model:
+  references:
+    - type: EntityManyToMany
+      name: Selection
+      entity: Item
+      defaultLabel:
+        text: Selection
+
+    - type: Direct
+      name: Parent
+      entity: SaleBuilder
+      defaultLabel:
+        text: Parent
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Selection, model.Parent, SaleBuilderHandler.CustomerOf(model.Parent))

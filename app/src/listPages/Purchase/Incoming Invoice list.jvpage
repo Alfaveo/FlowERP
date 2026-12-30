@@ -1,0 +1,202 @@
+address: supplier-invoices-list
+wide: true
+model:
+  attributes:
+    - type: String
+      name: Tab
+      defaultLabel:
+        text: Tab
+
+elements:
+  - type: PageHeader
+    margin:
+      bottom: None
+    title: (model, db, ctx) => PurchaseCases.ListTitle(db, ctx, model.Tab)
+    startActions:
+      - type: Button
+        action: OpenPage
+        page: Incoming Invoice list
+        label: (model, db, ctx) => PurchaseCases.TabLabel(db, ctx, PurchaseCases.TabAll)
+        visible: (model, db, ctx) => PurchaseCases.IsTab(db, ctx, model.Tab, PurchaseCases.TabAll)
+        parameters:
+          Tab: all
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Incoming Invoice list
+        label: (model, db, ctx) => PurchaseCases.TabLabel(db, ctx, PurchaseCases.TabAll)
+        visible: (model, db, ctx) => !PurchaseCases.IsTab(db, ctx, model.Tab, PurchaseCases.TabAll)
+        parameters:
+          Tab: all
+      - type: Button
+        action: OpenPage
+        page: Incoming Invoice list
+        label: (model, db, ctx) => PurchaseCases.TabLabel(db, ctx, PurchaseCases.TabToClassify)
+        visible: (model, db, ctx) => Access.Can(ctx, db, Permission.CostsView) && PurchaseCases.IsTab(db, ctx, model.Tab, PurchaseCases.TabToClassify)
+        parameters:
+          Tab: toclassify
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Incoming Invoice list
+        label: (model, db, ctx) => PurchaseCases.TabLabel(db, ctx, PurchaseCases.TabToClassify)
+        visible: (model, db, ctx) => Access.Can(ctx, db, Permission.CostsView) && !PurchaseCases.IsTab(db, ctx, model.Tab, PurchaseCases.TabToClassify)
+        parameters:
+          Tab: toclassify
+      - type: Button
+        action: OpenPage
+        page: Incoming Invoice list
+        label: (model, db, ctx) => PurchaseCases.TabLabel(db, ctx, PurchaseCases.TabUnpaid)
+        visible: (model, db, ctx) => PurchaseCases.IsTab(db, ctx, model.Tab, PurchaseCases.TabUnpaid)
+        parameters:
+          Tab: unpaid
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Incoming Invoice list
+        label: (model, db, ctx) => PurchaseCases.TabLabel(db, ctx, PurchaseCases.TabUnpaid)
+        visible: (model, db, ctx) => !PurchaseCases.IsTab(db, ctx, model.Tab, PurchaseCases.TabUnpaid)
+        parameters:
+          Tab: unpaid
+      - type: Button
+        action: OpenPage
+        page: Incoming Invoice list
+        label: (model, db, ctx) => PurchaseCases.TabLabel(db, ctx, PurchaseCases.TabOverdue)
+        visible: (model, db, ctx) => PurchaseCases.IsTab(db, ctx, model.Tab, PurchaseCases.TabOverdue)
+        parameters:
+          Tab: overdue
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Incoming Invoice list
+        label: (model, db, ctx) => PurchaseCases.TabLabel(db, ctx, PurchaseCases.TabOverdue)
+        visible: (model, db, ctx) => !PurchaseCases.IsTab(db, ctx, model.Tab, PurchaseCases.TabOverdue)
+        parameters:
+          Tab: overdue
+    endActions:
+
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Purchase Queue
+        label:
+          text: Purchase queue
+
+        visible: (model, db, ctx) => TenantModules.MenuShows(db, ctx, TenantModules.Purchase) && Access.CanWrite(ctx, db) && TenantModules.Enabled(db, ctx, TenantModules.Warehouse)
+      - type: Button
+        action: ExecuteCommand
+        command: LoadSupplierInvoicesFromFaktApp
+        label:
+          text: Load from FaktApp
+
+        visible: (model, db, ctx) => Access.Can(ctx, db, Permission.CostsView)
+        completion: Stay
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: CreateSupplierInvoice
+        openTarget: Modal
+        label:
+          text: New supplier invoice
+
+        icon: Create
+        visible: (model, db, ctx) => Access.CanWrite(ctx, db)
+  - type: Text
+    content: (model, db, ctx) => PurchaseCases.EmptyText(db, ctx, model.Tab)
+    visible: (model, db, ctx) => PurchaseCases.TabCount(db, ctx, PurchaseCases.ListTab(db, ctx, model.Tab)) == 0
+  - type: DataGrid
+    visible: (model, db, ctx) => PurchaseCases.TabCount(db, ctx, PurchaseCases.ListTab(db, ctx, model.Tab)) > 0
+    dataSource: (model, db, ctx) => PurchaseCases.ByTab(db.IncomingInvoiceSet, db, ctx, model.Tab)
+    entity: IncomingInvoice
+    autoRefresh: true
+    pageSize: 50
+    columns:
+      - type: Entity
+        name: SupplierNumber
+        label:
+          text: Supplier number
+
+        value: (incomingInvoice, model, db, ctx) => incomingInvoice
+        display: '(incomingInvoice, model, db, ctx) => incomingInvoice.SupplierNumber != "" ? incomingInvoice.SupplierNumber : incomingInvoice.Number'
+        detailPage: Incoming Invoice detail
+
+      - type: Text
+        name: SupplierCase
+        label: (model, db, ctx) => App.Translations.PurchaseColSupplierCase
+        value: '(incomingInvoice, model, db, ctx) => PurchaseCases.SupplierCaseCell((incomingInvoice.Supplier != null ? incomingInvoice.Supplier.Company.Name : (incomingInvoice.Purchase != null ? incomingInvoice.Purchase.Supplier.Company.Name : "")), string.Join("|", incomingInvoice.Items.Where(l => l.Sale != null && l.Sale.Tenant == l.Invoice.Tenant).Select(l => l.Sale.RunningNumber)), (!incomingInvoice.Items.Any() || incomingInvoice.Items.Any(l => l.Sale == null)) ? (incomingInvoice.Sale != null ? (incomingInvoice.Sale.Tenant == incomingInvoice.Tenant ? incomingInvoice.Sale.RunningNumber : "") : (incomingInvoice.Purchase != null && incomingInvoice.Purchase.Sale != null && incomingInvoice.Purchase.Sale.Tenant == incomingInvoice.Tenant ? incomingInvoice.Purchase.Sale.RunningNumber : "")) : "")'
+        customSort: '(incomingInvoice, model, db, ctx) => (incomingInvoice.Supplier != null ? incomingInvoice.Supplier.Company.Name : (incomingInvoice.Purchase != null ? incomingInvoice.Purchase.Supplier.Company.Name : ""))'
+      - type: Tags
+        name: Status
+        label:
+          text: Status
+
+        tags:
+          - label: (incomingInvoice, model, db, ctx) => incomingInvoice.Status.Name
+            color: (incomingInvoice, model, db, ctx) => StatusTone.Of(incomingInvoice.Status.Code)
+        customSort: (incomingInvoice, model, db, ctx) => incomingInvoice.Status.Name
+      - type: Decimal
+        name: Amount
+        label:
+          text: Amount
+
+        value: (incomingInvoice, model, db, ctx) => incomingInvoice.Items.Sum(i => i.Quantity * i.UnitPrice * (100 - i.DiscountPercent) / 100)
+
+        display: '(incomingInvoice, model, db, ctx) => InvoicingUi.Money(incomingInvoice.Items.Sum(i => i.Quantity * i.UnitPrice * (100 - i.DiscountPercent) / 100), incomingInvoice.Currency != null ? incomingInvoice.Currency.Code : "")'
+      - type: Text
+        name: DueDate
+        label:
+          text: Due date
+
+        value: '(incomingInvoice, model, db, ctx) => incomingInvoice.DueDate >= new DateTime(2000, 1, 1) ? incomingInvoice.DueDate.ToString("d. M. yyyy") : ""'
+
+      - type: Text
+        name: Costs
+        label:
+          text: Costs
+
+        value: '(incomingInvoice, model, db, ctx) => !Access.Can(ctx, db, Permission.CostsView) ? "" : incomingInvoice.Items.Any(l => l.CostCategory == null || l.Classification == CostClassification.NONE || l.Classification == CostClassification.AI) ? App.Translations.ValueToClassify : "✓"'
+    highlights:
+      - name:
+          text: Costs to classify
+
+        shading: Warning
+        columns: [Costs]
+        when: (incomingInvoice, model, db, ctx) => Access.Can(ctx, db, Permission.CostsView) && incomingInvoice.Status != IncomingInvoiceStatus.CANCELLED && incomingInvoice.Items.Any(l => l.CostCategory == null || l.Classification == CostClassification.NONE || l.Classification == CostClassification.AI)
+      - name:
+          text: Overdue
+
+        shading: Danger
+        bold: true
+        columns: [DueDate]
+        when: (incomingInvoice, model, db, ctx) => incomingInvoice.Status != IncomingInvoiceStatus.PAID && incomingInvoice.Status != IncomingInvoiceStatus.CANCELLED && incomingInvoice.DueDate >= new DateTime(2000, 1, 1) && incomingInvoice.DueDate < DateTime.Today
+    filters:
+      - name: SupplierNumber
+        label:
+          text: Supplier number
+
+        constraint: Contains
+        value: (incomingInvoice) => incomingInvoice.SupplierNumber
+      - name: Supplier
+        label:
+          text: Supplier
+
+        constraint: Contains
+        value: '(incomingInvoice) => incomingInvoice.Supplier != null ? incomingInvoice.Supplier.Company.Name : ""'
+      - name: Status
+        label:
+          text: Status
+
+        constraint: Equal
+        value: (incomingInvoice) => incomingInvoice.Status
+    filtersView:
+      elements:
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: SupplierNumber
+            - - type: Field
+                property: Supplier
+            - - type: Field
+                property: Status
+    pageModel: true
+    density: Compact

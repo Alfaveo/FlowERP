@@ -1,0 +1,23 @@
+command: AddOrderCost
+accessCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.CostsView) && Scope.Belongs(db, ctx, model.Order)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleAddOrderCost
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Name
+            - type: Field
+              property: Quantity
+            - type: Field
+              property: Note
+          - - type: Field
+              property: Date
+            - type: Field
+              property: UnitCost

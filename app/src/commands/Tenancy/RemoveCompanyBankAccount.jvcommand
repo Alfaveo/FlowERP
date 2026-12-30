@@ -1,0 +1,21 @@
+title:
+  text: Remove bank account
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      Access.Require(ctx, db, Permission.TenantManage);
+      if (!Scope.CanView(db, ctx, model.Account))
+          throw new BusinessException(App.Translations.MsgTenancyAccountNotOwn);
+      return new CommandResult(true, BankAccounts.Remove(db, model.Account));
+  }
+model:
+  references:
+    - type: Direct
+      name: Account
+      entity: CompanyBankAccount
+      defaultLabel:
+        text: Account
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) && Scope.Belongs(db, ctx, model.Account)

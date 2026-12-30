@@ -1,0 +1,21 @@
+id: 9d80fca3-aa09-42be-84e1-348222706ac1
+displayName: VAT Period
+displayNamePlural: VAT Periods
+display: (item) => item.Name
+attributes:
+  - id: 1d58af99-59d6-4ff8-b908-b9da7e6e8c34
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: c403d5f9-8f4b-47af-85f7-d8238446a8c8
+    code: MONTHLY
+    Name:
+      text: Monthly
+
+  - id: 1b04c7b2-3374-4f52-9378-62c0edf2ba1c
+    code: QUARTERLY
+    Name:
+      text: Quarterly

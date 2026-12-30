@@ -1,0 +1,22 @@
+title:
+  text: Stock Up Receipt
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var stockReceipt = model.Entity;
+      if (stockReceipt == null || !Scope.CanView(db, ctx, stockReceipt))
+          throw new BusinessException(App.Translations.MsgTenancyRecordNotOwn);
+
+      stockReceipt.Status = WarehouseDocumentStatus.FULFILLED;
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: StockReceipt
+      defaultLabel:
+        text: Entity
+
+executeCondition: (model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Access.CanWrite(ctx, db) && Scope.CanView(db, ctx, model.Entity)

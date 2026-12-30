@@ -1,0 +1,85 @@
+crudlApis:
+  - endpointName: v1/company
+    entity: Company
+    listActionMapping:
+      rootMapping:
+        entity: Company
+        fields:
+          - IdentificationNumber
+          - Name
+          - Id
+          - VATIdentificationNumber_SK
+          - VATIdentificationNumber
+        outputType: Object
+    createActionMapping:
+      rootMapping:
+        entity: Company
+        fields:
+          - BankAccountNumber
+          - BankCode
+          - BillingCity
+          - BillingPostalCode
+          - alias: billingSteet
+            attribute: BillingStreet
+          - IsSupplier
+          - IsCustomer
+          - Name
+          - Note
+          - Phone
+          - ShippingCity
+          - ShippingPostalCode
+          - ShippingStreet
+          - VATIdentificationNumber
+          - VATIdentificationNumber_SK
+          - Email
+          - codebook: Language
+            fields:
+              - Code
+            outputType: Object
+            attribute: Language
+          - entity: Contact
+            fields:
+              - Email
+              - Name
+              - Note
+              - Phone
+              - codebook: ContactPersonStatus
+                outputType: AttributeValue
+                virtualAttribute: Id
+                attribute: Status
+              - Title
+            outputType: ObjectsArray
+            attribute: Contacts
+          - IdentificationNumber
+        outputType: Object
+    updateActionMapping:
+      rootMapping:
+        entity: Company
+        fields:
+          - BankAccountNumber
+          - BankCode
+          - BillingCity
+          - BillingPostalCode
+          - alias: billingSteet
+            attribute: BillingStreet
+          - Email
+          - IdentificationNumber
+          - IsCustomer
+          - IsSupplier
+          - codebook: Language
+            attribute: Language
+          - Name
+          - Note
+          - Phone
+          - ShippingCity
+          - ShippingPostalCode
+          - ShippingStreet
+          - VATIdentificationNumber
+          - VATIdentificationNumber_SK
+        outputType: Object
+    authentication: Custom
+    allowedUsers:
+      - API
+    customAuthentication: Partner token
+    dataSource: (db, ctx) => Scope.Of(db, ctx, db.CompanySet)
+    autoAttributeCamelCase: true

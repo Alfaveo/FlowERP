@@ -1,0 +1,25 @@
+title:
+  text: Update Default Invoicing Settings
+
+code: |-
+  (model, db, ctx) =>
+  {
+      Access.Require(ctx, db, Permission.TenantManage);
+
+      var settings = Scope.Own(db, ctx, model.InvoicingSettings) ?? throw new BusinessException(App.Translations.MsgTenancyRecordNotOwn);
+
+      if (!Scope.Belongs(db, ctx, model.Sale, model.Company))
+          throw new BusinessException(App.Translations.MsgTenancyRecordNotOwn);
+      InvoicingSettingsEdit.UpdateDefault(db, ctx, settings, model);
+  }
+model:
+  inherits:
+    - IInvoicingSettings
+  references:
+    - type: Direct
+      name: InvoicingSettings
+      entity: InvoicingSettings
+      defaultLabel:
+        text: Invoicing Settings
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) && Scope.Belongs(db, ctx, model.InvoicingSettings, model.Sale, model.Company)

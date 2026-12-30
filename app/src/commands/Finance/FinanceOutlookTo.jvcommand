@@ -1,0 +1,22 @@
+title:
+  text: Outlook to a day
+
+resultType: Any
+
+mode: AsyncRead
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return DataResult.CommandJson(FinanceTools.Outlook(db, ctx, model.Day), message: "Outlook to a day");
+  }
+model:
+  attributes:
+    - type: DateTime
+      name: Day
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Day
+
+executeCondition: (model, db, ctx) => FinanceQuery.CanSee(db, ctx) && Fin.Current(db, ctx) != null

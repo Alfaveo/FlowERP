@@ -1,0 +1,19 @@
+command: AddFromCatalog
+accessCondition: (model, db, ctx) => model.Sale != null && model.PriceListItem != null && Scope.Belongs(db, ctx, model.Sale, model.PriceListItem)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CaseCatalogAddTitle
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+
+  - type: Stack
+    gap: Md
+    elements:
+      - type: Text
+        content: '(model, db, ctx) => model.PriceListItem == null ? "" : (model.PriceListItem.Service != null ? model.PriceListItem.Service.Name : model.PriceListItem.Item != null ? model.PriceListItem.Item.Name : model.PriceListItem.Name) + " · " + (model.PriceListItem.PriceList != null ? model.PriceListItem.PriceList.Name : "")'
+        style: Important
+      - type: Field
+        property: Quantity
+        value: '(model, db, ctx) => model.PriceListItem != null && model.PriceListItem.MinQuantity != null && model.PriceListItem.MinQuantity > 1 ? model.PriceListItem.MinQuantity : 1'

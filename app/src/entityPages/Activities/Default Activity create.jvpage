@@ -1,0 +1,71 @@
+entity: DefaultActivity
+entityPage: Create
+address: defaultactivity-create
+elements:
+  - type: PageHeader
+    title:
+      text: Default Activity
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Default Activity detail
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Name
+                - type: Field
+                  property: TriggerEvent
+                - type: Field
+                  property: OwnerRule
+                - type: Field
+                  property: DueInDays
+                - type: Field
+                  property: StepOperation
+                - type: Field
+                  property: AutoComplete
+                - type: Field
+                  property: AiModel
+                - type: Field
+                  property: Description
+              - - type: Field
+                  property: Process
+                  options: (model, db, ctx) => ProcessUi.Processes(db.ProcessSet, db, ctx)
+                  validators:
+                    - message:
+                        text: A template without a process is shared by every company; only the developer creates and changes it and its rules.
+
+                      severity: Error
+                      when: (defaultActivity, db, ctx) => ProcessUi.CanChangeTemplate(db, ctx, defaultActivity)
+                - type: Field
+                  property: Type
+                - type: Field
+                  property: Visibility
+                - type: Field
+                  property: Archived
+                - type: Field
+                  property: Action
+                - type: Field
+                  property: Confirm
+                - type: Field
+                  property: ApiUrl
+                  enabled: (defaultActivity, db, ctx) => TenancyUi.IsDeveloper(ctx)
+                  validators:
+                    - message:
+                        text: Only the developer sets the API url.
+
+                      severity: Error
+                      when: (defaultActivity, db, ctx) => TenancyUi.IsDeveloper(ctx) || OutboundUrls.Unchanged(db, defaultActivity)
+                    - message:
+                        text: The address names a host that is not allowed (only the partners set for the instance and the hosts its administrator allows).
+
+                      severity: Error
+                      when: (defaultActivity, db, ctx) => OutboundUrls.Allowed(defaultActivity.ApiUrl, defaultActivity.Process?.Tenant ?? TenantContext.Current(db, ctx), db) || OutboundUrls.Unchanged(db, defaultActivity)
+                - type: Field
+                  property: Prompt
+accessCondition: (defaultActivity, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) || TenancyUi.IsDeveloper(ctx)

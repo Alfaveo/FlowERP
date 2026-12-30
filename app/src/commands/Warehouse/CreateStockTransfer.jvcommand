@@ -1,0 +1,141 @@
+title:
+  text: New stock transfer
+
+code: |-
+  (model, db, ctx) =>
+  {
+      if (!Scope.Belongs(db, ctx, model.WarehouseFrom, model.WarehouseTo, model.InventoryItem1, model.InventoryItem2, model.InventoryItem3, model.InventoryItem4, model.InventoryItem5, model.InventoryItem6, model.InventoryItem7, model.InventoryItem8, model.InventoryItem9, model.InventoryItem10))
+          throw new BusinessException(App.Translations.MsgTenancyRecordNotOwn);
+      InventoryManagementService.TransferDraft(db, model);
+  }
+model:
+  attributes:
+    - type: Decimal
+      name: Item1Quantity
+      defaultLabel:
+        text: Item 1 Quantity
+
+    - type: Decimal
+      name: Item2Quantity
+      defaultLabel:
+        text: Item 2 Quantity
+
+    - type: Decimal
+      name: Item3Quantity
+      defaultLabel:
+        text: Item 3 Quantity
+
+    - type: Decimal
+      name: Item4Quantity
+      defaultLabel:
+        text: Item 4 Quantity
+
+    - type: Decimal
+      name: Item5Quantity
+      defaultLabel:
+        text: Item 5 Quantity
+
+    - type: Decimal
+      name: Item6Quantity
+      defaultLabel:
+        text: Item 6 Quantity
+
+    - type: Decimal
+      name: Item7Quantity
+      defaultLabel:
+        text: Item 7 Quantity
+
+    - type: Decimal
+      name: Item8Quantity
+      defaultLabel:
+        text: Item 8 Quantity
+
+    - type: Decimal
+      name: Item9Quantity
+      defaultLabel:
+        text: Item 9 Quantity
+
+    - type: Decimal
+      name: Item10Quantity
+      defaultLabel:
+        text: Item 10 Quantity
+
+    - type: String
+      name: Number
+      defaultLabel:
+        text: Number
+
+  references:
+    - type: DirectNullable
+      name: InventoryItem1
+      entity: InventoryItem
+      defaultLabel:
+        text: Inventory Item 1
+
+    - type: DirectNullable
+      name: InventoryItem2
+      entity: InventoryItem
+      defaultLabel:
+        text: Inventory Item 2
+
+    - type: DirectNullable
+      name: InventoryItem3
+      entity: InventoryItem
+      defaultLabel:
+        text: Inventory Item 3
+
+    - type: DirectNullable
+      name: InventoryItem4
+      entity: InventoryItem
+      defaultLabel:
+        text: Inventory Item 4
+
+    - type: DirectNullable
+      name: InventoryItem5
+      entity: InventoryItem
+      defaultLabel:
+        text: Inventory Item 5
+
+    - type: DirectNullable
+      name: InventoryItem6
+      entity: InventoryItem
+      defaultLabel:
+        text: Inventory Item 6
+
+    - type: DirectNullable
+      name: InventoryItem7
+      entity: InventoryItem
+      defaultLabel:
+        text: Inventory Item 7
+
+    - type: DirectNullable
+      name: InventoryItem8
+      entity: InventoryItem
+      defaultLabel:
+        text: Inventory Item 8
+
+    - type: DirectNullable
+      name: InventoryItem9
+      entity: InventoryItem
+      defaultLabel:
+        text: Inventory Item 9
+
+    - type: DirectNullable
+      name: InventoryItem10
+      entity: InventoryItem
+      defaultLabel:
+        text: Inventory Item 10
+
+    - type: DirectNullable
+      name: WarehouseFrom
+      entity: Warehouse
+      defaultLabel:
+        text: Warehouse From
+
+    - type: DirectNullable
+      name: WarehouseTo
+      entity: Warehouse
+      defaultLabel:
+        text: Warehouse To
+
+executeCondition: (model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.WarehouseFrom, model.WarehouseTo, model.InventoryItem1, model.InventoryItem2, model.InventoryItem3, model.InventoryItem4, model.InventoryItem5, model.InventoryItem6, model.InventoryItem7, model.InventoryItem8, model.InventoryItem9, model.InventoryItem10)

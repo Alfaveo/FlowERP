@@ -1,0 +1,621 @@
+address: purchase/overview
+wide: true
+accessCondition: (model, db, ctx) => PurchaseOverview.CanSee(db, ctx)
+model:
+  attributes:
+    - type: Long
+      name: Days
+      defaultLabel:
+        text: Days
+
+    - type: String
+      name: View
+      defaultLabel:
+        text: View
+
+    - type: String
+      name: Supplier
+      defaultLabel:
+        text: Supplier
+
+elements:
+  - type: PageHeader
+    title:
+      text: Purchase overview
+
+    margin:
+      bottom: None
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: PurchaseOverview
+        label:
+          text: Overview
+
+        visible: (model, db, ctx) => !string.IsNullOrEmpty(model.View)
+        parameters:
+          Days: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Days
+      - type: Button
+        action: OpenPage
+        style: Normal
+        page: PurchaseOverview
+        label:
+          text: 30 days
+
+        visible: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Days != 30
+        parameters:
+          Days: 30
+          View: (model, db, ctx) => model.View
+          Supplier: (model, db, ctx) => model.Supplier
+      - type: Button
+        action: OpenPage
+        style: Normal
+        page: PurchaseOverview
+        label:
+          text: 90 days
+
+        visible: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Days != 90
+        parameters:
+          Days: 90
+          View: (model, db, ctx) => model.View
+          Supplier: (model, db, ctx) => model.Supplier
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Purchase list
+        label:
+          text: Cases
+
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Incoming Invoice list
+        label:
+          text: Received invoices
+
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Purchase Queue
+        label:
+          text: Queue
+
+        visible: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).CanOrder
+  - type: ColumnLayout
+    align: Stretch
+    columns:
+      - - type: Box
+          gap: None
+          elements:
+            - type: Statistic
+              label:
+                text: Net purchases
+
+              value: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Current ?? 0m
+              display: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Money(PurchaseOverview.Page(db, ctx, model.Days).Current)
+              caption: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Change
+            - type: Button
+              action: OpenPage
+              style: Link
+              page: PurchaseOverview
+              label:
+                text: By supplier
+
+              parameters:
+                Days: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Days
+                View: suppliers
+          surface: Surface
+          border: true
+          padding:
+            horizontal: Md
+            vertical: Xs
+          radius: Lg
+      - - type: Box
+          gap: None
+          elements:
+            - type: Statistic
+              label:
+                text: Open orders
+
+              value: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Open.Count
+              caption: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Pending
+            - type: Button
+              action: OpenPage
+              style: Link
+              page: PurchaseOverview
+              label:
+                text: View orders
+
+              parameters:
+                Days: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Days
+                View: orders
+          surface: Surface
+          border: true
+          padding:
+            horizontal: Md
+            vertical: Xs
+          radius: Lg
+      - - type: Box
+          gap: None
+          elements:
+            - type: Statistic
+              label:
+                text: Past requested date
+
+              value: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Late
+              caption:
+                text: Requested delivery date
+
+            - type: Button
+              action: OpenPage
+              style: Link
+              page: PurchaseOverview
+              label:
+                text: Check delivery
+
+              parameters:
+                Days: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Days
+                View: late
+          surface: Surface
+          border: true
+          padding:
+            horizontal: Md
+            vertical: Xs
+          radius: Lg
+      - - type: Box
+          gap: None
+          visible: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Warehouse
+          elements:
+            - type: Statistic
+              label:
+                text: Not ordered
+
+              value: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Queue.Count
+              caption:
+                text: Uncovered lines
+
+            - type: Button
+              action: OpenPage
+              style: Link
+              page: PurchaseOverview
+              label:
+                text: Check needs
+
+              parameters:
+                Days: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Days
+                View: queue
+          surface: Surface
+          border: true
+          padding:
+            horizontal: Md
+            vertical: Xs
+          radius: Lg
+        - type: Box
+          gap: None
+          visible: (model, db, ctx) => !PurchaseOverview.Page(db, ctx, model.Days).Warehouse
+          elements:
+            - type: Statistic
+              label:
+                text: Supplier invoices
+
+              value: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Documents("invoices", "").Count()
+              caption:
+                text: Approved and paid
+
+            - type: Button
+              action: OpenPage
+              style: Link
+              page: PurchaseOverview
+              label:
+                text: View invoices
+
+              parameters:
+                Days: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Days
+                View: invoices
+          surface: Surface
+          border: true
+          padding:
+            horizontal: Md
+            vertical: Xs
+          radius: Lg
+  - type: Stack
+    gap: Sm
+    elements:
+      - type: Text
+        content: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Verdict
+        visible: (model, db, ctx) => (string.IsNullOrEmpty(model.View) || model.View == "home" || model.View == "advice") && PurchaseOverview.Page(db, ctx, model.Days).Suppliers.Count > 0
+        style: Important
+      - type: Text
+        content: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Drivers
+        visible: (model, db, ctx) => (string.IsNullOrEmpty(model.View) || model.View == "home" || model.View == "advice") && PurchaseOverview.Page(db, ctx, model.Days).Drivers.Length > 0
+      - type: Text
+        content: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Mix
+        visible: (model, db, ctx) => (string.IsNullOrEmpty(model.View) || model.View == "home" || model.View == "advice") && PurchaseOverview.Page(db, ctx, model.Days).Mix.Length > 0
+      - type: Box
+        direction: Horizontal
+        wrap: true
+        gap: Md
+        visible: (model, db, ctx) => (string.IsNullOrEmpty(model.View) || model.View == "home" || model.View == "advice")
+        elements:
+          - type: Button
+            action: OpenPage
+            style: Link
+            page: PurchaseOverview
+            label: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).DeliveryLabel
+            visible: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Deliveries.Count > 0
+            parameters:
+              Days: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Days
+              View: deliveries
+          - type: Button
+            action: OpenPage
+            style: Link
+            page: PurchaseOverview
+            label:
+              text: "AI recommendation"
+
+            visible: (model, db, ctx) => model.View != "advice" && PurchaseOverview.Page(db, ctx, model.Days).Advice.CanExplain(db, ctx)
+            parameters:
+              Days: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Days
+              View: advice
+      - type: Text
+        content: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Advice.Explain(db, ctx, model.View)
+        visible: (model, db, ctx) => model.View == "advice" && PurchaseOverview.Page(db, ctx, model.Days).Advice.CanExplain(db, ctx)
+      - type: Text
+        content: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Focus
+        visible: (model, db, ctx) => (string.IsNullOrEmpty(model.View) || model.View == "home" || model.View == "advice") && PurchaseOverview.Page(db, ctx, model.Days).Action.Count + PurchaseOverview.Page(db, ctx, model.Days).Need.Count + PurchaseOverview.Page(db, ctx, model.Days).Alerts.Count == 0
+      - type: Text
+        content: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).SupplierTitle(model.Supplier)
+        visible: (model, db, ctx) => !string.IsNullOrEmpty(model.Supplier)
+        style: Important
+      - type: DataGrid
+        entity: SalesOrder
+        displayMode: Compact
+        clientEvaluation: true
+        visible: (model, db, ctx) => model.View == "deliveries"
+        dataSource: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Deliveries.AsQueryable()
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+        pageSize: 15
+        defaultSortDirection: Asc
+        columns:
+          - name: Order
+            type: Entity
+            label:
+              text: "Customer order"
+
+            value: (row, model, db, ctx) => row
+            display: (row, model, db, ctx) => row.Number
+            detailPage: Sales Order detail
+            sortable: false
+          - name: Due
+            type: Text
+            label:
+              text: "Customer deadline"
+
+            value: (row, model, db, ctx) => DeliveryCoverage.Day(row.RequiredDate)
+            sortable: false
+          - name: Supply
+            type: Text
+            label:
+              text: "Purchase order (deadline) and shortage"
+
+            value: (row, model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Affected[row.Id]
+            sortable: false
+      - type: DataGrid
+        entity: PurchaseOrder
+        displayMode: Compact
+        clientEvaluation: true
+        visible: (model, db, ctx) => ((string.IsNullOrEmpty(model.View) || model.View == "home" || model.View == "advice") && PurchaseOverview.Page(db, ctx, model.Days).Action.Count > 0) || model.View == "orders" || model.View == "late"
+        dataSource: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Orders(model.View)
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+        pageSize: 15
+        defaultSortDirection: Asc
+        columns:
+          - name: Order
+            type: Entity
+            label:
+              text: Order
+
+            value: (row, model, db, ctx) => row
+            display: (row, model, db, ctx) => row.Number
+            detailPage: Purchase Order detail
+            sortable: false
+          - name: Company
+            type: Text
+            label:
+              text: Supplier
+
+            value: (row, model, db, ctx) => PurchaseOverview.SupplierName(row)
+            sortable: false
+          - name: Due
+            type: Text
+            label:
+              text: Requested
+
+            value: (row, model, db, ctx) => DeliveryCoverage.Day(row.RequiredDate)
+            sortable: false
+          - name: State
+            type: Text
+            label:
+              text: Status
+
+            value: (row, model, db, ctx) => row.Status.Name
+            sortable: false
+          - name: Next
+            type: Text
+            label:
+              text: Next step
+
+            value: (row, model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Action.GetValueOrDefault(row.Id, "")
+            sortable: false
+      - type: DataGrid
+        entity: QueueReservationItem
+        displayMode: Compact
+        clientEvaluation: true
+        visible: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Warehouse && (((string.IsNullOrEmpty(model.View) || model.View == "home" || model.View == "advice") && PurchaseOverview.Page(db, ctx, model.Days).Need.Count > 0) || model.View == "queue")
+        dataSource: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Needs(model.View)
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+        pageSize: 15
+        defaultSortDirection: Asc
+        columns:
+          - name: Product
+            type: Text
+            label:
+              text: Item to order
+
+            value: (row, model, db, ctx) => row.Item.Name
+            sortable: false
+          - name: Queue
+            type: Text
+            label:
+              text: Queue
+
+            value: (row, model, db, ctx) => row.Reservation.Number
+            sortable: false
+          - name: Missing
+            type: Text
+            label:
+              text: Shortage
+
+            value: (row, model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Missing(row)
+            sortable: false
+          - name: Step
+            type: Text
+            label:
+              text: Next step
+
+            value: (row, model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Need.GetValueOrDefault(row.Id, "")
+            sortable: false
+      - type: DataGrid
+        entity: IncomingInvoice
+        displayMode: Compact
+        clientEvaluation: true
+        visible: (model, db, ctx) => (string.IsNullOrEmpty(model.View) || model.View == "home" || model.View == "advice") && PurchaseOverview.Page(db, ctx, model.Days).Warnings.Count > 0
+        dataSource: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Warnings.AsQueryable()
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+        pageSize: 15
+        defaultSortDirection: Asc
+        columns:
+          - name: Invoice
+            type: Entity
+            label:
+              text: Check invoice
+
+            value: (row, model, db, ctx) => row
+            display: (row, model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Number(row)
+            detailPage: Incoming Invoice detail
+            sortable: false
+          - name: Reason
+            type: Text
+            label:
+              text: Reason
+
+            value: (row, model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Alerts[row.Id]
+            sortable: false
+          - name: Other
+            type: Entity
+            label:
+              text: Compare with
+
+            value: (row, model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Other[row.Id]
+            display: (row, model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Number(PurchaseOverview.Page(db, ctx, model.Days).Other[row.Id])
+            detailPage: Incoming Invoice detail
+            sortable: false
+      - type: NotificationBox
+        notificationBoxType: Warning
+        content: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Limits
+        visible: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).MissingRates + PurchaseOverview.Page(db, ctx, model.Days).MissingDates > 0
+      - type: Box
+        direction: Horizontal
+        wrap: true
+        gap: Md
+        visible: (model, db, ctx) => ((string.IsNullOrEmpty(model.View) || model.View == "home" || model.View == "advice") || (model.View == "invoices" || model.View == "before" || model.View == "missing") || model.View == "suppliers")
+        elements:
+          - type: Button
+            action: OpenPage
+            style: Link
+            page: PurchaseOverview
+            label:
+              text: By supplier
+
+            visible: (model, db, ctx) => !(string.IsNullOrEmpty(model.View) || model.View == "home" || model.View == "advice") && model.View != "suppliers"
+            parameters:
+              Days: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Days
+              View: suppliers
+          - type: Button
+            action: OpenPage
+            style: Link
+            page: PurchaseOverview
+            label:
+              text: Current period
+
+            visible: (model, db, ctx) => !(model.View == "invoices")
+            parameters:
+              Days: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Days
+              View: invoices
+              Supplier: (model, db, ctx) => model.Supplier
+          - type: Button
+            action: OpenPage
+            style: Link
+            page: PurchaseOverview
+            label:
+              text: Previous period
+
+            visible: (model, db, ctx) => !(model.View == "before")
+            parameters:
+              Days: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Days
+              View: before
+              Supplier: (model, db, ctx) => model.Supplier
+          - type: Button
+            action: OpenPage
+            style: Link
+            page: PurchaseOverview
+            label:
+              text: All suppliers
+
+            visible: (model, db, ctx) => !string.IsNullOrEmpty(model.Supplier)
+            parameters:
+              Days: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Days
+              View: (model, db, ctx) => model.View
+          - type: Button
+            action: OpenPage
+            style: Link
+            page: PurchaseOverview
+            label:
+              text: No date
+
+            visible: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).MissingDates > 0
+            parameters:
+              Days: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Days
+              View: missing
+      - type: Text
+        content: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Period
+        visible: (model, db, ctx) => ((string.IsNullOrEmpty(model.View) || model.View == "home" || model.View == "advice") || (model.View == "invoices" || model.View == "before" || model.View == "missing") || model.View == "suppliers")
+      - type: DataGrid
+        entity: IncomingInvoice
+        displayMode: Compact
+        clientEvaluation: true
+        visible: (model, db, ctx) => model.View == "suppliers"
+        dataSource: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Breakdown()
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+        pageSize: 15
+        defaultSortDirection: Asc
+        columns:
+          - name: Company
+            type: Text
+            label:
+              text: Supplier
+
+            value: (row, model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Supplier(row)
+            sortable: false
+          - name: Prior
+            type: Text
+            label:
+              text: Previous
+
+            value: (row, model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Money(PurchaseOverview.Page(db, ctx, model.Days).Suppliers[row.Id].Prior)
+            sortable: false
+          - name: Current
+            type: Text
+            label:
+              text: Current
+
+            value: (row, model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Money(PurchaseOverview.Page(db, ctx, model.Days).Suppliers[row.Id].Current)
+            sortable: false
+          - name: Change
+            type: Text
+            label:
+              text: Change
+
+            value: (row, model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Money(PurchaseOverview.Page(db, ctx, model.Days).Suppliers[row.Id].Change)
+            sortable: false
+          - type: Action
+            name: Open
+            actions:
+              - actionType: OpenPage
+                page: PurchaseOverview
+                label:
+                  text: Invoices
+
+                parameters:
+                  View: invoices
+                  Supplier: (row, model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Suppliers[row.Id].Id.ToString()
+                  Days: (row, model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Days
+      - type: DataGrid
+        entity: IncomingInvoice
+        displayMode: Compact
+        clientEvaluation: true
+        visible: (model, db, ctx) => (model.View == "invoices" || model.View == "before" || model.View == "missing")
+        dataSource: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Documents(model.View, model.Supplier)
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+        pageSize: 15
+        defaultSortDirection: Asc
+        columns:
+          - name: Invoice
+            type: Entity
+            label:
+              text: Invoice
+
+            value: (row, model, db, ctx) => row
+            display: (row, model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Number(row)
+            detailPage: Incoming Invoice detail
+            sortable: false
+          - name: Company
+            type: Text
+            label:
+              text: Supplier
+
+            value: (row, model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Supplier(row)
+            sortable: false
+          - name: Date
+            type: Text
+            label:
+              text: Issued
+
+            value: (row, model, db, ctx) => DeliveryCoverage.Day(row.IssueDate)
+            sortable: false
+          - name: Original
+            type: Text
+            label:
+              text: Original net
+
+            value: (row, model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).OriginalText(row)
+            sortable: false
+          - name: Net
+            type: Text
+            label:
+              text: Converted
+
+            value: (row, model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Money(PurchaseOverview.Page(db, ctx, model.Days).Net[row.Id])
+            sortable: false
+      - type: BarGraph
+        visible: (model, db, ctx) => ((string.IsNullOrEmpty(model.View) || model.View == "home" || model.View == "advice") || model.View == "suppliers") && PurchaseOverview.Page(db, ctx, model.Days).MissingRates == 0 && PurchaseOverview.Page(db, ctx, model.Days).Suppliers.Count > 0
+        typeCustomSettings:
+          labelsSource: (model, _, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).Labels.Select((label, i) => new BarGraph.Label(label, i))
+          series:
+            - seriesTitle:
+                text: Current period
+
+              fillColor: "#0e827a"
+              lineColor: "#0e827a"
+              seriesSource: (model, _, db, ctx) => FinanceCharts.Points(PurchaseOverview.Page(db, ctx, model.Days).Series(false), (i, v) => new BarGraph.Point(i, v))
+            - seriesTitle:
+                text: Previous period
+
+              fillColor: "#94a3b8"
+              lineColor: "#94a3b8"
+              seriesSource: (model, _, db, ctx) => FinanceCharts.Points(PurchaseOverview.Page(db, ctx, model.Days).Series(true), (i, v) => new BarGraph.Point(i, v))
+        title: (model, db, ctx) => PurchaseOverview.Page(db, ctx, model.Days).GraphTitle

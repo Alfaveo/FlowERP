@@ -1,0 +1,34 @@
+address: inventoryitem-list
+accessCondition: (model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse)
+elements:
+  - type: PageHeader
+    title:
+      text: Inventory Items
+
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: Inventory Item create
+        label:
+          text: Inventory Item
+
+        icon: Create
+  - type: DataGrid
+    dataSource: (_, db, ctx) => Scope.InventoryItems(db, ctx, db.InventoryItemSet)
+    entity: InventoryItem
+    pageSize: 50
+    columns:
+      - type: Entity
+        name: InventoryItem
+        label:
+          text: Inventory Item
+
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.Name
+        detailPage: Inventory Item detail
+    filtersView:
+      elements:
+        - type: Stack
+    pageModel: true
+    fullPage: true

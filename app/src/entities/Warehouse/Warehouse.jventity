@@ -1,0 +1,37 @@
+id: d8faccdd-b3d7-416d-8f6a-50943b515e22
+displayName:
+  text: Warehouse
+
+displayNamePlural:
+  text: Warehouses
+
+display: (item) => item.Name
+inherits:
+  - ITenantOwned
+attributes:
+  - type: String
+    id: d529ad36-a15a-4a71-8e09-47d21dbe15e4
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: String
+    id: 85aaf967-66e8-4f5c-9730-e90c3538dfeb
+    name: Address
+    defaultLabel:
+      text: Address
+
+references:
+  - type: EntityComposition
+    id: fc1c060f-fe31-4069-b44c-e9ab2d7f09da
+    name: InventoryItems
+    entity: InventoryItem
+    defaultLabel:
+      text: Inventory Items
+
+    complementary: Warehouse
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)
+createCondition: (warehouse, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Scope.CanSave(db, ctx, warehouse) && Compositions.AddsOnly(db, warehouse, warehouse.InventoryItems, "Warehouse", stock => StockRows.MayAddInventoryItem(db, ctx, stock))
+updateCondition: (warehouse, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Scope.CanSave(db, ctx, warehouse) && Compositions.AddsOnly(db, warehouse, warehouse.InventoryItems, "Warehouse", stock => StockRows.MayAddInventoryItem(db, ctx, stock))
+deleteCondition: (warehouse, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Scope.CanDelete(db, ctx, warehouse)

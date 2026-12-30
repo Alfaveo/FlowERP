@@ -1,0 +1,17 @@
+title:
+  text: On Production Created
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      if (string.IsNullOrEmpty(model.Entity.RunningNumber))
+          NumberSeriesService.Assign(db, model.Entity);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Production
+      defaultLabel:
+        text: Entity

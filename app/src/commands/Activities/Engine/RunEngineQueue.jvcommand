@@ -1,0 +1,28 @@
+title:
+  text: Run engine queue
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return new CommandResult(true, EngineQueue.Drain(db, ctx));
+  }
+executeCondition: (model, db, ctx) => TenancyUi.IsDeveloper(ctx) || Access.Can(ctx, db, Permission.TenantManage)
+scheduledTasks:
+  - technicalUser: Scheduler
+    runOnStart: true
+    scheduleType: Hourly
+    scheduledMinutes:
+      - 0
+      - 5
+      - 10
+      - 15
+      - 20
+      - 25
+      - 30
+      - 35
+      - 40
+      - 45
+      - 50
+      - 55

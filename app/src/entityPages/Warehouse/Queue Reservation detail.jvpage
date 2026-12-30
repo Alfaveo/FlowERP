@@ -1,0 +1,77 @@
+entity: QueueReservation
+entityPage: Detail
+address: queue-reservation-detail
+elements:
+  - type: PageHeader
+    title:
+      text: Queue Reservation
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Number
+              - - type: Field
+                  property: DateCreated
+                  enabled: false
+              - - type: Field
+                  property: Type
+                  enabled: false
+      - type: Stack
+        elements:
+          - type: Stack
+            elements:
+              - type: DataGrid
+                dataSource: (queueReservation, db, ctx) => db.QueueReservationItemSet.Where(i => i.Reservation == queueReservation)
+                entity: QueueReservationItem
+                pageSize: 50
+                columns:
+                  - type: Text
+                    name: Name
+                    label:
+                      text: Name
+
+                    value: (queueReservationItem, model, db, ctx) => queueReservationItem.Name
+                  - type: Decimal
+                    name: Quantity
+                    label:
+                      text: Quantity
+
+                    value: (queueReservationItem, model, db, ctx) => queueReservationItem.Quantity
+                  - type: Tags
+                    name: Status
+                    label:
+                      text: Status
+
+                    tags:
+                      - label: (queueReservationItem, model, db, ctx) => queueReservationItem.Status.Name
+                        color: (queueReservationItem, model, db, ctx) => StatusTone.Of(queueReservationItem.Status.Code)
+                    customSort: (queueReservationItem, model, db, ctx) => queueReservationItem.Status.Name
+                  - type: Entity
+                    name: StockIssueItem
+                    label:
+                      text: Stock Issue Item
+
+                    value: (queueReservationItem, model, db, ctx) => queueReservationItem.StockIssueItem
+                    display: (queueReservationItem, model, db, ctx) => queueReservationItem.StockIssueItem.Name
+                    detailPage: Stock Issue Item detail
+                  - type: Entity
+                    name: Item
+                    label:
+                      text: Item
+
+                    value: (queueReservationItem, model, db, ctx) => queueReservationItem.Item
+                    display: (queueReservationItem, model, db, ctx) => queueReservationItem.Item.Name
+                    detailPage: Item detail
+                filtersView:
+                  elements:
+                    - type: Stack
+accessCondition: (queueReservation, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && queueReservation.StockIssue != null && queueReservation.StockIssue.Order != null && Scope.CanView(db, ctx, queueReservation.StockIssue.Order) && Scope.CanView(db, ctx, queueReservation.PurchaseOrder)
+modalWindowSize: Small

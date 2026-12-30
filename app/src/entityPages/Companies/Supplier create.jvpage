@@ -1,0 +1,33 @@
+entity: Supplier
+entityPage: Create
+address: supplier-create
+elements:
+  - type: PageHeader
+    title:
+      text: Supplier
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Supplier detail
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: PerformanceRating
+                - type: Field
+                  property: Currency
+              - - type: Field
+                  property: StandardLeadTimeDays
+                  value: (supplier, db, ctx) => 14
+                - type: Field
+                  property: StandardDueDays
+                  value: (supplier, db, ctx) => 14
+                - type: Field
+                  property: MinimumOrderAmount
+                - type: Field
+                  property: DefaultDiscountPercent

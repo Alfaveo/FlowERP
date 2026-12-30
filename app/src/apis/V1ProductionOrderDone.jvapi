@@ -1,0 +1,11 @@
+commandApis:
+  - type: CommandPOST
+    name: V1ProductionOrderDone
+    endpointName: v1-production-order-done
+    command: V1ProductionOrderDone
+    authentication: Custom
+    allowedUsers:
+      - API
+    customAuthentication: Partner token
+    modelMapping: MapBodyText
+    modelMappingAttribute: Data

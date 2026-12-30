@@ -1,0 +1,18 @@
+title:
+  text: Merge the customer's drafts
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      return new CommandResult(true, CaseInvoices.Merge(db, model.Invoice));
+  }
+model:
+  references:
+    - type: Direct
+      name: Invoice
+      entity: OutgoingInvoice
+      defaultLabel:
+        text: Invoice
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.InvoiceDraftEdit) && Scope.Belongs(db, ctx, model.Invoice)

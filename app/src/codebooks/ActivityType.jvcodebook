@@ -1,0 +1,46 @@
+id: cb31da4d-ad5c-422f-9f0f-938eb0b64d2a
+displayName: Activity Type
+displayNamePlural: Activity Types
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 7b873b25-0ef8-4559-95af-a5648199f2e6
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: b97d8376-b6b9-4238-a92b-50a920eda7b1
+    code: TASK
+    Name:
+      text: Task
+
+  - id: 38fa49ce-1b1a-4a75-bf80-12ac0b9c1ed7
+    code: NOTE
+    Name:
+      text: Note
+
+  - id: 1e2eddef-437a-4751-9e70-e2a223dff290
+    code: EMAIL
+    Name:
+      text: E-mail
+
+  - id: 192e111f-a5c2-4acb-a824-b55c63393162
+    code: CALL
+    Name:
+      text: Call
+
+  - id: 86963416-4c74-465c-ab0e-4e95288a9698
+    code: MEETING
+    Name:
+      text: Meeting
+
+  - id: e07c68f5-d607-4ded-b6e4-9e6e32610868
+    code: API
+    Name:
+      text: API call
+
+  - id: 6e886483-0bd5-4e51-9e17-538c4cdaf16c
+    code: REVIEW
+    Name:
+      text: Review

@@ -1,0 +1,27 @@
+
+
+command: FinanceItemFromMonth
+address: finance/item-from-month
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.ReportsView) && Access.CanWrite(ctx, db) && FinanceOutlook.CanAddItem(db, ctx) && Scope.Belongs(db, ctx, model.Item)
+elements:
+  - type: PageHeader
+    title:
+      text: From this month
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Save
+
+  - type: Stack
+    elements:
+      - type: Text
+
+        content: (model, db, ctx) => FinanceItems.SplitText(Scope.Own(db, ctx, model.Item))
+      - type: Field
+        property: Amount
+      - type: Field
+        property: From

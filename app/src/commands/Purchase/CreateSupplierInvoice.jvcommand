@@ -1,0 +1,59 @@
+title:
+  text: Create supplier invoice
+
+resultType: RedirectResult
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var invoice = PurchaseCases.Create(db, model.Supplier, model.Sale, model.SupplierNumber, model.IssueDate, model.DueDate, model.Currency, model.Note);
+      return new RedirectResult(ProcessUi.Path(App.Urls.Pages.Incoming_Invoice_detail.Generate(invoice)), RedirectResult.Target.SameTab);
+  }
+model:
+  attributes:
+    - type: String
+      name: SupplierNumber
+      defaultLabel:
+        text: Supplier number
+
+    - type: DateTime
+      name: IssueDate
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Issue date
+
+    - type: DateTime
+      name: DueDate
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Due date
+
+    - type: String
+      name: Note
+      defaultLabel:
+        text: Note
+
+  references:
+    - type: Direct
+      name: Supplier
+      entity: Supplier
+      options: (model, db, ctx) => CompanyActivity.Suppliers(db, ctx, model.Supplier)
+      defaultLabel:
+        text: Supplier
+
+    - type: DirectNullable
+      name: Sale
+      entity: Sale
+      options: (model, db, ctx) => Scope.Of(db, ctx, db.SaleSet)
+      defaultLabel:
+        text: Business case
+
+    - type: DirectNullable
+      name: Currency
+      entity: Currency
+      defaultLabel:
+        text: Currency
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Supplier, model.Sale)

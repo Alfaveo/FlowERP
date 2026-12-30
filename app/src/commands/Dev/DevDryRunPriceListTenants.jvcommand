@@ -1,0 +1,11 @@
+title:
+  text: 'DEV Customer price lists to their tenant: dry run'
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return new CommandResult(true, PriceListTenants.Assign(db, false));
+  }
+executeCondition: (model, db, ctx) => TenancyUi.IsDeveloper(ctx)

@@ -1,0 +1,39 @@
+id: 124a4cbd-585d-4f18-93d6-28f12aacf08d
+displayName:
+  text: Sales Delivery Note Item
+
+displayNamePlural:
+  text: Sales Delivery Note Items
+
+display: (item) => item.Name
+inherits:
+  - IBusinessDocumentItem
+  - IDeliveryNoteItem
+references:
+  - type: Direct
+    id: aa20a48f-300a-4350-83f9-7338ee738115
+    name: DeliveryNote
+    entity: SalesDeliveryNote
+    defaultLabel:
+      text: Delivery Note
+
+  - type: DirectNullable
+    id: ff45fec6-75f3-42eb-880e-c2e7db64558e
+    name: StockIssueItem
+    entity: StockIssueItem
+    defaultLabel:
+      text: Stock Issue Item
+
+  - type: EntityAggregation
+    id: c44283f5-6201-4f55-a862-02f04a2d2415
+    name: InvoiceItems
+    entity: OutgoingInvoiceItem
+    defaultLabel:
+      text: Invoice Items
+
+    complementary: DeliveryNoteItem
+createCondition: (salesDeliveryNoteItem, db, ctx) => Scope.CanChangeLine(db, ctx, salesDeliveryNoteItem.DeliveryNote) && Scope.KeepsReferences(db, salesDeliveryNoteItem, salesDeliveryNoteItem.DeliveryNote.Tenant) && Scope.KeepsLinks(db, salesDeliveryNoteItem, "StockIssueItem")
+updateCondition: (salesDeliveryNoteItem, db, ctx) => Scope.CanChangeLine(db, ctx, salesDeliveryNoteItem.DeliveryNote) && Scope.KeepsReferences(db, salesDeliveryNoteItem, salesDeliveryNoteItem.DeliveryNote.Tenant) && Scope.KeepsLinks(db, salesDeliveryNoteItem, "DeliveryNote", "StockIssueItem")
+deleteCondition: (salesDeliveryNoteItem, db, ctx) => Scope.CanChangeLine(db, ctx, salesDeliveryNoteItem.DeliveryNote)
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

@@ -1,0 +1,65 @@
+formatVersion: 1
+tenant:
+  code: WORKS
+  name: Example Manufacturing
+  active: true
+  language: en
+  currency: EUR
+modules:
+  goods: true
+  services: true
+  warehouse: true
+  purchase: true
+  production: true
+  finance: true
+company:
+  name: Example Manufacturing
+  country: CZ
+  email: billing@example.com
+units:
+  - symbol: h
+  - symbol: pc
+currencies:
+  - code: EUR
+  - code: CZK
+vatRates:
+  - code: STANDARD_RATE_21
+    rate: 21
+invoicing:
+  dueDays: 14
+  deliveryDays: 14
+  requiredDays: 21
+  payVat: true
+  autoIssueInvoices: false
+  autoSendPartnerOffers: false
+  invoicesOnlyThroughFaktApp: false
+  invoiceNote: Thank you for your business.
+numberSeries:
+  - docType: SALE
+    prefix: VZ
+    pattern: "{prefix}-{yy}-{seq:4}"
+    yearReset: true
+  - docType: ENQUIRY
+    prefix: PO
+    pattern: "{prefix}-{yy}-{seq:4}"
+    yearReset: true
+  - docType: OFFER
+    prefix: NA
+    pattern: "{prefix}-{yy}-{seq:4}"
+    yearReset: true
+  - docType: ORDER
+    prefix: OB
+    pattern: "{prefix}-{yy}-{seq:4}"
+    yearReset: true
+  - docType: DELIVERY_NOTE
+    prefix: DL
+    pattern: "{prefix}-{yy}-{seq:4}"
+    yearReset: true
+  - docType: INVOICE
+    prefix: FV
+    pattern: "{prefix}-{yy}-{seq:5}"
+    yearReset: true
+  - docType: CREDIT_NOTE
+    prefix: DB
+    pattern: "{prefix}-{yy}-{seq:5}"
+    yearReset: true

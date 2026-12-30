@@ -1,0 +1,72 @@
+id: 62aa379a-1cd7-4e7a-b821-576614eafa06
+displayName:
+  text: Outgoing Invoice Item
+
+displayNamePlural:
+  text: Outgoing Invoice Items
+
+display: (item) => item.Name
+inherits:
+  - IBusinessDocumentItem
+  - IInvoiceItem
+attributes:
+
+  - id: c82b88e0-3d82-4561-9b97-016fc2fb666d
+    type: Bool
+    name: AgreedPricePart
+    default: false
+    defaultLabel:
+      text: Part of the agreed price
+
+references:
+  - type: Direct
+    id: ae6bd97f-4b1f-40f6-b517-9a8c385a02ae
+    name: Invoice
+    entity: OutgoingInvoice
+    defaultLabel:
+      text: Invoice
+
+  - type: DirectNullable
+    id: c6aee954-2ba2-4626-bfc3-e315e22a1281
+    name: DeliveryNoteItem
+    entity: SalesDeliveryNoteItem
+    defaultLabel:
+      text: Delivery Note Item
+
+  - type: DirectNullable
+    id: f1012fae-8b18-4a92-a388-8dde56436427
+    name: SalesSubscription
+    entity: SalesSubscription
+    defaultLabel:
+      text: Sales Subscription
+
+  - type: Codebook
+    id: 574c13c9-359f-4cc9-a8ec-8c761499f8ae
+    name: TaxType
+    codebook: TaxType
+    defaultCodebookEntry: STANDARD_RATE_21
+    defaultLabel:
+      text: Tax Type
+
+  - type: EntityAggregation
+    id: 39ea2d03-5703-4203-97fb-b4f863e5501d
+    name: SalesOrderItems
+    entity: SalesOrderItem
+    defaultLabel:
+      text: Sales Order Items
+
+    complementary: OutgoingInvoiceItem
+
+  - id: bfdb0ef5-f637-4042-ab57-3ddd3257f87c
+    type: DirectNullable
+    name: Purpose
+    entity: Purpose
+    options: (outgoingInvoiceItem, db, ctx) => Scope.Of(db, ctx, db.PurposeSet)
+    defaultLabel:
+      text: Purpose
+
+createCondition: (outgoingInvoiceItem, db, ctx) => Scope.CanChangeLine(db, ctx, outgoingInvoiceItem.Invoice, Permission.InvoiceDraftEdit, Permission.InvoiceIssue, Permission.InvoiceCancel) && CaseInvoices.IsWorkingDraft(outgoingInvoiceItem.Invoice) && Scope.KeepsReferences(db, outgoingInvoiceItem, outgoingInvoiceItem.Invoice.Tenant) && Scope.KeepsLinks(db, outgoingInvoiceItem, "DeliveryNoteItem", "SalesSubscription") && CaseInvoices.KeepsLineFaktAppId(db, outgoingInvoiceItem) && InvoiceStoredFields.KeepItem(db, outgoingInvoiceItem) && GoodsSales.LineAllowed(db, outgoingInvoiceItem)
+updateCondition: (outgoingInvoiceItem, db, ctx) => Scope.CanChangeLine(db, ctx, outgoingInvoiceItem.Invoice, Permission.InvoiceDraftEdit, Permission.InvoiceIssue, Permission.InvoiceCancel) && CaseInvoices.IsWorkingDraft(outgoingInvoiceItem.Invoice) && Scope.KeepsReferences(db, outgoingInvoiceItem, outgoingInvoiceItem.Invoice.Tenant) && Scope.KeepsLinks(db, outgoingInvoiceItem, "Invoice", "DeliveryNoteItem", "SalesSubscription") && CaseInvoices.KeepsLineFaktAppId(db, outgoingInvoiceItem) && InvoiceStoredFields.KeepItem(db, outgoingInvoiceItem) && GoodsSales.LineAllowed(db, outgoingInvoiceItem)
+deleteCondition: (outgoingInvoiceItem, db, ctx) => Scope.CanChangeLine(db, ctx, outgoingInvoiceItem.Invoice, Permission.InvoiceDraftEdit, Permission.InvoiceIssue, Permission.InvoiceCancel) && CaseInvoices.IsWorkingDraft(outgoingInvoiceItem.Invoice)
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

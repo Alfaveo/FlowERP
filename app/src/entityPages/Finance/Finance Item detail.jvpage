@@ -1,0 +1,271 @@
+entity: FinanceItem
+entityPage: Detail
+address: finance-item-detail
+elements:
+  - type: PageHeader
+    title: (financeItem, db, ctx) => PageTitles.Of(financeItem.Name, "Finance Item", "Finance Item")
+    endActions:
+      - type: Button
+        action: EntityDelete
+        style: Link
+        page: FinanceOutlook
+        label:
+          text: Delete
+
+        confirmationQuestion:
+          text: Delete this planned item?
+
+        visible: (financeItem, db, ctx) => FinanceQuery.CanSee(db, ctx) && Scope.CanDelete(db, ctx, financeItem) && !financeItem.Generated && !FinanceItems.Locked(db, financeItem)
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+
+          - type: Box
+            visible: (financeItem, db, ctx) => FinanceItems.OffersSplit(financeItem)
+            direction: Horizontal
+            surface: Info
+            radius: Md
+            padding:
+              vertical: Sm
+              horizontal: Md
+            gap: Md
+            align: Center
+            wrap: true
+            elements:
+              - type: Text
+                content: (financeItem, db, ctx) => App.Translations.MsgItemHasPast
+              - type: Button
+                action: OpenPage
+                page: FinanceItemFromMonth
+                openTarget: Modal
+                label:
+                  text: From this month
+
+                visible: (financeItem, db, ctx) => Access.Can(ctx, db, Permission.ReportsView) && Access.CanWrite(ctx, db) && FinanceOutlook.CanAddItem(db, ctx)
+                parameters:
+                  Item: (financeItem, db, ctx) => financeItem
+                  From: (financeItem, db, ctx) => Fin.ThisMonth
+
+          - type: Box
+            visible: (financeItem, db, ctx) => FinanceItems.PointsToPeople(financeItem)
+            direction: Horizontal
+            surface: Info
+            radius: Md
+            padding:
+              vertical: Sm
+              horizontal: Md
+            gap: Md
+            align: Center
+            wrap: true
+            elements:
+              - type: Text
+                content: (financeItem, db, ctx) => App.Translations.MsgItemHasPastHr
+              - type: Button
+                action: OpenPage
+                page: Person detail
+                style: Link
+                label:
+                  text: Open the person
+
+                entity: (financeItem, db, ctx) => financeItem.Person
+
+          - type: Box
+            visible: (financeItem, db, ctx) => FinanceItems.PointsToNewItem(financeItem)
+            direction: Horizontal
+            surface: Info
+            radius: Md
+            padding:
+              vertical: Sm
+              horizontal: Md
+            gap: Md
+            align: Center
+            wrap: true
+            elements:
+              - type: Text
+                content: (financeItem, db, ctx) => App.Translations.MsgItemHasPastOther
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Name
+                - type: Field
+                  property: Kind
+
+                  validators:
+                    - message:
+                        text: The item has months before this one; this value of its past months stays, change it from a month on (the note on top).
+
+                      severity: Error
+                      when: (financeItem, db, ctx) => FinanceItems.Keeps(db, financeItem, "Kind")
+                - type: Field
+                  property: ValidFrom
+
+                  validators:
+                    - message:
+                        text: The item has months before this one; this value of its past months stays, change it from a month on (the note on top).
+
+                      severity: Error
+                      when: (financeItem, db, ctx) => FinanceItems.Keeps(db, financeItem, "ValidFrom")
+                - type: Field
+                  property: Frequency
+
+                  validators:
+                    - message:
+                        text: The item has months before this one; this value of its past months stays, change it from a month on (the note on top).
+
+                      severity: Error
+                      when: (financeItem, db, ctx) => FinanceItems.Keeps(db, financeItem, "Frequency")
+                  visible: (financeItem, db, ctx) => financeItem.Method != FinanceMethod.ONE_OFF && financeItem.Method != FinanceMethod.HIRE
+                - type: Field
+                  property: Amount
+
+                  validators:
+                    - message:
+                        text: The item has months before this one; this value of its past months stays, change it from a month on (the note on top).
+
+                      severity: Error
+                      when: (financeItem, db, ctx) => FinanceItems.Keeps(db, financeItem, "Amount")
+                  visible: (financeItem, db, ctx) => financeItem.Method == FinanceMethod.MONTHLY || financeItem.Method == FinanceMethod.ONE_OFF || financeItem.Method == FinanceMethod.GROWTH || financeItem.Method == FinanceMethod.MARKETING || financeItem.Method == FinanceMethod.COST_SAVING
+                - type: Field
+                  property: GrossSalary
+
+                  validators:
+                    - message:
+                        text: The item has months before this one; this value of its past months stays, change it from a month on (the note on top).
+
+                      severity: Error
+                      when: (financeItem, db, ctx) => FinanceItems.Keeps(db, financeItem, "GrossSalary")
+                  visible: (financeItem, db, ctx) => financeItem.Method == FinanceMethod.HIRE
+                - type: Field
+                  property: BillableHours
+                  visible: (financeItem, db, ctx) => financeItem.Method == FinanceMethod.HIRE
+                - type: Field
+                  property: UtilizationPercent
+                  visible: (financeItem, db, ctx) => financeItem.Method == FinanceMethod.HIRE
+                - type: Field
+                  property: OneOffCost
+
+                  validators:
+                    - message:
+                        text: The item has months before this one; this value of its past months stays, change it from a month on (the note on top).
+
+                      severity: Error
+                      when: (financeItem, db, ctx) => FinanceItems.Keeps(db, financeItem, "OneOffCost")
+                  visible: (financeItem, db, ctx) => financeItem.Method == FinanceMethod.HIRE
+                - type: Field
+                  property: CostPerLead
+                  visible: (financeItem, db, ctx) => financeItem.Method == FinanceMethod.MARKETING
+                - type: Field
+                  property: CustomerMonthly
+                  visible: (financeItem, db, ctx) => financeItem.Method == FinanceMethod.MARKETING
+                - type: Field
+                  property: LagMonths
+                  visible: (financeItem, db, ctx) => financeItem.Method == FinanceMethod.MARKETING
+                - type: Field
+                  property: PayDay
+                - type: Field
+                  property: VatPercent
+
+                  validators:
+                    - message:
+                        text: The item has months before this one; this value of its past months stays, change it from a month on (the note on top).
+
+                      severity: Error
+                      when: (financeItem, db, ctx) => FinanceItems.Keeps(db, financeItem, "VatPercent")
+                - type: Field
+                  property: Sale
+                  options: (model, db, ctx) => Scope.Of(db, ctx, db.SaleSet)
+                - type: Field
+                  property: Note
+                - type: Field
+                  property: NoContributions
+
+                  validators:
+                    - message:
+                        text: The item has months before this one; this value of its past months stays, change it from a month on (the note on top).
+
+                      severity: Error
+                      when: (financeItem, db, ctx) => FinanceItems.Keeps(db, financeItem, "NoContributions")
+                  visible: (financeItem, db, ctx) => financeItem.Method == FinanceMethod.HIRE
+                - type: Field
+                  property: EstimateOnly
+
+                  validators:
+                    - message:
+                        text: The item has months before this one; this value of its past months stays, change it from a month on (the note on top).
+
+                      severity: Error
+                      when: (financeItem, db, ctx) => FinanceItems.Keeps(db, financeItem, "EstimateOnly")
+                  visible: (financeItem, db, ctx) => financeItem.Scenario == null && financeItem.Method != FinanceMethod.HIRE
+              - - type: Field
+                  property: Method
+
+                  validators:
+                    - message:
+                        text: The item has months before this one; this value of its past months stays, change it from a month on (the note on top).
+
+                      severity: Error
+                      when: (financeItem, db, ctx) => FinanceItems.Keeps(db, financeItem, "Method")
+                - type: Field
+                  property: CostCategory
+                  options: (model, db, ctx) => FinanceQuery.Categories(db.CostCategorySet, db, ctx)
+                - type: Field
+                  property: ValidTo
+
+                  validators:
+                    - message:
+                        text: The item has months before this one; this value of its past months stays, change it from a month on (the note on top).
+
+                      severity: Error
+                      when: (financeItem, db, ctx) => FinanceItems.Keeps(db, financeItem, "ValidTo")
+                - type: Field
+                  property: Currency
+
+                  validators:
+                    - message:
+                        text: The item has months before this one; this value of its past months stays, change it from a month on (the note on top).
+
+                      severity: Error
+                      when: (financeItem, db, ctx) => FinanceItems.Keeps(db, financeItem, "Currency")
+                  options: (model, db, ctx) => db.CurrencySet
+                - type: Field
+                  property: Percent
+                  visible: (financeItem, db, ctx) => financeItem.Method == FinanceMethod.GROWTH || financeItem.Method == FinanceMethod.PERCENT_OF_REVENUE || financeItem.Method == FinanceMethod.PRICE_CHANGE || financeItem.Method == FinanceMethod.COST_SAVING
+                - type: Field
+                  property: ContributionPercent
+
+                  validators:
+                    - message:
+                        text: The item has months before this one; this value of its past months stays, change it from a month on (the note on top).
+
+                      severity: Error
+                      when: (financeItem, db, ctx) => FinanceItems.Keeps(db, financeItem, "ContributionPercent")
+                  visible: (financeItem, db, ctx) => financeItem.Method == FinanceMethod.HIRE
+                - type: Field
+                  property: HourlyRate
+                  visible: (financeItem, db, ctx) => financeItem.Method == FinanceMethod.HIRE
+                - type: Field
+                  property: RampUpMonths
+                  visible: (financeItem, db, ctx) => financeItem.Method == FinanceMethod.HIRE
+                - type: Field
+                  property: ConversionPercent
+                  visible: (financeItem, db, ctx) => financeItem.Method == FinanceMethod.MARKETING
+                - type: Field
+                  property: CustomerOneOff
+                  visible: (financeItem, db, ctx) => financeItem.Method == FinanceMethod.MARKETING
+                - type: Field
+                  property: ChurnPercent
+                  visible: (financeItem, db, ctx) => financeItem.Method == FinanceMethod.MARKETING
+                - type: Field
+                  property: PaymentLagDays
+                - type: Field
+                  property: Company
+                  options: (model, db, ctx) => Scope.Of(db, ctx, db.CompanySet)
+                - type: Field
+                  property: Scenario
+                  options: (model, db, ctx) => Scope.Of(db, ctx, db.FinanceScenarioSet)
+                  enabled: false
+accessCondition: (financeItem, db, ctx) => FinanceQuery.CanSee(db, ctx) && Scope.CanView(db, ctx, financeItem)

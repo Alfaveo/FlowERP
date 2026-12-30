@@ -1,0 +1,600 @@
+address: warehouse/overview
+wide: true
+accessCondition: (model, db, ctx) => WarehouseOverview.CanSee(db, ctx)
+model:
+  attributes:
+    - type: Long
+      name: Days
+      defaultLabel:
+        text: Days
+
+    - type: String
+      name: View
+      defaultLabel:
+        text: View
+
+    - type: String
+      name: Item
+      defaultLabel:
+        text: Item
+
+elements:
+  - type: PageHeader
+    title:
+      text: Warehouse overview
+
+    margin:
+      bottom: None
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: WarehouseOverview
+        label:
+          text: Overview
+
+        visible: (model, db, ctx) => !string.IsNullOrEmpty(model.View) && model.View != "home"
+        parameters:
+          Days: (model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Window.Days
+          View: home
+      - type: Button
+        action: OpenPage
+        style: Normal
+        page: WarehouseOverview
+        label:
+          text: 30 days
+
+        visible: (model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Window.Days != 30
+        parameters:
+          Days: 30
+          View: (model, db, ctx) => model.View
+          Item: (model, db, ctx) => model.Item
+      - type: Button
+        action: OpenPage
+        style: Normal
+        page: WarehouseOverview
+        label:
+          text: 90 days
+
+        visible: (model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Window.Days != 90
+        parameters:
+          Days: 90
+          View: (model, db, ctx) => model.View
+          Item: (model, db, ctx) => model.Item
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Warehouse list
+        label:
+          text: Warehouses
+
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Inventory Item list
+        label:
+          text: Stock
+
+  - type: ColumnLayout
+    align: Stretch
+    columns:
+      - - type: Box
+          gap: None
+          elements:
+            - type: Statistic
+              label:
+                text: Ready to issue
+
+              value: (model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Ready
+              caption:
+                text: Fully allocated
+
+            - type: Button
+              action: OpenPage
+              style: Link
+              page: WarehouseOverview
+              label:
+                text: Release goods
+
+              parameters:
+                Days: (model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Window.Days
+                View: ready
+          surface: Surface
+          border: true
+          padding:
+            horizontal: Md
+            vertical: Xs
+          radius: Lg
+      - - type: Box
+          gap: None
+          elements:
+            - type: Statistic
+              label:
+                text: Waiting issues
+
+              value: (model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Waiting
+              caption: (model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Impact
+            - type: Button
+              action: OpenPage
+              style: Link
+              page: WarehouseOverview
+              label:
+                text: Check shortages
+
+              parameters:
+                Days: (model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Window.Days
+                View: waiting
+          surface: Surface
+          border: true
+          padding:
+            horizontal: Md
+            vertical: Xs
+          radius: Lg
+      - - type: Box
+          gap: None
+          elements:
+            - type: Statistic
+              label:
+                text: Missing items
+
+              value: (model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Items.Count
+              caption: (model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Stock
+            - type: Button
+              action: OpenPage
+              style: Link
+              page: WarehouseOverview
+              label:
+                text: By item
+
+              parameters:
+                Days: (model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Window.Days
+                View: items
+          surface: Surface
+          border: true
+          padding:
+            horizontal: Md
+            vertical: Xs
+          radius: Lg
+      - - type: Box
+          gap: None
+          elements:
+            - type: Statistic
+              label:
+                text: Expected receipts
+
+              value: (model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Receipts.Count
+              caption:
+                text: Reserved receipts
+
+            - type: Button
+              action: OpenPage
+              style: Link
+              page: WarehouseOverview
+              label:
+                text: Review receipts
+
+              parameters:
+                Days: (model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Window.Days
+                View: receipts
+          surface: Surface
+          border: true
+          padding:
+            horizontal: Md
+            vertical: Xs
+          radius: Lg
+  - type: Stack
+    gap: Sm
+    elements:
+      - type: Text
+        content: (model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Verdict
+        visible: (model, db, ctx) => (string.IsNullOrEmpty(model.View) || model.View == "home" || model.View == "advice") && WarehouseOverview.Page(db, ctx, model.Days).Created.Count + WarehouseOverview.Page(db, ctx, model.Days).Arrivals.Count > 0
+        style: Important
+      - type: Text
+        content: (model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Supply
+        visible: (model, db, ctx) => (string.IsNullOrEmpty(model.View) || model.View == "home" || model.View == "advice") && WarehouseOverview.Page(db, ctx, model.Days).Items.Count > 0
+      - type: Text
+        content: (model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Focus
+        visible: (model, db, ctx) => (string.IsNullOrEmpty(model.View) || model.View == "home" || model.View == "advice") && WarehouseOverview.Page(db, ctx, model.Days).Waiting + WarehouseOverview.Page(db, ctx, model.Days).CheckCount == 0
+      - type: Box
+        direction: Horizontal
+        wrap: true
+        gap: Md
+        visible: (model, db, ctx) => (string.IsNullOrEmpty(model.View) || model.View == "home" || model.View == "advice")
+        elements:
+          - type: Button
+            action: OpenPage
+            style: Link
+            page: WarehouseOverview
+            label:
+              text: "Created documents"
+
+            visible: (model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Created.Count + WarehouseOverview.Page(db, ctx, model.Days).Arrivals.Count > 0
+            parameters:
+              Days: (model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Window.Days
+              View: history
+          - type: Button
+            action: OpenPage
+            style: Link
+            page: WarehouseOverview
+            label:
+              text: "Covered by free stock"
+
+            visible: (model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Coverable > 0
+            parameters:
+              Days: (model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Window.Days
+              View: coverable
+          - type: Button
+            action: OpenPage
+            style: Link
+            page: WarehouseOverview
+            label:
+              text: "Covered after receipts"
+
+            visible: (model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).AfterReceipt > 0
+            parameters:
+              Days: (model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Window.Days
+              View: incoming
+          - type: Button
+            action: OpenPage
+            style: Link
+            page: WarehouseOverview
+            label:
+              text: "Still short after receipts"
+
+            visible: (model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Uncovered > 0
+            parameters:
+              Days: (model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Window.Days
+              View: uncovered
+          - type: Button
+            action: OpenPage
+            style: Link
+            page: WarehouseOverview
+            label: (model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Stale
+            visible: (model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).OldReceipts > 0
+            parameters:
+              Days: (model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Window.Days
+              View: stale
+          - type: Button
+            action: OpenPage
+            style: Link
+            page: WarehouseOverview
+            label:
+              text: "AI recommendation"
+
+            visible: (model, db, ctx) => model.View != "advice" && WarehouseOverview.Page(db, ctx, model.Days).Advice.CanExplain(db, ctx)
+            parameters:
+              Days: (model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Window.Days
+              View: advice
+      - type: Text
+        content: (model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Advice.Explain(db, ctx, model.View)
+        visible: (model, db, ctx) => model.View == "advice" && WarehouseOverview.Page(db, ctx, model.Days).Advice.CanExplain(db, ctx)
+      - type: Text
+        content: (model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Window.Range
+        visible: (model, db, ctx) => model.View == "history"
+        style: Important
+      - type: Text
+        content: (model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Stale
+        visible: (model, db, ctx) => model.View == "stale"
+        style: Important
+      - type: Text
+        content: (model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Supply
+        visible: (model, db, ctx) => (model.View == "coverable" || model.View == "incoming" || model.View == "uncovered" || model.View == "items")
+        style: Important
+      - type: DataGrid
+        entity: StockIssue
+        displayMode: Compact
+        clientEvaluation: true
+        visible: (model, db, ctx) => model.View == "history"
+        dataSource: (model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Created.AsQueryable()
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+        pageSize: 15
+        defaultSortDirection: Asc
+        columns:
+          - name: Issue
+            type: Entity
+            label:
+              text: "Sales issue"
+
+            value: (row, model, db, ctx) => row
+            display: (row, model, db, ctx) => row.Number
+            detailPage: Stock Issue detail
+            sortable: false
+          - name: Created
+            type: Text
+            label:
+              text: "Created"
+
+            value: (row, model, db, ctx) => DeliveryCoverage.Day(row.DateCreated)
+            sortable: false
+          - name: Period
+            type: Text
+            label:
+              text: "Period"
+
+            value: (row, model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Window.Period(row.DateCreated)
+            sortable: false
+          - name: StatusNow
+            type: Text
+            label:
+              text: "Current status"
+
+            value: (row, model, db, ctx) => row.Status.Name
+            sortable: false
+      - type: DataGrid
+        entity: StockReceipt
+        displayMode: Compact
+        clientEvaluation: true
+        visible: (model, db, ctx) => model.View == "history"
+        dataSource: (model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Arrivals.AsQueryable()
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+        pageSize: 15
+        defaultSortDirection: Asc
+        columns:
+          - name: Receipt
+            type: Entity
+            label:
+              text: "Receipt"
+
+            value: (row, model, db, ctx) => row
+            display: (row, model, db, ctx) => row.Number
+            detailPage: Stock Receipt detail
+            sortable: false
+          - name: Created
+            type: Text
+            label:
+              text: "Created"
+
+            value: (row, model, db, ctx) => DeliveryCoverage.Day(row.DateCreated)
+            sortable: false
+          - name: Period
+            type: Text
+            label:
+              text: "Period"
+
+            value: (row, model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Window.Period(row.DateCreated)
+            sortable: false
+          - name: StatusNow
+            type: Text
+            label:
+              text: "Current status"
+
+            value: (row, model, db, ctx) => row.Status.Name
+            sortable: false
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: WarehouseOverview
+        label:
+          text: Check inconsistent issues
+
+        visible: (model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).CheckCount > 0 && model.View != "check"
+        parameters:
+          Days: (model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Window.Days
+          View: check
+      - type: Text
+        content: (model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Title(model.Item)
+        visible: (model, db, ctx) => model.View == "stock"
+      - type: DataGrid
+        entity: Warehouse
+        displayMode: Compact
+        clientEvaluation: true
+        visible: (model, db, ctx) => model.View == "stock"
+        dataSource: (model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Locations(model.Item)
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+        pageSize: 15
+        defaultSortDirection: Asc
+        columns:
+          - name: Site
+            type: Entity
+            label:
+              text: Warehouse
+
+            value: (row, model, db, ctx) => row
+            display: (row, model, db, ctx) => row.Name
+            detailPage: Warehouse detail
+            sortable: false
+          - name: Free
+            type: Text
+            label:
+              text: Free
+
+            value: (row, model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).At(model.Item, row.Id).Qty(WarehouseOverview.Page(db, ctx, model.Days).At(model.Item, row.Id).Free)
+            sortable: false
+          - name: Reserved
+            type: Text
+            label:
+              text: Reserved
+
+            value: (row, model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).At(model.Item, row.Id).Qty(WarehouseOverview.Page(db, ctx, model.Days).At(model.Item, row.Id).Reserved)
+            sortable: false
+          - name: Incoming
+            type: Text
+            label:
+              text: Incoming
+
+            value: (row, model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).At(model.Item, row.Id).Qty(WarehouseOverview.Page(db, ctx, model.Days).At(model.Item, row.Id).Incoming)
+            sortable: false
+      - type: Text
+        content:
+          text: "No stock recorded in any warehouse."
+
+        visible: (model, db, ctx) => model.View == "stock" && WarehouseOverview.Page(db, ctx, model.Days).StockOf(model.Item).Count == 0
+      - type: DataGrid
+        entity: StockIssue
+        displayMode: Compact
+        clientEvaluation: true
+        visible: (model, db, ctx) => (((string.IsNullOrEmpty(model.View) || model.View == "home" || model.View == "advice")) && WarehouseOverview.Page(db, ctx, model.Days).Issues(model.View, model.Item).Any()) || model.View == "waiting" || model.View == "ready" || model.View == "stock" || model.View == "check"
+        dataSource: (model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Issues(model.View, model.Item)
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+        pageSize: 15
+        defaultSortDirection: Asc
+        columns:
+          - name: Issue
+            type: Entity
+            label:
+              text: Stock issue
+
+            value: (row, model, db, ctx) => row
+            display: (row, model, db, ctx) => row.Number
+            detailPage: Stock Issue detail
+            sortable: false
+          - name: State
+            type: Text
+            label:
+              text: Status
+
+            value: (row, model, db, ctx) => row.Status.Name
+            sortable: false
+          - name: Missing
+            type: Text
+            label:
+              text: Shortage
+
+            value: (row, model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Reasons.GetValueOrDefault(row.Id, "–")
+            sortable: false
+          - name: Next
+            type: Text
+            label:
+              text: What to check
+
+            value: (row, model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Steps[row.Id]
+            sortable: false
+      - type: DataGrid
+        entity: Item
+        displayMode: Compact
+        clientEvaluation: true
+        visible: (model, db, ctx) => (model.View == "coverable" || model.View == "incoming" || model.View == "uncovered" || model.View == "items") || (((string.IsNullOrEmpty(model.View) || model.View == "home" || model.View == "advice")) && WarehouseOverview.Page(db, ctx, model.Days).Items.Count > 0)
+        dataSource: '(model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).SupplyRows(model.View).Take((model.View == "coverable" || model.View == "incoming" || model.View == "uncovered" || model.View == "items") ? int.MaxValue : 5)'
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+        pageSize: 15
+        defaultSortDirection: Asc
+        columns:
+          - name: Product
+            type: Text
+            label:
+              text: Item
+
+            value: (row, model, db, ctx) => row.Name
+            sortable: false
+          - name: Quantity
+            type: Text
+            label:
+              text: Shortage
+
+            value: (row, model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Items[row.Id].Quantity
+            sortable: false
+          - name: Available
+            type: Text
+            label:
+              text: Free
+
+            value: (row, model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Items[row.Id].Available
+            sortable: false
+          - name: Incoming
+            type: Text
+            label:
+              text: "Incoming"
+
+            value: (row, model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Items[row.Id].OnWay
+            sortable: false
+          - name: Remaining
+            type: Text
+            label:
+              text: "Gap after receipts"
+
+            value: (row, model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Items[row.Id].Remaining
+            sortable: false
+          - name: Orders
+            type: Text
+            label:
+              text: Orders
+
+            value: (row, model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Items[row.Id].Orders.ToString()
+            sortable: false
+          - name: Issues
+            type: Text
+            label:
+              text: Issues
+
+            value: (row, model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Items[row.Id].Issues.ToString()
+            sortable: false
+          - type: Action
+            name: Open
+            actions:
+              - actionType: OpenPage
+                page: WarehouseOverview
+                label:
+                  text: By warehouse
+
+                parameters:
+                  Days: (row, model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Window.Days
+                  View: stock
+                  Item: (row, model, db, ctx) => row.Id.ToString()
+      - type: DataGrid
+        entity: StockReceipt
+        displayMode: Compact
+        clientEvaluation: true
+        visible: (model, db, ctx) => model.View == "receipts" || model.View == "stale"
+        dataSource: (model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).ReceiptRows(model.View)
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+        pageSize: 15
+        defaultSortDirection: Asc
+        columns:
+          - name: Receipt
+            type: Entity
+            label:
+              text: Receipt
+
+            value: (row, model, db, ctx) => row
+            display: (row, model, db, ctx) => row.Number
+            detailPage: Stock Receipt detail
+            sortable: false
+          - name: Created
+            type: Text
+            label:
+              text: "Created"
+
+            value: (row, model, db, ctx) => DeliveryCoverage.Day(row.DateCreated)
+            sortable: false
+          - name: Items
+            type: Text
+            label:
+              text: Expected items
+
+            value: (row, model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Receipt(row)
+            sortable: false
+      - type: Text
+        content: (model, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Window.Range
+        visible: (model, db, ctx) => (string.IsNullOrEmpty(model.View) || model.View == "home" || model.View == "advice") && WarehouseOverview.Page(db, ctx, model.Days).Created.Count > 0
+      - type: BarGraph
+        visible: (model, db, ctx) => (string.IsNullOrEmpty(model.View) || model.View == "home" || model.View == "advice") && WarehouseOverview.Page(db, ctx, model.Days).Created.Count > 0
+        typeCustomSettings:
+          labelsSource: (model, _, db, ctx) => WarehouseOverview.Page(db, ctx, model.Days).Window.Labels.Select((label, i) => new BarGraph.Label(label, i))
+          series:
+            - seriesTitle:
+                text: Current period
+
+              fillColor: "#0e827a"
+              lineColor: "#0e827a"
+              seriesSource: (model, _, db, ctx) => FinanceCharts.Points(WarehouseOverview.Page(db, ctx, model.Days).Series(false), (i, v) => new BarGraph.Point(i, v))
+            - seriesTitle:
+                text: Previous period
+
+              fillColor: "#94a3b8"
+              lineColor: "#94a3b8"
+              seriesSource: (model, _, db, ctx) => FinanceCharts.Points(WarehouseOverview.Page(db, ctx, model.Days).Series(true), (i, v) => new BarGraph.Point(i, v))
+        title:
+          text: "Sales issues created by day in the period"

@@ -1,0 +1,19 @@
+title:
+  text: Mark Sale Delivery Note As Delivered
+
+code: |-
+  (model, db, ctx) =>
+  {
+      var salesDeliveryNote = model.Entity;
+
+      salesDeliveryNote.Status = DeliveryNoteStatus.DELIVERED;
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: SalesDeliveryNote
+      defaultLabel:
+        text: Entity
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Entity)

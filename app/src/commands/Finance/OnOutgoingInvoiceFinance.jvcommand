@@ -1,0 +1,25 @@
+title:
+  text: On issued invoice changed (finance journal)
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      FinanceLedger.RecordPaymentByPerson(db, model.Entity, model.StatusPaid, model.AmountPaidBefore);
+
+      FinanceLedger.OnInvoiceChanged(db, model.Entity);
+  }
+model:
+  attributes:
+
+    - type: Bool
+      name: StatusPaid
+
+    - type: Decimal
+      name: AmountPaidBefore
+  references:
+    - type: Direct
+      name: Entity
+      entity: OutgoingInvoice
+      defaultLabel:
+        text: Issued invoice

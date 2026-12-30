@@ -1,0 +1,19 @@
+displayName: Originated
+displayNamePlural: Originated
+
+attributes:
+  - id: 5f1ae79b-af20-418c-ab5d-16739b5c5ed1
+    type: String
+    name: OriginActor
+    defaultLabel:
+      text: Created via
+
+    default: (item, db, ctx) => Origins.Stamp(item, db, ctx)
+references:
+  - id: 97976b1b-57f4-4b86-95de-7874600cb714
+    type: Codebook
+    name: Origin
+    codebook: Origin
+    defaultCodebookEntry: NONE
+    defaultLabel:
+      text: Origin

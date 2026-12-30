@@ -1,0 +1,19 @@
+title:
+  text: Create Purchase Delivery Note From Invoice
+
+code: |-
+  (model, db, ctx) =>
+  {
+      var incomingInvoice = model.Entity;
+
+      PurchaseWorkflowHandler.InvoiceToDeliveryNote(db, incomingInvoice);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: IncomingInvoice
+      defaultLabel:
+        text: Entity
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Entity)

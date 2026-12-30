@@ -1,0 +1,20 @@
+title:
+  text: On Supplier Created
+
+code: |-
+  (model, db, ctx) =>
+  {
+      var supplier = model.Entity;
+
+      if (supplier.Company != null)
+      {
+          supplier.Company.Supplier = supplier;
+      }
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Supplier
+      defaultLabel:
+        text: Entity

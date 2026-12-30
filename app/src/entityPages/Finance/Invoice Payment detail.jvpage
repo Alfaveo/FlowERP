@@ -1,0 +1,76 @@
+
+
+entity: InvoicePayment
+entityPage: Detail
+address: invoice-payment-detail
+elements:
+  - type: PageHeader
+    title: '(invoicePayment, db, ctx) => string.Format(App.Translations.InvoicePaymentTitle, Scope.Own(db, ctx, invoicePayment.OutgoingInvoice, i => i.Number) ?? Scope.Own(db, ctx, invoicePayment.IncomingInvoice, i => i.Number) ?? "", FinanceUi.Day(invoicePayment.Date))'
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Outgoing Invoice detail
+        entity: (invoicePayment, db, ctx) => invoicePayment.OutgoingInvoice
+        label: '(invoicePayment, db, ctx) => string.Format(App.Translations.InvoicePaymentBack, Scope.Own(db, ctx, invoicePayment.OutgoingInvoice, i => i.Number) ?? "")'
+        visible: (invoicePayment, db, ctx) => invoicePayment.OutgoingInvoice != null
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Incoming Invoice detail
+        entity: (invoicePayment, db, ctx) => invoicePayment.IncomingInvoice
+        label: '(invoicePayment, db, ctx) => string.Format(App.Translations.InvoicePaymentBack, Scope.Own(db, ctx, invoicePayment.IncomingInvoice, i => i.Number) ?? "")'
+        visible: (invoicePayment, db, ctx) => invoicePayment.IncomingInvoice != null
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Date
+                  enabled: false
+                - type: Stack
+                  gap: Xs
+                  elements:
+                    - type: Text
+                      content:
+                        text: Amount
+
+                    - type: Text
+                      content: (invoicePayment, db, ctx) => FinanceUi.PaymentAmount(invoicePayment)
+                      style: Important
+              - - type: Field
+                  property: OutgoingInvoice
+                  options: (invoicePayment, db, ctx) => Scope.Of(db, ctx, db.OutgoingInvoiceSet)
+                  enabled: false
+                  visible: (invoicePayment, db, ctx) => invoicePayment.OutgoingInvoice != null
+                - type: Field
+                  property: IncomingInvoice
+                  options: (invoicePayment, db, ctx) => Scope.Of(db, ctx, db.IncomingInvoiceSet)
+                  enabled: false
+                  visible: (invoicePayment, db, ctx) => invoicePayment.IncomingInvoice != null
+                - type: Field
+                  property: Source
+                  enabled: false
+          - type: Stack
+            visible: (invoicePayment, db, ctx) => !string.IsNullOrWhiteSpace(invoicePayment.Note)
+            gap: Xs
+            elements:
+              - type: Text
+                content:
+                  text: Note
+
+              - type: Text
+                content: (invoicePayment, db, ctx) => invoicePayment.Note
+          - type: Stack
+            visible: (invoicePayment, db, ctx) => invoicePayment.CancelledAt != null
+            gap: Xs
+            elements:
+              - type: Text
+                content:
+                  text: Cancelled
+
+              - type: Text
+                content: (invoicePayment, db, ctx) => FinanceUi.PaymentCancelled(invoicePayment)
+accessCondition: (invoicePayment, db, ctx) => FinanceQuery.CanSee(db, ctx) && Scope.CanView(db, ctx, invoicePayment)

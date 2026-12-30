@@ -1,0 +1,91 @@
+id: 58aed341-a14e-479b-8f72-943c62c35d31
+displayName:
+  text: Stock Receipt Item
+
+displayNamePlural:
+  text: Stock Receipt Items
+
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: f6b2c25a-302d-4020-9e49-bd2d34202303
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: Decimal
+    id: 6bfc05ba-8f2c-4bed-9d9c-ebdb3f7de420
+    name: Quantity
+    defaultLabel:
+      text: Quantity
+
+  - type: Decimal
+    id: eb5e6ad1-8c41-4b83-92e0-d50d2dedcdea
+    name: UnitPrice
+    defaultLabel:
+      text: Unit Price
+
+  - type: Decimal
+    id: 48392176-9c27-448c-8a96-b0aeece7d277
+    name: Total
+    defaultLabel:
+      text: Total
+
+references:
+  - type: Direct
+    id: ee432e48-f8bc-4782-ae03-9651ad1feee5
+    name: StockReceipt
+    entity: StockReceipt
+    defaultLabel:
+      text: Stock Receipt
+
+  - type: EntityComposition
+    id: 28ace916-f3b6-42e5-aeeb-59548bec28ed
+    name: InventoryItems
+    entity: InventoryItem
+    defaultLabel:
+      text: Inventory Items
+
+    complementary: StockReceiptItem
+  - type: DirectNullable
+    id: c81a4854-35de-47ed-9dea-42f500fd6669
+    name: ProductionRequestItem
+    entity: ProductionOrderItem
+    defaultLabel:
+      text: Production Request Item
+
+  - type: DirectNullable
+    id: c8f86cb0-c74e-4544-a858-b97ee3af78fc
+    name: OrderItem
+    entity: PurchaseOrderItem
+    defaultLabel:
+      text: Order Item
+
+  - type: EntityAggregation
+    id: 5574376f-89c1-4a47-9b35-0c9ad1f4726f
+    name: DeliveryNoteItems
+    entity: PurchaseDeliveryNoteItem
+    defaultLabel:
+      text: Delivery Note Items
+
+    complementary: StockReceiptItem
+  - type: DirectNullable
+    id: b4f12abc-4444-4ec2-a927-92490e65796e
+    name: Item
+    entity: Item
+    defaultLabel:
+      text: Item
+
+  - type: Direct
+    id: 793d26e0-9b9a-4992-9086-511889538879
+    name: Unit
+    entity: UnitOfMeasure
+    defaultLabel:
+      text: Unit
+
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)
+
+createCondition: (stockReceiptItem, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Access.CanWrite(ctx, db) && Scope.KeepsReferences(db, stockReceiptItem, TenantContext.Current(db, ctx))
+updateCondition: (stockReceiptItem, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Access.CanWrite(ctx, db) && Scope.KeepsReferences(db, stockReceiptItem, TenantContext.Current(db, ctx))
+deleteCondition: (stockReceiptItem, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse)

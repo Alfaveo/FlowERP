@@ -1,0 +1,30 @@
+title:
+  text: New supplier price list
+
+code: |-
+  (model, db, ctx) =>
+  {
+      var newPricelist = db.SupplierPriceListSet.Add(new SupplierPriceList
+      {
+          Name = model.Name ?? "",
+          Supplier = model.Supplier,
+
+          Tenant = model.Supplier.Company?.Tenant ?? TenantContext.RequireCurrent(db, ctx),
+      });
+
+  }
+model:
+  attributes:
+    - type: String
+      name: Name
+      defaultLabel:
+        text: Name
+
+  references:
+    - type: DirectNullable
+      name: Supplier
+      entity: Supplier
+      defaultLabel:
+        text: Supplier
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Supplier)

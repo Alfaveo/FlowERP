@@ -1,0 +1,14 @@
+title:
+  text: Sync sale catalog picks
+
+model:
+  references:
+    - name: Entity
+      type: Direct
+      entity: Sale
+code: |-
+  (model, db, ctx) =>
+  {
+      if (model.Entity != null)
+          SaleCatalogPicks.Sync(db, model.Entity, save: false);
+  }

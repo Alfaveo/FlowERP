@@ -1,0 +1,40 @@
+title:
+  text: Classify the cost line
+
+resultType: RedirectResult
+code: |-
+  (model, db, ctx) =>
+  {
+
+      Access.Require(ctx, db, Permission.CostsView);
+
+      if (model.Line == null || !Scope.Belongs(db, ctx, model.Line))
+          throw new BusinessException(App.Translations.MsgFinNoLine);
+
+      if (!CostsUi.CanClassify(model.Line.Invoice))
+          throw new BusinessException(App.Translations.MsgFinCategoryCancelled);
+      var category = model.CostCategory ?? model.Line.CostCategory;
+      if (model.CostCategory != null && !CostsUi.MayChoose(db, ctx, model.Line, model.CostCategory))
+          throw new BusinessException(App.Translations.MsgFinChooseCategory);
+      CostClassifier.SetLine(db, model.Line, category, model.Line.Sale);
+      return new RedirectResult(CostsUi.InvoicePath(model.Line.Invoice), RedirectResult.Target.SameTab);
+  }
+model:
+  references:
+    - type: Direct
+      name: Line
+      entity: IncomingInvoiceItem
+
+      options: (model, db, ctx) => Scope.IncomingInvoiceItems(db, ctx, db.IncomingInvoiceItemSet)
+      defaultLabel:
+        text: Line
+
+    - type: DirectNullable
+      name: CostCategory
+      entity: CostCategory
+
+      options: (model, db, ctx) => CostsUi.ChoosableCategories(db.CostCategorySet, db, ctx, model.Line)
+      defaultLabel:
+        text: Cost category
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.CostsView) && Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Line, model.CostCategory)

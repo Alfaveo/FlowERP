@@ -1,0 +1,51 @@
+id: 424ce5d2-0bd1-47e3-8fd7-7b3da45776d6
+displayName: Sales Order Status
+displayNamePlural: Sales Order Statuses
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 109dabdf-f5ee-4a5a-9b11-085140d68556
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: 344aac44-1815-4b73-83fb-878297a91876
+    code: NEW
+    Name:
+      text: New
+
+  - id: 86209cd4-c712-4808-a8fa-abb8e99df4a3
+    code: PENDING_CONFIRMATION_DEPRE
+    Name:
+      text: Pending Confirmation (no longer used)
+
+  - id: 2f027a07-90d1-4637-872e-062b451fcf4b
+    code: CONFIRMED
+    Name:
+      text: Confirmed
+
+  - id: 8ac75325-4c59-4f4e-a241-3aa7e14c0182
+    code: PROCESSED
+    Name:
+      text: Processed
+
+  - id: a78c4e3a-a0c1-4bcd-9045-b86ba15cb781
+    code: CANCELLED
+    Name:
+      text: Cancelled
+
+  - id: e5a75807-6016-43fc-a6ea-3f5bd8226e49
+    code: DECLINED
+    Name:
+      text: Declined
+
+  - id: d299d95e-93ce-4362-8da7-b147c05fd1ac
+    code: AWAITING_STOCK
+    Name:
+      text: Awaiting Stock
+
+  - id: 1d6dac27-9670-4903-b4a0-fd282d7aac03
+    code: SPLIT
+    Name:
+      text: Split

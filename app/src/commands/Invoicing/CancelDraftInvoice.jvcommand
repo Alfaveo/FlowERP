@@ -1,0 +1,19 @@
+title:
+  text: Cancel draft
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return new CommandResult(true, StandaloneInvoicing.CancelDraft(db, ctx, model.Entity));
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: OutgoingInvoice
+      defaultLabel:
+        text: Invoice
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.InvoiceCancel) && Scope.Belongs(db, ctx, model.Entity)

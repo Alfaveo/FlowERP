@@ -1,0 +1,15 @@
+title:
+  text: Birthday notifications
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      App.Log.Info("BirthdayNotifications: " + NightWork.EnqueuePerCompany(db, People.BirthdayNotificationsJob));
+  }
+executeCondition: (model, db, ctx) => TenancyUi.IsScheduler(ctx)
+scheduledTasks:
+  - technicalUser: Scheduler
+    scheduleType: Daily
+    scheduledTimes:
+      - '08:00'

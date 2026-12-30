@@ -1,0 +1,52 @@
+@namespace AppTemplates.Documents
+@using static FlowERP.DocumentHtml
+@model OfferMailModel
+
+@{
+    var d = Model.Doc;
+
+    void Summary()
+    {
+        <ul style="margin:0 0 16px;padding-left:20px">
+        @if (d.VatPayer)
+        {
+            <li>@E(d.L("offer_price_net")): <b>@E(d.Money(d.TotalWithoutVat))</b></li>
+            <li>@E(d.L("offer_price_gross")): @E(d.Money(d.TotalWithVat))</li>
+        }
+        else
+        {
+            <li>@E(d.L("offer_price")): <b>@E(d.Money(d.TotalWithVat))</b></li>
+        }
+        @if (d.ValidUntil.HasValue)
+        {
+            <li>@E(d.L("valid_until")): @E(InvoiceDocument.Date(d.ValidUntil.Value))</li>
+        }
+        </ul>
+    }
+
+    void Button()
+    {
+        <table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 8px"><tr><td bgcolor="#1d4ed8" style="background:#1d4ed8;border-radius:4px;padding:10px 20px"><a href="@Model.Link" style="color:#ffffff;text-decoration:none;font-weight:700;font-size:15px">@E(d.L("offer_open"))</a></td></tr></table>
+        <p style="margin:0 0 16px;font-size:12px;color:#6b7280">@E(d.L("offer_link_fallback"))<br><a href="@Model.Link" style="color:#6b7280;word-break:break-all">@E(Model.Link)</a></p>
+    }
+}
+<div style="font-family:Inter,'Segoe UI',Arial,sans-serif;font-size:14px;line-height:1.5;color:#0f172a;background:#ffffff;padding:24px 28px;border-radius:12px;border:1px solid #e2e8f0;max-width:640px">
+<div style="border-bottom:2px solid #1d4ed8;padding-bottom:8px;margin-bottom:16px">
+<div style="font-size:12px;color:#6b7280">@E(d.Title + " " + d.Number + (d.Seller.Name.Length > 0 ? " · " + d.Seller.Name : ""))</div>
+<div style="font-size:20px;font-weight:700;color:#111827">@E(d.Project)</div></div>
+@foreach (var paragraph in Model.Paragraphs)
+{
+    if (paragraph == "{summary}")
+    {
+        Summary();
+    }
+    else if (paragraph == "{button}")
+    {
+        Button();
+    }
+    else
+    {
+        <p style="margin:0 0 12px">@foreach (var run in MailText.Runs(paragraph, Model.Link)) {if (run.IsBreak) {<br>} else if (run.IsLink) {<a href="@run.Text">@E(run.Text)</a>} else {@E(run.Text)}}</p>
+    }
+}
+</div>

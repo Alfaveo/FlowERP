@@ -1,0 +1,16 @@
+displayName: Bill Of Materials Items
+displayNamePlural: Bill Of Materials Items
+attributes:
+  - type: Decimal
+    id: f25a7167-71ec-41f0-baa5-323166074e59
+    name: Quantity
+    defaultLabel:
+      text: Quantity
+
+references:
+  - type: Direct
+    id: f4f8091a-3e15-44d0-82c2-163b066ae683
+    name: Item
+    entity: Item
+    defaultLabel:
+      text: Item

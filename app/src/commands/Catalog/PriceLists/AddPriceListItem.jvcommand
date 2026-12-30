@@ -1,0 +1,47 @@
+title:
+  text: Add price list line
+
+code: |-
+  (model, db, ctx) => PriceListDerive.AddLine(
+      db, ctx, model.PriceList, model.Service, model.Item, model.Name, model.Price, model.MinQuantity)
+model:
+  attributes:
+    - type: String
+      name: Name
+      defaultLabel:
+        text: Name
+
+    - type: Decimal
+      name: Price
+      defaultLabel:
+        text: Price (excl. VAT)
+
+    - type: Decimal
+      name: MinQuantity
+      nullable: true
+      defaultLabel:
+        text: Min. quantity
+
+  references:
+    - type: Direct
+      name: PriceList
+      entity: PriceList
+      options: (model, db, ctx) => Scope.Of(db, ctx, db.PriceListSet)
+      defaultLabel:
+        text: Price list
+
+    - type: DirectNullable
+      name: Service
+      entity: Service
+      options: (model, db, ctx) => ServiceArchive.Offered(Scope.Of(db, ctx, db.ServiceSet))
+      defaultLabel:
+        text: Service
+
+    - type: DirectNullable
+      name: Item
+      entity: Item
+      options: (model, db, ctx) => Scope.Of(db, ctx, db.ItemSet)
+      defaultLabel:
+        text: Goods
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && model.PriceList != null && Scope.CanChange(db, ctx, model.PriceList) && Scope.Belongs(db, ctx, model.Service, model.Item)

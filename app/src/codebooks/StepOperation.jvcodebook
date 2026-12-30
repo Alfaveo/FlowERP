@@ -1,0 +1,36 @@
+id: bad2ad35-f9d1-4c5d-aeb9-c3f25a0b4e7e
+displayName: Step Operation
+displayNamePlural: Step Operations
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 3eac9a31-d2c2-43d9-936b-7a5fa659ac81
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: 03d211c0-df2d-4ae2-8dc9-00cd362b1aa0
+    code: NONE
+    Name:
+      text: None
+
+  - id: ad0b06ed-b9ff-49d9-b73e-524501a90ce6
+    code: PROCESS_ACTION
+    Name:
+      text: Process action
+
+  - id: 92c77e6e-34d3-4984-bd44-5ea2d9c0e2bf
+    code: API_CALL
+    Name:
+      text: API call
+
+  - id: ba495ee5-80ab-4b49-822a-4e3f7638d7ee
+    code: AI_WRITE
+    Name:
+      text: AI write
+
+  - id: ab243685-cb64-4b46-8a2e-6d21ecc0c0c2
+    code: AI_ASSESSMENT
+    Name:
+      text: AI assessment

@@ -1,0 +1,23 @@
+command: SalesSubscriptionFixStart
+
+accessCondition: (model, db, ctx) => FinanceQuery.CanSee(db, ctx) && model.Subscription != null && Scope.Belongs(db, ctx, model.Subscription)
+elements:
+  - type: PageHeader
+    title:
+      text: Fix the start of the subscription
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Subscription
+              enabled: false
+              options: (model, db, ctx) => Scope.Of(db, ctx, db.SalesSubscriptionSet)
+          - - type: Field
+              property: ValidFrom
+              value: (model, db, ctx) => SubscriptionReview.SuggestedStart(db, Scope.Own(db, ctx, model.Subscription)) ?? Scope.Own(db, ctx, model.Subscription, r => r.ValidFrom)

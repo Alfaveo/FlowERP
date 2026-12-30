@@ -1,0 +1,53 @@
+title:
+  text: Create derived price list
+
+resultType: RedirectResult
+code: |-
+  (model, db, ctx) => PriceListDerive.Derive(
+      db, ctx, model.SourcePriceList, model.Code, model.Name,
+      model.ValidFrom, model.ValidTo, model.Priority, model.ModifierPercent)
+model:
+  attributes:
+    - type: String
+      name: Code
+      defaultLabel:
+        text: Code
+
+    - type: String
+      name: Name
+      defaultLabel:
+        text: Name
+
+    - type: DateTime
+      name: ValidFrom
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Valid from
+
+    - type: DateTime
+      name: ValidTo
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Valid to
+
+    - type: Long
+      name: Priority
+      defaultLabel:
+        text: Priority
+
+    - type: Decimal
+      name: ModifierPercent
+      defaultLabel:
+        text: Price modifier (+/- %)
+
+  references:
+    - type: Direct
+      name: SourcePriceList
+      entity: PriceList
+      options: (model, db, ctx) => Scope.Of(db, ctx, db.PriceListSet)
+      defaultLabel:
+        text: Source price list
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && model.SourcePriceList != null && Scope.CanView(db, ctx, model.SourcePriceList)

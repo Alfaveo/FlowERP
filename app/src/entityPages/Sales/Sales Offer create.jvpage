@@ -1,0 +1,18 @@
+entity: SalesOffer
+entityPage: Create
+address: sales-offer-create
+elements:
+  - type: PageHeader
+    title:
+      text: Sales Offer
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Sales Offer detail
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: Stack

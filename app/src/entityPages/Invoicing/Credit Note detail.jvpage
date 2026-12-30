@@ -1,0 +1,46 @@
+entity: CreditNote
+entityPage: Detail
+address: credit-note-detail
+elements:
+  - type: PageHeader
+    title: (creditNote, db, ctx) => PageTitles.Doc(creditNote.Number, "Credit Note", "Credit Note")
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Number
+                  enabled: false
+                - type: Field
+                  property: Invoice
+                  options: (creditNote, db, ctx) => Scope.Of(db, ctx, db.OutgoingInvoiceSet)
+                  enabled: false
+                - type: Field
+                  property: Reason
+                  enabled: false
+
+                - type: NotificationBox
+                  content: (creditNote, db, ctx) => CreditNotes.LinesDiffer(db, Scope.Intact(db, ctx, creditNote))
+                  notificationBoxType: Warning
+                  visible: (creditNote, db, ctx) => CreditNotes.LinesDiffer(db, Scope.Intact(db, ctx, creditNote)) != ""
+                - type: HtmlBox
+                  htmlContent: (creditNote, db, ctx) => CreditNotes.PreviewHtml(db, Scope.Intact(db, ctx, creditNote))
+              - - type: Field
+                  property: IssueDate
+                  enabled: false
+                - type: Field
+                  property: TotalWithVat
+                  enabled: false
+                - type: Field
+                  property: IsdocDocument
+                  enabled: false
+                - type: Field
+                  property: Document
+                  enabled: false
+accessCondition: (creditNote, db, ctx) => Scope.CanView(db, ctx, creditNote)

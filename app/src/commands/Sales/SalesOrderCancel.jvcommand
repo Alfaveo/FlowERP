@@ -1,0 +1,26 @@
+title:
+  text: Cancel the order
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      Access.Require(ctx, db, Permission.OrderCancel);
+
+      var order = Scope.Own(db, ctx, model.Order) ?? throw new BusinessException(App.Translations.MsgTenancyRecordNotOwn);
+
+      if (!order.CanChangeState(SalesOrderStatus.CANCELLED))
+          throw new BusinessException("The order " + order.Number + " is " + order.Status?.Name + " and cannot be cancelled.");
+      order.Status = SalesOrderStatus.CANCELLED;
+      db.SaveChanges();
+      return new CommandResult(true, "The order " + order.Number + " is cancelled.");
+  }
+model:
+  references:
+    - type: Direct
+      name: Order
+      entity: SalesOrder
+      defaultLabel:
+        text: Order
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.OrderCancel) && Scope.Belongs(db, ctx, model.Order)

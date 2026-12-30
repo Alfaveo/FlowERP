@@ -1,0 +1,276 @@
+id: 3f532ec6-0409-43ae-8887-81cc17a73996
+displayName:
+  text: Finance Entry
+
+displayNamePlural:
+  text: Finance Entries
+
+display: (item) => item.Name
+inherits:
+  - ITenantOwned
+  - TimeStamp
+attributes:
+  - type: String
+    id: 9d1c70ae-0542-4fc3-81d3-0080fe86a20d
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: String
+    id: 5d7836f0-282a-4399-8dbc-7f7f4e71779b
+    name: SourceKey
+    defaultLabel:
+      text: Source Key
+
+  - type: DateTime
+    id: 482d954c-82d6-4ce9-92af-df041ac353f1
+    name: Month
+    dateTimeKind: DateOnly
+    defaultLabel:
+      text: Month
+
+  - type: DateTime
+    id: 163dd6d9-ca3d-4ad7-9f20-d9daf6746b47
+    name: CashDate
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Cash Date
+
+  - type: Bool
+    id: 5d1ac244-d3d8-4e53-80c0-febb6a6e8986
+    name: Paid
+    defaultLabel:
+      text: Paid
+
+  - type: Decimal
+    id: 58fe6bb6-7290-4489-9e06-69293530d6d9
+    name: Amount
+    defaultLabel:
+      text: Amount
+
+  - type: Decimal
+    id: 913f7b4b-97fe-49a9-ad8b-5c7dabb4a900
+    name: AmountBase
+    defaultLabel:
+      text: Amount (reporting currency)
+
+  - type: Decimal
+    id: 87e7297d-d82c-464a-993b-39013662719e
+    name: VatBase
+    defaultLabel:
+      text: VAT (reporting currency)
+
+  - id: a9ec8933-f284-41e2-b7f1-2c4abf55bbc2
+    type: DateTime
+    name: ExpectedDate
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Expected date
+
+  - id: 7a37a481-5e11-47ef-a800-c056dc70d6bb
+    type: DateTime
+    name: LateDate
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Cautious date
+
+  - id: 6150a691-d3d7-4cb6-a30e-f521d4ab5109
+    type: Decimal
+    name: AmountHigh
+    nullable: true
+    defaultLabel:
+      text: Amount up to
+
+  - id: 233a0a85-dfa2-40d0-b204-8240c4725f3a
+    type: Decimal
+    name: ManualAmount
+    nullable: true
+    defaultLabel:
+      text: Changed amount
+
+  - id: c4c6281e-0279-4ad5-afd6-11cc613a134e
+    type: DateTime
+    name: ManualMonth
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Changed month
+
+  - id: 03c1db73-54a2-4284-9307-9b97f2eb4a65
+    type: Bool
+    name: Uncertain
+    defaultLabel:
+      text: Uncertain
+
+  - id: e170147e-c9e6-495c-9786-3366d3b402e2
+    type: String
+    name: Note
+    defaultLabel:
+      text: Note
+
+  - id: ea69aaaf-5aae-4503-8826-e7b0bb680fa1
+    type: User
+    name: ManualBy
+    nullable: true
+    defaultLabel:
+      text: Changed by
+
+  - id: 03ec981c-34a6-4f2b-9f21-8204306624c4
+    type: DateTime
+    name: ManualAt
+    nullable: true
+    defaultLabel:
+      text: Changed at
+
+references:
+  - type: DirectNullable
+    id: 0c7b271c-1ff9-4228-be97-375fde708165
+    name: Scenario
+    entity: FinanceScenario
+    options: (financeEntry, db, ctx) => Scope.Of(db, ctx, db.FinanceScenarioSet)
+    defaultLabel:
+      text: Finance Scenario
+
+  - type: Codebook
+    id: 78c80555-6d7b-4cbb-b8cc-6630fd2d5362
+    name: Kind
+    codebook: FinanceEntryKind
+    defaultCodebookEntry: COST
+    defaultLabel:
+      text: Finance Entry Kind
+
+  - type: Codebook
+    id: 5d8ee2ff-e3cc-46eb-840e-151293d6296a
+    name: Source
+    codebook: FinanceSource
+    defaultCodebookEntry: PLAN
+    defaultLabel:
+      text: Finance Source
+
+  - type: DirectNullable
+    id: 28692c31-4484-4ab9-87fd-24b17fbccf9b
+    name: Currency
+    entity: Currency
+    defaultLabel:
+      text: Currency
+
+  - type: DirectNullable
+    id: 8ba8bedd-1920-41b9-ba97-59540c3d5ab6
+    name: CostCategory
+    entity: CostCategory
+    options: (financeEntry, db, ctx) => Scope.Of(db, ctx, db.CostCategorySet)
+    defaultLabel:
+      text: Cost Category
+
+  - type: DirectNullable
+    id: 8cb86290-5002-458d-9faa-4983d97d698b
+    name: Company
+    entity: Company
+    options: (financeEntry, db, ctx) => Scope.Of(db, ctx, db.CompanySet)
+    defaultLabel:
+      text: Company
+
+  - type: DirectNullable
+    id: 72b16621-87be-4b4c-8d91-b664f8cc9402
+    name: Sale
+    entity: Sale
+    options: (financeEntry, db, ctx) => Scope.Of(db, ctx, db.SaleSet)
+    defaultLabel:
+      text: Sale
+
+  - type: DirectNullable
+    id: 82b60c0c-32f1-4561-9cde-30185b361de9
+    name: Service
+    entity: Service
+    options: (financeEntry, db, ctx) => Scope.Of(db, ctx, db.ServiceSet).Where(s => !s.Archived || s == financeEntry.Service)
+    defaultLabel:
+      text: Service
+
+  - type: DirectNullable
+    id: 88ef5909-28be-45f1-b3e6-3571bc4617d2
+    name: PlanItem
+    entity: FinanceItem
+    defaultLabel:
+      text: Finance Item
+
+  - id: 176c00d5-d6ce-4342-a228-9eea210c1bb4
+    type: Codebook
+    name: Layer
+    codebook: FinanceLayer
+    defaultCodebookEntry: ACTUAL
+    defaultLabel:
+      text: Certainty
+
+  - id: a1da6627-8650-4b17-bf59-ae492b9549ef
+    type: Codebook
+    name: CashGroup
+    codebook: FinanceCashGroup
+    defaultCodebookEntry: OTHER
+    defaultLabel:
+      text: Cash group
+
+  - id: 5344ce0f-7944-4d38-9ad4-85b012fa4dd6
+    type: DirectNullable
+    name: OutgoingInvoice
+    entity: OutgoingInvoice
+    options: (financeEntry, db, ctx) => Scope.Of(db, ctx, db.OutgoingInvoiceSet)
+    defaultLabel:
+      text: Issued invoice
+
+  - id: a4d85daf-7c62-4211-a03e-004d865374e9
+    type: DirectNullable
+    name: IncomingInvoice
+    entity: IncomingInvoice
+    options: (financeEntry, db, ctx) => Scope.Of(db, ctx, db.IncomingInvoiceSet)
+    defaultLabel:
+      text: Supplier invoice
+
+  - id: 6fc825a2-bfbd-4cbd-821b-42b5ddde5865
+    type: DirectNullable
+    name: Subscription
+    entity: SalesSubscription
+    options: (financeEntry, db, ctx) => Scope.Of(db, ctx, db.SalesSubscriptionSet)
+    defaultLabel:
+      text: Subscription
+
+  - id: 886ee658-0b50-4e85-9d01-9eaa773b47b0
+    type: DirectNullable
+    name: SalesOrder
+    entity: SalesOrder
+    options: (financeEntry, db, ctx) => Scope.Of(db, ctx, db.SalesOrderSet)
+    defaultLabel:
+      text: Sales order
+
+  - id: 50410846-c76c-4d6e-9583-fb711137d8a1
+    type: DirectNullable
+    name: Purpose
+    entity: Purpose
+    options: (financeEntry, db, ctx) => Scope.Of(db, ctx, db.PurposeSet)
+    defaultLabel:
+      text: Purpose
+
+indexes:
+  - members: [Tenant, SourceKey]
+  - members: [Tenant, Scenario, Month]
+
+createCondition: false
+
+updateCondition: (financeEntry, db, ctx) => FinanceQuery.CanSee(db, ctx) && Scope.CanSave(db, ctx, financeEntry) && FinanceManual.SavesOnlyManual(db, ctx, financeEntry)
+deleteCondition: (financeEntry, db, ctx) => FinanceQuery.CanSee(db, ctx) && Scope.CanDelete(db, ctx, financeEntry)
+businessEvents:
+
+  - command: OnFinanceEntryManual
+    triggers:
+      - type: EntityPropertyUpdated
+        property: ManualAmount
+      - type: EntityPropertyUpdated
+        property: ManualMonth
+      - type: EntityPropertyUpdated
+        property: Uncertain
+      - type: EntityPropertyUpdated
+        property: Note
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity

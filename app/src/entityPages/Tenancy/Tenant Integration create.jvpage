@@ -1,0 +1,48 @@
+entity: TenantIntegration
+entityPage: Create
+address: tenant-integration-create
+elements:
+  - type: PageHeader
+    title:
+      text: Tenant Integration
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Tenant Integration detail
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Tenant
+                  options: (model, db, ctx) => TenancyUi.Tenants(db.TenantSet, db, ctx)
+                  validators:
+                    - message:
+                        text: You do not administer the integrations of this company.
+
+                      severity: Error
+                      when: (tenantIntegration, db, ctx) => TenancyUi.Can(db, ctx, tenantIntegration.Tenant, Permission.IntegrationsManage)
+                - type: Field
+                  property: Partner
+                - type: Field
+                  property: Url
+                  validators:
+                    - message:
+                        text: The address names a host that is not allowed (only the partners set for the instance and the hosts its administrator allows).
+
+                      severity: Error
+                      when: (tenantIntegration, db, ctx) => OutboundUrls.Allowed(tenantIntegration.Url, tenantIntegration.Tenant, db) || OutboundUrls.Unchanged(db, tenantIntegration)
+                - type: Field
+                  property: Note
+              - - type: Field
+                  property: ApiKey
+                  visible: (tenantIntegration, db, ctx) => Access.Can(ctx, db, Permission.SecretsView)
+                - type: Field
+                  property: RemoteTenantCode
+                - type: Field
+                  property: Enabled
+accessCondition: (tenantIntegration, db, ctx) => TenancyUi.Can(db, ctx, tenantIntegration.Tenant ?? TenancyUi.CurrentTenant(db, ctx), Permission.IntegrationsManage)

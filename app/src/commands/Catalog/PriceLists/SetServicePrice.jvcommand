@@ -1,0 +1,37 @@
+title:
+  text: Set a service price
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return new CommandResult(true, CustomerUi.SetServicePrice(db, model.Customer, model.Service, model.Price, model.DiscountPercent));
+  }
+model:
+  attributes:
+    - type: Decimal
+      name: Price
+      defaultLabel:
+        text: Agreed price
+
+    - type: Decimal
+      name: DiscountPercent
+      defaultLabel:
+        text: Or a discount from the standard %
+
+  references:
+    - type: Direct
+      name: Customer
+      entity: Customer
+      defaultLabel:
+        text: Customer
+
+    - type: Direct
+      name: Service
+      entity: Service
+      options: (model, db, ctx) => ServiceArchive.Offered(Scope.Of(db, ctx, db.ServiceSet))
+      defaultLabel:
+        text: Service
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Customer, model.Service)

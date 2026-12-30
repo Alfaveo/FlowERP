@@ -1,0 +1,41 @@
+command: AddCaseLine
+accessCondition: (model, db, ctx) => model.Sale != null && Scope.Belongs(db, ctx, model.Sale, model.Service)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleAddCaseLine
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+
+  - type: Stack
+    gap: Md
+    elements:
+      - type: Field
+        property: Service
+        options: (model, db, ctx) => ServiceArchive.Offered(Scope.Of(db, ctx, db.ServiceSet))
+      - type: Field
+        property: Name
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Quantity
+              value: (model, db, ctx) => 1
+          - - type: Field
+              property: Unit
+          - - type: Field
+              property: UnitPrice
+          - - type: Field
+              property: DiscountPercent
+      - type: Field
+        property: Description
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Recurring
+          - - type: Field
+              property: Frequency
+              visible: (model, db, ctx) => model.Recurring
+          - - type: Field
+              property: From
+              visible: (model, db, ctx) => model.Recurring

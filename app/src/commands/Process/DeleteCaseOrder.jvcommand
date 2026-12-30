@@ -1,0 +1,17 @@
+title:
+  text: Delete the order
+
+code: |-
+  (model, db, ctx) =>
+  {
+      App.Log.Info("[Process] " + CaseLines.DeleteOrder(db, model.Order));
+  }
+model:
+  references:
+    - type: Direct
+      name: Order
+      entity: SalesOrder
+      defaultLabel:
+        text: Order
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Order)

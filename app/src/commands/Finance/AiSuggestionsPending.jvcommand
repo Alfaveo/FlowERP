@@ -1,0 +1,21 @@
+title:
+  text: Pending AI suggestions
+
+resultType: Any
+
+mode: AsyncRead
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return DataResult.CommandJson(AiSuggestions.Pending(db, ctx, model.Count ?? 20), message: "Pending AI suggestions");
+  }
+model:
+  attributes:
+    - type: Long
+      name: Count
+      nullable: true
+      defaultLabel:
+        text: Count
+
+executeCondition: (model, db, ctx) => Fin.Current(db, ctx) != null

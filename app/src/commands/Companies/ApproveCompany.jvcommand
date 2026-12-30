@@ -1,0 +1,24 @@
+title:
+  text: Approve
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      foreach (var company in model.Selection.Query().ToList())
+      {
+          company.ReviewStatus = ReviewStatus.IS_KNOWN;
+          db.SaveChanges();
+      }
+      return new CommandResult(true, "");
+  }
+model:
+  references:
+    - type: EntityManyToMany
+      name: Selection
+      entity: Company
+      defaultLabel:
+        text: Selection
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Selection)

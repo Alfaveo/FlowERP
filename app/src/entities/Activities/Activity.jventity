@@ -1,0 +1,333 @@
+id: 1bc9c3cf-1b39-49aa-9908-5654e80b5f27
+displayName:
+  text: Activity
+
+displayNamePlural:
+  text: Activities
+
+display: (item) => item.Name
+inherits:
+  - TimeStamp
+  - Originated
+  - ITenantOwned
+attributes:
+  - type: String
+    id: 20bed581-d9b2-4300-8ed8-72e6e484dbb0
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: String
+    id: 8989d294-596f-461a-8790-ee8671628f4d
+    name: Description
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Description
+
+  - type: String
+    id: 235f436e-8fbc-4a9c-abd0-b5df97bf1190
+    name: Team
+    defaultLabel:
+      text: Team
+
+  - type: String
+    id: 643f7937-5bca-4bed-8329-fee2dee8eb2f
+    name: ClosingReason
+    defaultLabel:
+      text: Closing reason
+
+  - type: String
+    id: d5f06e22-0943-4458-a786-003585f5665a
+    name: ActivitySummary
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Summary
+
+  - type: DateTime
+    id: 4a5de002-c21c-422d-9f99-08e74da22926
+    name: PlannedDate
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Planned date
+
+  - type: DateTime
+    id: 80edbf16-36ab-4897-bc2a-8e969eeedd46
+    name: DueDate
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Due date
+
+  - type: DateTime
+    id: 35883070-8a7c-4c82-b050-64def9af33db
+    name: ClosedAt
+    nullable: true
+    defaultLabel:
+      text: Closed at
+
+  - type: User
+    id: b08f2289-db2b-4a6c-8a7e-843d916ba4b9
+    name: Owner
+    defaultLabel:
+      text: Owner
+
+  - type: DateTime
+    id: 88508973-4714-47e7-85b0-df815d07ea96
+    name: RunAt
+    nullable: true
+    defaultLabel:
+      text: Run At
+
+  - type: Long
+    id: cda7ae84-f1c6-4f94-95bb-8db2f5f16603
+    name: Attempts
+    defaultLabel:
+      text: Attempts
+
+  - type: String
+    id: dbb4b21e-700d-4a33-be0e-0e8ef34107f3
+    name: ErrorMessage
+    defaultLabel:
+      text: Error Message
+
+  - id: f05d5a8a-2801-4a25-8713-6d46cf9d8f79
+    type: String
+    name: Reason
+    defaultLabel:
+      text: Reason
+
+  - id: ba08645f-516f-46c8-b2b3-e50564de4448
+    type: Decimal
+    name: MoneyImpact
+    nullable: true
+    defaultLabel:
+      text: Money at stake
+
+  - id: caf43637-3d9e-4c82-adb0-054613cb7b45
+    type: DateTime
+    name: SnoozedUntil
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Snoozed until
+
+  - id: e49695f6-1c25-47e5-bf83-ebe11addc5dd
+    type: String
+    name: SummaryKey
+    defaultLabel:
+      text: Summary of
+
+  - id: 4d8cfe7d-5141-403c-8a33-d1949eb5e6f2
+    type: String
+    name: AiSuggestion
+    defaultLabel:
+      text: AI suggestion
+
+references:
+  - type: Codebook
+    id: 1eb7f105-e1b9-4ace-8566-ea91b080f988
+    name: Type
+    codebook: ActivityType
+    defaultCodebookEntry: TASK
+    defaultLabel:
+      text: Activity Type
+
+  - type: Codebook
+    id: 312a3dee-05d3-42ba-836a-2624d8d48c7d
+    name: Status
+    codebook: ActivityState
+    defaultCodebookEntry: NEW
+    defaultLabel:
+      text: Activity State
+
+  - type: Codebook
+    id: 2331bf3e-ab85-4888-bfa9-f51683434e4f
+    name: Visibility
+    codebook: ActivityVisibility
+    defaultCodebookEntry: BUSINESS
+    defaultLabel:
+      text: Activity Visibility
+
+  - type: Codebook
+    id: 49cb3814-1798-4d5e-a576-3024404076db
+    name: Outcome
+    codebook: ActivityOutcome
+    defaultCodebookEntry: NONE
+    defaultLabel:
+      text: Activity Outcome
+
+  - type: DirectNullable
+    id: 7fe7e3fc-ab3e-4716-a30f-163f13b0d60d
+    name: Template
+    entity: DefaultActivity
+    defaultLabel:
+      text: Template
+
+  - type: DirectNullable
+    id: cc8059e2-dc9e-4106-808d-fa6175386ade
+    name: PreviousActivity
+    entity: Activity
+    defaultLabel:
+      text: Previous activity
+
+  - type: DirectNullable
+    id: 533930e1-321c-4eaa-83b3-a9115dd159a9
+    name: Sale
+    entity: Sale
+    options: (activity, db, ctx) => Scope.OfActivity(db, ctx, activity, db.SaleSet)
+    defaultLabel:
+      text: Business case
+
+  - type: DirectNullable
+    id: 39160fde-5f9e-4d82-9733-e24710a2ae57
+    name: Company
+    entity: Company
+    options: (activity, db, ctx) => Scope.OfActivity(db, ctx, activity, db.CompanySet)
+    defaultLabel:
+      text: Company
+
+  - type: DirectNullable
+    id: dfb50d48-791a-40b0-83fe-b88e3a9432ec
+    name: SalesOrder
+    entity: SalesOrder
+    options: (activity, db, ctx) => Scope.OfActivity(db, ctx, activity, db.SalesOrderSet)
+    defaultLabel:
+      text: Order
+
+  - type: DirectNullable
+    id: d37849bb-53bb-4305-ba51-2bc1acc1d2e4
+    name: SalesOffer
+    entity: SalesOffer
+    options: (activity, db, ctx) => Scope.OfActivity(db, ctx, activity, db.SalesOfferSet)
+    defaultLabel:
+      text: Offer
+
+  - type: DirectNullable
+    id: 4bfc5af2-0593-4efe-8fb9-bccc02d0e18c
+    name: OutgoingInvoice
+    entity: OutgoingInvoice
+    options: (activity, db, ctx) => Scope.OfActivity(db, ctx, activity, db.OutgoingInvoiceSet)
+    defaultLabel:
+      text: Outgoing invoice
+
+  - type: DirectNullable
+    id: 2ed40993-84d4-4327-84d1-36ff3bd159e3
+    name: IncomingInvoice
+    entity: IncomingInvoice
+    options: (activity, db, ctx) => Scope.OfActivity(db, ctx, activity, db.IncomingInvoiceSet)
+    defaultLabel:
+      text: Incoming invoice
+
+  - type: DirectNullable
+    id: e568bee8-731f-481f-bf38-1ae94d57b3fd
+    name: SalesSubscription
+    entity: SalesSubscription
+    options: (activity, db, ctx) => Scope.OfActivity(db, ctx, activity, db.SalesSubscriptionSet)
+    defaultLabel:
+      text: Subscription
+
+  - type: Codebook
+    id: 0ea801e0-1e15-4f69-ae93-7eb7605ea6f8
+    name: Source
+    codebook: ActivitySource
+    defaultCodebookEntry: HUMAN
+    defaultLabel:
+      text: Source
+
+  - type: DirectNullable
+    id: f6afffcb-0dc2-4cf0-9451-72096945112b
+    name: FinancePlan
+    entity: FinancePlan
+    defaultLabel:
+      text: Finance Plan
+
+  - type: DirectNullable
+    id: b43f6b0f-ee96-43ce-bf59-8de8ae3a8d0e
+    name: Purchase
+    entity: Purchase
+    defaultLabel:
+      text: Purchase
+
+  - id: 56cdc521-3425-4282-b29e-403c162de682
+    type: Codebook
+    name: Area
+    codebook: Area
+    defaultCodebookEntry: NONE
+    defaultLabel:
+      text: Area
+
+  - id: 9f7cd93c-42f6-4d10-bd29-ee85fca1aa1e
+    type: Codebook
+    name: ReasonOrigin
+    codebook: Origin
+    defaultCodebookEntry: NONE
+    defaultLabel:
+      text: Reason written by
+
+  - id: f16f1255-293f-4091-b99b-3321266cb9ca
+    type: Codebook
+    name: DismissReason
+    codebook: DismissReason
+    defaultCodebookEntry: NONE
+    defaultLabel:
+      text: Dismiss reason
+
+indexes:
+  - members: [Tenant, SummaryKey]
+createCondition: (activity, db, ctx) => Scope.CanSave(db, ctx, activity) && ActivityEngine.KeepsEngineFields(db, activity) && ActivityKinds.MayCreate(db, ctx, activity) && Origins.KeepsNew(activity, ctx)
+updateCondition: (activity, db, ctx) => Scope.CanSave(db, ctx, activity) && ActivityEngine.KeepsEngineFields(db, activity) && ActivityEngine.KeepsPayStep(db, ctx, activity) && EngineQueue.KeepsMarkedOfferStep(db, ctx, activity) && CaseLines.KeepsWaitingTask(db, activity) && ActivityKinds.KeepsHandler(db, ctx, activity) && Origins.KeepsStored(db, activity) && TransitionGuards.Keeps(db, ctx, activity, TransitionGuards.May)
+deleteCondition: (activity, db, ctx) => Scope.CanDelete(db, ctx, activity) && ActivityEngine.MayDeletePayStep(db, ctx, activity) && CaseLines.MayDeleteWaitingTask(db, ctx, activity) && ActivityKinds.MayDelete(db, ctx, activity)
+workflow:
+  stateReference: Status
+  states:
+    - state: CLOSE
+      onEnter: |-
+        (activity, db, ctx, previousState) =>
+        {
+
+            TenantContext.Bind(db, ctx);
+            ActivityEngine.RequireMayLeave(db, ctx, activity);
+
+            EngineQueue.FinishSentOffers(db, ctx, activity);
+            ActivityEngine.OnClosed(db, activity);
+            StateHistory.Record(db, ctx, activity, previousState?.Code, ActivityState.CLOSE.Code);
+        }
+    - state: CANCELLED
+      onEnter: |-
+        (activity, db, ctx, previousState) =>
+        {
+            TenantContext.Bind(db, ctx);
+            ActivityEngine.RequireMayLeave(db, ctx, activity);
+            ActivityEngine.OnClosed(db, activity);
+            StateHistory.Record(db, ctx, activity, previousState?.Code, ActivityState.CANCELLED.Code);
+        }
+    - state: NEW
+      onEnter: (activity, db, ctx, previousState) => StateHistory.Record(db, ctx, activity, previousState?.Code, ActivityState.NEW.Code)
+  transitions:
+
+    - originalState: NEW
+      destinationState: CLOSE
+      visible: (activity, db, ctx) => TransitionGuards.May(db, ctx, activity, ActivityState.NEW, ActivityState.CLOSE)
+    - originalState: NEW
+      destinationState: CANCELLED
+      visible: (activity, db, ctx) => TransitionGuards.May(db, ctx, activity, ActivityState.NEW, ActivityState.CANCELLED)
+    - originalState: CANCELLED
+      destinationState: NEW
+
+businessEvents:
+  - command: OnActivityCreated
+    triggers:
+      - type: EntityCreated
+    executionMode: Inline
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)
+searchIndexes:
+  - name: Activities
+    entity: Activity
+    detailPage: Activity detail
+    title: |-
+      (activity, db, ctx) => activity.Name
+    attributes: [Name, Description]

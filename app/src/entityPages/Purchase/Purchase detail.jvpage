@@ -1,0 +1,555 @@
+entity: Purchase
+entityPage: Detail
+address: purchase-detail
+elements:
+  - type: PageHeader
+    title: (purchase, db, ctx) => PageTitles.Doc(purchase.RunningNumber, "Purchase", "Purchase")
+    endActions:
+      - type: Button
+        action: ExecuteCommand
+        command: RunPurchaseAction
+        label:
+          text: Cancel the purchase
+
+        visible: (purchase, db, ctx) => ProcessUi.Offers(db, ctx, purchase, "CANCEL") && Access.CanWrite(ctx, db)
+        parameters:
+          Purchase: (purchase, db, ctx) => purchase
+          Action: CANCEL
+        completion: Stay
+      - type: Button
+        action: ExecuteCommand
+        command: RunPurchaseAction
+        label:
+          text: Close
+
+        visible: (purchase, db, ctx) => ProcessUi.Offers(db, ctx, purchase, "CLOSE") && Access.CanWrite(ctx, db)
+        parameters:
+          Purchase: (purchase, db, ctx) => purchase
+          Action: CLOSE
+        completion: Stay
+      - type: Button
+        action: ExecuteCommand
+        style: Primary
+        command: RunPurchaseAction
+        label:
+          text: Pay
+
+        visible: (purchase, db, ctx) => ProcessUi.Offers(db, ctx, purchase, "PAY") && Access.CanWrite(ctx, db)
+        parameters:
+          Purchase: (purchase, db, ctx) => purchase
+          Action: PAY
+        completion: Stay
+      - type: Button
+        action: ExecuteCommand
+        style: Primary
+        command: RunPurchaseAction
+        label:
+          text: Record the invoice
+
+        visible: (purchase, db, ctx) => ProcessUi.Offers(db, ctx, purchase, "RECORD_INVOICE") && Access.CanWrite(ctx, db)
+        parameters:
+          Purchase: (purchase, db, ctx) => purchase
+          Action: RECORD_INVOICE
+        completion: Stay
+      - type: Button
+        action: ExecuteCommand
+        style: Primary
+        command: RunPurchaseAction
+        label:
+          text: Order
+
+        visible: (purchase, db, ctx) => ProcessUi.Offers(db, ctx, purchase, "ORDER") && Access.CanWrite(ctx, db)
+        parameters:
+          Purchase: (purchase, db, ctx) => purchase
+          Action: ORDER
+        completion: Stay
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Purchase list
+        label:
+          text: List
+
+      - type: Button
+        action: Submit
+        style: Link
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: Stack
+            elements:
+
+              - type: ProgressbarGraph
+                label: (purchase, db, ctx) => ProcessUi.PhaseBarLabel(db, Scope.Intact(db, ctx, purchase))
+                visible: (purchase, db, ctx) => ProcessUi.PhaseBarVisible(db, Scope.Intact(db, ctx, purchase))
+                value: (purchase, db, ctx) => ProcessUi.PhaseBarValue(db, Scope.Intact(db, ctx, purchase))
+                maximum: (purchase, db, ctx) => ProcessUi.PhaseBarMaximum(db, Scope.Intact(db, ctx, purchase))
+                style: Primary
+                sections: |-
+                  (purchase, db, ctx) => ProcessUi.PhaseBarMarks(db, Scope.Intact(db, ctx, purchase)).Select(mark => new ProgressbarGraph.Section
+                  {
+                      Limit = mark.Limit,
+                      Style = mark.Cancelled ? ProgressbarGraph.SectionStyle.Danger
+                          : mark.Final ? ProgressbarGraph.SectionStyle.Success
+                          : mark.Limit == 0 ? ProgressbarGraph.SectionStyle.None
+                          : ProgressbarGraph.SectionStyle.Primary,
+                      TooltipIcon = mark.Final ? "Check" : null,
+                      TooltipText = mark.Label
+                  })
+              - type: Text
+                content: (purchase, db, ctx) => ProcessUi.PhaseTrail(db, Scope.Intact(db, ctx, purchase))
+                style: Important
+                visible: (purchase, db, ctx) => ProcessUi.PhaseTrail(db, Scope.Intact(db, ctx, purchase)) != ""
+              - type: Text
+                content: (purchase, db, ctx) => ProcessUi.PhaseHint(db, Scope.Intact(db, ctx, purchase))
+                visible: (purchase, db, ctx) => ProcessUi.PhaseHint(db, Scope.Intact(db, ctx, purchase)) != ""
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Supplier
+                  options: (model, db, ctx) => CompanyActivity.Suppliers(db, ctx, model.Supplier)
+                - type: Field
+                  property: Name
+              - - type: Field
+                  property: Currency
+                - type: Field
+                  property: Process
+                  options: (model, db, ctx) => ProcessUi.PurchaseProcesses(db.ProcessSet, db, ctx)
+      - type: Stack
+        elements:
+          - type: Stack
+            elements:
+              - type: DataGrid
+                dataSource: (purchase, db, ctx) => Scope.Of(db, ctx, db.SaleSet).Where(s => s.Purchases.Contains(purchase))
+                entity: Sale
+                pageSize: 50
+                columns:
+                  - type: Entity
+                    name: RunningNumber
+                    label:
+                      text: Running Number
+
+                    value: (sale, model, db, ctx) => sale
+                    display: (item, model, db, ctx) => item.RunningNumber
+                    detailPage: Sale detail
+                filtersView:
+                  elements:
+                    - type: Stack
+      - type: TabContainer
+        tabs:
+          - label:
+              text: Items
+
+            visible: (purchase, db, ctx) => ProcessUi.Shows(db, purchase, "lines")
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: AddPurchaseLine
+                    openTarget: Modal
+                    label:
+                      text: Add a line
+
+                    icon: Create
+                    visible: (purchase, db, ctx) => purchase.Status != SaleStatus.CANCELED && purchase.Status != SaleStatus.DONE && Access.CanWrite(ctx, db)
+                    parameters:
+                      Purchase: (purchase, db, ctx) => purchase
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (purchase, db, ctx) => db.PurchaseOrderItemSet.Where(i => i.Order.Purchase == purchase && i.Order.Status != PurchaseOrderStatus.CANCELLED)
+                        entity: PurchaseOrderItem
+                        pageSize: 50
+                        columns:
+                          - type: Text
+                            name: Line
+                            label:
+                              text: Line
+
+                            value: (purchaseOrderItem, model, db, ctx) => purchaseOrderItem.Name
+                          - type: Decimal
+                            name: Quantity
+                            label:
+                              text: Quantity
+
+                            value: (purchaseOrderItem, model, db, ctx) => purchaseOrderItem.Quantity
+                          - type: Text
+                            name: Unit
+                            label:
+                              text: Unit
+
+                            value: (purchaseOrderItem, model, db, ctx) => purchaseOrderItem.UnitOfMeasure.Symbol
+                          - type: Decimal
+                            name: UnitPrice
+                            label:
+                              text: Unit price
+
+                            value: (purchaseOrderItem, model, db, ctx) => purchaseOrderItem.UnitPrice
+                          - type: Decimal
+                            name: Total
+                            label:
+                              text: Total
+
+                            value: (purchaseOrderItem, model, db, ctx) => purchaseOrderItem.UnitPrice * purchaseOrderItem.Quantity
+                            summaryType: Sum
+                          - type: Tags
+                            name: Status
+                            label:
+                              text: Status
+
+                            tags:
+                              - label: (purchaseOrderItem, model, db, ctx) => purchaseOrderItem.Order.Status.Name
+                                color: (purchaseOrderItem, model, db, ctx) => StatusTone.Of(purchaseOrderItem.Order.Status.Code)
+                            customSort: (purchaseOrderItem, model, db, ctx) => purchaseOrderItem.Order.Status.Name
+                          - type: Action
+                            name: Actions
+                            actions:
+                              - actionType: EntityDelete
+                                enabled: (purchaseOrderItem, model, db, ctx) => purchaseOrderItem.Order.Status == PurchaseOrderStatus.NEW
+                                label:
+                                  text: Delete
+
+                        filtersView:
+                          elements:
+                            - type: Stack
+          - label:
+              text: Enquiries
+
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: Purchase Enquiry create
+                    openTarget: Modal
+                    label:
+                      text: Enquiry
+
+                    icon: Create
+                    parameters:
+                      Purchase: (purchaseBusinessCase, db, ctx) => purchaseBusinessCase
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (purchaseBusinessCase, db, ctx) => Scope.Of(db, ctx, db.PurchaseEnquirySet).Where(p => p.Purchase == purchaseBusinessCase)
+                        entity: PurchaseEnquiry
+                        pageSize: 50
+                        columns:
+                          - type: Entity
+                            name: Number
+                            label:
+                              text: Number
+
+                            value: (purchaseEnquiry, model, db, ctx) => purchaseEnquiry
+                            display: (purchaseEnquiry, model, db, ctx) => purchaseEnquiry.Number
+                            detailPage: Purchase Enquiry detail
+                          - type: Document
+                            name: Document
+                            label:
+                              text: Document
+
+                            value: (purchaseEnquiry, model, db, ctx) => purchaseEnquiry.Document
+                            display: '(document) => document == null ? "" : document.FileName'
+                          - type: Text
+                            name: DateCreated
+                            label:
+                              text: Date Created
+
+                            value: (purchaseEnquiry, model, db, ctx) => purchaseEnquiry.DateCreated.ToShortDateString()+ " " + purchaseEnquiry.DateCreated.ToShortTimeString()
+                            customSort: (purchaseEnquiry, model, db, ctx) => purchaseEnquiry.DateCreated
+                          - type: Action
+                            name: Actions
+                            actions:
+                              - actionType: ExecuteCommand
+                                parameters:
+                                  Entity: (row, model, db, ctx) => row
+                                visible: (purchaseEnquiry, model, db, ctx) => purchaseEnquiry.Items.Count() != 0 && Access.CanWrite(ctx, db)
+                                command: CreatePurchaseOfferFromPurchaseEnquiry
+                                label:
+                                  text: Create Offer
+
+                                icon: Create
+                        filtersView:
+                          elements:
+                            - type: Stack
+          - label:
+              text: Offers
+
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: Purchase Offer create
+                    openTarget: Modal
+                    label:
+                      text: Offer
+
+                    icon: Create
+                    parameters:
+                      Purchase: (purchaseBusinessCase, db, ctx) => purchaseBusinessCase
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (purchaseBusinessCase, db, ctx) => Scope.Of(db, ctx, db.PurchaseOfferSet).Where(o => o.Purchase == purchaseBusinessCase)
+                        entity: PurchaseOffer
+                        pageSize: 50
+                        columns:
+                          - type: Entity
+                            name: Number
+                            label:
+                              text: Number
+
+                            value: (purchaseOffer, model, db, ctx) => purchaseOffer
+                            display: (purchaseOffer, model, db, ctx) => purchaseOffer.Number
+                            detailPage: Purchase Offer detail
+                            openTarget: Modal
+                          - type: Document
+                            name: Document
+                            label:
+                              text: Document
+
+                            value: (purchaseOffer, model, db, ctx) => purchaseOffer.Document
+                            display: '(document) => document == null ? "" : document.FileName'
+                          - type: Text
+                            name: ValidUntil
+                            label:
+                              text: Valid Until
+
+                            value: (purchaseOffer, model, db, ctx) => purchaseOffer.ValidUntil.ToShortDateString()
+                            customSort: (purchaseOffer, model, db, ctx) => purchaseOffer.ValidUntil
+                          - type: Action
+                            name: Actions
+                            actions:
+                              - actionType: ExecuteCommand
+                                parameters:
+                                  Entity: (row, model, db, ctx) => row
+                                command: CreatePurchaseOrderFromOffer
+                                label:
+                                  text: Create Order
+
+                                visible: (row, model, db, ctx) => Access.CanWrite(ctx, db)
+                        filtersView:
+                          elements:
+                            - type: Stack
+          - label:
+              text: Orders
+
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: Purchase Order create
+                    openTarget: Modal
+                    label:
+                      text: Order
+
+                    icon: Create
+                    parameters:
+                      Purchase: (purchaseBusinessCase, db, ctx) => purchaseBusinessCase
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (purchase, db, ctx) => Scope.Of(db, ctx, db.PurchaseOrderSet).Where(o => o.Purchase == purchase)
+                        entity: PurchaseOrder
+                        pageSize: 50
+                        columns:
+                          - type: Entity
+                            name: Number
+                            label:
+                              text: Number
+
+                            value: (purchaseOrder, model, db, ctx) => purchaseOrder
+                            display: (purchaseOrder, model, db, ctx) => purchaseOrder.Number
+                            detailPage: Purchase Order detail
+                          - type: Document
+                            name: Document
+                            label:
+                              text: Document
+
+                            value: (purchaseOrder, model, db, ctx) => purchaseOrder.Document
+                            display: '(document) => document == null ? "" : document.FileName'
+                          - type: Text
+                            name: DateCreated
+                            label:
+                              text: Date Created
+
+                            value: (purchaseOrder, model, db, ctx) => purchaseOrder.DateCreated.ToShortDateString()+ " " + purchaseOrder.DateCreated.ToShortTimeString()
+                            customSort: (purchaseOrder, model, db, ctx) => purchaseOrder.DateCreated
+                          - type: Entity
+                            name: StockReceipt
+                            label:
+                              text: Stock Receipt
+
+                            value: '(purchaseOrder, model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) ? purchaseOrder.StockReceipt : null!'
+                            display: '(purchaseOrder, model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) ? purchaseOrder.StockReceipt.Number : ""'
+                            detailPage: Stock Receipt detail
+                          - type: Decimal
+                            name: TotalAmount
+                            label:
+                              text: Total Amount
+
+                            value: (purchaseOrder, model, db, ctx) => purchaseOrder.Items.Sum(i => i.UnitPrice * i.Quantity)
+                          - type: Action
+                            name: Actions
+                            actions:
+                              - actionType: ExecuteCommand
+                                parameters:
+                                  Entity: (row, model, db, ctx) => row
+                                command: CreateIncomingInvoiceFromOrder
+                                label:
+                                  text: Create Incoming Invoice
+
+                                visible: (row, model, db, ctx) => Access.CanWrite(ctx, db)
+                        highlights:
+                          - name:
+                              text: Purchase Order is cancelled
+
+                            shading: Danger
+                            when: (purchaseOrder, model, db, ctx) => purchaseOrder.Status == PurchaseOrderStatus.CANCELLED
+                        filtersView:
+                          elements:
+                            - type: Stack
+          - label:
+              text: Incoming Invoice
+
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (purchase, db, ctx) => Scope.Of(db, ctx, db.IncomingInvoiceSet).Where(i => i.Purchase == purchase)
+                        entity: IncomingInvoice
+                        pageSize: 50
+                        columns:
+                          - type: Entity
+                            name: Number
+                            label:
+                              text: Number
+
+                            value: (incomingInvoice, model, db, ctx) => incomingInvoice
+                            display: (incomingInvoice, model, db, ctx) => incomingInvoice.Number
+                            detailPage: Incoming Invoice detail
+                          - type: Document
+                            name: Document
+                            label:
+                              text: Document
+
+                            value: (incomingInvoice, model, db, ctx) => incomingInvoice.Document
+                            display: '(document) => document == null ? "" : document.FileName'
+                          - type: Text
+                            name: DateCreated
+                            label:
+                              text: Date Created
+
+                            value: (incomingInvoice, model, db, ctx) => incomingInvoice.DateCreated.ToShortDateString()+ " " + incomingInvoice.DateCreated.ToShortTimeString()
+                            customSort: (incomingInvoice, model, db, ctx) => incomingInvoice.DateCreated
+                          - type: Decimal
+                            name: TotalAmount
+                            label:
+                              text: Total Amount
+
+                            value: (incomingInvoice, model, db, ctx) => incomingInvoice.Items.Sum(i => i.UnitPrice * i.Quantity)
+                          - type: Action
+                            name: Actions
+                            actions:
+                              - actionType: ExecuteCommand
+                                parameters:
+                                  Entity: (row, model, db, ctx) => row
+                                command: CreatePurchaseDeliveryNoteFromInvoice
+                                label:
+                                  text: Create Delivery Note
+
+                                visible: (row, model, db, ctx) => Access.CanWrite(ctx, db)
+                        filtersView:
+                          elements:
+                            - type: Stack
+          - label:
+              text: Delivery Notes
+
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (purchaseBusinessCase, db, ctx) => Scope.Of(db, ctx, db.PurchaseDeliveryNoteSet).Where(dn => dn.Purchase == purchaseBusinessCase)
+                        entity: PurchaseDeliveryNote
+                        pageSize: 50
+                        columns:
+                          - type: Entity
+                            name: Number
+                            label:
+                              text: Number
+
+                            value: (purchaseDeliveryNote, model, db, ctx) => purchaseDeliveryNote
+                            display: (item, model, db, ctx) => item.Number
+                            detailPage: Purchase Delivery Note detail
+                          - type: Document
+                            name: Document
+                            label:
+                              text: Document
+
+                            value: (purchaseDeliveryNote, model, db, ctx) => purchaseDeliveryNote.Document
+                            display: '(document) => document == null ? "" : document.FileName'
+                          - type: Text
+                            name: DateCreated
+                            label:
+                              text: Date Created
+
+                            value: (purchaseDeliveryNote, model, db, ctx) => purchaseDeliveryNote.DateCreated.ToShortDateString()+ " " + purchaseDeliveryNote.DateCreated.ToShortTimeString()
+                            customSort: (purchaseDeliveryNote, model, db, ctx) => purchaseDeliveryNote.DateCreated
+                          - type: Tags
+                            name: Status
+                            label:
+                              text: Status
+
+                            tags:
+                              - label: (purchaseDeliveryNote, model, db, ctx) => purchaseDeliveryNote.Status.Name
+                                color: (purchaseDeliveryNote, model, db, ctx) => StatusTone.Of(purchaseDeliveryNote.Status.Code)
+                            customSort: (purchaseDeliveryNote, model, db, ctx) => purchaseDeliveryNote.Status.Name
+                          - type: Action
+                            name: Actions
+                            actions:
+                              - actionType: ExecuteCommand
+                                parameters:
+                                  Entity: (row, model, db, ctx) => row
+                                command: StockUpReceiptFromDeliveryNote
+                                label:
+                                  text: Stock Up Receipt
+
+                                visible: (row, model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Access.CanWrite(ctx, db)
+                        filtersView:
+                          elements:
+                            - type: Stack
+accessCondition: (purchase, db, ctx) => Scope.CanView(db, ctx, purchase)

@@ -1,0 +1,12 @@
+title:
+  text: On Outgoing Invoice Created
+
+code: |-
+  (model, db, ctx) => { InvoiceEvents.OnCreated(db, model.Entity); }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: OutgoingInvoice
+      defaultLabel:
+        text: Entity

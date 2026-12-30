@@ -1,0 +1,13 @@
+entity: PurchaseDeliveryNoteItem
+entityPage: Detail
+address: purchasedeliverynoteitem-detail
+elements:
+  - type: PageHeader
+    title:
+      text: Purchase Delivery Note Item
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+accessCondition: (purchaseDeliveryNoteItem, db, ctx) => Scope.CanView(db, ctx, purchaseDeliveryNoteItem.DeliveryNote)

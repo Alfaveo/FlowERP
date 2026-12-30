@@ -1,0 +1,21 @@
+id: 8cc8b3f1-1f4f-4d40-b17f-39b6e83a007f
+displayName: Queue Reservation Type
+displayNamePlural: Queue Reservation Types
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: b918635f-1fd5-480e-a123-4770c0d714ec
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: ef236096-f45f-460a-be5c-8dee48276e64
+    code: PRODUCTION
+    Name:
+      text: Production
+
+  - id: f2a71269-f0b8-4f47-8501-84ceae2b1982
+    code: PURCHASE
+    Name:
+      text: Purchase

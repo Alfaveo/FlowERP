@@ -1,0 +1,173 @@
+entity: PriceList
+entityPage: Detail
+address: price-list-detail
+elements:
+  - type: PageHeader
+    title: '(priceList, db, ctx) => string.IsNullOrWhiteSpace(priceList.Name) ? App.Translations.UnifiedPriceListDetailTitle : priceList.Name'
+    endActions:
+      - type: Button
+        action: OpenPage
+        page: DerivePriceList
+        openTarget: Modal
+        label: (priceList, db, ctx) => App.Translations.UnifiedPriceListDerive
+        icon: Copy
+        visible: (priceList, db, ctx) => Access.CanWrite(ctx, db)
+        parameters:
+          SourcePriceList: (priceList, db, ctx) => priceList
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Code
+                - type: Field
+                  property: Name
+                - type: Field
+                  property: Currency
+              - - type: Field
+                  property: Priority
+                - type: Field
+                  property: Archived
+                - type: PageView
+                  entity: PriceList
+                  value: '(priceList, db, ctx) => priceList.DerivedFrom != null && Scope.CanView(db, ctx, priceList.DerivedFrom) ? priceList : null!'
+                  visible: (priceList, db, ctx) => priceList.DerivedFrom != null && Scope.CanView(db, ctx, priceList.DerivedFrom)
+                  elements:
+                    - type: Field
+                      property: DerivedFrom
+                      options: (priceList, db, ctx) => Scope.Of(db, ctx, db.PriceListSet).Where(l => priceList != null)
+                      enabled: (priceList, db, ctx) => false
+              - - type: Field
+                  property: ValidFrom
+                - type: Field
+                  property: ValidTo
+                - type: Text
+                  content: (priceList, db, ctx) => PriceListValidity.Caption(priceList.ValidFrom, priceList.ValidTo)
+      - type: TabContainer
+        tabs:
+          - label: (priceList, db, ctx) => App.Translations.UnifiedPriceListItemsTab
+            elements:
+              - type: PageView
+                entity: PriceList
+                elements:
+                  - type: SectionHeader
+                    title: (priceList, db, ctx) => App.Translations.UnifiedPriceListItemsTab
+                    actions:
+                      - type: Button
+                        action: OpenPage
+                        style: Primary
+                        page: AddPriceListItem
+                        openTarget: Modal
+                        label: (priceList, db, ctx) => App.Translations.UnifiedPriceListAddItem
+                        icon: Create
+                        visible: (priceList, db, ctx) => Scope.CanChange(db, ctx, priceList) && Access.CanWrite(ctx, db)
+                        parameters:
+                          PriceList: (priceList, db, ctx) => priceList
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (priceList, db, ctx) => Scope.UnifiedPriceListItems(db, ctx, db.PriceListItemSet).Where(i => i.PriceList == priceList).OrderBy(i => i.Name)
+                        entity: PriceListItem
+                        clientEvaluation: true
+                        pageSize: 50
+                        columns:
+                          - type: Entity
+                            name: Name
+                            label:
+                              text: Catalog item
+
+                            value: (line, model, db, ctx) => line
+                            display: '(line, model, db, ctx) => !string.IsNullOrWhiteSpace(line.Name) ? line.Name : (line.Service != null ? line.Service.Name : (line.Item != null ? line.Item.Name : ""))'
+                            detailPage: Price List Item detail
+                            openTarget: Modal
+                          - type: Text
+                            name: Kind
+                            label:
+                              text: Kind
+
+                            value: (line, model, db, ctx) => PriceListLines.KindText(line)
+                          - type: Text
+                            name: Unit
+                            label:
+                              text: Unit
+
+                            value: (line, model, db, ctx) => PriceListLines.UnitText(line)
+                          - type: Editor
+                            name: Price
+                            label:
+                              text: Price (excl. VAT)
+
+                            property: Price
+                            editable: (line, priceList, db, ctx) => PriceListLines.CanEditUnifiedPrices(db, ctx, priceList.Id)
+                          - type: Editor
+                            name: MinQuantity
+                            label:
+                              text: Min. quantity
+
+                            property: MinQuantity
+                            editable: (line, priceList, db, ctx) => PriceListLines.CanEditUnifiedPrices(db, ctx, priceList.Id)
+                          - type: Text
+                            name: Code
+                            label:
+                              text: Code
+
+                            value: '(line, model, db, ctx) => line.Service != null ? line.Service.Code : (line.Item != null ? line.Item.Code : "")'
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        batchActions:
+                          - actionType: EntityDelete
+                            label:
+                              text: Delete
+
+          - label: (priceList, db, ctx) => App.Translations.UnifiedPriceListCustomersTab
+            elements:
+              - type: PageView
+                entity: PriceList
+                elements:
+                  - type: SectionHeader
+                    title: (priceList, db, ctx) => App.Translations.UnifiedPriceListCustomersTab
+                    actions:
+                      - type: Button
+                        action: OpenPage
+                        style: Primary
+                        page: AssignCustomersToPriceList
+                        openTarget: Modal
+                        label: (priceList, db, ctx) => App.Translations.UnifiedPriceListAssignCustomers
+                        icon: Create
+                        visible: (priceList, db, ctx) => Access.CanWrite(ctx, db)
+                        parameters:
+                          PriceList: (priceList, db, ctx) => priceList
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (priceList, db, ctx) => Scope.CustomerPriceListLinks(db, ctx, db.CustomerPriceListLinkSet).Where(l => l.PriceList == priceList)
+                        entity: CustomerPriceListLink
+                        pageSize: 50
+                        columns:
+                          - type: Entity
+                            name: Company
+                            label:
+                              text: Customer
+
+                            value: (link, model, db, ctx) => link.Customer.Company
+                            display: (link, model, db, ctx) => link.Customer.Company.Name
+                            detailPage: Company detail
+                          - type: Text
+                            name: Currency
+                            label:
+                              text: Currency
+
+                            value: (link, model, db, ctx) => link.Customer.Currency.Code
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        batchActions:
+                          - actionType: EntityDelete
+                            label: (priceList, db, ctx) => App.Translations.UnifiedPriceListRemove
+accessCondition: (priceList, db, ctx) => Scope.CanView(db, ctx, priceList)

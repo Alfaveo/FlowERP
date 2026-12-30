@@ -1,0 +1,18 @@
+id: 5bdfbab6-50f2-4756-b74e-cd376d25acee
+displayName: Stock Issue Type
+displayNamePlural: Stock Issue Types
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: dc9723ad-871b-47e0-9c7e-25f1f49d4fc9
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: bb4ae4ad-c5a9-49a8-bd24-0e68206076aa
+    code: SALE
+    Name: Sale
+  - id: 0275acd3-2827-4ca0-b6d2-f667324aca0b
+    code: PRODUCTION
+    Name: Production

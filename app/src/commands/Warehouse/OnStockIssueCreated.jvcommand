@@ -1,0 +1,11 @@
+title:
+  text: On Stock Issue Created
+
+code: (model, db, ctx) => NumberSeriesService.Assign(db, model.Entity)
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: StockIssue
+      defaultLabel:
+        text: Entity

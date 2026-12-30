@@ -1,0 +1,28 @@
+id: 22b0d0ee-3db8-4d5b-b342-e088d617bbbd
+displayName:
+  text: Invoice Link
+
+displayNamePlural:
+  text: Invoice Links
+
+references:
+  - type: Direct
+    id: 3361ae8a-58ec-42a6-b0fb-806050bcf228
+    name: Sale
+    entity: Sale
+    defaultLabel:
+      text: Sale
+
+  - type: Direct
+    id: eadee7bb-55a5-444f-b2c9-12719c9cace7
+    name: OutgoingInvoice
+    entity: OutgoingInvoice
+    defaultLabel:
+      text: Outgoing Invoice
+
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)
+
+createCondition: (saleInvoiceBridge, db, ctx) => false
+updateCondition: (saleInvoiceBridge, db, ctx) => false
+deleteCondition: (saleInvoiceBridge, db, ctx) => false

@@ -1,0 +1,100 @@
+id: 678db84b-7448-4b11-9991-c558bb01a763
+displayName:
+  text: Price List
+
+displayNamePlural:
+  text: Price Lists
+
+display: (item) => item.Name
+inherits:
+  - TimeStamp
+  - Originated
+  - ITenantOwned
+attributes:
+  - id: f6b1bc78-c2fb-41d6-8883-88db5266b2b3
+    type: String
+    name: Code
+    defaultLabel:
+      text: Code
+
+  - id: 532e53b6-0d03-473c-a642-355fff549aad
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - id: 1816b42e-5e18-4541-a17a-230a0741f8e5
+    type: DateTime
+    name: ValidFrom
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Valid from
+
+  - id: 639fc358-07ec-455b-8405-3a5db236faf8
+    type: DateTime
+    name: ValidTo
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Valid to
+
+  - id: bf2c439a-355b-4429-a5e2-b27779dcb791
+    type: Long
+    name: Priority
+    default: 10
+    defaultLabel:
+      text: Priority
+
+  - id: 6b370ac4-6f94-41ab-a3f7-54155b674a68
+    type: Bool
+    name: Archived
+    default: false
+    defaultLabel:
+      text: Archived
+
+  - id: b7e919bb-234d-4633-b990-305998bb16a3
+    type: String
+    name: CrmId
+    defaultLabel:
+      text: CRM ID
+
+references:
+  - id: 61738d99-f2ac-481c-93f5-403630c24c70
+    type: Direct
+    name: Currency
+    entity: Currency
+    defaultLabel:
+      text: Currency
+
+  - id: 53659489-b3bf-41aa-a0e4-0b4aff0f0d63
+    type: DirectNullable
+    name: DerivedFrom
+    entity: PriceList
+    options: (priceList, db, ctx) => Scope.Of(db, ctx, db.PriceListSet)
+    defaultLabel:
+      text: Derived from
+
+  - id: af81b565-ac21-4167-b63e-bea8007a5ee6
+    type: EntityComposition
+    name: Items
+    entity: PriceListItem
+    defaultLabel:
+      text: Items
+
+    complementary: PriceList
+  - id: 6c093ecd-8e68-4467-8840-de98e0735a14
+    type: EntityComposition
+    name: CustomerLinks
+    entity: CustomerPriceListLink
+    defaultLabel:
+      text: Customers
+
+    complementary: PriceList
+indexes:
+  - members: [Tenant, Code]
+createCondition: (priceList, db, ctx) => Scope.CanSave(db, ctx, priceList) && PriceListRules.ValidHeader(db, ctx, priceList) && Compositions.AddsOnly(db, priceList, priceList.Items, "PriceList", line => PriceListRules.MayAddLine(db, ctx, priceList, line)) && Compositions.AddsOnly(db, priceList, priceList.CustomerLinks, "PriceList", link => PriceListRules.CanSaveLink(db, ctx, link)) && Origins.KeepsNew(priceList, ctx)
+updateCondition: (priceList, db, ctx) => Scope.CanSave(db, ctx, priceList) && PriceListRules.ValidHeader(db, ctx, priceList) && Compositions.AddsOnly(db, priceList, priceList.Items, "PriceList", line => PriceListRules.MayAddLine(db, ctx, priceList, line)) && Compositions.AddsOnly(db, priceList, priceList.CustomerLinks, "PriceList", link => PriceListRules.CanSaveLink(db, ctx, link)) && Origins.KeepsStored(db, priceList)
+deleteCondition: (priceList, db, ctx) => Scope.CanDelete(db, ctx, priceList) && !db.CustomerPriceListLinkSet.Any(l => l.PriceList == priceList)
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

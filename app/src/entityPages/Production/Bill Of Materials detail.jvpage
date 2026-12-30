@@ -1,0 +1,134 @@
+entity: BillOfMaterials
+entityPage: Detail
+address: billofmaterials-detail
+accessCondition: (billOfMaterials, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Production) && Scope.CanView(db, ctx, billOfMaterials)
+elements:
+  - type: PageHeader
+    title: (billOfMaterials, db, ctx) => PageTitles.Of(billOfMaterials.Name, "Bill Of Materials", "Bill Of Materials")
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Bill Of Materials list
+        label:
+          text: List
+
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Name
+              - - type: Field
+                  property: ProductionDurationDays
+                - type: Field
+                  property: ProductionDurationHours
+      - type: TabContainer
+        tabs:
+          - label:
+              text: Input
+
+            icon: InboxIn
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: AddBillOfMaterialsInputs
+                    openTarget: Modal
+                    label:
+                      text: Input
+
+                    icon: Create
+                    parameters:
+                      BillOfMaterials: (billOfMaterials, db, ctx) => billOfMaterials
+                    visible: (billOfMaterials, db, ctx) => Access.CanWrite(ctx, db)
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (billOfMaterials, db, ctx) => db.BillOfMaterialsInputSet.Where(BomIn => BomIn.BillOfMaterials == billOfMaterials)
+                        entity: BillOfMaterialsInput
+                        pageSize: 50
+                        columns:
+                          - type: Entity
+                            name: Item
+                            label:
+                              text: Item
+
+                            value: (billOfMaterialsInput, model, db, ctx) => billOfMaterialsInput.Item
+                            display: (billOfMaterialsInput, model, db, ctx) => billOfMaterialsInput.Item.Name
+                            detailPage: Item detail
+                          - type: Decimal
+                            name: Quantity
+                            label:
+                              text: Quantity
+
+                            value: (billOfMaterialsInput, model, db, ctx) => billOfMaterialsInput.Quantity
+                        filtersView:
+                          elements:
+                            - type: Stack
+          - label:
+              text: Output
+
+            icon: InboxOut
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: AddBillOfMaterialsOutputs
+                    openTarget: Modal
+                    label:
+                      text: Output
+
+                    icon: Create
+                    parameters:
+                      BillOfMaterials: (billOfMaterials, db, ctx) => billOfMaterials
+                    visible: (billOfMaterials, db, ctx) => Access.CanWrite(ctx, db)
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (billOfMaterials, db, ctx) => db.BillOfMaterialsOutputSet.Where(BomOut => BomOut.BillOfMaterials == billOfMaterials)
+                        entity: BillOfMaterialsOutput
+                        pageSize: 50
+                        columns:
+                          - type: Entity
+                            name: Item
+                            label:
+                              text: Item
+
+                            value: (billOfMaterialsOutput, model, db, ctx) => billOfMaterialsOutput.Item
+                            display: (billOfMaterialsOutput, model, db, ctx) => billOfMaterialsOutput.Item.Name
+                            detailPage: Item detail
+                          - type: Decimal
+                            name: Quantity
+                            label:
+                              text: Quantity
+
+                            value: (billOfMaterialOutput, model, db, ctx) => billOfMaterialOutput.Quantity
+                          - type: Text
+                            name: OutputWeight
+                            label:
+                              text: Output Weight
+
+                            value: (billOfMaterialsOutput, model, db, ctx) => billOfMaterialsOutput.Item.Weight.ToString() + " " + billOfMaterialsOutput.Item.WeightUnit.Name
+                        filtersView:
+                          elements:
+                            - type: Stack

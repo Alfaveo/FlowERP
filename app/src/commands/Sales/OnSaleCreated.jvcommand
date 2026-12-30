@@ -1,0 +1,19 @@
+title:
+  text: On Sale Created
+
+code: |-
+  (model, db, ctx) =>
+  {
+      var sale = model.Entity;
+
+      NumberSeriesService.Assign(db, sale);
+
+      App.Log.Info("[Process] new case " + sale.RunningNumber + ": " + ProcessEvents.OnSaleCreated(db, sale));
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Sale
+      defaultLabel:
+        text: Entity

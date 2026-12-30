@@ -1,0 +1,190 @@
+entity: SalesDeliveryNote
+entityPage: Detail
+address: sales-deliverynote-detail
+elements:
+  - type: PageHeader
+    title: (salesDeliveryNote, db, ctx) => PageTitles.Doc(salesDeliveryNote.Number, "Sales Delivery Note", "Sales Delivery Note")
+    endActions:
+      - type: Button
+        action: ExecuteCommand
+        command: GenerateSalesDeliveryNotePDF
+        label:
+          text: Generate PDF
+
+        visible: (model, db, ctx) => Access.CanWrite(ctx, db)
+        icon: Magic
+        parameters:
+          Entity: (model, db, ctx) => model
+        invokeMode: Validate
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Sale detail
+        entity: (deliveryNote, db, ctx) => deliveryNote.Sale
+        label:
+          text: Business Case
+
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: Stack
+            elements:
+              - type: Field
+                property: Number
+      - type: TabContainer
+        tabs:
+          - label:
+              text: Delivery Note Items
+
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (deliveryNote, db, ctx) => db.SalesDeliveryNoteItemSet.Where(i => i.DeliveryNote == deliveryNote)
+                        entity: SalesDeliveryNoteItem
+                        pageSize: 50
+                        columns:
+                          - type: Entity
+                            name: Name
+                            label:
+                              text: Name
+
+                            value: (deliveryNoteItem, model, db, ctx) => deliveryNoteItem
+                            display: ' (deliveryNoteItem, model, db, ctx) => deliveryNoteItem.Name'
+                            detailPage: Sales Delivery Note Item detail
+                          - type: Text
+                            name: Code
+                            label:
+                              text: Code
+
+                            value: (salesDeliveryNoteItem, model, db, ctx) => salesDeliveryNoteItem.Item.Code
+                          - type: Editor
+                            name: Quantity
+                            label:
+                              text: Quantity
+
+                            property: Quantity
+                            editable: (deliveryNoteItem, deliveryNote, db, ctx) => CaseLines.CanEditDeliveryNoteLines(db, ctx, deliveryNote.Id)
+                            display: (deliveryNoteItem, model, db, ctx) => deliveryNoteItem.Quantity + " " + deliveryNoteItem.UnitOfMeasure.Symbol
+                          - type: Editor
+                            name: UnitPrice
+                            label:
+                              text: Unit Price
+
+                            property: UnitPrice
+                            editable: (deliveryNoteItem, deliveryNote, db, ctx) => CaseLines.CanEditDeliveryNoteLines(db, ctx, deliveryNote.Id)
+                            display: (salesDeliveryNoteItem, model, db, ctx) => salesDeliveryNoteItem.UnitPrice + " " + salesDeliveryNoteItem.DeliveryNote.Sale.Currency.Symbol
+                          - type: Editor
+                            name: Discount_
+                            label:
+                              text: Discount %
+
+                            property: DiscountPercent
+                            editable: (deliveryNoteItem, deliveryNote, db, ctx) => CaseLines.CanEditDeliveryNoteLines(db, ctx, deliveryNote.Id)
+                          - type: Decimal
+                            name: Total
+                            label:
+                              text: Total
+
+                            value: (salesDeliveryNoteItem, model, db, ctx) => salesDeliveryNoteItem.UnitPrice * salesDeliveryNoteItem.Quantity * (100 - salesDeliveryNoteItem.DiscountPercent) / 100
+                            display: (salesDeliveryNoteItem, model, db, ctx) => (salesDeliveryNoteItem.UnitPrice * salesDeliveryNoteItem.Quantity * (100 - salesDeliveryNoteItem.DiscountPercent) / 100) + " " + salesDeliveryNoteItem.DeliveryNote.Sale.Currency.Symbol
+                            summaryType: Sum
+                          - type: Decimal
+                            name: Weight
+                            label:
+                              text: Weight
+
+                            value: (salesDeliveryNoteItem, model, db, ctx) => salesDeliveryNoteItem.Weight
+                            display: (salesDeliveryNoteItem, model, db, ctx) => salesDeliveryNoteItem.Weight + " " + salesDeliveryNoteItem.WeightUnit.Symbol
+                            summaryType: Sum
+                        filtersView:
+                          elements:
+                            - type: Stack
+          - label:
+              text: Available Items
+
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (deliveryNote, db, ctx) => Scope.Of(db, ctx, db.ItemSet).Where(i => !deliveryNote.Items.Select(ei => ei.Item).Contains(i))
+                        entity: Item
+                        pageSize: 50
+                        columns:
+                          - type: Text
+                            name: Name
+                            label:
+                              text: Name
+
+                            value: (item, model, db, ctx) => item.Name
+                          - type: HtmlText
+                            name: Photo
+                            label:
+                              text: Photo
+
+                            value: " (item, model, db, ctx) =>  item.Photo != null ? $\"<img src='{App.Urls.Documents.Generate(item.Photo)}' style='width:100px;height:100px;object-fit:cover;'/>\" : \"\""
+                            sortable: false
+                          - type: Text
+                            name: EAN
+                            label:
+                              text: EAN
+
+                            value: (item, model, db, ctx) => item.EAN
+                          - type: RichText
+                            name: Description
+                            label:
+                              text: Description
+
+                            value: (item, model, db, ctx) => item.Description
+                        filtersView:
+                          elements:
+                            - type: Stack
+          - label:
+              text: Document Preview
+
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DocumentViewer
+                        documentAttribute: Document
+                        height: 100vh
+          - label:
+              text: Communication
+
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (deliveryNote, db, ctx) => Scope.Communications(db, ctx, db.CommunicationSet).Where(c => c.SalesDeliveryNote == deliveryNote)
+                        entity: Communication
+                        pageSize: 50
+                        columns:
+                          - type: Text
+                            name: DateCreated
+                            label:
+                              text: Date Created
+
+                            value: (communication, model, db, ctx) => communication.DateCreated.ToShortDateString()+ " " + communication.DateCreated.ToShortTimeString()
+                            customSort: (communication, model, db, ctx) => communication.DateCreated
+                          - type: Text
+                            name: CommunicationDirection
+                            label:
+                              text: Communication Direction
+
+                            value: (communication, model, db, ctx) => communication.CommunicationDirection.Name
+                        filtersView:
+                          elements:
+                            - type: Stack
+accessCondition: (salesDeliveryNote, db, ctx) => Scope.CanView(db, ctx, salesDeliveryNote)

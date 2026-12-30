@@ -1,0 +1,93 @@
+entity: IncomingInvoiceItem
+entityPage: Detail
+address: incominginvoiceitem-detail
+elements:
+  - type: PageHeader
+    title:
+      text: Incoming Invoice Item
+
+    endActions:
+      - type: Button
+        action: ExecuteCommand
+        style: Primary
+        command: ConfirmCostLine
+        label:
+          text: Confirm
+
+        visible: (incomingInvoiceItem, db, ctx) => CostsUi.CanClassify(incomingInvoiceItem.Invoice) && Access.Can(ctx, db, Permission.CostsView) && Access.CanWrite(ctx, db)
+        parameters:
+          Line: (incomingInvoiceItem, db, ctx) => incomingInvoiceItem
+        completion: Stay
+
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: CostLineCategory
+        openTarget: Modal
+        label:
+          text: Category
+
+        visible: (incomingInvoiceItem, db, ctx) => CostsUi.CanClassify(incomingInvoiceItem.Invoice) && Access.Can(ctx, db, Permission.CostsView) && Access.CanWrite(ctx, db)
+        parameters:
+          Line: (incomingInvoiceItem, db, ctx) => incomingInvoiceItem
+
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: CostLinePurpose
+        openTarget: Modal
+        label:
+          text: Purpose
+
+        visible: (incomingInvoiceItem, db, ctx) => CostsUi.CanClassify(incomingInvoiceItem.Invoice) && Access.Can(ctx, db, Permission.CostsView)
+        parameters:
+          Line: (incomingInvoiceItem, db, ctx) => incomingInvoiceItem
+      - type: Button
+        action: Submit
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Text
+                  content: (incomingInvoiceItem, db, ctx) => incomingInvoiceItem.Name
+                  style: Heading3
+                - type: Text
+                  content: (incomingInvoiceItem, db, ctx) => incomingInvoiceItem.Description
+                  visible: (incomingInvoiceItem, db, ctx) => !string.IsNullOrWhiteSpace(incomingInvoiceItem.Description)
+
+                - type: Text
+                  content: (incomingInvoiceItem, db, ctx) => CostsUi.LineAmountText(Scope.Intact(db, ctx, incomingInvoiceItem))
+                  style: Important
+                - type: Text
+                  content: (incomingInvoiceItem, db, ctx) => CostsUi.LineInvoiceText(Scope.Intact(db, ctx, incomingInvoiceItem))
+
+                - type: PageView
+                  name: The classification of the cost, CostsView only
+                  entity: IncomingInvoiceItem
+                  value: '(incomingInvoiceItem, db, ctx) => Access.Can(ctx, db, Permission.CostsView) ? Scope.Intact(db, ctx, incomingInvoiceItem) : null!'
+                  visible: (incomingInvoiceItem, db, ctx) => Access.Can(ctx, db, Permission.CostsView)
+                  elements:
+                    - type: Field
+                      property: CostCategory
+                      options: (incomingInvoiceItem, db, ctx) => CostsUi.Categories(db.CostCategorySet, db, ctx)
+                      enabled: false
+                    - type: Field
+                      property: Classification
+                      enabled: false
+                    - type: Field
+                      property: ClassificationNote
+                      enabled: false
+              - - type: Field
+                  property: Sale
+                  options: (model, db, ctx) => Scope.Of(db, ctx, db.SaleSet)
+                  enabled: (incomingInvoiceItem, db, ctx) => CostsUi.CanClassify(incomingInvoiceItem.Invoice)
+                - type: Field
+                  property: Purpose
+                  options: (incomingInvoiceItem, db, ctx) => Scope.Of(db, ctx, db.PurposeSet)
+                  enabled: false
+                - type: Text
+                  content: '(incomingInvoiceItem, db, ctx) => App.Translations.MsgFinPurposeSplitOf + " " + CostPurposes.SplitText(incomingInvoiceItem)'
+                  visible: (incomingInvoiceItem, db, ctx) => incomingInvoiceItem.PurposeShares.Any()
+accessCondition: (incomingInvoiceItem, db, ctx) => Scope.CanView(db, ctx, incomingInvoiceItem.Invoice)

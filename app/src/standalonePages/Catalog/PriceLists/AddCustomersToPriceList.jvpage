@@ -1,0 +1,16 @@
+command: AddCustomersToPriceList
+accessCondition: (model, db, ctx) => model.CustomerPriceList != null && Scope.Belongs(db, ctx, model.CustomerPriceList, model.Customers)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleAddCustomersToPriceList
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: Stack
+        elements:
+          - type: Field
+            property: Customers
+            options: (model, db, ctx) => Scope.Customers(db, ctx, db.CustomerSet)

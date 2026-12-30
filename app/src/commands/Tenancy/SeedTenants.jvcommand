@@ -1,0 +1,13 @@
+title:
+  text: Seed tenants (DEMO, SAMPLE)
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var result = TenantSeed.SeedFamily(db);
+      App.Log.Info("SeedTenants: " + result);
+      return new CommandResult(true, result);
+  }
+executeCondition: (model, db, ctx) => TenancyUi.IsDeveloper(ctx)

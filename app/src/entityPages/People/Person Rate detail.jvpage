@@ -1,0 +1,42 @@
+entity: PersonRate
+entityPage: Detail
+address: personrate-detail
+elements:
+  - type: PageHeader
+    title:
+      text: Person Rate
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+
+              - - type: Field
+                  property: ForTenant
+                  options: (model, db, ctx) => People.RateTenants(db.TenantSet, db, ctx, model)
+                - type: Field
+                  property: Monthly
+                - type: Field
+                  property: ValidFrom
+                - type: Field
+                  property: Percent
+                - type: Field
+                  property: NoContributions
+              - - type: Field
+                  property: Amount
+                - type: Field
+                  property: Currency
+                  options: (model, db, ctx) => db.CurrencySet
+                - type: Field
+                  property: ValidTo
+                - type: Field
+                  property: Person
+                  options: (model, db, ctx) => Scope.Of(db, ctx, db.PersonSet)
+                  enabled: false
+accessCondition: (item, db, ctx) => People.CanView(db, ctx, item)

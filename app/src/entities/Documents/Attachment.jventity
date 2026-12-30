@@ -1,0 +1,54 @@
+id: b20b8af3-ec5f-4c03-8c60-9585870be01a
+displayName:
+  text: Attachment
+
+displayNamePlural:
+  text: Attachments
+
+display: (item) => item.Name
+
+createCondition: |-
+  (attachment, db, ctx) => (attachment.Item == null || attachment.Company == null) && Scope.CanView(db, ctx, attachment) && Scope.CanChange(db, ctx, attachment.Item) && Scope.MayWrite(db, ctx, attachment.Item)
+updateCondition: |-
+  (attachment, db, ctx) => (attachment.Item == null || attachment.Company == null) && Scope.CanView(db, ctx, attachment) && Scope.CanChange(db, ctx, attachment.Item) && Scope.MayWrite(db, ctx, attachment.Item) && Scope.KeepsLinks(db, attachment, "Item", "Company")
+deleteCondition: (attachment, db, ctx) => Scope.CanView(db, ctx, attachment) && Scope.CanChange(db, ctx, attachment.Item) && Scope.MayWrite(db, ctx, attachment.Item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: e327a3b2-d882-43dd-abd6-d16597ad7ef1
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: Document
+    id: a075e52a-2652-46ed-9d1a-3a56888a8aee
+    name: Document
+    defaultLabel:
+      text: Document
+
+references:
+  - type: DirectNullable
+    id: 1b462da8-f0d7-4ae3-9897-0daf210af0ef
+    name: Item
+    entity: Item
+    defaultLabel:
+      text: Item
+
+  - id: 1d1e5a64-3f25-4cb0-8a6f-df8d6881f5c7
+    type: DirectNullable
+    name: Company
+    entity: Company
+    defaultLabel:
+      text: Company
+
+businessEvents:
+
+  - command: OnAttachmentCreated
+    triggers:
+      - type: EntityCreated
+    executionMode: Inline
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

@@ -1,0 +1,29 @@
+entity: InvoicingSettings
+entityPage: Detail
+address: invoicing-settings-detail
+elements:
+  - type: PageHeader
+    title:
+      text: Invoicing Settings
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: StandardDeliveryTimeDays
+                - type: Field
+                  property: StandardLeadTimesDays
+                - type: Field
+                  property: StandardRequiredDays
+              - - type: Field
+                  property: InvoiceNote
+                - type: Field
+                  property: PayVat
+accessCondition: (invoicingSettings, db, ctx) => Scope.CanView(db, ctx, invoicingSettings)

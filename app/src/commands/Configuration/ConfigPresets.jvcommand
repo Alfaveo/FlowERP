@@ -1,0 +1,13 @@
+title:
+  text: Company-type presets
+
+resultType: Any
+
+mode: AsyncRead
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return DataResult.CommandJson(ConfigTools.Presets(db, ctx), message: "Company-type presets");
+  }
+executeCondition: (model, db, ctx) => ConfigTools.CanUse(db, ctx)

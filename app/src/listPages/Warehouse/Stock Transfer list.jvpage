@@ -1,0 +1,124 @@
+address: stock-transfers-list
+accessCondition: (model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse)
+elements:
+  - type: PageHeader
+    title:
+      text: Stock Transfers
+
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: CreateStockTransfer
+        openTarget: Modal
+        label:
+          text: Create Transfer
+
+        icon: Share
+        visible: (model, db, ctx) => Access.CanWrite(ctx, db)
+  - type: DataGrid
+    dataSource: (_, db, ctx) => Scope.Of(db, ctx, db.StockTransferSet)
+    entity: StockTransfer
+    pageSize: 50
+    columns:
+      - type: Entity
+        name: StockTransfer
+        label:
+          text: Stock Transfer
+
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.Number
+        detailPage: Stock Transfer detail
+      - type: Text
+        name: DateCreated
+        label:
+          text: Date Created
+
+        value: (stockTransfer, model, db, ctx) => stockTransfer.DateCreated.ToShortDateString()+ " " + stockTransfer.DateCreated.ToShortTimeString()
+        customSort: (stockTransfer, model, db, ctx) => stockTransfer.DateCreated
+      - type: Entity
+        name: SourceWarehouse
+        label:
+          text: Source Warehouse
+
+        value: (stockTransfer, model, db, ctx) => stockTransfer.SourceWarehouse
+        display: (stockTransfer, model, db, ctx) => stockTransfer.SourceWarehouse.Name
+        detailPage: Warehouse detail
+      - type: Entity
+        name: DestinationWarehouse
+        label:
+          text: Destination Warehouse
+
+        value: (stockTransfer, model, db, ctx) => stockTransfer.DestinationWarehouse
+        display: (stockTransfer, model, db, ctx) => stockTransfer.DestinationWarehouse.Name
+        detailPage: Warehouse detail
+      - type: Tags
+        name: Status
+        label:
+          text: Status
+
+        tags:
+          - label: (stockTransfer, model, db, ctx) => stockTransfer.Status.Name
+            color: (stockTransfer, model, db, ctx) => StatusTone.Of(stockTransfer.Status.Code)
+        customSort: (stockTransfer, model, db, ctx) => stockTransfer.Status.Name
+      - type: Action
+        name: Actions
+        actions:
+          - actionType: ExecuteCommand
+            parameters:
+              Entity: (row, model, db, ctx) => row
+            enabled: "(stockTransfer, model, db, ctx) => stockTransfer.Status != WarehouseDocumentStatus.FULFILLED "
+            visible: (row, model, db, ctx) => Access.CanWrite(ctx, db)
+            command: MaterializeTransfer
+            label:
+              text: Materialize Transfer
+
+    filters:
+      - name: Number
+        label:
+          text: Number
+
+        constraint: Contains
+        value: (stockTransfer) => stockTransfer.Number
+      - name: SourceWarehouse
+        label:
+          text: Source Warehouse
+
+        value: (stockTransfer) => stockTransfer.SourceWarehouse
+      - name: DestinationWarehouse
+        label:
+          text: Destination Warehouse
+
+        value: (stockTransfer) => stockTransfer.DestinationWarehouse
+      - name: Status
+        label:
+          text: Status
+
+        value: (stockTransfer) => stockTransfer.Status
+      - name: ContainsAnyOf
+        label:
+          text: Contains Any Of
+
+        dataType: EntityCollection
+        constraint: AnyOf
+        entity: Item
+        value: (stockTransfer) => stockTransfer.Items.Select(i => i.Item)
+    filtersView:
+      elements:
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: Number
+            - - type: Field
+                property: SourceWarehouse
+                options: (model, db, ctx) => Scope.Of(db, ctx, db.WarehouseSet)
+            - - type: Field
+                property: DestinationWarehouse
+                options: (model, db, ctx) => Scope.Of(db, ctx, db.WarehouseSet)
+            - - type: Field
+                property: Status
+              - type: Field
+                property: ContainsAnyOf
+                options: (model, db, ctx) => Scope.Of(db, ctx, db.ItemSet)
+    pageModel: true
+    fullPage: true

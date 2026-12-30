@@ -1,0 +1,43 @@
+entity: Item
+entityPage: Create
+address: item-create
+elements:
+  - type: PageHeader
+    title:
+      text: Item
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Item detail
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Name
+                - type: Field
+                  property: Code
+                  validators:
+                    - message:
+                        text: This code already exists!
+
+                      severity: Error
+
+                      when: (item, db, ctx) => !Scope.Of(db, ctx, db.ItemSet).Any(i => i.Code.ToLower() == item.Code.ToLower())
+                      applicable: (item, db, ctx) => !String.IsNullOrEmpty(item.Code)
+
+                - type: Field
+                  property: UnitOfMeasure
+                  value: (item, db, ctx) => CaseLines.DefaultUnit(db)!
+                - type: Field
+                  property: EAN
+                - type: Field
+                  property: Description
+              - - type: Field
+                  property: Weight
+              - - type: Field
+                  property: Photo

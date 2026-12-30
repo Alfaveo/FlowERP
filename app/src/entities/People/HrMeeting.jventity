@@ -1,0 +1,52 @@
+id: f6ab1ad0-dbac-492c-b3ac-d64fab6281a1
+displayName:
+  text: HR Meeting
+
+displayNamePlural:
+  text: HR Meetings
+
+display: (item) => item.Name
+inherits:
+  - ITenantOwned
+  - TimeStamp
+attributes:
+  - type: String
+    id: 9f1c201c-b962-496c-9fa5-ec17dc9f724b
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: DateTime
+    id: cf4154eb-1fd1-4753-80b4-61f75db38ee6
+    name: Date
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Date
+
+  - type: String
+    id: 2df17ed4-79fb-4092-8ea8-7e13c0f4ca3c
+    name: ManagerFeedback
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Manager feedback
+
+  - type: String
+    id: 60a2e25f-1189-4728-aeb6-48ef75af699c
+    name: SelfFeedback
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Own feedback
+
+references:
+  - type: Direct
+    id: ffbaa03c-310a-46b6-a381-875e12a8a21d
+    name: Person
+    entity: Person
+    options: (hrMeeting, db, ctx) => Scope.Of(db, ctx, db.PersonSet)
+    defaultLabel:
+      text: Person
+
+createCondition: (hrMeeting, db, ctx) => People.CanView(db, ctx) && Scope.CanSave(db, ctx, hrMeeting)
+updateCondition: (hrMeeting, db, ctx) => People.CanView(db, ctx) && Scope.CanSave(db, ctx, hrMeeting)
+deleteCondition: (hrMeeting, db, ctx) => People.CanView(db, ctx) && Scope.CanDelete(db, ctx, hrMeeting)

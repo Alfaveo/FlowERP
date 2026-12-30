@@ -1,0 +1,15 @@
+title:
+  text: On Incoming Invoice Created
+
+code: |-
+  (model, db, ctx) =>
+  {
+      if (!model.Entity.IsMined) NumberSeriesService.Assign(model.Entity);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: IncomingInvoice
+      defaultLabel:
+        text: Entity

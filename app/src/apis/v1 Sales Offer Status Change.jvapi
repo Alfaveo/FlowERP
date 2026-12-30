@@ -1,0 +1,11 @@
+commandApis:
+  - type: CommandPOST
+    name: v1 Sales Offer Status Change
+    endpointName: v1-sales-offer-status-update
+    command: V1SalesOfferStatusUpdate
+    authentication: Custom
+    allowedUsers:
+      - API
+    customAuthentication: Partner token
+    modelMapping: MapBodyText
+    modelMappingAttribute: Data

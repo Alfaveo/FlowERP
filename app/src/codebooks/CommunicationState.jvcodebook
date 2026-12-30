@@ -1,0 +1,27 @@
+id: a16e62f5-a6a9-4f47-9124-eff46014c9ca
+displayName: Communication state
+displayNamePlural: Communication states
+display: (item) => item.Name
+
+attributes:
+  - id: 81691377-36b3-4789-b974-9e3834cc9f34
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: d6169e30-bdc6-439d-8f84-ea333de63514
+    code: TO_SEND
+    Name:
+      text: To send
+
+  - id: 3c73367f-1b50-4727-b05b-a01a8f33dc8b
+    code: SENT
+    Name:
+      text: Sent
+
+  - id: 6d590da7-e72f-4b9a-bb7e-7abf5131fd3c
+    code: FAILED
+    Name:
+      text: Failed

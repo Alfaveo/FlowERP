@@ -1,0 +1,15 @@
+command: ExportTenant
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleExportTenant
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: Stack
+        elements:
+          - type: Field
+            property: Tenant
+            options: (model, db, ctx) => TenancyUi.Tenants(db.TenantSet, db, ctx)

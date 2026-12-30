@@ -1,0 +1,490 @@
+
+
+address: standalone/automation-and-ai
+elements:
+  - type: PageHeader
+    title:
+      text: AI advisors
+
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Settings
+        label:
+          text: Settings
+
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: SetTrustLevel
+        openTarget: Modal
+        label:
+          text: Change trust level
+
+        visible: (model, db, ctx) => TrustLevels.CanChange(db, ctx)
+
+      - type: Button
+        action: OpenPage
+        page: SetAdvisorLimits
+        openTarget: Modal
+        label:
+          text: Change advisors' thresholds
+
+        visible: (model, db, ctx) => TrustLevels.CanChange(db, ctx)
+        parameters:
+          InvoiceDays: (model, db, ctx) => Advisors.InvoiceDaysHere(db, ctx)
+          RisePercent: (model, db, ctx) => Advisors.RisePercentHere(db, ctx)
+  - type: PageContent
+    elements:
+      - type: Text
+        content:
+          text: How far AI goes on its own in this company, for each action. Suggest (the default) makes a task "AI suggests" on Today; Do and report makes the change and shows it in "Happened by itself" with Undo.
+
+      - type: FieldGridLayout
+        elements:
+          - row: 0
+            column: 0
+            element:
+              type: Text
+              style: Important
+              content:
+                text: Action
+
+          - row: 0
+            column: 1
+            element:
+              type: Text
+              style: Important
+              content:
+                text: Trust level
+
+          - row: 1
+            column: 0
+            element:
+              type: Text
+              content: (model, db, ctx) => AiAction.COST_CLASSIFICATION.Name
+          - row: 1
+            column: 1
+            element:
+              type: Text
+              style: Important
+              content: (model, db, ctx) => TrustLevels.LevelName(db, ctx, AiAction.COST_CLASSIFICATION)
+          - row: 2
+            column: 0
+            element:
+              type: Text
+              content: (model, db, ctx) => AiAction.PURPOSE_ASSIGNMENT.Name
+          - row: 2
+            column: 1
+            element:
+              type: Text
+              style: Important
+              content: (model, db, ctx) => TrustLevels.LevelName(db, ctx, AiAction.PURPOSE_ASSIGNMENT)
+
+      - type: Text
+        content: (model, db, ctx) => App.Translations.MsgTrustMoneyConfirmed
+
+      - type: SectionHeader
+        title:
+          text: Advisors
+
+      - type: FieldGridLayout
+        elements:
+          - row: 0
+            column: 0
+            element:
+              type: Text
+              content: (model, db, ctx) => Advisors.Name(Advisors.Invoicing)
+          - row: 0
+            column: 1
+            element:
+              type: Text
+              style: Important
+              content: (model, db, ctx) => Advisors.StateText(db, ctx, Advisors.Invoicing)
+          - row: 0
+            column: 3
+            element:
+              type: Button
+              action: ExecuteCommand
+              command: SetAdvisor
+              style: Link
+              label: '(model, db, ctx) => Advisors.IsOnHere(db, ctx, Advisors.Invoicing) ? App.Translations.AdvisorTurnOff : App.Translations.AdvisorTurnOn'
+              parameters:
+                Advisor: (model, db, ctx) => Advisors.Invoicing
+                On: (model, db, ctx) => !Advisors.IsOnHere(db, ctx, Advisors.Invoicing)
+              completion: Stay
+          - row: 1
+            column: 0
+            element:
+              type: Text
+              content: (model, db, ctx) => Advisors.Name(Advisors.Costs)
+          - row: 1
+            column: 1
+            element:
+              type: Text
+              style: Important
+              content: (model, db, ctx) => Advisors.StateText(db, ctx, Advisors.Costs)
+          - row: 1
+            column: 2
+            element:
+              type: Text
+              content: (model, db, ctx) => string.Format(App.Translations.MsgTrustExecuteNever, App.Translations.MsgTrustRuleIrreversible)
+          - row: 1
+            column: 3
+            element:
+              type: Button
+              action: ExecuteCommand
+              command: SetAdvisor
+              style: Link
+              label: '(model, db, ctx) => Advisors.IsOnHere(db, ctx, Advisors.Costs) ? App.Translations.AdvisorTurnOff : App.Translations.AdvisorTurnOn'
+              parameters:
+                Advisor: (model, db, ctx) => Advisors.Costs
+                On: (model, db, ctx) => !Advisors.IsOnHere(db, ctx, Advisors.Costs)
+              completion: Stay
+          - row: 2
+            column: 0
+            element:
+              type: Text
+              content: (model, db, ctx) => Advisors.Name(Advisors.Receivables)
+          - row: 2
+            column: 1
+            element:
+              type: Text
+              style: Important
+              content: (model, db, ctx) => Advisors.StateText(db, ctx, Advisors.Receivables)
+          - row: 2
+            column: 2
+            element:
+              type: Text
+              content: (model, db, ctx) => App.Translations.AdvisorRuleReceivables
+          - row: 2
+            column: 3
+            element:
+              type: Button
+              action: ExecuteCommand
+              command: SetAdvisor
+              style: Link
+              label: '(model, db, ctx) => Advisors.IsOnHere(db, ctx, Advisors.Receivables) ? App.Translations.AdvisorTurnOff : App.Translations.AdvisorTurnOn'
+              parameters:
+                Advisor: (model, db, ctx) => Advisors.Receivables
+                On: (model, db, ctx) => !Advisors.IsOnHere(db, ctx, Advisors.Receivables)
+              completion: Stay
+          - row: 3
+            column: 0
+            element:
+              type: Text
+              content: (model, db, ctx) => Advisors.Name(Advisors.Cash)
+          - row: 3
+            column: 1
+            element:
+              type: Text
+              style: Important
+              content: (model, db, ctx) => Advisors.StateText(db, ctx, Advisors.Cash)
+          - row: 3
+            column: 2
+            element:
+              type: Text
+              content: (model, db, ctx) => App.Translations.AdvisorRuleCash
+          - row: 3
+            column: 3
+            element:
+              type: Button
+              action: ExecuteCommand
+              command: SetAdvisor
+              style: Link
+              label: '(model, db, ctx) => Advisors.IsOnHere(db, ctx, Advisors.Cash) ? App.Translations.AdvisorTurnOff : App.Translations.AdvisorTurnOn'
+              parameters:
+                Advisor: (model, db, ctx) => Advisors.Cash
+                On: (model, db, ctx) => !Advisors.IsOnHere(db, ctx, Advisors.Cash)
+              completion: Stay
+          - row: 4
+            column: 0
+            element:
+              type: Text
+              content: (model, db, ctx) => Advisors.Name(Advisors.Brief)
+          - row: 4
+            column: 1
+            element:
+              type: Text
+              style: Important
+              content: (model, db, ctx) => Advisors.StateText(db, ctx, Advisors.Brief)
+          - row: 4
+            column: 2
+            element:
+              type: Text
+              content: (model, db, ctx) => App.Translations.AdvisorRuleBrief
+          - row: 4
+            column: 3
+            element:
+              type: Button
+              action: ExecuteCommand
+              command: SetAdvisor
+              style: Link
+              label: '(model, db, ctx) => Advisors.IsOnHere(db, ctx, Advisors.Brief) ? App.Translations.AdvisorTurnOff : App.Translations.AdvisorTurnOn'
+              parameters:
+                Advisor: (model, db, ctx) => Advisors.Brief
+                On: (model, db, ctx) => !Advisors.IsOnHere(db, ctx, Advisors.Brief)
+              completion: Stay
+          - row: 5
+            column: 0
+            element:
+              type: Text
+              content: (model, db, ctx) => Advisors.Name(Advisors.ConfigAi)
+          - row: 5
+            column: 1
+            element:
+              type: Text
+              style: Important
+              content: (model, db, ctx) => Advisors.StateText(db, ctx, Advisors.ConfigAi)
+          - row: 5
+            column: 2
+            element:
+              type: Text
+              content: (model, db, ctx) => App.Translations.AdvisorRuleConfig
+          - row: 5
+            column: 3
+            element:
+              type: Button
+              action: ExecuteCommand
+              command: SetAdvisor
+              style: Link
+              label: '(model, db, ctx) => Advisors.IsOnHere(db, ctx, Advisors.ConfigAi) ? App.Translations.AdvisorTurnOff : App.Translations.AdvisorTurnOn'
+              parameters:
+                Advisor: (model, db, ctx) => Advisors.ConfigAi
+                On: (model, db, ctx) => !Advisors.IsOnHere(db, ctx, Advisors.ConfigAi)
+              completion: Stay
+          - row: 6
+            column: 0
+            element:
+              type: Text
+              content: (model, db, ctx) => Advisors.Name(Advisors.DataQuality)
+          - row: 6
+            column: 1
+            element:
+              type: Text
+              style: Important
+              content: (model, db, ctx) => Advisors.StateText(db, ctx, Advisors.DataQuality)
+          - row: 6
+            column: 2
+            element:
+              type: Text
+              content: (model, db, ctx) => App.Translations.AdvisorRuleData
+          - row: 6
+            column: 3
+            element:
+              type: Button
+              action: ExecuteCommand
+              command: SetAdvisor
+              style: Link
+              label: '(model, db, ctx) => Advisors.IsOnHere(db, ctx, Advisors.DataQuality) ? App.Translations.AdvisorTurnOff : App.Translations.AdvisorTurnOn'
+              parameters:
+                Advisor: (model, db, ctx) => Advisors.DataQuality
+                On: (model, db, ctx) => !Advisors.IsOnHere(db, ctx, Advisors.DataQuality)
+              completion: Stay
+          - row: 7
+            column: 0
+            element:
+              type: Text
+              content: (model, db, ctx) => Advisors.Name(Advisors.Sales)
+          - row: 7
+            column: 1
+            element:
+              type: Text
+              style: Important
+              content: (model, db, ctx) => Advisors.StateText(db, ctx, Advisors.Sales)
+          - row: 7
+            column: 2
+            element:
+              type: Text
+              content: (model, db, ctx) => App.Translations.AdvisorRuleSales
+          - row: 7
+            column: 3
+            element:
+              type: Button
+              action: ExecuteCommand
+              command: SetAdvisor
+              style: Link
+              label: '(model, db, ctx) => Advisors.IsOnHere(db, ctx, Advisors.Sales) ? App.Translations.AdvisorTurnOff : App.Translations.AdvisorTurnOn'
+              parameters:
+                Advisor: (model, db, ctx) => Advisors.Sales
+                On: (model, db, ctx) => !Advisors.IsOnHere(db, ctx, Advisors.Sales)
+              completion: Stay
+          - row: 8
+            column: 0
+            element:
+              type: Text
+              content: (model, db, ctx) => Advisors.Name(Advisors.Monthly)
+          - row: 8
+            column: 1
+            element:
+              type: Text
+              style: Important
+              content: (model, db, ctx) => Advisors.StateText(db, ctx, Advisors.Monthly)
+          - row: 8
+            column: 2
+            element:
+              type: Text
+              content: (model, db, ctx) => App.Translations.AdvisorRuleMonthly
+          - row: 8
+            column: 3
+            element:
+              type: Button
+              action: ExecuteCommand
+              command: SetAdvisor
+              style: Link
+              label: '(model, db, ctx) => Advisors.IsOnHere(db, ctx, Advisors.Monthly) ? App.Translations.AdvisorTurnOff : App.Translations.AdvisorTurnOn'
+              parameters:
+                Advisor: (model, db, ctx) => Advisors.Monthly
+                On: (model, db, ctx) => !Advisors.IsOnHere(db, ctx, Advisors.Monthly)
+              completion: Stay
+          - row: 9
+            column: 0
+            element:
+              type: Text
+              content: (model, db, ctx) => Advisors.Name(Advisors.Purchase)
+          - row: 9
+            column: 1
+            element:
+              type: Text
+              style: Important
+              content: (model, db, ctx) => Advisors.StateText(db, ctx, Advisors.Purchase)
+          - row: 9
+            column: 2
+            element:
+              type: Text
+              content: (model, db, ctx) => App.Translations.AdvisorRulePurchase
+          - row: 9
+            column: 3
+            element:
+              type: Button
+              action: ExecuteCommand
+              command: SetAdvisor
+              style: Link
+              label: '(model, db, ctx) => Advisors.IsOnHere(db, ctx, Advisors.Purchase) ? App.Translations.AdvisorTurnOff : App.Translations.AdvisorTurnOn'
+              parameters:
+                Advisor: (model, db, ctx) => Advisors.Purchase
+                On: (model, db, ctx) => !Advisors.IsOnHere(db, ctx, Advisors.Purchase)
+              completion: Stay
+          - row: 10
+            column: 0
+            element:
+              type: Text
+              content: (model, db, ctx) => Advisors.Name(Advisors.Warehouse)
+          - row: 10
+            column: 1
+            element:
+              type: Text
+              style: Important
+              content: (model, db, ctx) => Advisors.StateText(db, ctx, Advisors.Warehouse)
+          - row: 10
+            column: 2
+            element:
+              type: Text
+              content: (model, db, ctx) => App.Translations.AdvisorRuleWarehouse
+          - row: 10
+            column: 3
+            element:
+              type: Button
+              action: ExecuteCommand
+              command: SetAdvisor
+              style: Link
+              label: '(model, db, ctx) => Advisors.IsOnHere(db, ctx, Advisors.Warehouse) ? App.Translations.AdvisorTurnOff : App.Translations.AdvisorTurnOn'
+              parameters:
+                Advisor: (model, db, ctx) => Advisors.Warehouse
+                On: (model, db, ctx) => !Advisors.IsOnHere(db, ctx, Advisors.Warehouse)
+              completion: Stay
+          - row: 11
+            column: 0
+            element:
+              type: Text
+              content: (model, db, ctx) => Advisors.Name(Advisors.Production)
+          - row: 11
+            column: 1
+            element:
+              type: Text
+              style: Important
+              content: (model, db, ctx) => Advisors.StateText(db, ctx, Advisors.Production)
+          - row: 11
+            column: 2
+            element:
+              type: Text
+              content: (model, db, ctx) => App.Translations.AdvisorRuleProduction
+          - row: 11
+            column: 3
+            element:
+              type: Button
+              action: ExecuteCommand
+              command: SetAdvisor
+              style: Link
+              label: '(model, db, ctx) => Advisors.IsOnHere(db, ctx, Advisors.Production) ? App.Translations.AdvisorTurnOff : App.Translations.AdvisorTurnOn'
+              parameters:
+                Advisor: (model, db, ctx) => Advisors.Production
+                On: (model, db, ctx) => !Advisors.IsOnHere(db, ctx, Advisors.Production)
+              completion: Stay
+      - type: NotificationBox
+        notificationBoxType: Info
+        content: (model, db, ctx) => App.Translations.MsgAdvisorsInfo
+
+      - type: SectionHeader
+        title:
+          text: Suggestions in the last 30 days
+
+      - type: NotificationBox
+        notificationBoxType: Warning
+        content: (model, db, ctx) => AiSuggestionStats.LowText(db, ctx)
+        visible: (model, db, ctx) => AiSuggestionStats.HasLow(db, ctx)
+      - type: NotificationBox
+        notificationBoxType: Info
+        content: (model, db, ctx) => AiSuggestionStats.PromoteText(db, ctx)
+        visible: (model, db, ctx) => AiSuggestionStats.HasPromote(db, ctx)
+      - type: DataGrid
+        pageSize: 100
+        entity: Activity
+        clientEvaluation: true
+        dataSource: (model, db, ctx) => AiSuggestionStats.Rows(db, ctx)
+        columns:
+          - type: Text
+            name: Kind
+            label:
+              text: Suggestion
+
+            value: (row, model, db, ctx) => AiSuggestionStats.KindOf(db, ctx, row).Name
+          - type: Text
+            name: Accepted
+            label:
+              text: Accepted
+
+            value: (row, model, db, ctx) => AiSuggestionStats.KindOf(db, ctx, row).Accepted.ToString()
+          - type: Text
+            name: Rejected
+            label:
+              text: Rejected
+
+            value: (row, model, db, ctx) => AiSuggestionStats.KindOf(db, ctx, row).Rejected.ToString()
+          - type: Text
+            name: Reasons
+            label:
+              text: Reasons
+
+            value: (row, model, db, ctx) => AiSuggestionStats.KindOf(db, ctx, row).Reasons
+          - type: Text
+            name: Open
+            label:
+              text: Still open
+
+            value: (row, model, db, ctx) => AiSuggestionStats.KindOf(db, ctx, row).Open.ToString()
+          - type: Text
+            name: Acceptance
+            label:
+              text: Acceptance
+
+            value: (row, model, db, ctx) => AiSuggestionStats.PercentText(db, ctx, row)
+
+      - type: SectionHeader
+        title:
+          text: AI usage and cost this month
+
+      - type: Text
+        content: (model, db, ctx) => AiUsage.SummaryText(db, ctx)
+accessCondition: (model, db, ctx) => TrustLevels.CanChange(db, ctx)

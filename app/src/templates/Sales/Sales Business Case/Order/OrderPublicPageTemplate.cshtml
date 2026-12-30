@@ -1,0 +1,229 @@
+@namespace AppTemplates.Sales_Business_Case_Order
+@model System.Object
+
+@{
+    var model = Model as OrderDocumentModel;
+    var settings = TenantSettings.Of(model.db, model.order);
+    var order = model.order;
+
+    var amounts = InvoiceDocument.ForOrderAmounts(model.db, order);
+}
+<div style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#f4f6f9;margin:-20px;padding:20px;min-height:100vh;">
+    <div style="max-width:760px;margin:0 auto;padding:32px 16px;">
+
+        <div style="background:#0f2044;border-radius:10px 10px 0 0;padding:28px 32px;color:#fff;display:flex;justify-content:space-between;align-items:flex-start;">
+            <div>
+                <h1 style="font-size:20px;font-weight:600;margin:0 0 4px;">@string.Format(App.Translations.OrderDocPageTitle, order.Number)</h1>
+                <p style="font-size:13px;opacity:0.6;margin:0;">@App.Translations.OrderDocPageLead</p>
+            </div>
+            <div style="text-align:right;font-size:12px;opacity:0.75;line-height:1.8;">
+                @App.Translations.OrderDocCreated:
+                @OrderDocuments.Date(order.DateCreated)
+                <br />
+                @App.Translations.OrderDocExpectedDelivery:
+                @if (order.RequiredDate.HasValue)
+                {
+                    @OrderDocuments.Date(order.RequiredDate.Value)
+                }
+                @if (!order.RequiredDate.HasValue)
+                {
+                    <text>@App.Translations.OrderDocNotSet</text>
+                }
+            </div>
+        </div>
+
+        <div style="background:#fff;border:1px solid #e4e4e4;border-top:none;padding:24px 32px;">
+
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#aaa;margin:0 0 16px;padding-bottom:8px;border-bottom:1px solid #eee;">@App.Translations.OrderDocProgress</div>
+
+            @if(order.Status == SalesOrderStatus.AWAITING_STOCK)
+            {
+                <div style="display:flex;align-items:flex-start;margin-bottom:24px;">
+                    <div style="flex:1;display:flex;flex-direction:column;align-items:center;position:relative;">
+                        <div style="position:absolute;top:14px;left:50%;width:100%;height:2px;background:#e0e0e0;z-index:0;"></div>
+                        <div style="width:28px;height:28px;border-radius:50%;border:2px solid #0f2044;background:#fff;color:#0f2044;z-index:1;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;box-shadow:0 0 0 3px #d0daf0;">1</div>
+                        <div style="font-size:11px;text-align:center;margin-top:8px;max-width:80px;line-height:1.4;color:#0f2044;font-weight:600;">@App.Translations.OrderDocStepAwaitingStock</div>
+                    </div>
+                    <div style="flex:1;display:flex;flex-direction:column;align-items:center;position:relative;">
+                        <div style="position:absolute;top:14px;left:50%;width:100%;height:2px;background:#e0e0e0;z-index:0;"></div>
+                        <div style="width:28px;height:28px;border-radius:50%;border:2px solid #e0e0e0;background:#fff;color:#bbb;z-index:1;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">2</div>
+                        <div style="font-size:11px;text-align:center;margin-top:8px;max-width:80px;line-height:1.4;color:#aaa;">@App.Translations.OrderDocStepConfirmed</div>
+                    </div>
+                    <div style="flex:1;display:flex;flex-direction:column;align-items:center;position:relative;">
+                        <div style="position:absolute;top:14px;left:50%;width:100%;height:2px;background:#e0e0e0;z-index:0;"></div>
+                        <div style="width:28px;height:28px;border-radius:50%;border:2px solid #e0e0e0;background:#fff;color:#bbb;z-index:1;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">4</div>
+                        <div style="font-size:11px;text-align:center;margin-top:8px;max-width:80px;line-height:1.4;color:#aaa;">@App.Translations.OrderDocStepDispatched</div>
+                    </div>
+                    <div style="flex:1;display:flex;flex-direction:column;align-items:center;position:relative;">
+                        <div style="width:28px;height:28px;border-radius:50%;border:2px solid #e0e0e0;background:#fff;color:#bbb;z-index:1;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">5</div>
+                        <div style="font-size:11px;text-align:center;margin-top:8px;max-width:80px;line-height:1.4;color:#aaa;">@App.Translations.OrderDocStepCompleted</div>
+                    </div>
+                </div>
+                <div style="background:#faeeda;color:#633806;border:1px solid #fac775;border-radius:8px;padding:14px 18px;margin-bottom:28px;font-size:13px;font-weight:500;">
+                    @App.Translations.OrderDocStateAwaitingStock
+                </div>
+            }
+            @if (order.Status == SalesOrderStatus.CONFIRMED)
+            {
+                <div style="display:flex;align-items:flex-start;margin-bottom:24px;">
+                    <div style="flex:1;display:flex;flex-direction:column;align-items:center;position:relative;">
+                        <div style="position:absolute;top:14px;left:50%;width:100%;height:2px;background:#1a3a6e;z-index:0;"></div>
+                        <div style="width:28px;height:28px;border-radius:50%;border:2px solid #0f2044;background:#0f2044;color:#fff;z-index:1;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">✓</div>
+                        <div style="font-size:11px;text-align:center;margin-top:8px;max-width:80px;line-height:1.4;color:#0f2044;font-weight:600;">@App.Translations.OrderDocStepAwaitingStock</div>
+                    </div>
+                    <div style="flex:1;display:flex;flex-direction:column;align-items:center;position:relative;">
+                        <div style="position:absolute;top:14px;left:50%;width:100%;height:2px;background:#e0e0e0;z-index:0;"></div>
+                        <div style="width:28px;height:28px;border-radius:50%;border:2px solid #0f2044;background:#fff;color:#0f2044;z-index:1;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;box-shadow:0 0 0 3px #d0daf0;">2</div>
+                        <div style="font-size:11px;text-align:center;margin-top:8px;max-width:80px;line-height:1.4;color:#0f2044;font-weight:600;">@App.Translations.OrderDocStepConfirmed</div>
+                    </div>
+                    <div style="flex:1;display:flex;flex-direction:column;align-items:center;position:relative;">
+                        <div style="position:absolute;top:14px;left:50%;width:100%;height:2px;background:#e0e0e0;z-index:0;"></div>
+                        <div style="width:28px;height:28px;border-radius:50%;border:2px solid #e0e0e0;background:#fff;color:#bbb;z-index:1;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">4</div>
+                        <div style="font-size:11px;text-align:center;margin-top:8px;max-width:80px;line-height:1.4;color:#aaa;">@App.Translations.OrderDocStepDispatched</div>
+                    </div>
+                    <div style="flex:1;display:flex;flex-direction:column;align-items:center;position:relative;">
+                        <div style="width:28px;height:28px;border-radius:50%;border:2px solid #e0e0e0;background:#fff;color:#bbb;z-index:1;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">5</div>
+                        <div style="font-size:11px;text-align:center;margin-top:8px;max-width:80px;line-height:1.4;color:#aaa;">@App.Translations.OrderDocStepCompleted</div>
+                    </div>
+                </div>
+                <div style="background:#e6f1fb;color:#0c447c;border:1px solid #b5d4f4;border-radius:8px;padding:14px 18px;margin-bottom:28px;font-size:13px;font-weight:500;">
+                    @App.Translations.OrderDocStateConfirmed
+                </div>
+            }
+            @if (order.StockIssues.FirstOrDefault(i => i.Status == WarehouseDocumentStatus.FULFILLED) != null && order.StockIssues.FirstOrDefault(i => i.Status == WarehouseDocumentStatus.FULFILLED).DeliveryNotes.Any(dn => dn.Status == DeliveryNoteStatus.IN_TRANSIT))
+            {
+                <div style="display:flex;align-items:flex-start;margin-bottom:24px;">
+                    <div style="flex:1;display:flex;flex-direction:column;align-items:center;position:relative;">
+                        <div style="position:absolute;top:14px;left:50%;width:100%;height:2px;background:#1a3a6e;z-index:0;"></div>
+                        <div style="width:28px;height:28px;border-radius:50%;border:2px solid #0f2044;background:#0f2044;color:#fff;z-index:1;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">✓</div>
+                        <div style="font-size:11px;text-align:center;margin-top:8px;max-width:80px;line-height:1.4;color:#0f2044;font-weight:600;">@App.Translations.OrderDocStepAwaitingStock</div>
+                    </div>
+                    <div style="flex:1;display:flex;flex-direction:column;align-items:center;position:relative;">
+                        <div style="position:absolute;top:14px;left:50%;width:100%;height:2px;background:#1a3a6e;z-index:0;"></div>
+                        <div style="width:28px;height:28px;border-radius:50%;border:2px solid #0f2044;background:#0f2044;color:#fff;z-index:1;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">✓</div>
+                        <div style="font-size:11px;text-align:center;margin-top:8px;max-width:80px;line-height:1.4;color:#0f2044;font-weight:600;">@App.Translations.OrderDocStepConfirmed</div>
+                    </div>
+                    <div style="flex:1;display:flex;flex-direction:column;align-items:center;position:relative;">
+                        <div style="position:absolute;top:14px;left:50%;width:100%;height:2px;background:#e0e0e0;z-index:0;"></div>
+                        <div style="width:28px;height:28px;border-radius:50%;border:2px solid #0f2044;background:#fff;color:#0f2044;z-index:1;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;box-shadow:0 0 0 3px #d0daf0;">4</div>
+                        <div style="font-size:11px;text-align:center;margin-top:8px;max-width:80px;line-height:1.4;color:#0f2044;font-weight:600;">@App.Translations.OrderDocStepDispatched</div>
+                    </div>
+                    <div style="flex:1;display:flex;flex-direction:column;align-items:center;position:relative;">
+                        <div style="width:28px;height:28px;border-radius:50%;border:2px solid #e0e0e0;background:#fff;color:#bbb;z-index:1;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">5</div>
+                        <div style="font-size:11px;text-align:center;margin-top:8px;max-width:80px;line-height:1.4;color:#aaa;">@App.Translations.OrderDocStepCompleted</div>
+                    </div>
+                </div>
+                <div style="background:#e6f1fb;color:#0c447c;border:1px solid #b5d4f4;border-radius:8px;padding:14px 18px;margin-bottom:28px;font-size:13px;font-weight:500;">
+                    @App.Translations.OrderDocStateInTransit
+                </div>
+            }
+            @if (order.StockIssues.FirstOrDefault(i => i.Status == WarehouseDocumentStatus.FULFILLED) != null && order.StockIssues.FirstOrDefault(i => i.Status == WarehouseDocumentStatus.FULFILLED).DeliveryNotes.Any(dn => dn.Status == DeliveryNoteStatus.DELIVERED))
+            {
+                <div style="display:flex;align-items:flex-start;margin-bottom:24px;">
+                    <div style="flex:1;display:flex;flex-direction:column;align-items:center;position:relative;">
+                        <div style="position:absolute;top:14px;left:50%;width:100%;height:2px;background:#1a3a6e;z-index:0;"></div>
+                        <div style="width:28px;height:28px;border-radius:50%;border:2px solid #0f2044;background:#0f2044;color:#fff;z-index:1;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">✓</div>
+                        <div style="font-size:11px;text-align:center;margin-top:8px;max-width:80px;line-height:1.4;color:#0f2044;font-weight:600;">@App.Translations.OrderDocStepAwaitingStock</div>
+                    </div>
+                    <div style="flex:1;display:flex;flex-direction:column;align-items:center;position:relative;">
+                        <div style="position:absolute;top:14px;left:50%;width:100%;height:2px;background:#1a3a6e;z-index:0;"></div>
+                        <div style="width:28px;height:28px;border-radius:50%;border:2px solid #0f2044;background:#0f2044;color:#fff;z-index:1;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">✓</div>
+                        <div style="font-size:11px;text-align:center;margin-top:8px;max-width:80px;line-height:1.4;color:#0f2044;font-weight:600;">@App.Translations.OrderDocStepConfirmed</div>
+                    </div>
+                    <div style="flex:1;display:flex;flex-direction:column;align-items:center;position:relative;">
+                        <div style="position:absolute;top:14px;left:50%;width:100%;height:2px;background:#1a3a6e;z-index:0;"></div>
+                        <div style="width:28px;height:28px;border-radius:50%;border:2px solid #0f2044;background:#0f2044;color:#fff;z-index:1;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">✓</div>
+                        <div style="font-size:11px;text-align:center;margin-top:8px;max-width:80px;line-height:1.4;color:#0f2044;font-weight:600;">@App.Translations.OrderDocStepDispatched</div>
+                    </div>
+                    <div style="flex:1;display:flex;flex-direction:column;align-items:center;position:relative;">
+                        <div style="width:28px;height:28px;border-radius:50%;border:2px solid #0f2044;background:#0f2044;color:#fff;z-index:1;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">✓</div>
+                        <div style="font-size:11px;text-align:center;margin-top:8px;max-width:80px;line-height:1.4;color:#0f2044;font-weight:600;">@App.Translations.OrderDocStepCompleted</div>
+                    </div>
+                </div>
+                <div style="background:#eaf3de;color:#27500a;border:1px solid #c0dd97;border-radius:8px;padding:14px 18px;margin-bottom:28px;font-size:13px;font-weight:500;">
+                    @App.Translations.OrderDocStateDelivered
+                </div>
+            }
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:28px;">
+                <div style="background:#f8f9fb;border-radius:8px;padding:14px 16px;">
+                    <div style="font-size:11px;color:#999;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.6px;">@App.Translations.OrderDocOrderNumber</div>
+                    <div style="font-size:15px;font-weight:600;color:#0f2044;">@order.Number</div>
+                </div>
+                <div style="background:#f8f9fb;border-radius:8px;padding:14px 16px;">
+                    <div style="font-size:11px;color:#999;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.6px;">@App.Translations.OrderDocExpectedDelivery</div>
+                    <div style="font-size:15px;font-weight:600;color:#0f2044;">
+                        @if (order.RequiredDate.HasValue)
+                        {
+                            @OrderDocuments.Date(order.RequiredDate.Value)
+                        }
+                        @if (!order.RequiredDate.HasValue)
+                        {
+                            <text>-</text>
+                        }
+                    </div>
+                </div>
+                <div style="background:#f8f9fb;border-radius:8px;padding:14px 16px;">
+                    <div style="font-size:11px;color:#999;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.6px;">@App.Translations.OrderDocCustomer</div>
+                    <div style="font-size:15px;font-weight:600;color:#0f2044;">@order.Sale.Customer.Company.Name</div>
+                </div>
+            </div>
+
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#aaa;margin:0 0 16px;padding-bottom:8px;border-bottom:1px solid #eee;">@App.Translations.OrderDocOrderItems</div>
+
+            <div id="itemsBody">
+                <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:20px;">
+    <thead>
+        <tr>
+            <th style="text-align:left;padding:10px 12px;border-bottom:2px solid #e8e8e8;color:#888;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.6px;">@App.Translations.OrderDocProduct</th>
+            <th style="text-align:left;padding:10px 12px;border-bottom:2px solid #e8e8e8;color:#888;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.6px;width:110px;">@App.Translations.OrderDocCode</th>
+            <th style="text-align:right;padding:10px 12px;border-bottom:2px solid #e8e8e8;color:#888;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.6px;width:70px;">@App.Translations.OrderDocCount</th>
+            <th style="text-align:right;padding:10px 12px;border-bottom:2px solid #e8e8e8;color:#888;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.6px;width:130px;">@App.Translations.OrderDocUnitPrice</th>
+            <th style="text-align:right;padding:10px 12px;border-bottom:2px solid #e8e8e8;color:#888;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.6px;width:130px;">@App.Translations.OrderDocTotal</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in order.Items)
+        {
+            <tr>
+                <td style="padding:12px;border-bottom:1px solid #f0f0f0;color:#333;">@item.Name</td>
+
+                <td style="padding:12px;border-bottom:1px solid #f0f0f0;color:#888;font-family:'Consolas','Courier New',monospace;font-size:12px;">@(item.Item?.Code ?? item.Service?.Code ?? "")</td>
+                <td style="padding:12px;border-bottom:1px solid #f0f0f0;color:#333;text-align:right;">@item.Quantity</td>
+                <td style="padding:12px;border-bottom:1px solid #f0f0f0;color:#333;text-align:right;">@item.UnitPrice.ToString("N2") @order.Sale.Currency.Symbol</td>
+                <td style="padding:12px;border-bottom:1px solid #f0f0f0;color:#333;text-align:right;">@(amounts.Lines.First(l => l.ItemId == item.Id).Net.ToString("N2")) @order.Sale.Currency.Symbol</td>
+            </tr>
+        }
+    </tbody>
+</table>
+                <div style="display:flex;justify-content:flex-end;padding-top:12px;border-top:2px solid #e8e8e8;">
+                    <div style="min-width:280px;">
+                        <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:13px;color:#555;border-bottom:1px solid #f0f0f0;">
+                            <span>@App.Translations.OrderDocTaxBase</span>
+                            <span>@(amounts.TotalWithoutVat.ToString("N2")) @order.Sale.Currency.Symbol</span>
+                        </div>
+                        @foreach (var vat in amounts.VatGroups)
+                        {
+                            <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:13px;color:#555;border-bottom:1px solid #f0f0f0;">
+                                <span>@string.Format(App.Translations.OrderDocVat, vat.Rate.ToString("0.##"))</span>
+                                <span>@(vat.Vat.ToString("N2")) @order.Sale.Currency.Symbol</span>
+                            </div>
+                        }
+                        <div style="display:flex;justify-content:space-between;padding:12px 0 0;font-size:15px;font-weight:700;color:#0f2044;border-top:2px solid #e8e8e8;margin-top:4px;">
+                            <span>@App.Translations.OrderDocTotalToPay</span>
+                            <span>@(amounts.TotalWithVat.ToString("N2")) @order.Sale.Currency.Symbol</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div style="background:#f8f8f8;border:1px solid #e4e4e4;border-top:none;border-radius:0 0 10px 10px;padding:16px 32px;font-size:11px;color:#aaa;text-align:center;line-height:2;">
+            @settings.Name &bull;
+            @settings.Street, @settings.City &bull;
+            @App.Translations.OrderDocCompanyId: @settings.IdentificationNumber
+        </div>
+
+    </div>
+</div>

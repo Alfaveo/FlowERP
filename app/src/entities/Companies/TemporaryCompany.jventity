@@ -1,0 +1,87 @@
+id: 14e646b9-63f5-4a64-b1d0-14ce5ff95316
+displayName:
+  text: Temporary Company
+
+displayNamePlural:
+  text: Temporary Companies
+
+display: (item) => item.Name
+inherits:
+  - BillingAddress
+  - TimeStamp
+attributes:
+  - type: String
+    id: b6ab4172-222a-4975-98be-0a0d5aaec435
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: String
+    id: 6100ba9c-e281-4522-a293-e81001110b6c
+    name: Email
+    defaultLabel:
+      text: Email
+
+  - type: String
+    id: ee391cf4-6178-4ea0-b334-003d2971cb1a
+    name: Phone
+    defaultLabel:
+      text: Phone
+
+  - type: String
+    id: f25fbba9-be7d-4dec-bbaa-240510a205d1
+    name: IdentificationNumber
+    defaultLabel:
+      text: Identification Number
+
+  - type: String
+    id: 7b4e5384-730a-486c-afa1-7108ecf5d0bc
+    name: VATIdentificationNumber
+    defaultLabel:
+      text: VAT Identification Number
+
+  - type: String
+    id: c1bb8ed0-b80b-4cc7-8db0-66f3ad3d4e1d
+    name: Note
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Note
+
+  - type: String
+    id: 050f2b39-bfea-4aca-9cb1-c0d89a56316a
+    name: BankAccountNumber
+    defaultLabel:
+      text: Bank Account Number
+
+  - type: String
+    id: 18b37dd4-f2d2-4149-b126-3c53207e5b3a
+    name: BankCode
+    defaultLabel:
+      text: Bank Code
+
+  - type: DateTime
+    id: c8450013-31f0-4c5f-81ff-f51fd0d9e58b
+    name: UpdatedFromAres
+    defaultLabel:
+      text: Updated From ARES
+
+  - type: Bool
+    id: 88395bdf-d026-47c6-a151-cc0d0e85e860
+    name: PayVat
+    defaultLabel:
+      text: VAT payer
+
+references:
+  - type: Direct
+    id: 70e198f9-932d-4cd8-8459-39177121ed3a
+    name: Company
+    entity: Company
+    defaultLabel:
+      text: Company
+
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)
+
+createCondition: (temporaryCompany, db, ctx) => false
+updateCondition: (temporaryCompany, db, ctx) => false
+deleteCondition: (temporaryCompany, db, ctx) => false

@@ -1,0 +1,15 @@
+title:
+  text: Invoice Sale Subscriptions
+
+code: |-
+  (model, db, ctx) =>
+  {
+      ServiceManagementService.InvoiceSaleSubscriptions(db);
+      App.Log.Info("InvoiceSaleSubscriptions: the run finished.");
+  }
+executeCondition: (model, db, ctx) => TenancyUi.IsScheduler(ctx)
+scheduledTasks:
+  - technicalUser: Scheduler
+    scheduleType: Daily
+    scheduledTimes:
+      - '08:00'

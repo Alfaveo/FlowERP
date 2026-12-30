@@ -1,0 +1,62 @@
+entity: Supplier
+entityPage: Detail
+address: supplier-detail
+elements:
+  - type: PageHeader
+    title: (supplier, db, ctx) => PageTitles.Of(Scope.Own(db, ctx, supplier.Company, c => c.Name), "Supplier", "Supplier")
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Currency
+                - type: Field
+                  property: PerformanceRating
+              - - type: Field
+                  property: StandardLeadTimeDays
+                  value: (supplier, db, ctx) => 14
+                - type: Field
+                  property: StandardDueDays
+                  value: (supplier, db, ctx) => 14
+                - type: Field
+                  property: MinimumOrderAmount
+                - type: Field
+                  property: DefaultDiscountPercent
+      - type: TabContainer
+        tabs:
+          - label:
+              text: Communication
+
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (supplier, db, ctx) => Scope.Communications(db, ctx, db.CommunicationSet).Where(c => c.Supplier == supplier)
+                        entity: Communication
+                        pageSize: 50
+                        columns:
+                          - type: Text
+                            name: DateCreated
+                            label:
+                              text: Date Created
+
+                            value: (communication, model, db, ctx) => communication.DateCreated.ToShortDateString()+ " " + communication.DateCreated.ToShortTimeString()
+                            customSort: (communication, model, db, ctx) => communication.DateCreated
+                          - type: Text
+                            name: CommunicationDirection
+                            label:
+                              text: Communication Direction
+
+                            value: (communication, model, db, ctx) => communication.CommunicationDirection.Name
+                        filtersView:
+                          elements:
+                            - type: Stack
+accessCondition: (supplier, db, ctx) => Scope.CanView(db, ctx, supplier.Company)

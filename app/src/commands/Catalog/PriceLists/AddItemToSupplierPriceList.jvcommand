@@ -1,0 +1,37 @@
+title:
+  text: Add Item To Supplier Price List
+
+code: |-
+  (model, db, ctx) =>
+  {
+      model.SupplierPriceList.Items.Add(new SupplierPriceListItem
+      {
+          Name = model.Item.Name,
+          Item = model.Item,
+          Price = model.Price,
+          PriceList = model.SupplierPriceList
+      });
+
+  }
+model:
+  attributes:
+    - type: Decimal
+      name: Price
+      defaultLabel:
+        text: Price
+
+  references:
+    - type: Direct
+      name: SupplierPriceList
+      entity: SupplierPriceList
+      defaultLabel:
+        text: Supplier Price List
+
+    - type: Direct
+      name: Item
+      entity: Item
+      options: (model, db, ctx) => PriceListLines.ItemsToAdd(db, ctx, Scope.Own(db, ctx, model.SupplierPriceList))
+      defaultLabel:
+        text: Item
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.SupplierPriceList, model.Item) && Scope.CanChange(db, ctx, model.SupplierPriceList)

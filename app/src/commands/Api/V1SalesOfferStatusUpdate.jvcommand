@@ -1,0 +1,28 @@
+title:
+  text: v1 Sales Offer Status Update
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      TenantContext.Bind(db, ctx);
+      App.Log.Debug("v1 sales offer status update request", model.Data);
+
+      try
+      {
+          V1ApiHandler.OfferStatusUpdateHandler(db, model.Data);
+      }
+      catch (Exception ex)
+      {
+          App.Log.Debug("v1 sales offer status update stacktrace", ex.ToString());
+          throw;
+      }
+
+      return new CommandResult(true, message: "Success");
+  }
+model:
+  attributes:
+    - type: String
+      name: Data
+      defaultLabel:
+        text: Data

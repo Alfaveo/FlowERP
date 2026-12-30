@@ -1,0 +1,41 @@
+id: b7eaef67-f007-4a34-95a1-0dc9120722d9
+displayName: Origin
+displayNamePlural: Origins
+display: (item) => item.Name
+attributes:
+  - id: b0c4fa31-7223-40a5-8097-977c5f35d3ee
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: abbcfe6e-1552-4b44-b2a8-025ca9308ffd
+    code: NONE
+    Name:
+      text: None
+
+  - id: 0fdd089a-7b0d-4730-98d8-46d8bb1c5702
+    code: PERSON
+    Name:
+      text: Person
+
+  - id: 3723f5eb-e50a-41cf-a01a-04e156cc0966
+    code: RULE
+    Name:
+      text: Rule
+
+  - id: 6ac6dbc4-d263-454e-a579-8959b5a937a0
+    code: AI
+    Name:
+      text: AI
+
+  - id: 302dfaff-38f6-4607-880e-e96913935192
+    code: INTEGRATION
+    Name:
+      text: Integration
+
+  - id: 7e19155f-e323-4952-8e73-ab604ae40b71
+    code: IMPORT
+    Name:
+      text: Import

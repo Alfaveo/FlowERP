@@ -1,0 +1,28 @@
+displayName: IBusinessDocument
+displayNamePlural: IBusinessDocuments
+attributes:
+  - type: Document
+    id: 1198ecaa-6a71-485e-a338-62766ce8d1e8
+    name: Document
+    defaultLabel:
+      text: Document
+
+  - type: String
+    id: 5148d4a8-0193-4694-992e-d7fad1c8de94
+    name: Number
+    defaultLabel:
+      text: Number
+
+  - type: Bool
+    id: 70c5403f-c4c3-4ad9-84e3-408059b126d9
+    name: IsMined
+    defaultLabel:
+      text: Extracted
+
+references:
+  - type: ChildrenAspect
+    id: b770cdb7-d9ef-4f6f-ae83-c5ccf1abd779
+    name: DocumentItems
+    aspect: IBusinessDocumentItem
+    defaultLabel:
+      text: Document Items

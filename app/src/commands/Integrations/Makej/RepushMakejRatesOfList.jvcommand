@@ -1,0 +1,16 @@
+title:
+  text: Re-send the hourly rates of a price list
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      MakejRates.Repush(db, MakejRates.CustomersOf(db, model.Entity));
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: CustomerServicePriceList
+      defaultLabel:
+        text: Entity

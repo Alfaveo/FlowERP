@@ -1,0 +1,25 @@
+entity: BillOfMaterials
+entityPage: Create
+address: billofmaterials-create
+elements:
+  - type: PageHeader
+    title:
+      text: Bill Of Materials
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Bill Of Materials detail
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: Stack
+            elements:
+              - type: Field
+                property: Name
+              - type: Field
+                property: ProductionDurationHours
+              - type: Field
+                property: ProductionDurationDays

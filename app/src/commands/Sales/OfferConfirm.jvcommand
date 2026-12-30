@@ -1,0 +1,34 @@
+title:
+  text: Offer Confirm
+
+resultType: RedirectResult
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return OfferResponse.Confirm(db, model.Offer, model.Token, model.Comment);
+  }
+model:
+  attributes:
+    - type: Bool
+      name: WaitForWholeOrder
+      defaultLabel:
+        text: Wait for the whole order
+
+    - type: String
+      name: Token
+      defaultLabel:
+        text: Token
+
+    - type: String
+      name: Comment
+      stringKind: RichTextMarkdown
+      defaultLabel:
+        text: Comment
+
+  references:
+    - type: Direct
+      name: Offer
+      entity: SalesOffer
+      defaultLabel:
+        text: Offer

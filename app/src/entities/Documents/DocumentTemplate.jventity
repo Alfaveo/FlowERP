@@ -1,0 +1,75 @@
+id: 5de952cb-8a2c-4e51-8aeb-f9ddfbd4aa6d
+displayName:
+  text: Document Template
+
+displayNamePlural:
+  text: Document Templates
+
+display: (item) => item.Name
+inherits:
+  - ITenantOwned
+  - TimeStamp
+attributes:
+  - type: String
+    id: 2e47730c-f230-49d6-94f7-19e2968fddf1
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: String
+    id: 8b7eb034-1214-4aeb-acc1-2698408d6ce5
+    name: DocType
+    defaultLabel:
+      text: Document type
+
+  - type: String
+    id: 4d62ea52-678f-4662-8a76-b3e81c0d0348
+    name: Language
+    defaultLabel:
+      text: Language
+
+  - type: String
+    id: 19596ad4-0090-40bc-b80d-06a4a6256bdd
+    name: Title
+    defaultLabel:
+      text: Title
+
+  - type: String
+    id: 5e9b9034-47c5-4959-8e2f-1c603dd43db0
+    name: Header
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Header
+
+  - type: String
+    id: 0eefffc7-c8bc-4d0a-baf7-52c466a14819
+    name: Footer
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Footer
+
+  - type: String
+    id: 9f2debd1-bf15-4a83-8abd-654aa35389e1
+    name: EmailSubject
+    defaultLabel:
+      text: Mail subject
+
+  - type: String
+    id: dc0aaa57-f977-4f17-b36e-15ab908f24c8
+    name: EmailBody
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Mail body
+
+  - type: String
+    id: eb0e09e2-37f5-4ae1-a55d-b7ab42b6884b
+    name: Labels
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Labels
+
+createCondition: (documentTemplate, db, ctx) => TenancyAdmin.CanSaveTemplate(db, ctx, documentTemplate) && Scope.KeepsTenantCode(documentTemplate)
+updateCondition: (documentTemplate, db, ctx) => TenancyAdmin.CanSaveTemplate(db, ctx, documentTemplate) && Scope.KeepsTenantCode(documentTemplate)
+deleteCondition: (documentTemplate, db, ctx) => TenancyAdmin.CanSaveTemplate(db, ctx, documentTemplate)
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

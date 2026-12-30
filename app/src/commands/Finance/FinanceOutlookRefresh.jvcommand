@@ -1,0 +1,23 @@
+title:
+  text: Refresh
+
+resultType: RedirectResult
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return FinanceManual.Refresh(db, ctx, model.Month, model.Group);
+  }
+model:
+  attributes:
+    - type: String
+      name: Month
+      defaultLabel:
+        text: Month
+
+    - type: String
+      name: Group
+      defaultLabel:
+        text: Group
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.ReportsView) && Access.CanWrite(ctx, db) && FinanceOutlook.CanAddItem(db, ctx)

@@ -1,0 +1,18 @@
+title:
+  text: Remove the invoice line
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      App.Log.Info("[Invoicing] " + CaseInvoices.RemoveItem(db, model.Item));
+  }
+model:
+  references:
+    - type: Direct
+      name: Item
+      entity: OutgoingInvoiceItem
+      defaultLabel:
+        text: Line
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.InvoiceDraftEdit) && Scope.Belongs(db, ctx, model.Item)

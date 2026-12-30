@@ -1,0 +1,269 @@
+entity: SalesSubscription
+entityPage: Detail
+address: sales-subscription-detail
+
+elements:
+  - type: PageHeader
+    title: (salesSubscription, db, ctx) => PageTitles.Of(SubscriptionReview.Title(salesSubscription), "Sales Subscription", "Sales Subscription")
+
+    subtitle: (salesSubscription, db, ctx) => SubscriptionReview.Subtitle(db, salesSubscription)
+    endActions:
+      - type: Button
+        action: OpenPage
+        page: BillSubscriptionOverflow
+        openTarget: Modal
+        label:
+          text: Bill usage above the included quantity
+
+        icon: FileInvoice
+        visible: (salesSubscription, db, ctx) => salesSubscription.OverflowService != null && Access.Can(ctx, db, Permission.InvoiceIssue)
+        parameters:
+          Subscription: (salesSubscription, db, ctx) => salesSubscription
+
+      - type: Button
+        action: OpenPage
+        page: SalesSubscriptionFixStart
+        openTarget: Modal
+        label:
+          text: Fix the start
+
+        visible: (salesSubscription, db, ctx) => FinanceQuery.CanSee(db, ctx) && SubscriptionReview.SuggestedStart(db, salesSubscription) != null
+        parameters:
+          Subscription: (salesSubscription, db, ctx) => salesSubscription
+      - type: Button
+        action: OpenPage
+        page: EndSubscription
+        openTarget: Modal
+        label:
+          text: End
+
+        icon: Create
+        visible: (salesSubscription, db, ctx) => CaseLines.Active(salesSubscription, null) && Access.CanWrite(ctx, db)
+        parameters:
+          Subscription: (salesSubscription, db, ctx) => salesSubscription
+      - type: Button
+        action: OpenPage
+        page: ChangeSubscription
+        openTarget: Modal
+        label:
+          text: Change from a date
+
+        icon: Create
+        visible: (salesSubscription, db, ctx) => CaseLines.Active(salesSubscription, null) && Access.CanWrite(ctx, db)
+        parameters:
+          Subscription: (salesSubscription, db, ctx) => salesSubscription
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: EditSubscription
+        openTarget: Modal
+        label:
+          text: Change
+
+        icon: Create
+        visible: (salesSubscription, db, ctx) => CaseLines.Active(salesSubscription, null) && Access.CanWrite(ctx, db)
+        parameters:
+          Subscription: (salesSubscription, db, ctx) => salesSubscription
+      - type: Button
+        action: Submit
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+
+          - type: Box
+            surface: Surface
+            padding:
+              all: Lg
+            direction: Horizontal
+            wrap: true
+            gap: Xl
+            elements:
+              - type: Statistic
+                label:
+                  text: Recurrence
+
+                value: 0
+                display: (salesSubscription, db, ctx) => CaseLines.Recurrence(db, salesSubscription)
+              - type: Statistic
+                label:
+                  text: Next billing
+
+                value: 0
+                display: (salesSubscription, db, ctx) => SubscriptionReview.DayOrDash(salesSubscription.NextBilling)
+              - type: Statistic
+                label:
+                  text: Last billing
+
+                value: 0
+                display: (salesSubscription, db, ctx) => SubscriptionReview.DayOrDash(salesSubscription.LastBilling)
+              - type: Statistic
+                label:
+                  text: Last invoice
+
+                value: 0
+                display: (salesSubscription, db, ctx) => SubscriptionReview.LastInvoiceText(db, salesSubscription)
+                caption: (salesSubscription, db, ctx) => CaseLines.InvoiceState(db, salesSubscription)
+          - type: Field
+            property: Description
+            enabled: false
+            visible: (salesSubscription, db, ctx) => !string.IsNullOrWhiteSpace(salesSubscription.Description)
+
+          - type: Field
+            property: InvoiceText
+          - type: SectionHeader
+            title:
+              text: Billing
+
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: ValidFrom
+                - type: Field
+                  property: ValidTo
+
+                - type: Field
+                  property: Payment
+              - - type: Field
+                  property: LastBilling
+                - type: Field
+                  property: NextBilling
+              - - type: Field
+                  property: LastDayOfMonth
+                  visible: (salesSubscription, db, ctx) => salesSubscription.Service.BillingFrequency == BillingFrequency.MONTHLY
+                  validators:
+
+                    - message:
+                        text: For end-of-month billing, set the date to the month's last day.
+
+                      severity: Error
+                      when: (salesSubscription, db, ctx) => salesSubscription.NextBilling == null || salesSubscription.NextBilling.Value.Day == DateTime.DaysInMonth(salesSubscription.NextBilling.Value.Year, salesSubscription.NextBilling.Value.Month)
+                      applicable: |-
+                        (salesSubscription, db, ctx) => salesSubscription.LastDayOfMonth
+                            && salesSubscription.Service.BillingFrequency == BillingFrequency.MONTHLY
+                - type: PageView
+                  entity: Service
+
+                  value: (salesSubscription, db, ctx) => Scope.Own(db, ctx, salesSubscription.Service)!
+                  elements:
+                    - type: Stack
+                      elements:
+                        - type: Field
+                          property: BillingFrequency
+          - type: SectionHeader
+            title:
+              text: Price and quantity
+
+            description:
+              text: Name, quantity, price and discount are changed by Change or Change from a date.
+
+          - type: Box
+            direction: Horizontal
+            wrap: true
+            gap: Xl
+            elements:
+              - type: Statistic
+                label:
+                  text: Name
+
+                value: 0
+                display: (salesSubscription, db, ctx) => salesSubscription.Name
+              - type: Statistic
+                label:
+                  text: Quantity
+
+                value: (salesSubscription, db, ctx) => salesSubscription.Quantity
+                display: (salesSubscription, db, ctx) => CaseLines.QuantityText(salesSubscription)
+              - type: Statistic
+                label:
+                  text: Unit price
+
+                value: (salesSubscription, db, ctx) => salesSubscription.UnitPrice
+                display: (salesSubscription, db, ctx) => SubscriptionReview.Money(salesSubscription.UnitPrice, SubscriptionReview.CurrencyOf(salesSubscription))
+              - type: Statistic
+                label:
+                  text: Discount
+
+                value: (salesSubscription, db, ctx) => salesSubscription.DiscountPercent
+                display: (salesSubscription, db, ctx) => salesSubscription.DiscountPercent.ToString("0.##") + " %"
+              - type: Statistic
+                label:
+                  text: Per period
+
+                value: (salesSubscription, db, ctx) => CaseLines.PeriodNet(salesSubscription)
+                display: (salesSubscription, db, ctx) => ProcessUi.SubscriptionPeriod(salesSubscription)
+                caption: (salesSubscription, db, ctx) => ProcessUi.SubscriptionDiscount(db, salesSubscription)
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: TaxType
+              - []
+              - []
+          - type: SectionHeader
+            title:
+              text: Usage above the included quantity
+
+            description:
+              text: Usage above the included quantity is billed as the chosen service.
+
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: IncludedQuantity
+              - - type: Field
+                  property: OverflowService
+                  options: (salesSubscription, db, ctx) => Scope.Of(db, ctx, db.ServiceSet).Where(s => !s.Archived || s == salesSubscription.OverflowService)
+              - []
+      - type: DataGrid
+        label:
+          text: Invoices
+
+        visible: (salesSubscription, db, ctx) => salesSubscription.InvoiceItems.Any()
+        entity: OutgoingInvoiceItem
+        dataSource: (salesSubscription, db, ctx) => db.OutgoingInvoiceItemSet.Where(i => i.SalesSubscription == salesSubscription)
+        defaultSortColumn: Created
+        defaultSortDirection: Desc
+        pageSize: 6
+        displayMode: Compact
+        clientEvaluation: true
+        columns:
+          - type: Text
+            name: Created
+            label:
+              text: Created
+
+            value: (item, salesSubscription, db, ctx) => item.Invoice.DateCreated.ToShortDateString()
+            customSort: (item, salesSubscription, db, ctx) => item.Invoice.DateCreated
+          - type: Text
+            name: Name
+            label:
+              text: Name
+
+            value: (item, salesSubscription, db, ctx) => item.Name
+          - type: Entity
+            name: Invoice
+            label:
+              text: Invoice
+
+            value: (item, salesSubscription, db, ctx) => item.Invoice
+            display: (item, salesSubscription, db, ctx) => ProcessUi.InvoiceNumber(db, item, salesSubscription)
+            customSort: '(item, salesSubscription, db, ctx) => item.Invoice.Number == null || item.Invoice.Number == "" ? "draft" : item.Invoice.Number'
+            detailPage: Outgoing Invoice detail
+            openTarget: Modal
+          - type: Tags
+            name: Status
+            label:
+              text: Status
+
+            tags:
+              - label: (item, salesSubscription, db, ctx) => item.Invoice.Status.Name
+                color: (item, salesSubscription, db, ctx) => StatusTone.Of(item.Invoice.Status.Code)
+            customSort: (item, salesSubscription, db, ctx) => item.Invoice.Status.Name
+          - type: Decimal
+            name: Amount
+            label:
+              text: Amount
+
+            value: (item, salesSubscription, db, ctx) => item.Quantity * item.UnitPrice * (100 - item.DiscountPercent) / 100
+            display: (item, salesSubscription, db, ctx) => ProcessUi.InvoiceLineAmount(item, salesSubscription)
+accessCondition: (salesSubscription, db, ctx) => Scope.CanView(db, ctx, salesSubscription)

@@ -1,0 +1,34 @@
+id: 6d9b04a1-43e8-4f86-9f2c-8b5a1e72c901
+displayName:
+  text: Finance Estimate Override
+
+displayNamePlural:
+  text: Finance Estimate Overrides
+
+display: (item) => item.RowKey
+inherits:
+  - ITenantOwned
+  - TimeStamp
+attributes:
+  - type: String
+    id: 9b3e12f4-8c2d-4e7a-a1b2-3c4d5e6f7a01
+    name: RowKey
+    defaultLabel:
+      text: Row key
+
+  - type: DateTime
+    id: 9b3e12f4-8c2d-4e7a-a1b2-3c4d5e6f7a02
+    name: Month
+    dateTimeKind: DateOnly
+    defaultLabel:
+      text: Month
+
+  - type: Decimal
+    id: 9b3e12f4-8c2d-4e7a-a1b2-3c4d5e6f7a03
+    name: Amount
+    defaultLabel:
+      text: Amount
+
+createCondition: (item, db, ctx) => FinanceQuery.CanSee(db, ctx) && Scope.CanSave(db, ctx, item) && FinanceOutlook.CanAddItem(db, ctx)
+updateCondition: (item, db, ctx) => FinanceQuery.CanSee(db, ctx) && Scope.CanSave(db, ctx, item) && FinanceOutlook.CanAddItem(db, ctx)
+deleteCondition: (item, db, ctx) => FinanceQuery.CanSee(db, ctx) && Scope.CanDelete(db, ctx, item) && FinanceOutlook.CanAddItem(db, ctx)

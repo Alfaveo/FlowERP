@@ -1,0 +1,24 @@
+title:
+  text: Apply Discount
+
+code: |-
+  (model, db, ctx) =>
+  {
+      var customerPriceListItem = model.Entity;
+
+      var discountPercent = customerPriceListItem.PriceList.DiscountPercent;
+      var originalPrice = customerPriceListItem.PriceList.OriginPriceList.Items.FirstOrDefault(i => i.Item == customerPriceListItem.Item)!.Price;
+
+      customerPriceListItem.DiscountPercent = discountPercent;
+      customerPriceListItem.Price = originalPrice * (100 - discountPercent) / 100;
+      customerPriceListItem.DiscountAmount = originalPrice * (discountPercent) / 100;
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: CustomerItemPriceListItem
+      defaultLabel:
+        text: Entity
+
+executeCondition: (model, db, ctx) => Scope.CanChange(db, ctx, model.Entity) && Scope.MayWrite(db, ctx, model.Entity)

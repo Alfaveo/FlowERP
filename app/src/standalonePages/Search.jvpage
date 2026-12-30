@@ -1,0 +1,395 @@
+address: standalone/search
+accessCondition: (m, db, ctx) => TenantContext.Current(db, ctx) != null
+model:
+  attributes:
+    - name: Term
+      type: String
+elements:
+  - type: PageHeader
+    title: '(m, db, ctx) => SearchResults.Ready(m.Term) ? $"{App.Translations.SearchTitle} ({SearchResults.For(db, ctx, m.Term).Total})" : App.Translations.SearchTitle'
+    margin: { bottom: None }
+    endActions:
+      - type: Button
+        action: OpenPage
+        page: Search
+        style: Link
+        label: { text: Clear }
+        visible: (m, db, ctx) => !string.IsNullOrEmpty(m.Term)
+  - type: PageContent
+    elements:
+      - type: Field
+        property: Term
+        label: { text: 'Name, email, company ID or document number' }
+        leftAddon: (m, db, ctx) => FieldAddon.OfIcon(AppIcon.Search)
+      - type: Text
+        visible: (m, db, ctx) => !SearchResults.Ready(m.Term)
+        content:
+          text: Enter at least two characters to search the current company. Try a customer name to find their cases and invoices.
+
+      - type: NotificationBox
+        visible: (m, db, ctx) => SearchResults.Ready(m.Term) && SearchResults.For(db, ctx, m.Term).Total == 0
+        title: { text: No matches }
+        content:
+          text: Try a shorter name or part of a document number. Check that you have selected the right company.
+
+      - type: DataGrid
+        entity: Company
+        visible: (m, db, ctx) => SearchResults.For(db, ctx, m.Term).Companies.Count > 0
+        label: (m, db, ctx) => SearchResults.For(db, ctx, m.Term).Companies.Label(App.Translations.SearchCompanies)
+        dataSource: (m, db, ctx) => SearchResults.For(db, ctx, m.Term).Companies.Rows
+        displayMode: Compact
+        pageSize: 5
+        responsive: { mode: OverflowToDropdown, visibleFirstColumns: 1 }
+        defaultSortColumn: Record
+        columns:
+          - type: Entity
+            name: Record
+            label: { text: Company }
+            value: (x, m, db, ctx) => x
+            display: '(x, m, db, ctx) => x.Name'
+            detailPage: Company detail
+            secondaryText: >-
+              (x, m, db, ctx) => (x.Customer != null ? App.Translations.CompanyListRelationCustomer : "")
+              + (x.Customer != null && x.Supplier != null ? " · " : "")
+              + (x.Supplier != null ? App.Translations.CompanyListRelationSupplier : "")
+              + (!string.IsNullOrEmpty(x.BillingCity) && (x.Customer != null || x.Supplier != null) ? " · " : "")
+              + (x.BillingCity ?? "")
+          - type: Text
+            name: ID
+            label: { text: ID }
+            value: '(x, m, db, ctx) => x.IdentificationNumber'
+          - type: Text
+            name: Email
+            label: { text: Email }
+            value: '(x, m, db, ctx) => x.Email'
+          - type: Text
+            name: Phone
+            label: { text: Phone }
+            value: '(x, m, db, ctx) => x.Phone'
+      - type: DataGrid
+        entity: Contact
+        visible: (m, db, ctx) => SearchResults.For(db, ctx, m.Term).Contacts.Count > 0
+        label: (m, db, ctx) => SearchResults.For(db, ctx, m.Term).Contacts.Label(App.Translations.SearchContacts)
+        dataSource: (m, db, ctx) => SearchResults.For(db, ctx, m.Term).Contacts.Rows
+        displayMode: Compact
+        pageSize: 5
+        responsive: { mode: OverflowToDropdown, visibleFirstColumns: 1 }
+        defaultSortColumn: Record
+        columns:
+          - type: Entity
+            name: Record
+            label: { text: Contact }
+            value: (x, m, db, ctx) => x
+            display: '(x, m, db, ctx) => x.Name'
+            detailPage: Contact detail
+            secondaryText: '(x, m, db, ctx) => x.Company.Name'
+          - type: Text
+            name: Email
+            label: { text: Email }
+            value: '(x, m, db, ctx) => x.Email'
+          - type: Text
+            name: Phone
+            label: { text: Phone }
+            value: '(x, m, db, ctx) => x.Phone'
+      - type: DataGrid
+        entity: Person
+        visible: (m, db, ctx) => SearchResults.For(db, ctx, m.Term).Persons.Count > 0
+        label: (m, db, ctx) => SearchResults.For(db, ctx, m.Term).Persons.Label(App.Translations.SearchPersons)
+        dataSource: (m, db, ctx) => SearchResults.For(db, ctx, m.Term).Persons.Rows
+        displayMode: Compact
+        pageSize: 5
+        responsive: { mode: OverflowToDropdown, visibleFirstColumns: 1 }
+        defaultSortColumn: Record
+        columns:
+          - type: Entity
+            name: Record
+            label: { text: Name }
+            value: (x, m, db, ctx) => x
+            display: '(x, m, db, ctx) => x.Name'
+            detailPage: Person detail
+            secondaryText: '(x, m, db, ctx) => x.Type.Name'
+          - type: Text
+            name: Email
+            label: { text: Email }
+            value: '(x, m, db, ctx) => x.Email'
+          - type: Text
+            name: Phone
+            label: { text: Phone }
+            value: '(x, m, db, ctx) => x.Phone'
+      - type: DataGrid
+        entity: Sale
+        visible: (m, db, ctx) => SearchResults.For(db, ctx, m.Term).Sales.Count > 0
+        label: (m, db, ctx) => SearchResults.For(db, ctx, m.Term).Sales.Label(App.Translations.SearchSales)
+        dataSource: (m, db, ctx) => SearchResults.For(db, ctx, m.Term).Sales.Rows
+        displayMode: Compact
+        pageSize: 5
+        responsive: { mode: OverflowToPanel, visibleFirstColumns: 1 }
+        defaultSortColumn: Record
+        defaultSortDirection: Desc
+        columns:
+          - type: Entity
+            name: Record
+            label: { text: Case }
+            value: (x, m, db, ctx) => x
+            display: '(x, m, db, ctx) => x.RunningNumber'
+            detailPage: Sale detail
+            secondaryText: '(x, m, db, ctx) => x.Name'
+            customSort: (x, m, db, ctx) => x.DateCreated
+          - type: Text
+            name: Customer
+            label: { text: Customer }
+            value: '(x, m, db, ctx) => x.Customer.Company.Name'
+          - type: Text
+            name: Status
+            label: { text: Status }
+            value: '(x, m, db, ctx) => x.Status.Name'
+      - type: DataGrid
+        entity: Purchase
+        visible: (m, db, ctx) => SearchResults.For(db, ctx, m.Term).Purchases.Count > 0
+        label: (m, db, ctx) => SearchResults.For(db, ctx, m.Term).Purchases.Label(App.Translations.SearchPurchases)
+        dataSource: (m, db, ctx) => SearchResults.For(db, ctx, m.Term).Purchases.Rows
+        displayMode: Compact
+        pageSize: 5
+        responsive: { mode: OverflowToPanel, visibleFirstColumns: 1 }
+        defaultSortColumn: Record
+        defaultSortDirection: Desc
+        columns:
+          - type: Entity
+            name: Record
+            label: { text: Case }
+            value: (x, m, db, ctx) => x
+            display: '(x, m, db, ctx) => x.RunningNumber'
+            detailPage: Purchase detail
+            secondaryText: '(x, m, db, ctx) => x.Name'
+            customSort: (x, m, db, ctx) => x.DateCreated
+          - type: Text
+            name: Supplier
+            label: { text: Supplier }
+            value: '(x, m, db, ctx) => x.Supplier.Company.Name'
+          - type: Text
+            name: Status
+            label: { text: Status }
+            value: '(x, m, db, ctx) => x.Status.Name'
+      - type: DataGrid
+        entity: OutgoingInvoice
+        visible: (m, db, ctx) => SearchResults.For(db, ctx, m.Term).Issued.Count > 0
+        label: (m, db, ctx) => SearchResults.For(db, ctx, m.Term).Issued.Label(App.Translations.SearchIssued)
+        dataSource: (m, db, ctx) => SearchResults.For(db, ctx, m.Term).Issued.Rows
+        displayMode: Compact
+        pageSize: 5
+        responsive: { mode: OverflowToPanel, visibleFirstColumns: 1 }
+        defaultSortColumn: Record
+        defaultSortDirection: Desc
+        columns:
+          - type: Entity
+            name: Record
+            label: { text: Invoice }
+            value: (x, m, db, ctx) => x
+            display: '(x, m, db, ctx) => x.Number'
+            detailPage: Outgoing Invoice detail
+            secondaryText: '(x, m, db, ctx) => x.SaleInvoiceBridges.Select(b => b.Sale.Customer.Company.Name).FirstOrDefault() ?? ""'
+            customSort: (x, m, db, ctx) => x.DateCreated
+          - type: Text
+            name: Due
+            label: { text: Due }
+            value: '(x, m, db, ctx) => x.DueDate.ToString("d. M. yyyy")'
+            customSort: (x, m, db, ctx) => x.DueDate
+          - type: Text
+            name: Status
+            label: { text: Status }
+            value: '(x, m, db, ctx) => x.Status.Name'
+      - type: DataGrid
+        entity: IncomingInvoice
+        visible: (m, db, ctx) => SearchResults.For(db, ctx, m.Term).Received.Count > 0
+        label: (m, db, ctx) => SearchResults.For(db, ctx, m.Term).Received.Label(App.Translations.SearchReceived)
+        dataSource: (m, db, ctx) => SearchResults.For(db, ctx, m.Term).Received.Rows
+        displayMode: Compact
+        pageSize: 5
+        responsive: { mode: OverflowToPanel, visibleFirstColumns: 1 }
+        defaultSortColumn: Record
+        defaultSortDirection: Desc
+        columns:
+          - type: Entity
+            name: Record
+            label: { text: Invoice }
+            value: (x, m, db, ctx) => x
+            display: '(x, m, db, ctx) => string.IsNullOrEmpty(x.Number) ? x.SupplierNumber : x.Number'
+            detailPage: Incoming Invoice detail
+            secondaryText: '(x, m, db, ctx) => x.Supplier != null ? x.Supplier.Company.Name : x.Purchase.Supplier.Company.Name'
+            customSort: (x, m, db, ctx) => x.DateCreated
+          - type: Text
+            name: SupplierNumber
+            label: { text: Supplier number }
+            value: '(x, m, db, ctx) => x.SupplierNumber'
+          - type: Text
+            name: VariableSymbol
+            label: { text: Variable symbol }
+            value: '(x, m, db, ctx) => x.VariableSymbol'
+          - type: Text
+            name: Status
+            label: { text: Status }
+            value: '(x, m, db, ctx) => x.Status.Name'
+      - type: DataGrid
+        entity: SalesOffer
+        visible: (m, db, ctx) => SearchResults.For(db, ctx, m.Term).Offers.Count > 0
+        label: (m, db, ctx) => SearchResults.For(db, ctx, m.Term).Offers.Label(App.Translations.SearchOffers)
+        dataSource: (m, db, ctx) => SearchResults.For(db, ctx, m.Term).Offers.Rows
+        displayMode: Compact
+        pageSize: 5
+        responsive: { mode: OverflowToPanel, visibleFirstColumns: 1 }
+        defaultSortColumn: Record
+        defaultSortDirection: Desc
+        columns:
+          - type: Entity
+            name: Record
+            label: { text: Offer }
+            value: (x, m, db, ctx) => x
+            display: '(x, m, db, ctx) => x.Number'
+            detailPage: Sales Offer detail
+            secondaryText: '(x, m, db, ctx) => x.Name'
+            customSort: (x, m, db, ctx) => x.DateCreated
+          - type: Text
+            name: Customer
+            label: { text: Customer }
+            value: '(x, m, db, ctx) => x.Sale.Customer.Company.Name'
+          - type: Text
+            name: Case
+            label: { text: Case }
+            value: '(x, m, db, ctx) => x.Sale.RunningNumber'
+          - type: Text
+            name: Status
+            label: { text: Status }
+            value: '(x, m, db, ctx) => x.Status.Name'
+      - type: DataGrid
+        entity: SalesOrder
+        visible: (m, db, ctx) => SearchResults.For(db, ctx, m.Term).Orders.Count > 0
+        label: (m, db, ctx) => SearchResults.For(db, ctx, m.Term).Orders.Label(App.Translations.SearchOrders)
+        dataSource: (m, db, ctx) => SearchResults.For(db, ctx, m.Term).Orders.Rows
+        displayMode: Compact
+        pageSize: 5
+        responsive: { mode: OverflowToPanel, visibleFirstColumns: 1 }
+        defaultSortColumn: Record
+        defaultSortDirection: Desc
+        columns:
+          - type: Entity
+            name: Record
+            label: { text: Order }
+            value: (x, m, db, ctx) => x
+            display: '(x, m, db, ctx) => x.Number'
+            detailPage: Sales Order detail
+            secondaryText: '(x, m, db, ctx) => x.Sale.Customer.Company.Name'
+            customSort: (x, m, db, ctx) => x.DateCreated
+          - type: Text
+            name: CustomerReference
+            label: { text: Customer reference }
+            value: '(x, m, db, ctx) => x.CustomerOrderNumber'
+          - type: Text
+            name: Case
+            label: { text: Case }
+            value: '(x, m, db, ctx) => x.Sale.RunningNumber'
+          - type: Text
+            name: Status
+            label: { text: Status }
+            value: '(x, m, db, ctx) => x.Status.Name'
+      - type: DataGrid
+        entity: SalesSubscription
+        visible: (m, db, ctx) => SearchResults.For(db, ctx, m.Term).Subscriptions.Count > 0
+        label: (m, db, ctx) => SearchResults.For(db, ctx, m.Term).Subscriptions.Label(App.Translations.SearchSubscriptions)
+        dataSource: (m, db, ctx) => SearchResults.For(db, ctx, m.Term).Subscriptions.Rows
+        displayMode: Compact
+        pageSize: 5
+        responsive: { mode: OverflowToPanel, visibleFirstColumns: 1 }
+        defaultSortColumn: Record
+        columns:
+          - type: Entity
+            name: Record
+            label: { text: Subscription }
+            value: (x, m, db, ctx) => x
+            display: '(x, m, db, ctx) => x.Name'
+            detailPage: Sales Subscription detail
+            secondaryText: '(x, m, db, ctx) => x.Customer.Company.Name'
+          - type: Text
+            name: Case
+            label: { text: Case }
+            value: '(x, m, db, ctx) => x.Sale.RunningNumber'
+          - type: Text
+            name: ExternalId
+            label: { text: External ID }
+            value: '(x, m, db, ctx) => x.ExternalId'
+      - type: DataGrid
+        entity: Activity
+        visible: (m, db, ctx) => SearchResults.For(db, ctx, m.Term).Activities.Count > 0
+        label: (m, db, ctx) => SearchResults.For(db, ctx, m.Term).Activities.Label(App.Translations.SearchActivities)
+        dataSource: (m, db, ctx) => SearchResults.For(db, ctx, m.Term).Activities.Rows
+        displayMode: Compact
+        pageSize: 5
+        responsive: { mode: OverflowToPanel, visibleFirstColumns: 1 }
+        defaultSortColumn: Record
+        defaultSortDirection: Desc
+        columns:
+          - type: Entity
+            name: Record
+            label: { text: Activity }
+            value: (x, m, db, ctx) => x
+            display: '(x, m, db, ctx) => x.Name'
+            detailPage: Activity detail
+            secondaryText: '(x, m, db, ctx) => x.Company.Name'
+            customSort: (x, m, db, ctx) => x.DateCreated
+          - type: Text
+            name: Due
+            label: { text: Due }
+            value: '(x, m, db, ctx) => x.DueDate.HasValue ? x.DueDate.Value.ToString("d. M. yyyy") : ""'
+            customSort: (x, m, db, ctx) => x.DueDate
+          - type: Text
+            name: Status
+            label: { text: Status }
+            value: '(x, m, db, ctx) => x.Status.Name'
+      - type: DataGrid
+        entity: Service
+        visible: (m, db, ctx) => SearchResults.For(db, ctx, m.Term).Services.Count > 0
+        label: (m, db, ctx) => SearchResults.For(db, ctx, m.Term).Services.Label(App.Translations.SearchServices)
+        dataSource: (m, db, ctx) => SearchResults.For(db, ctx, m.Term).Services.Rows
+        displayMode: Compact
+        pageSize: 5
+        responsive: { mode: OverflowToPanel, visibleFirstColumns: 1 }
+        defaultSortColumn: Record
+        columns:
+          - type: Entity
+            name: Record
+            label: { text: Service }
+            value: (x, m, db, ctx) => x
+            display: '(x, m, db, ctx) => x.Name'
+            detailPage: Service detail
+            secondaryText: '(x, m, db, ctx) => x.ProductFamily'
+          - type: Text
+            name: Code
+            label: { text: Code }
+            value: '(x, m, db, ctx) => x.Code'
+          - type: Text
+            name: Type
+            label: { text: Type }
+            value: '(x, m, db, ctx) => x.Type.Name'
+      - type: DataGrid
+        entity: Item
+        visible: (m, db, ctx) => SearchResults.For(db, ctx, m.Term).Goods.Count > 0
+        label: (m, db, ctx) => SearchResults.For(db, ctx, m.Term).Goods.Label(App.Translations.SearchGoods)
+        dataSource: (m, db, ctx) => SearchResults.For(db, ctx, m.Term).Goods.Rows
+        displayMode: Compact
+        pageSize: 5
+        responsive: { mode: OverflowToPanel, visibleFirstColumns: 1 }
+        defaultSortColumn: Record
+        columns:
+          - type: Entity
+            name: Record
+            label: { text: Item }
+            value: (x, m, db, ctx) => x
+            display: '(x, m, db, ctx) => x.Name'
+            detailPage: Item detail
+          - type: Text
+            name: Code
+            label: { text: Code }
+            value: '(x, m, db, ctx) => x.Code'
+          - type: Text
+            name: EAN
+            label: { text: EAN }
+            value: '(x, m, db, ctx) => x.EAN'

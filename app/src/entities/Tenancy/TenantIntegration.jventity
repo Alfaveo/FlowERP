@@ -1,0 +1,66 @@
+id: 8942d25d-9954-4c0b-8d99-2ec4e1fe0b75
+displayName:
+  text: Tenant Integration
+
+displayNamePlural:
+  text: Tenant Integrations
+
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 8d8b10b1-cdb7-4374-b359-2edefa1afa57
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: String
+    id: a132a4ea-7dbf-49ed-809a-3583bba2e89e
+    name: Url
+    defaultLabel:
+      text: URL
+
+  - type: String
+    id: b9924be5-820d-47b3-bc40-aa0630ccfd59
+    name: ApiKey
+    defaultLabel:
+      text: API key
+
+  - type: String
+    id: 480386d5-a60a-4178-a575-fce2139750f9
+    name: RemoteTenantCode
+    defaultLabel:
+      text: Remote tenant code
+
+  - type: Bool
+    id: b18ec2f3-bef3-4ae2-a2dd-f9ceadb58df1
+    name: Enabled
+    defaultLabel:
+      text: Enabled
+
+  - type: String
+    id: 3af67b77-834a-4e14-90df-e6f3536a7ab4
+    name: Note
+    defaultLabel:
+      text: Note
+
+references:
+  - type: Direct
+    id: bce1a84c-a4de-4965-af1d-567570632122
+    name: Tenant
+    entity: Tenant
+    defaultLabel:
+      text: Tenant
+
+  - type: Codebook
+    id: ca475229-8226-41e8-bc42-780d3824f6cb
+    name: Partner
+    codebook: IntegrationPartner
+    defaultCodebookEntry: CLOSEVEO
+    defaultLabel:
+      text: Integration Partner
+
+createCondition: (tenantIntegration, db, ctx) => tenantIntegration.Tenant != null && TenancyUi.Can(db, ctx, tenantIntegration.Tenant, Permission.IntegrationsManage) && OutboundUrls.Allowed(tenantIntegration.Url, tenantIntegration.Tenant, db) && TenancyAdmin.CreatesKeyOnlyWithRight(db, ctx, tenantIntegration)
+updateCondition: (tenantIntegration, db, ctx) => TenancyAdmin.KeepsTenant(db, tenantIntegration) && TenancyAdmin.KeepsKey(db, tenantIntegration) && TenancyUi.Can(db, ctx, tenantIntegration.Tenant, Permission.IntegrationsManage) && (OutboundUrls.Allowed(tenantIntegration.Url, tenantIntegration.Tenant, db) || OutboundUrls.Unchanged(db, tenantIntegration))
+deleteCondition: (tenantIntegration, db, ctx) => TenancyAdmin.KeepsTenant(db, tenantIntegration) && TenancyUi.Can(db, ctx, tenantIntegration.Tenant, Permission.IntegrationsManage) && TenancyAdmin.DeletesKeyOnlyWithRight(db, ctx, tenantIntegration)
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

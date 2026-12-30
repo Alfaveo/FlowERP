@@ -1,0 +1,31 @@
+id: d8e28665-69e2-44e6-904b-b364773ad755
+displayName: Delivery Kind
+displayNamePlural: Delivery Kinds
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: f461f6d4-fedd-4c7a-8d28-5d51ffb43bc9
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: 092eb245-9b47-4234-a861-7bf69585b7eb
+    code: NONE
+    Name:
+      text: None
+
+  - id: 310b205b-c0a8-42f7-b923-6228fd0ee38c
+    code: PROJECT
+    Name:
+      text: Project
+
+  - id: 24bcd637-c1bf-43e4-86f4-01f617358feb
+    code: SUPPORT
+    Name:
+      text: Support
+
+  - id: 3051642d-1a27-407c-bc68-d2da4d8f731f
+    code: RATE
+    Name:
+      text: Hourly rate

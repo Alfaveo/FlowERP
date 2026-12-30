@@ -1,0 +1,57 @@
+formatVersion: 1
+tenant:
+  code: SAAS
+  name: Example Software
+  active: true
+  language: en
+  currency: EUR
+modules:
+  goods: false
+  services: true
+  warehouse: false
+  purchase: true
+  production: false
+  finance: true
+company:
+  name: Example Software
+  country: CZ
+  email: billing@example.com
+units:
+  - symbol: h
+  - symbol: pc
+currencies:
+  - code: EUR
+  - code: CZK
+vatRates:
+  - code: STANDARD_RATE_21
+    rate: 21
+invoicing:
+  dueDays: 14
+  deliveryDays: 0
+  requiredDays: 14
+  payVat: true
+  autoIssueInvoices: true
+  autoSendPartnerOffers: false
+  invoicesOnlyThroughFaktApp: false
+  invoiceNote: Thank you for your business.
+numberSeries:
+  - docType: SALE
+    prefix: OP
+    pattern: "{prefix}-{yy}-{seq:4}"
+    yearReset: true
+  - docType: OFFER
+    prefix: NA
+    pattern: "{prefix}-{yy}-{seq:4}"
+    yearReset: true
+  - docType: ORDER
+    prefix: OB
+    pattern: "{prefix}-{yy}-{seq:4}"
+    yearReset: true
+  - docType: INVOICE
+    prefix: FV
+    pattern: "{prefix}-{yy}-{seq:5}"
+    yearReset: true
+  - docType: CREDIT_NOTE
+    prefix: DB
+    pattern: "{prefix}-{yy}-{seq:5}"
+    yearReset: true

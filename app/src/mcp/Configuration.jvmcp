@@ -1,0 +1,38 @@
+description: >-
+  The full configuration of the current company as yaml (konfigurace-firmy): core vocabulary, reading the company's yaml
+  with fingerprint, company presets, dry-run validation (ConfigCheck), proposing a task (ConfigPropose), and saving the
+  validated configuration directly (ConfigSave) for OWNER / developer. Integration keys remain masked as *** on read.
+available: (db, ctx) => ConfigTools.CanUse(db, ctx)
+commands:
+  - command: ConfigVocabulary
+    description: >-
+      The core vocabulary: the sections, the modules, the process features, kinds, phases, triggers, actions (of a case,
+      of a purchase) and step operations, with their meaning; use nothing else in the yaml
+    available: (db, ctx) => ConfigTools.CanUse(db, ctx)
+  - command: ConfigRead
+    description: >-
+      The yaml of the current company (integration keys masked as ***, which keeps the stored key): one Section (empty:
+      the whole file), the list of its sections and the Fingerprint of the current version
+    available: (db, ctx) => ConfigTools.CanUse(db, ctx)
+  - command: ConfigPresets
+    description: >-
+      The company-type presets (services and software, SaaS subscriptions, project delivery and logistics): Name, About
+      and the whole Yaml of each, the start of a new company's yaml (change tenant, company and what the company does
+      differently)
+    available: (db, ctx) => ConfigTools.CanUse(db, ctx)
+  - command: ConfigCheck
+    description: >-
+      Checks a proposed Yaml of the current company without saving anything (the dry run of the import): Ok, Errors,
+      Warnings, the records per section, Stale when the configuration changed since BaseFingerprint, and the lint of the
+      stored processes
+    available: (db, ctx) => ConfigTools.CanUse(db, ctx)
+  - command: ConfigPropose
+    description: >-
+      Saves a checked proposal as a task "AI navrhuje" of the person who asked, never the configuration: the whole Yaml,
+      the BaseFingerprint of ConfigRead it started from (required) and a short Summary for the person
+    available: (db, ctx) => ConfigTools.CanUse(db, ctx)
+  - command: ConfigSave
+    description: >-
+      Applies and saves a checked company configuration Yaml directly (requires BaseFingerprint from ConfigRead to
+      prevent stale overwrites); available only to company OWNER or developer
+    available: (db, ctx) => ConfigTools.CanUse(db, ctx)

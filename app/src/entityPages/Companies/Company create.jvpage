@@ -1,0 +1,18 @@
+entity: Company
+entityPage: Create
+address: company-create
+elements:
+  - type: PageHeader
+    title:
+      text: Company
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Company detail
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: Company
+        sharedView: Company

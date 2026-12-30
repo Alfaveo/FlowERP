@@ -1,0 +1,163 @@
+id: 087a3a7a-a039-4f3f-9003-aa8e3e23b7c4
+displayName:
+  text: Incoming Invoice
+
+displayNamePlural:
+  text: Incoming Invoices
+
+display: (item) => item.Number
+inherits:
+  - TimeStamp
+  - Originated
+  - IInvoice
+  - IBusinessDocument
+  - ITenantOwned
+attributes:
+  - type: DateTime
+    id: c28d4ab7-0e3f-4da8-8473-34d3020b541b
+    name: PaidDate
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Paid Date
+
+  - type: Decimal
+    id: 1075ad64-6e0d-406d-a92d-ec3358e37497
+    name: AmountPaid
+    defaultLabel:
+      text: Amount Paid
+
+  - type: String
+    id: 261064bb-5d6a-4751-8c4a-5e65890399b4
+    name: SupplierNumber
+    defaultLabel:
+      text: Supplier Number
+
+  - type: String
+    id: 26d5c6c5-bbe8-4f8e-aca2-118156ca8f9d
+    name: Note
+    defaultLabel:
+      text: Note
+
+  - type: String
+    id: 33c44045-4e2d-4bc6-ab7a-57a11397ed87
+    name: VariableSymbol
+    defaultLabel:
+      text: Variable Symbol
+
+  - type: Decimal
+    id: 3a569020-d3ca-45a9-88ff-80f98a2fd313
+    name: TotalWithoutTax
+    defaultLabel:
+      text: Total Without Tax
+
+  - type: Decimal
+    id: 73427c62-b3d7-4f1c-b7af-1d1bcc8c1807
+    name: TotalWithTax
+    defaultLabel:
+      text: Total With Tax
+
+references:
+  - type: EntityComposition
+    id: 5a50e1e6-4890-45f1-8c2a-11fc8f35dd96
+    name: Items
+    entity: IncomingInvoiceItem
+    implements:
+      - IBusinessDocument.DocumentItems
+    defaultLabel:
+      text: Items
+
+    complementary: Invoice
+  - type: DirectNullable
+    id: 335b7809-9577-4ae7-ab4e-2298f6889841
+    name: Purchase
+    entity: Purchase
+    defaultLabel:
+      text: Purchase
+
+  - type: DirectNullable
+    id: 050df2fd-8b4a-484b-aaaf-742a449b6e22
+    name: Order
+    entity: PurchaseOrder
+    defaultLabel:
+      text: Order
+
+  - type: EntityAggregation
+    id: db55c108-cd4c-4ade-bd29-bd818c213564
+    name: DeliveryNotes
+    entity: PurchaseDeliveryNote
+    defaultLabel:
+      text: Delivery Notes
+
+    complementary: Invoice
+  - type: EntityAggregation
+    id: dc39be09-abf8-4c47-aa8c-30309b9a258f
+    name: Communications
+    entity: Communication
+    defaultLabel:
+      text: Communications
+
+    complementary: IncomingInvoice
+  - type: DirectNullable
+    id: 4a6d7893-9779-4e97-b364-c27b3b154ecf
+    name: Currency
+    entity: Currency
+    defaultLabel:
+      text: Currency
+
+  - type: Codebook
+    id: cf250dce-c60f-4d93-b846-24c0c78a1575
+    name: Status
+    codebook: IncomingInvoiceStatus
+    defaultCodebookEntry: NEW
+    defaultLabel:
+      text: Status
+
+  - type: DirectNullable
+    id: 16fd263f-b2cb-4bb4-bcbd-30b4bfa6d3ed
+    name: Supplier
+    entity: Supplier
+    options: (incomingInvoice, db, ctx) => CompanyActivity.Suppliers(db, ctx, incomingInvoice.Supplier)
+    defaultLabel:
+      text: Supplier
+
+  - type: DirectNullable
+    id: f44ca985-528d-4df8-8e1d-51a038e478f7
+    name: Sale
+    entity: Sale
+    options: (incomingInvoice, db, ctx) => Scope.Of(db, ctx, db.SaleSet)
+    defaultLabel:
+      text: Sale
+
+createCondition: (incomingInvoice, db, ctx) => Scope.CanSave(db, ctx, incomingInvoice) && Scope.KeepsLinks(db, incomingInvoice, "Order") && PurchaseCases.KeepsStateAndPayment(db, incomingInvoice) && Compositions.AddsOnly(db, incomingInvoice, incomingInvoice.Items, "Invoice", line => CompositionRules.MayAddIncomingInvoiceLine(db, ctx, incomingInvoice, line)) && Origins.KeepsNew(incomingInvoice, ctx)
+updateCondition: (incomingInvoice, db, ctx) => Scope.CanSave(db, ctx, incomingInvoice) && Scope.KeepsLinks(db, incomingInvoice, "Purchase", "Order") && PurchaseCases.KeepsStateAndPayment(db, incomingInvoice) && Compositions.AddsOnly(db, incomingInvoice, incomingInvoice.Items, "Invoice", line => CompositionRules.MayAddIncomingInvoiceLine(db, ctx, incomingInvoice, line)) && Origins.KeepsStored(db, incomingInvoice)
+deleteCondition: (incomingInvoice, db, ctx) => Scope.CanDelete(db, ctx, incomingInvoice) && incomingInvoice.Status == IncomingInvoiceStatus.NEW
+businessEvents:
+  - command: OnIncomingInvoiceCreated
+    triggers:
+      - type: EntityCreated
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+
+  - command: OnIncomingInvoiceFinance
+    triggers:
+      - type: EntityCreated
+      - type: EntityUpdated
+      - type: EntityChildAdded
+        property: Items
+      - type: EntityChildRemoved
+        property: Items
+      - type: EntityChildUpdated
+        property: Items
+    executionMode: Inline
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)
+searchIndexes:
+  - name: Incoming invoices
+    entity: IncomingInvoice
+    detailPage: Incoming Invoice detail
+    title: |-
+      (invoice, db, ctx) => invoice.Number
+    attributes: [Number, SupplierNumber, VariableSymbol, Note]

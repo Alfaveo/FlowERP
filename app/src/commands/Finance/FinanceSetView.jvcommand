@@ -1,0 +1,40 @@
+title:
+  text: Show the period
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      Access.Require(ctx, db, Permission.ReportsView);
+      var view = FinanceQuery.ViewToSave(db, ctx);
+      view.Period = model.Period ?? FinancePeriod.LAST_12M;
+      view.ValidFrom = model.ValidFrom;
+      view.ValidTo = model.ValidTo;
+      return new CommandResult(true, "");
+  }
+model:
+  attributes:
+    - type: DateTime
+      name: ValidFrom
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: From
+
+    - type: DateTime
+      name: ValidTo
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: To
+
+  references:
+    - type: Codebook
+      name: Period
+      codebook: FinancePeriod
+      defaultCodebookEntry: LAST_12M
+      defaultLabel:
+        text: Period
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.ReportsView)

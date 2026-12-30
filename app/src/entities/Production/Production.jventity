@@ -1,0 +1,31 @@
+id: 19e9e8ca-14da-4ef1-b630-666d21c5d0be
+displayName:
+  text: Production
+
+displayNamePlural:
+  text: Productions
+
+inherits:
+  - ITenantOwned
+  - BusinessCase
+  - TimeStamp
+references:
+  - type: EntityAggregation
+    id: 40d3000e-7b34-4734-bbfa-2eea307eec18
+    name: Orders
+    entity: ProductionOrder
+    defaultLabel:
+      text: Orders
+
+    complementary: Production
+businessEvents:
+  - command: OnProductionCreated
+    triggers:
+      - type: EntityCreated
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)
+createCondition: (production, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Production) && Scope.CanSave(db, ctx, production)
+updateCondition: (production, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Production) && Scope.CanSave(db, ctx, production)
+deleteCondition: (production, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Production) && Scope.CanDelete(db, ctx, production)

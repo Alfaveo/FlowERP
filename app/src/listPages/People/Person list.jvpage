@@ -1,0 +1,122 @@
+address: person-list
+
+accessCondition: (model, db, ctx) => People.CanView(db, ctx)
+elements:
+  - type: PageHeader
+    title:
+      text: People
+
+    endActions:
+
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Upcoming Birthdays list
+        label:
+          text: Upcoming birthdays
+
+      - type: Button
+        action: ExecuteCommand
+        command: PeopleSync
+        label:
+          text: Sync with Finance
+
+        visible: (model, db, ctx) => Access.Can(ctx, db, Permission.HrView)
+        completion: Stay
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: Person create
+        openTarget: Modal
+        label:
+          text: New person
+
+        icon: Create
+  - type: DataGrid
+    dataSource: '(_, db, ctx) => People.List(db.PersonSet, db, ctx).OrderBy(p => p.Status == PersonStatus.INACTIVE ? 1 : 0).ThenBy(p => p.Name)'
+    entity: Person
+    pageSize: 50
+    columns:
+      - type: Entity
+        name: Name
+        label:
+          text: Name
+
+        value: (person, model, db, ctx) => person
+        display: (person, model, db, ctx) => person.Name
+        detailPage: Person detail
+      - type: Text
+        name: Type
+        label:
+          text: Type
+
+        value: '(person, model, db, ctx) => person.Type != null ? person.Type.Name : ""'
+      - type: Text
+        name: Status
+        label:
+          text: Status
+
+        value: '(person, model, db, ctx) => person.Status != null ? person.Status.Name : ""'
+      - type: Text
+        name: RateNow
+        label:
+          text: Rate now
+
+        value: (person, model, db, ctx) => People.RateText(person)
+        sortable: false
+      - type: Text
+        name: Birthday
+        label:
+          text: Birthday
+
+        value: (person, model, db, ctx) => People.BirthdayText(person)
+        sortable: false
+      - type: Text
+        name: AccountE_mail
+        label:
+          text: Account e-mail
+
+        value: (person, model, db, ctx) => person.Email
+      - type: Text
+        name: Phone
+        label:
+          text: Phone
+
+        value: (person, model, db, ctx) => person.Phone
+      - type: Text
+        name: Start
+        label:
+          text: Start
+
+        value: '(person, model, db, ctx) => person.StartDate != null ? person.StartDate.Value.ToString("d. M. yyyy") : ""'
+    highlights:
+      - name:
+          text: Inactive
+
+        shading: Secondary
+        when: (person, model, db, ctx) => person.Status == PersonStatus.INACTIVE
+    filters:
+      - name: Name
+        label:
+          text: Name
+
+        constraint: Contains
+        value: (person) => person.Name
+      - name: Status
+        label:
+          text: Status
+
+        constraint: AnyOf
+        value: (person) => person.Status
+    filtersView:
+      elements:
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: Name
+            - - type: Field
+                property: Status
+    clientEvaluation: true
+    pageModel: true
+    density: Compact
+    fullPage: true

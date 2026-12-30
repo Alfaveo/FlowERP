@@ -1,0 +1,32 @@
+title:
+  text: Dismiss
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      ActivityTriage.Dismiss(db, ctx, model.Entity, model.DismissReason, model.Reason);
+  }
+model:
+  attributes:
+    - type: String
+      name: Reason
+      defaultLabel:
+        text: Reason
+
+  references:
+    - type: Direct
+      name: Entity
+      entity: Activity
+      defaultLabel:
+        text: Entity
+
+    - type: Codebook
+      name: DismissReason
+      codebook: DismissReason
+
+      defaultCodebookEntry: NONE
+      defaultLabel:
+        text: Why
+
+executeCondition: (model, db, ctx) => Scope.CanView(db, ctx, model.Entity) && Scope.MayWriteIn(db, ctx, model.Entity) && ActivityKinds.MayHandle(db, ctx, model.Entity)

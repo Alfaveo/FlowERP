@@ -1,0 +1,16 @@
+title:
+  text: Create Custom Invoicing Settings
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var company = model.Company == null ? null : Scope.Own(db, ctx, model.Company) ?? throw new BusinessException(App.Translations.MsgTenancyRecordNotOwn);
+      var sale = model.Sale == null ? null : Scope.Own(db, ctx, model.Sale) ?? throw new BusinessException(App.Translations.MsgTenancyRecordNotOwn);
+      if (company == null && sale == null) throw new BusinessException(App.Translations.MsgTenancyRecordNotOwn);
+      InvoicingSettingsEdit.CreateCustom(db, ctx, model);
+  }
+model:
+  inherits:
+    - IInvoicingSettings
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) && (model.Company != null || model.Sale != null) && Scope.Belongs(db, ctx, model.Company, model.Sale)

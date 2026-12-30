@@ -1,0 +1,83 @@
+displayName: IInvoicingSettings
+displayNamePlural: IInvoicingSettings
+attributes:
+  - type: Long
+    id: 7a3e9035-7e4e-4014-9683-eba5f7281ac5
+    name: StandardDeliveryTimeDays
+    defaultLabel:
+      text: Delivery time (days)
+
+    default: (invoicingSettings, db, ctx) => 7
+  - type: Long
+    id: e6d99172-497b-4fdd-ba61-a83343a0534a
+    name: StandardLeadTimesDays
+    defaultLabel:
+      text: Invoice due days
+
+    default: (invoicingSettings, db, ctx) => 14
+  - type: Bool
+    id: 51e7f3c3-e33d-46d6-b391-eb6f424c757b
+    name: IsDefault
+    defaultLabel:
+      text: Is Default
+
+  - type: Long
+    id: b7bf4732-75d2-4b06-a54d-6e13e4cb852c
+    name: StandardRequiredDays
+    defaultLabel:
+      text: Required lead time (days)
+
+    default: (invoicingSettings, db, ctx) => 14
+  - type: String
+    id: fc267ed6-ef9e-486d-9c19-bb92857679ff
+    name: InvoiceNote
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Invoice Note
+
+  - type: Bool
+    id: 53a8e997-c0d7-4a40-99c3-b29520c2b85a
+    name: PayVat
+    defaultLabel:
+      text: VAT payer
+
+    default: (iInvoicingSettings, db, ctx) => true
+  - type: Bool
+    id: fb61c92c-f32c-40c0-82b3-24f96f6a36ba
+    name: AutoIssueInvoices
+    defaultLabel:
+      text: Auto Issue Invoices
+
+  - type: Bool
+    id: ad06bd0d-9816-4d14-ac51-488668fda4a0
+    name: AutoSendPartnerOffers
+    defaultLabel:
+      text: Auto Send Partner Offers
+
+  - type: Bool
+    id: bb297164-11bc-4cb9-bcb6-e4a1109d4621
+    name: InvoicesOnlyThroughFaktApp
+    defaultLabel:
+      text: Invoices Only Through FaktApp
+
+references:
+  - type: DirectNullable
+    id: 54183089-dcfe-41e1-a6ce-64cdd36612d3
+    name: Sale
+    entity: Sale
+    defaultLabel:
+      text: Sale
+
+  - type: DirectNullable
+    id: 840a7a47-7bab-42f0-8b5a-f84e9ada142d
+    name: Company
+    entity: Company
+    defaultLabel:
+      text: Company
+
+  - type: Direct
+    id: 9ca05cc0-4863-48a6-864b-99ebd51e8457
+    name: Currency
+    entity: Currency
+    defaultLabel:
+      text: Currency

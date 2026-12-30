@@ -1,0 +1,18 @@
+title:
+  text: Send the mail of an invoice
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      InvoiceMails.Send(db, model.Entity);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Communication
+      defaultLabel:
+        text: Record
+
+executeCondition: (model, db, ctx) => model.Entity != null

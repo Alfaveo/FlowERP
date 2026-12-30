@@ -1,0 +1,15 @@
+title:
+  text: On Purchase Offer Created
+
+code: |-
+  (model, db, ctx) =>
+  {
+      if (!model.Entity.IsMined) NumberSeriesService.Assign(model.Entity);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: PurchaseOffer
+      defaultLabel:
+        text: Entity

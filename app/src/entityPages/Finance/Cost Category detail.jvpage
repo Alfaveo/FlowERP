@@ -1,0 +1,48 @@
+entity: CostCategory
+entityPage: Detail
+address: cost-category-detail
+elements:
+  - type: PageHeader
+    title: (costCategory, db, ctx) => PageTitles.Of(costCategory.Name, "Cost Category", "Cost Category")
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Code
+                - type: Field
+                  property: Accounts
+                  options: (model, db, ctx) => CostsUi.Accounts(db.FaktAppAccountSet, db, ctx).Where(a => !a.Archived)
+                - type: Field
+                  property: Description
+              - - type: Field
+                  property: Name
+                - type: Field
+                  property: Archived
+
+                - type: Field
+                  property: Recurring
+
+                - type: PageView
+                  name: The default purpose, PurposesUi.CanSee only
+                  entity: CostCategory
+                  value: '(costCategory, db, ctx) => PurposesUi.CanSee(db, ctx) ? costCategory : null!'
+                  visible: (costCategory, db, ctx) => PurposesUi.CanSee(db, ctx)
+                  elements:
+                    - type: Field
+                      property: DefaultPurpose
+                      options: (model, db, ctx) => Scope.Of(db, ctx, PurposesUi.Defaults(db.PurposeSet, model, PurposesUi.CanSee(db, ctx)))
+                    - type: Button
+                      action: Submit
+
+                      visible: (model, db, ctx) => PurposesUi.CanManage(db, ctx)
+                      label:
+                        text: Save default purpose
+
+accessCondition: (costCategory, db, ctx) => Scope.CanView(db, ctx, costCategory)

@@ -1,0 +1,20 @@
+title:
+  text: Confirm
+
+resultType: Any
+
+code: |-
+  (model, db, ctx) =>
+  {
+      Access.Require(ctx, db, Permission.CostsView);
+      return new CommandResult(true, CostClassifier.ConfirmSuggestions(db, ctx, model.Lines.Query().ToList()));
+  }
+model:
+  references:
+    - type: EntityManyToMany
+      name: Lines
+      entity: IncomingInvoiceItem
+      defaultLabel:
+        text: Lines
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Access.Can(ctx, db, Permission.CostsView) && Scope.Belongs(db, ctx, model.Lines)

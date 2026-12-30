@@ -1,0 +1,179 @@
+id: b43441ca-c6dd-498b-9836-4950864a0e5c
+displayName:
+  text: Journal Entry
+
+displayNamePlural:
+  text: Journal Entries
+
+display: (item) => item.Action
+
+inherits:
+  - ITenantOwned
+attributes:
+  - id: 4887cc53-d6f2-40b8-8851-ca87b470a6dd
+    type: DateTime
+    name: At
+    default: (journalEntry, db, ctx) => DateTime.Now
+    defaultLabel:
+      text: When
+
+  - id: a1f1bcc0-d5c7-4d07-9b25-c21119fe492d
+    type: User
+    name: User
+    nullable: true
+    defaultLabel:
+      text: Who
+
+  - id: d1e561a1-ebc1-4faf-aae0-b9eb520a3718
+    type: String
+    name: Actor
+    defaultLabel:
+      text: Actor
+
+  - id: b438c982-1fa6-4f1e-8be2-b522fc425fb3
+    type: String
+    name: Action
+    defaultLabel:
+      text: Action
+
+  - id: a077eef5-af08-4510-89ca-552b3d7e14f8
+    type: String
+    name: ReadPermission
+    default: "-"
+    defaultLabel:
+      text: Read permission
+
+  - id: 4f01d6d2-f6db-4be5-9597-fa6be8b963ea
+    type: String
+    name: EntityType
+    defaultLabel:
+      text: Record type
+
+  - id: c1a17640-2b83-45ef-9b1a-3f912d426c6d
+    type: String
+    name: EntityId
+    defaultLabel:
+      text: Record id
+
+  - id: 73d64bdf-0628-40a4-b7e6-6b9397210ea2
+    type: String
+    name: RecordLabel
+    defaultLabel:
+      text: Record
+
+  - id: 9a44218b-0e3c-4edb-be5c-597a9f5ed3d3
+    type: Long
+    name: RecordCount
+    default: 1
+    defaultLabel:
+      text: Number of records
+
+  - id: cfd191a5-dade-4746-b0c4-8fe66bbc80de
+    type: Decimal
+    name: Amount
+    nullable: true
+    defaultLabel:
+      text: Amount
+
+  - id: 3bbcfbb4-0276-46cb-bc02-c94b8dfd37b4
+    type: String
+    name: FromState
+    defaultLabel:
+      text: From state
+
+  - id: 48448daf-14f7-4b05-8fde-ffb83b2fada2
+    type: String
+    name: ToState
+    defaultLabel:
+      text: To state
+
+  - id: f94f1e04-0fa4-4b32-9f2b-48689055ffc7
+    type: String
+    name: Before
+    stringKind: Multiline
+    defaultLabel:
+      text: Before
+
+  - id: 151385fd-4fad-4136-8f64-08e47b6af8ea
+    type: String
+    name: After
+    stringKind: Multiline
+    defaultLabel:
+      text: After
+
+  - id: b5b75e88-54a8-43b6-b256-7859729156e8
+    type: String
+    name: Reason
+    defaultLabel:
+      text: Reason
+
+  - id: d4386d9d-7afe-492f-8863-e7e43ba2b9c9
+    type: String
+    name: Inputs
+    stringKind: Multiline
+    defaultLabel:
+      text: Input data
+
+  - id: c2b41e70-7baf-46d8-be6c-913a55731a14
+    type: Decimal
+    name: Confidence
+    nullable: true
+    defaultLabel:
+      text: Confidence
+
+  - id: 1f2f2f84-76f1-4b00-8825-3182cf28c242
+    type: Bool
+    name: Reversible
+    default: false
+    defaultLabel:
+      text: Reversible
+
+  - id: 90eae9a9-8f1e-4219-8c95-5799afa5f369
+    type: String
+    name: Correction
+    stringKind: Multiline
+    defaultLabel:
+      text: Correction
+
+  - id: 46474042-f901-4915-9e03-27588f152518
+    type: String
+    name: TrustLevelCode
+    defaultLabel:
+      text: Trust level
+
+  - id: f47db62d-e282-4490-bf0c-d610745d01d4
+    type: String
+    name: ConfigVersion
+    defaultLabel:
+      text: Configuration version
+
+references:
+  - id: 074fa0ce-3691-4ab0-a5e6-1af7f79c8d18
+    type: Codebook
+    name: Origin
+    codebook: Origin
+    defaultCodebookEntry: NONE
+    defaultLabel:
+      text: Origin
+
+  - id: 8e299deb-e128-442e-be0f-843807a09737
+    type: Codebook
+    name: Area
+    codebook: Area
+    defaultCodebookEntry: NONE
+    defaultLabel:
+      text: Area
+
+  - id: 242797c3-e6aa-45d7-9033-945df407239d
+    type: DirectNullable
+    name: Undoes
+    entity: JournalEntry
+    defaultLabel:
+      text: Undoes
+
+indexes:
+  - members: [Tenant, At]
+  - members: [Tenant, EntityType, EntityId]
+createCondition: false
+updateCondition: false
+deleteCondition: false

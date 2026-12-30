@@ -1,0 +1,31 @@
+displayName: TimeStamp
+displayNamePlural: TimeStamps
+attributes:
+  - type: User
+    id: b67085ea-3a96-40a9-88a5-1501f00a9dc5
+    name: CreatedBy
+    defaultLabel:
+      text: Created By
+
+    default: (timeStamp, db, ctx) => ctx.User
+  - type: DateTime
+    id: e0ca790d-de49-4ca3-b8df-418459a4a33d
+    name: DateCreated
+    defaultLabel:
+      text: Date Created
+
+    default: (timeStamp, db, ctx) => DateTime.Now
+  - type: DateTime
+    id: 14a2dac5-7419-4b33-a48f-5c77cc4f1ff1
+    name: DateModified
+    defaultLabel:
+      text: Date Modified
+
+    default: (timeStamp, db, ctx) => DateTime.Now
+  - type: User
+    id: ac744b54-55c4-4d1c-aa4d-c921c5f34f4b
+    name: ModifiedBy
+    defaultLabel:
+      text: Modified By
+
+    default: (timeStamp, db, ctx) => ctx.User

@@ -1,0 +1,209 @@
+entity: Customer
+entityPage: Detail
+address: customer-detail
+elements:
+  - type: PageHeader
+    title: (customer, db, ctx) => PageTitles.Of(Scope.Own(db, ctx, customer.Company, c => c.Name), "Customer", "Customer")
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Currency
+                - type: Field
+                  property: MakejInvoiceSummary
+              - - type: Field
+                  property: CurrentAmountOwed
+                - type: Field
+                  property: MaximumOutstandingAllowed
+      - type: TabContainer
+        tabs:
+          - label: (customer, db, ctx) => App.Translations.UnifiedPriceListsTitle
+            elements:
+              - type: PageView
+                entity: Customer
+                elements:
+                  - type: SectionHeader
+                    title: (customer, db, ctx) => App.Translations.UnifiedPriceListsTitle
+                    actions:
+                      - type: Button
+                        action: OpenPage
+                        style: Primary
+                        page: AssignPriceListsToCustomer
+                        openTarget: Modal
+                        label: (customer, db, ctx) => App.Translations.UnifiedPriceListAssignToCustomer
+                        icon: Create
+                        visible: (customer, db, ctx) => Access.CanWrite(ctx, db)
+                        parameters:
+                          Customer: (customer, db, ctx) => customer
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (customer, db, ctx) => Scope.CustomerPriceListLinks(db, ctx, db.CustomerPriceListLinkSet).Where(l => l.Customer == customer).OrderBy(l => l.PriceList.Archived).ThenBy(l => l.PriceList.Priority).ThenBy(l => l.PriceList.Name)
+                        entity: CustomerPriceListLink
+                        pageSize: 50
+                        columns:
+                          - type: Text
+                            name: Code
+                            label:
+                              text: Code
+
+                            value: (link, model, db, ctx) => link.PriceList.Code
+                          - type: Entity
+                            name: PriceList
+                            label:
+                              text: Price list
+
+                            value: (link, model, db, ctx) => link.PriceList
+                            display: (link, model, db, ctx) => link.PriceList.Name
+                            detailPage: Price List detail
+                          - type: Text
+                            name: Currency
+                            label:
+                              text: Currency
+
+                            value: (link, model, db, ctx) => link.PriceList.Currency.Code
+                          - type: Long
+                            name: Priority
+                            label:
+                              text: Priority
+
+                            value: (link, model, db, ctx) => link.PriceList.Priority
+                          - type: Text
+                            name: Validity
+                            label:
+                              text: Validity
+
+                            value: |-
+                              (link, model, db, ctx) => link.PriceList.Archived ? App.Translations.UnifiedPriceListArchived
+                                  : link.PriceList.ValidTo < Clock.Today ? App.Translations.PriceListEnded
+                                  : link.PriceList.ValidFrom > Clock.Today ? App.Translations.PriceListNotYetValid
+                                  : App.Translations.PriceListValid
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        batchActions:
+                          - actionType: EntityDelete
+                            label: (customer, db, ctx) => App.Translations.UnifiedPriceListRemove
+                  - type: SectionHeader
+                    title: (customer, db, ctx) => App.Translations.IndivPriceTitle
+                    actions:
+                      - type: Button
+                        action: OpenPage
+                        style: Primary
+                        page: AddCustomerIndividualPrice
+                        openTarget: Modal
+                        label: (customer, db, ctx) => App.Translations.IndivPriceAdd
+                        icon: Create
+                        visible: (customer, db, ctx) => Access.CanWrite(ctx, db)
+                        parameters:
+                          Customer: (customer, db, ctx) => customer
+                          Currency: (customer, db, ctx) => customer.Currency
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (customer, db, ctx) => Scope.Of(db, ctx, db.CustomerIndividualPriceSet).Where(p => p.Customer == customer).OrderBy(p => p.ValidTo).ThenBy(p => p.DateCreated)
+                        entity: CustomerIndividualPrice
+                        clientEvaluation: true
+                        pageSize: 50
+                        columns:
+                          - type: Text
+                            name: Kind
+                            label:
+                              text: Kind
+
+                            value: (p, model, db, ctx) => PriceListLines.KindText(p.Service, p.Item)
+                          - type: Entity
+                            name: Product
+                            label: (customer, db, ctx) => App.Translations.IndivPriceProduct
+                            value: (p, model, db, ctx) => p
+                            display: |-
+                              (p, model, db, ctx) => p.Service != null ? p.Service.Name : p.Item != null ? p.Item.Name : ""
+                            detailPage: Customer Individual Price detail
+                          - type: Text
+                            name: Price
+                            label: (customer, db, ctx) => App.Translations.IndivPriceFixedPrice
+                            value: '(p, model, db, ctx) => p.Price.HasValue ? p.Price.Value.ToString("0.##") : ""'
+                            customSort: (p, model, db, ctx) => p.Price
+                          - type: Text
+                            name: DiscountPercent
+                            label: (customer, db, ctx) => App.Translations.IndivPriceDiscount
+                            value: '(p, model, db, ctx) => p.DiscountPercent.HasValue ? p.DiscountPercent.Value.ToString("0.##") + " %" : ""'
+                            customSort: (p, model, db, ctx) => p.DiscountPercent
+                          - type: Text
+                            name: Currency
+                            label:
+                              text: Currency
+
+                            value: (p, model, db, ctx) => p.Currency.Code
+                          - type: Text
+                            name: ValidFrom
+                            label:
+                              text: Valid from
+
+                            value: '(p, model, db, ctx) => p.ValidFrom.HasValue ? p.ValidFrom.Value.ToShortDateString() : ""'
+                            customSort: (p, model, db, ctx) => p.ValidFrom
+                          - type: Text
+                            name: ValidTo
+                            label:
+                              text: Valid to
+
+                            value: '(p, model, db, ctx) => p.ValidTo.HasValue ? p.ValidTo.Value.ToShortDateString() : ""'
+                            customSort: (p, model, db, ctx) => p.ValidTo
+                          - type: Text
+                            name: Validity
+                            label:
+                              text: Validity
+
+                            value: |-
+                              (p, model, db, ctx) => p.ValidTo < Clock.Today ? App.Translations.PriceListEnded
+                                  : p.ValidFrom > Clock.Today ? App.Translations.PriceListNotYetValid
+                                  : App.Translations.PriceListValid
+                          - type: Text
+                            name: Note
+                            label:
+                              text: Note
+
+                            value: (p, model, db, ctx) => p.Note
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        batchActions:
+                          - actionType: EntityDelete
+                            label: (customer, db, ctx) => App.Translations.IndivPriceRemove
+          - label:
+              text: Communication
+
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (customer, db, ctx) => Scope.Communications(db, ctx, db.CommunicationSet).Where(c => c.Customer == customer)
+                        entity: Communication
+                        pageSize: 50
+                        columns:
+                          - type: Text
+                            name: DateCreated
+                            label:
+                              text: Date Created
+
+                            value: (communication, model, db, ctx) => communication.DateCreated.ToShortDateString()+ " " + communication.DateCreated.ToShortTimeString()
+                            customSort: (communication, model, db, ctx) => communication.DateCreated
+                          - type: Text
+                            name: CommunicationDirection
+                            label:
+                              text: Communication Direction
+
+                            value: (communication, model, db, ctx) => communication.CommunicationDirection.Name
+                        filtersView:
+                          elements:
+                            - type: Stack
+accessCondition: (customer, db, ctx) => Scope.CanView(db, ctx, customer.Company)

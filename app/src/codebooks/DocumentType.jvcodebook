@@ -1,0 +1,83 @@
+
+
+id: 0e9b93a3-0ca0-4e16-ae4f-564b0e370a52
+displayName: Document Type
+displayNamePlural: Document Types
+display: (type) => type.Name
+attributes:
+  - id: ee35bde7-4b8f-4da4-8b11-89cf5c34a1c5
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: c1356f61-4bd1-4d37-9502-e91b7bbb9976
+    code: SALE
+    Name:
+      text: Business case
+
+  - id: 29fa00d8-0bf8-4219-9a83-ee68b0fb6bac
+    code: ENQUIRY
+    Name:
+      text: Enquiry
+
+  - id: e089ff3f-ab1d-497e-a2f0-91a531a00991
+    code: OFFER
+    Name:
+      text: Offer
+
+  - id: c7ca19ab-f918-4636-bcce-f1c7edbfc920
+    code: ORDER
+    Name:
+      text: Order
+
+  - id: 3ea5c35f-51e6-4b47-9ea8-d60fe55d0833
+    code: DELIVERY_NOTE
+    Name:
+      text: Delivery note
+
+  - id: 426459d6-fc02-440f-a10c-68aac268553d
+    code: INVOICE
+    Name:
+      text: Invoice
+
+  - id: 6c28fc20-9262-4a9f-8dc2-c770c2801cd3
+    code: CREDIT_NOTE
+    Name:
+      text: Credit note
+
+  - id: daa2fdb4-b874-4664-9f23-bd5f975791cf
+    code: PROFORMA
+    Name:
+      text: Proforma invoice (unused)
+
+  - id: 71f8bb64-445a-4be2-8bed-e33ce9d258ee
+    code: DOWN_PAYMENT
+    Name:
+      text: Down payment invoice (unused)
+
+  - id: ed8b388f-07d5-4924-8703-5c560819292e
+    code: PURCHASE
+    Name:
+      text: Purchase
+
+  - id: 1d5187f5-d1ef-42f4-b427-d98f16342c94
+    code: PRODUCTION
+    Name:
+      text: Production
+
+  - id: d290f121-83b3-49a0-9d9a-e5867bcd0a21
+    code: STOCK_RECEIPT
+    Name:
+      text: Stock receipt
+
+  - id: c761df70-b1f8-4c69-bfa5-453dadea2d63
+    code: STOCK_TRANSFER
+    Name:
+      text: Stock transfer
+
+  - id: f6fcdbc1-262f-4d67-85dd-90ea2a0f81f6
+    code: STOCK_ISSUE
+    Name:
+      text: Stock issue

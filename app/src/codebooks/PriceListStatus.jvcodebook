@@ -1,0 +1,26 @@
+id: 9c039a28-9159-418c-8f75-db638899fd90
+displayName: Price List Status
+displayNamePlural: Price List Statuses
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 03ecc968-1197-4165-8bdb-746f95837662
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: 78109139-398e-4e58-a9a3-787fcff21bcf
+    code: DRAFT
+    Name:
+      text: Draft
+
+  - id: 89b94d5d-527d-45d0-859b-a8115e01f6c5
+    code: ACTIVE
+    Name:
+      text: Active
+
+  - id: 8f93ec84-824f-4641-8164-c7aa14d57adb
+    code: ARCHIVED
+    Name:
+      text: Archived

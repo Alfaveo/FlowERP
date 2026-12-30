@@ -1,0 +1,922 @@
+address: sales/overview
+wide: true
+accessCondition: (model, db, ctx) => SalesOverview.CanSee(db, ctx)
+model:
+  attributes:
+    - type: Long
+      name: Days
+      defaultLabel:
+        text: Days
+
+    - type: String
+      name: View
+      defaultLabel:
+        text: View
+
+    - type: String
+      name: Customer
+      defaultLabel:
+        text: Customer
+
+    - type: String
+      name: Campaign
+      defaultLabel:
+        text: Campaign
+
+elements:
+  - type: PageHeader
+    title:
+      text: Sales overview
+
+    margin:
+      bottom: None
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: SalesOverview
+        label:
+          text: Overview
+
+        visible: (model, db, ctx) => !SalesOverview.Report.Home(model.View) || model.View == "all" || model.View == "advice"
+        parameters:
+          Days: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Days
+      - type: Button
+        action: OpenPage
+        style: Normal
+        page: SalesOverview
+        label:
+          text: Show 30 days
+
+        visible: (model, db, ctx) => model.View != "decisions" && SalesOverview.Page(db, ctx, model.Days).Days != 30
+        parameters:
+          Days: 30
+          View: (model, db, ctx) => model.View
+          Customer: (model, db, ctx) => model.Customer
+          Campaign: (model, db, ctx) => model.Campaign
+      - type: Button
+        action: OpenPage
+        style: Normal
+        page: SalesOverview
+        label:
+          text: Show 90 days
+
+        visible: (model, db, ctx) => model.View != "decisions" && SalesOverview.Page(db, ctx, model.Days).Days != 90
+        parameters:
+          Days: 90
+          View: (model, db, ctx) => model.View
+          Customer: (model, db, ctx) => model.Customer
+          Campaign: (model, db, ctx) => model.Campaign
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Outgoing Invoice list
+        label:
+          text: Issued invoices
+
+        visible: (model, db, ctx) => Access.Can(ctx, db, Permission.InvoicingView) || Access.Can(ctx, db, Permission.InvoiceDraftEdit) || Access.Can(ctx, db, Permission.InvoiceIssue)
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Sale list
+        label:
+          text: Cases
+
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: MonthlyResult
+        label:
+          text: Margins
+
+        visible: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Margins
+        parameters:
+          View: cases
+          Months: 6
+  - type: ColumnLayout
+    align: Stretch
+    columns:
+      - - type: Box
+          gap: None
+          elements:
+            - type: Statistic
+              label:
+                text: Sent offers
+
+              value: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Offers.Count
+              caption: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).OfferAmount
+            - type: Button
+              action: OpenPage
+              style: Link
+              page: SalesOverview
+              label:
+                text: View offers
+
+              parameters:
+                Days: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Days
+                View: offers
+          surface: Surface
+          border: true
+          padding:
+            horizontal: Md
+            vertical: Xs
+          radius: Lg
+      - - type: Box
+          gap: None
+          elements:
+            - type: Statistic
+              label:
+                text: "One-off orders"
+
+              value: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Current ?? 0m
+              display: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Money(SalesOverview.Page(db, ctx, model.Days).Current)
+              caption: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).OrderCaption
+            - type: Button
+              action: OpenPage
+              style: Link
+              page: SalesOverview
+              label:
+                text: By customer
+
+              parameters:
+                Days: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Days
+                View: customers
+          surface: Surface
+          border: true
+          padding:
+            horizontal: Md
+            vertical: Xs
+          radius: Lg
+      - - type: Box
+          gap: None
+          elements:
+            - type: Statistic
+              label:
+                text: Cases to invoice
+
+              value: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).InvoiceCount
+              caption:
+                text: Unbilled items
+
+            - type: Button
+              action: OpenPage
+              style: Link
+              page: Sale list
+              label:
+                text: Open cases
+
+              parameters:
+                Tab: toinvoice
+          surface: Surface
+          border: true
+          padding:
+            horizontal: Md
+            vertical: Xs
+          radius: Lg
+      - - type: Box
+          gap: None
+          visible: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Warehouse || SalesOverview.Page(db, ctx, model.Days).HasPlans
+          elements:
+            - type: Statistic
+              label:
+                text: Waiting for delivery
+
+              value: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Waiting
+              caption:
+                text: Cases with goods
+
+              visible: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Warehouse
+            - type: Button
+              action: OpenPage
+              style: Link
+              page: Sale list
+              label:
+                text: Check delivery
+
+              visible: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Warehouse
+              parameters:
+                Tab: delivery
+            - type: Statistic
+              label:
+                text: Monthly recurring revenue
+
+              value: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Mrr ?? 0m
+              display: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Money(SalesOverview.Page(db, ctx, model.Days).Mrr)
+              caption: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Expiring
+              visible: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).HasPlans && !SalesOverview.Page(db, ctx, model.Days).Warehouse
+            - type: Button
+              action: OpenPage
+              style: Link
+              page: SalesOverview
+              label:
+                text: Subscriptions
+
+              visible: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).HasPlans && !SalesOverview.Page(db, ctx, model.Days).Warehouse
+              parameters:
+                Days: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Days
+                View: plans
+          surface: Surface
+          border: true
+          padding:
+            horizontal: Md
+            vertical: Xs
+          radius: Lg
+    visible: (model, db, ctx) => SalesOverview.Report.Home(model.View)
+  - type: Stack
+    gap: Sm
+    elements:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: SalesOverview
+        label: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).RiskLabel
+        visible: (model, db, ctx) => SalesOverview.Report.Home(model.View) && SalesOverview.Page(db, ctx, model.Days).HasRisks
+        parameters:
+          Days: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Days
+          View: risk
+      - type: DataGrid
+        entity: SalesOrder
+        displayMode: Compact
+        clientEvaluation: true
+        visible: (model, db, ctx) => model.View == "risk" && SalesOverview.Page(db, ctx, model.Days).HasRisks
+        dataSource: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Deliveries()
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+        pageSize: 15
+        defaultSortDirection: Asc
+        columns:
+          - name: Order
+            type: Entity
+            label:
+              text: Order
+
+            value: (row, model, db, ctx) => row
+            display: (row, model, db, ctx) => row.Number
+            detailPage: Sales Order detail
+            sortable: false
+          - name: Required
+            type: Text
+            label:
+              text: Required by
+
+            value: (row, model, db, ctx) => DeliveryCoverage.Day(row.RequiredDate)
+            sortable: false
+          - name: Why
+            type: Text
+            label:
+              text: Reason and shortage
+
+            value: (row, model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Reason(row)
+            sortable: false
+      - type: Text
+        content: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Insights.Verdict
+        visible: (model, db, ctx) => SalesOverview.Report.Home(model.View) && SalesOverview.Page(db, ctx, model.Days).Orders.Count > 0
+        style: Important
+      - type: Text
+        content: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Insights.Explanation(db, ctx, model.View)
+        visible: (model, db, ctx) => model.View == "advice" && SalesOverview.Page(db, ctx, model.Days).Insights.CanExplain(db, ctx)
+      - type: NotificationBox
+        notificationBoxType: Warning
+        content: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Missing
+        visible: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).MissingRates > 0 || SalesOverview.Page(db, ctx, model.Days).MissingDates > 0
+      - type: Text
+        content: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Focus
+        visible: (model, db, ctx) => SalesOverview.Report.Home(model.View) && SalesOverview.Page(db, ctx, model.Days).Issues.Count == 0
+        style: Important
+      - type: DataGrid
+        entity: Sale
+        displayMode: Compact
+        clientEvaluation: true
+        visible: (model, db, ctx) => SalesOverview.Report.Home(model.View) && SalesOverview.Page(db, ctx, model.Days).Issues.Count > 0
+        dataSource: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Priorities(db, ctx, model.View)
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+        pageSize: 15
+        defaultSortDirection: Asc
+        columns:
+          - name: Case
+            type: Entity
+            label:
+              text: Cases to review
+
+            value: (row, model, db, ctx) => row
+            display: (row, model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Issues[row.Id].Number + " · " + SalesOverview.Page(db, ctx, model.Days).Issues[row.Id].Customer
+            detailPage: Sale detail
+            sortable: false
+          - name: Reason
+            type: Text
+            label:
+              text: Why now
+
+            value: (row, model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Issues[row.Id].Reason
+            sortable: false
+          - name: Step
+            type: Text
+            label:
+              text: Next step
+
+            value: (row, model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Issues[row.Id].Step
+            sortable: false
+      - type: Box
+        direction: Horizontal
+        gap: Lg
+        wrap: true
+        visible: (model, db, ctx) => SalesOverview.Report.Home(model.View)
+        elements:
+          - type: Button
+            action: OpenPage
+            style: Link
+            page: SalesOverview
+            label:
+              text: All priorities
+
+            visible: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Issues.Count > 3 && model.View != "all"
+            parameters:
+              Days: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Days
+              View: all
+          - type: Button
+            action: OpenPage
+            style: Link
+            page: SalesOverview
+            label:
+              text: Ending soon
+
+            visible: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Ending.Count > 0
+            parameters:
+              Days: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Days
+              View: ending
+          - type: Button
+            action: OpenPage
+            style: Link
+            page: SalesOverview
+            label:
+              text: Subscriptions
+
+            visible: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).HasPlans && SalesOverview.Page(db, ctx, model.Days).Warehouse
+            parameters:
+              Days: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Days
+              View: plans
+          - type: Button
+            action: OpenPage
+            style: Link
+            page: SalesOverview
+            label:
+              text: All orders
+
+            parameters:
+              Days: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Days
+              View: orders
+          - type: Button
+            action: OpenPage
+            style: Link
+            page: SalesOverview
+            label: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Insights.OutcomeLabel
+            visible: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Insights.HasOutcomes
+            parameters:
+              Days: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Days
+              View: decisions
+          - type: Button
+            action: OpenPage
+            style: Link
+            page: SalesOverview
+            label: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Insights.AbsentLabel
+            visible: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Insights.Absent > 0
+            parameters:
+              Days: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Days
+              View: absent
+          - type: Button
+            action: OpenPage
+            style: Link
+            page: SalesOverview
+            label:
+              text: Campaigns
+
+            visible: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Insights.Campaigns.Count > 0
+            parameters:
+              Days: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Days
+              View: campaigns
+          - type: Button
+            action: OpenPage
+            style: Link
+            page: SalesOverview
+            label:
+              text: AI recommendation
+
+            visible: (model, db, ctx) => model.View != "advice" && SalesOverview.Page(db, ctx, model.Days).Insights.CanExplain(db, ctx)
+            parameters:
+              Days: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Days
+              View: advice
+      - type: Text
+        content: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Insights.OfferSummary
+        visible: (model, db, ctx) => model.View == "decisions" && SalesOverview.Page(db, ctx, model.Days).Insights.HasOutcomes
+        style: Important
+      - type: Text
+        content: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Insights.Cycle
+        visible: (model, db, ctx) => model.View == "decisions" && SalesOverview.Page(db, ctx, model.Days).Insights.Cycle != ""
+      - type: DataGrid
+        entity: SalesOffer
+        displayMode: Compact
+        clientEvaluation: true
+        visible: (model, db, ctx) => model.View == "decisions" && SalesOverview.Page(db, ctx, model.Days).Insights.Results.Count > 0
+        dataSource: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Insights.Closed(db, ctx, model.View)
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+        pageSize: 15
+        defaultSortDirection: Asc
+        columns:
+          - name: Offer
+            type: Entity
+            label:
+              text: Offer
+
+            value: (row, model, db, ctx) => row
+            display: (row, model, db, ctx) => row.Number
+            detailPage: Sales Offer detail
+            sortable: false
+          - name: Customer
+            type: Text
+            label:
+              text: Customer
+
+            value: (row, model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Insights.Results[row.Id].Customer
+            sortable: false
+          - name: Date
+            type: Text
+            label:
+              text: Decision date
+
+            value: (row, model, db, ctx) => SalesOverview.Day(SalesOverview.Page(db, ctx, model.Days).Insights.Results[row.Id].At)
+            sortable: false
+          - name: Decision
+            type: Text
+            label:
+              text: Recorded result
+
+            value: (row, model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Insights.Outcome(row.Id)
+            sortable: false
+          - name: Time
+            type: Text
+            label:
+              text: Days to reply
+
+            value: (row, model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Insights.Duration(row.Id)
+            sortable: false
+      - type: Text
+        content:
+          text: "These customers ordered in the preceding period but have no confirmed one-off orders in the current one. Check their ordering pattern before contacting them."
+
+        visible: (model, db, ctx) => model.View == "absent"
+      - type: Text
+        content: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Insights.CampaignSummary
+        visible: (model, db, ctx) => model.View == "campaigns" && SalesOverview.Page(db, ctx, model.Days).Insights.Campaigns.Count > 0
+      - type: DataGrid
+        entity: Purpose
+        displayMode: Compact
+        clientEvaluation: true
+        visible: (model, db, ctx) => model.View == "campaigns" && SalesOverview.Page(db, ctx, model.Days).Insights.Campaigns.Count > 0
+        dataSource: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Insights.Groups(db, ctx, model.View)
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+        pageSize: 15
+        defaultSortDirection: Asc
+        columns:
+          - name: Name
+            type: Text
+            label:
+              text: Campaign
+
+            value: (row, model, db, ctx) => row.Name
+            sortable: false
+          - name: Count
+            type: Text
+            label:
+              text: Orders
+
+            value: (row, model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Insights.Campaigns[row.Id].Count.ToString()
+            sortable: false
+          - name: Previous
+            type: Text
+            label:
+              text: Previous net
+
+            value: (row, model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Money(SalesOverview.Page(db, ctx, model.Days).Insights.Campaigns[row.Id].Prior)
+            sortable: false
+          - name: Current
+            type: Text
+            label:
+              text: Current net
+
+            value: (row, model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Money(SalesOverview.Page(db, ctx, model.Days).Insights.Campaigns[row.Id].Current)
+            sortable: false
+          - name: Change
+            type: Text
+            label:
+              text: Change
+
+            value: (row, model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Delta(SalesOverview.Page(db, ctx, model.Days).Insights.Campaigns[row.Id].Change)
+            sortable: false
+          - name: Offers
+            type: Text
+            label:
+              text: "Sent offers today (open)"
+
+            value: (row, model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Insights.Campaigns[row.Id].Sent.ToString() + " · " + SalesOverview.Page(db, ctx, model.Days).Money(SalesOverview.Page(db, ctx, model.Days).Insights.Campaigns[row.Id].Open)
+            sortable: false
+          - type: Action
+            name: Open
+            actions:
+              - actionType: OpenPage
+                page: SalesOverview
+                label:
+                  text: Documents
+
+                parameters:
+                  View: campaign
+                  Campaign: (row, model, db, ctx) => row.Id.ToString()
+                  Days: (row, model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Days
+      - type: Box
+        direction: Horizontal
+        wrap: true
+        gap: Md
+        visible: (model, db, ctx) => model.View == "campaign"
+        elements:
+          - type: Button
+            action: OpenPage
+            style: Link
+            page: SalesOverview
+            label:
+              text: All campaigns
+
+            parameters:
+              Days: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Days
+              View: campaigns
+          - type: Text
+            content: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Insights.CampaignTitle(model.Campaign)
+            style: Important
+      - type: Text
+        content: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).OfferCaption
+        visible: (model, db, ctx) => model.View == "offers"
+      - type: DataGrid
+        entity: SalesOffer
+        displayMode: Compact
+        clientEvaluation: true
+        visible: (model, db, ctx) => model.View == "offers" || model.View == "campaign"
+        dataSource: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Sent(db, ctx, model.View, model.Campaign)
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+        pageSize: 15
+        defaultSortColumn: Expiry
+        defaultSortDirection: Asc
+        columns:
+          - name: Offer
+            type: Entity
+            label:
+              text: Offer
+
+            value: (row, model, db, ctx) => row
+            display: (row, model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Offers[row.Id].Number
+            detailPage: Sales Offer detail
+          - name: Customer
+            type: Text
+            label:
+              text: Customer
+
+            value: (row, model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Offers[row.Id].Name
+          - name: Expiry
+            type: Text
+            label:
+              text: Valid until
+
+            value: (row, model, db, ctx) => SalesOverview.Day(SalesOverview.Page(db, ctx, model.Days).Offers[row.Id].Date)
+            customSort: (row, model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Offers[row.Id].Date
+          - name: Original
+            type: Text
+            label:
+              text: Original
+
+            value: (row, model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Offers[row.Id].Original
+          - name: Rate
+            type: Text
+            label:
+              text: Rate
+
+            value: (row, model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Offers[row.Id].RateText
+          - name: Net
+            type: Text
+            label:
+              text: "Excl. VAT"
+
+            value: (row, model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Money(SalesOverview.Page(db, ctx, model.Days).Offers[row.Id].Base)
+            customSort: (row, model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Offers[row.Id].Base
+      - type: Text
+        content: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Range
+        visible: (model, db, ctx) => model.View == "orders" || model.View == "customers" || model.View == "absent" || model.View == "campaign" || model.View == "campaigns"
+      - type: DataGrid
+        entity: Company
+        displayMode: Compact
+        clientEvaluation: true
+        visible: (model, db, ctx) => model.View == "customers" || model.View == "absent"
+        dataSource: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Buyers(db, ctx, model.View)
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+        pageSize: 15
+        defaultSortColumn: Customer
+        defaultSortDirection: Asc
+        columns:
+          - name: Customer
+            type: Entity
+            label:
+              text: Customer
+
+            value: (row, model, db, ctx) => row
+            display: (row, model, db, ctx) => row.Name
+            detailPage: Company detail
+          - name: Before
+            type: Text
+            label:
+              text: Previous
+
+            value: (row, model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Money(SalesOverview.Page(db, ctx, model.Days).Customers[row.Id].Before)
+            customSort: (row, model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Customers[row.Id].Before
+          - name: Now
+            type: Text
+            label:
+              text: Current
+
+            value: (row, model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Money(SalesOverview.Page(db, ctx, model.Days).Customers[row.Id].Now)
+            customSort: (row, model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Customers[row.Id].Now
+          - name: Change
+            type: Text
+            label:
+              text: Change
+
+            value: (row, model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Delta(SalesOverview.Page(db, ctx, model.Days).Customers[row.Id].Change)
+            customSort: (row, model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Customers[row.Id].Change
+          - type: Action
+            name: Open
+            actions:
+              - actionType: OpenPage
+                page: SalesOverview
+                label:
+                  text: View orders
+
+                parameters:
+                  View: orders
+                  Customer: (row, model, db, ctx) => row.Id.ToString()
+                  Days: (row, model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Days
+      - type: Box
+        direction: Horizontal
+        gap: Md
+        wrap: true
+        visible: (model, db, ctx) => model.View == "orders"
+        elements:
+          - type: Button
+            action: OpenPage
+            style: Link
+            page: SalesOverview
+            label:
+              text: All customers
+
+            parameters:
+              Days: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Days
+              View: customers
+          - type: Button
+            action: OpenPage
+            style: Link
+            page: SalesOverview
+            label:
+              text: All orders
+
+            visible: (model, db, ctx) => !string.IsNullOrEmpty(model.Customer)
+            parameters:
+              Days: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Days
+              View: orders
+      - type: Text
+        content: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).OrderTitle(model.Customer)
+        visible: (model, db, ctx) => model.View == "orders"
+        style: Important
+      - type: DataGrid
+        entity: SalesOrder
+        displayMode: Compact
+        clientEvaluation: true
+        visible: (model, db, ctx) => model.View == "orders" || model.View == "campaign"
+        dataSource: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Documents(db, ctx, model.View, model.Customer, model.Campaign)
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+        pageSize: 15
+        defaultSortColumn: Date
+        defaultSortDirection: Desc
+        columns:
+          - name: Order
+            type: Entity
+            label:
+              text: Order
+
+            value: (row, model, db, ctx) => row
+            display: (row, model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Orders[row.Id].Number
+            detailPage: Sales Order detail
+          - name: Customer
+            type: Text
+            label:
+              text: Customer
+
+            value: (row, model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Orders[row.Id].Name
+          - name: Period
+            type: Text
+            label:
+              text: Period
+
+            value: (row, model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Orders[row.Id].Period
+          - name: Date
+            type: Text
+            label:
+              text: Confirmed
+
+            value: (row, model, db, ctx) => SalesOverview.Day(SalesOverview.Page(db, ctx, model.Days).Orders[row.Id].Date)
+            customSort: (row, model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Orders[row.Id].Date
+          - name: Original
+            type: Text
+            label:
+              text: Original
+
+            value: (row, model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Orders[row.Id].Original
+          - name: Rate
+            type: Text
+            label:
+              text: Rate
+
+            value: (row, model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Orders[row.Id].RateText
+          - name: Net
+            type: Text
+            label:
+              text: "Excl. VAT"
+
+            value: (row, model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Money(SalesOverview.Page(db, ctx, model.Days).Orders[row.Id].Base)
+            customSort: (row, model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Orders[row.Id].Base
+      - type: Text
+        content: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Movement
+        visible: (model, db, ctx) => model.View == "plans" && SalesOverview.Page(db, ctx, model.Days).HasPlans
+      - type: DataGrid
+        entity: SalesSubscription
+        displayMode: Compact
+        clientEvaluation: true
+        visible: (model, db, ctx) => model.View == "plans" && SalesOverview.Page(db, ctx, model.Days).HasPlans
+        dataSource: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Subscriptions(db, ctx, "plans")
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+        pageSize: 15
+        defaultSortDirection: Asc
+        columns:
+          - name: Plan
+            type: Entity
+            label:
+              text: Subscription
+
+            value: (row, model, db, ctx) => row
+            display: (row, model, db, ctx) => row.Name
+            detailPage: Sales Subscription detail
+          - name: Customer
+            type: Text
+            label:
+              text: Customer
+
+            value: (row, model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Plans[row.Id].Name
+          - name: Period
+            type: Text
+            label:
+              text: Status
+
+            value: (row, model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Plans[row.Id].Period
+          - name: Start
+            type: Text
+            label:
+              text: From
+
+            value: (row, model, db, ctx) => SalesOverview.Day(row.ValidFrom)
+          - name: End
+            type: Text
+            label:
+              text: Through
+
+            value: (row, model, db, ctx) => SalesOverview.Day(row.ValidTo)
+          - name: Original
+            type: Text
+            label:
+              text: Original
+
+            value: (row, model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Plans[row.Id].Original
+          - name: Rate
+            type: Text
+            label:
+              text: Rate
+
+            value: (row, model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Plans[row.Id].RateText
+          - name: Net
+            type: Text
+            label:
+              text: "Excl. VAT"
+
+            value: (row, model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Money(SalesOverview.Page(db, ctx, model.Days).Plans[row.Id].Base)
+            customSort: (row, model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Plans[row.Id].Base
+      - type: Text
+        content: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Expiring
+        visible: (model, db, ctx) => model.View == "ending" && SalesOverview.Page(db, ctx, model.Days).Services
+      - type: DataGrid
+        entity: SalesSubscription
+        displayMode: Compact
+        clientEvaluation: true
+        visible: (model, db, ctx) => model.View == "ending" && SalesOverview.Page(db, ctx, model.Days).Services
+        dataSource: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Subscriptions(db, ctx, "ending")
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+        pageSize: 15
+        defaultSortColumn: End
+        defaultSortDirection: Asc
+        columns:
+          - name: Plan
+            type: Entity
+            label:
+              text: Subscription
+
+            value: (row, model, db, ctx) => row
+            display: (row, model, db, ctx) => row.Name
+            detailPage: Sales Subscription detail
+          - name: Customer
+            type: Text
+            label:
+              text: Customer
+
+            value: (row, model, db, ctx) => row.Sale.Customer.Company.Name
+          - name: End
+            type: Text
+            label:
+              text: Through
+
+            value: (row, model, db, ctx) => SalesOverview.Day(row.ValidTo)
+            customSort: (row, model, db, ctx) => row.ValidTo
+      - type: Box
+        surface: Surface
+        border: true
+        padding: Lg
+        gap: Sm
+        radius: Lg
+        visible: (model, db, ctx) => (SalesOverview.Report.Home(model.View) || model.View == "customers") && SalesOverview.Page(db, ctx, model.Days).Orders.Count > 0
+        elements:
+          - type: Text
+            content: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).OrderChange
+            visible: (model, db, ctx) => SalesOverview.Report.Home(model.View) || model.View == "customers"
+          - type: Box
+            direction: Horizontal
+            wrap: true
+            gap: Md
+            visible: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Insights.Drivers != ""
+            elements:
+              - type: Text
+                content: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Insights.Drivers
+                style: Important
+              - type: Button
+                action: OpenPage
+                style: Link
+                page: SalesOverview
+                label:
+                  text: Review decline
+
+                visible: (model, db, ctx) => !string.IsNullOrEmpty(SalesOverview.Page(db, ctx, model.Days).BuyerId)
+                parameters:
+                  Days: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Days
+                  View: orders
+                  Customer: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).BuyerId
+          - type: Text
+            content: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Insights.Mix
+            visible: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Insights.Mix != ""
+          - type: Text
+            content: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Range
+            visible: (model, db, ctx) => SalesOverview.Report.Home(model.View)
+          - type: BarGraph
+            visible: (model, db, ctx) => (SalesOverview.Report.Home(model.View) || model.View == "customers") && SalesOverview.Page(db, ctx, model.Days).Compare
+            typeCustomSettings:
+              labelsSource: (model, _, db, ctx) => SalesOverview.Page(db, ctx, model.Days).Labels.Select((label, i) => new BarGraph.Label(label, i))
+              series:
+                - seriesTitle:
+                    text: Current period
+
+                  fillColor: "#0e827a"
+                  lineColor: "#0e827a"
+                  seriesSource: (model, _, db, ctx) => FinanceCharts.Points(SalesOverview.Page(db, ctx, model.Days).Series(false), (i, v) => new BarGraph.Point(i, v))
+                - seriesTitle:
+                    text: Previous period
+
+                  fillColor: "#94a3b8"
+                  lineColor: "#94a3b8"
+                  seriesSource: (model, _, db, ctx) => FinanceCharts.Points(SalesOverview.Page(db, ctx, model.Days).Series(true), (i, v) => new BarGraph.Point(i, v))
+            title: (model, db, ctx) => SalesOverview.Page(db, ctx, model.Days).GraphTitle

@@ -1,0 +1,9 @@
+@namespace AppTemplates.Documents
+@model InvoiceMailModel
+
+<div style="font-family:Inter,'Segoe UI',Arial,sans-serif;font-size:14px;color:#0f172a;background:#ffffff;padding:24px 28px;border-radius:12px;border:1px solid #e2e8f0">
+@foreach (var paragraph in Model.Paragraphs)
+{
+    <p>@foreach (var run in MailText.Runs(paragraph, Model.Link)) {if (run.IsBreak) {<br>} else if (run.IsLink) {<a href="@run.Text">@Html.Raw(MailText.Enc(run.Text))</a>} else {@Html.Raw(MailText.Enc(run.Text))}}</p>
+}
+</div>

@@ -1,0 +1,12 @@
+title:
+  text: Tidy
+
+resultType: Any
+
+code: |-
+  (model, db, ctx) =>
+  {
+      Access.Require(ctx, db, Permission.TenantManage);
+      return new CommandResult(true, TaskTidy.Run(db, ctx));
+  }
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Access.Can(ctx, db, Permission.TenantManage) && TenantContext.Current(db, ctx) != null

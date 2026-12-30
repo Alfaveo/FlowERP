@@ -1,0 +1,6084 @@
+translations:
+  - name: SearchTitle
+    default: Search
+
+  - name: SearchCompanies
+    default: Companies
+
+  - name: SearchContacts
+    default: Contacts
+
+  - name: SearchPersons
+    default: People
+
+  - name: SearchSales
+    default: Sales cases
+
+  - name: SearchPurchases
+    default: Purchase cases
+
+  - name: SearchIssued
+    default: Issued invoices
+
+  - name: SearchReceived
+    default: Received invoices
+
+  - name: SearchOffers
+    default: Sales offers
+
+  - name: SearchOrders
+    default: Sales orders
+
+  - name: SearchSubscriptions
+    default: Subscriptions
+
+  - name: SearchActivities
+    default: Activities
+
+  - name: SearchServices
+    default: Services
+
+  - name: SearchGoods
+    default: Goods
+
+  - name: SovGraph
+    default: 'One-off orders by {0}-day interval · {1} excl. VAT'
+
+  - name: SovUndatedOffers
+    default: 'Offers without dated outcomes'
+
+  - name: SovChange
+    default: 'Previous {0} · current {1} · change {2}'
+
+  - name: SovOfferCaption
+    default: "{0} offers · {1} excl. VAT"
+
+  - name: SovOrderCaption
+    default: "{0} days · change {1}"
+
+  - name: SovRange
+    default: "{0} to {1} vs {2} to {3} · excl. VAT, {5} at rates for {4}"
+
+  - name: SovMovement
+    default: "Last 30 full days at current prices per month · started {0} · ended {1} · impact {2}. Price edits on existing lines are excluded."
+
+  - name: SovMissing
+    default: "Missing currency or rate on {0} records. Orders without confirmation date excluded: {1}. A dash means unknown."
+
+  - name: SovEnding
+    default: "Ending within 30 days: {0}"
+
+  - name: SovClear
+    default: "No current sales alerts"
+
+  - name: SovFocus
+    default: "Cases to review ({0})"
+
+  - name: SovOrders
+    default: "Confirmed one-off orders"
+
+  - name: SovUnavailable
+    default: "Customer unavailable in this period"
+
+  - name: SovCurrent
+    default: "Current period"
+
+  - name: SovPrevious
+    default: "Previous period"
+
+  - name: SovBoth
+    default: "Offer {0} unchanged for 14+ days, valid until {1}"
+
+  - name: SovExpires
+    default: "Offer {0} valid until {1}"
+
+  - name: SovStale
+    default: "Offer {0} unchanged since {1}"
+
+  - name: SovContact
+    default: "Follow up with customer"
+
+  - name: SovRenew
+    default: "{0} ends on {1}"
+
+  - name: SovCheck
+    default: "Check renewal"
+
+  - name: SovActive
+    default: "Active"
+
+  - name: SovStarted
+    default: "Started"
+
+  - name: SovEnded
+    default: "Ended"
+
+  - name: SovIdle
+    default: "No recorded change since {0} or visible open task"
+
+  - name: SovNext
+    default: "Agree next step"
+
+  - name: SummaryOfImportedCompanies
+    default: Summary of imported companies
+
+  - name: NewCompanies
+    default: New Companies
+
+  - name: UpdatedCompanies
+    default: Updated Companies
+
+  - name: SkippedRows
+    default: Skipped Rows
+
+  - name: TenantBarCompany
+    default: Company
+
+  - name: TenantBarSwitch
+    default: Switch company
+
+  - name: TenantBarNone
+    default: none - ask an owner of a company for a membership
+
+  - name: TenantBarNoMembership
+    default: no membership
+
+  - name: AccessOwner
+    default: Owner
+
+  - name: AccessAdmin
+    default: Admin
+
+  - name: AccessMember
+    default: Member
+
+  - name: AccessReadOnly
+    default: Read only
+
+  - name: AccessExternal
+    default: External
+
+  - name: MembershipOwnerOnly
+    default: the role Owner is given and changed only by an owner of the company or the developer
+
+  - name: ImportRolePermissionRefused
+    default: 'roles.{0}: you cannot give the permissions {1} in this company (only those you hold yourself); the file is not imported'
+
+  - name: ImportGiveRoleRefused
+    default: '{0}: you cannot give the role {1} (its permissions are not all yours to give); the file is not imported'
+
+  - name: ImportRoleRenameRefused
+    default: '{0}: an import renames no role: the node selects the stored role {1} (by its id, else by its code ignoring letter case); rename it on the page of roles; the file is not imported'
+
+  - name: ImportMemberTwiceRefused
+    default: '{0}: the same person as {1} (by e-mail or login, ignoring letter case), so the same membership; name each person once; the file is not imported'
+
+  - name: ImportNewTenantWithoutOwner
+    default: 'members: the company {0} was created, but it has no active owner (the file left none); give it an active owner among its members, or delete it'
+
+  - name: ImportRoleTwiceRefused
+    default: '{0}: two nodes select the same role (also {1}); the file is not imported'
+
+  - name: ImportRoleAutoRefused
+    default: '{0}: the code ''auto'' is not allowed for a role; the file is not imported'
+
+  - name: ImportSameRecordTwice
+    default: '{0}: two nodes select the same record (the same id as {1}); the file is not imported'
+
+  - name: ImportLastOwnerRefused
+    default: 'members: the company must have an active owner. First add a second owner, then demote or deactivate this one; the file is not imported'
+
+  - name: ImportNewTenantOwnerRefused
+    default: 'members: the company being created must have an active owner: for the owner of the company being created, state active: true; the file is not imported'
+
+  - name: ExportOtherTenantSetupOnly
+    default: Another company than the one you work in exports its settings only (company record, catalog, service price lists, processes, roles and members), without companies, item and supplier price lists and business data. Switch to the company to export them.
+
+  - name: ImportOtherTenantSetupOnly
+    default: another company than the one you work in takes its settings only (company record, catalog, service price lists, processes, roles and members); switch to the company to import its data
+
+  - name: UsersNote
+    default: Users are created by the Jetveo administrator; here they get an access level in this company (Owner, Admin, User) and assigned areas (Sales, Invoicing, Finance, Purchasing, HR, Production) with optional Read only.
+
+  - name: InstanceSettingsNote
+    default: Configured for the whole instance by its administrator (Features), read only here. A partner the company has its own integration for (above) uses that one; the others use the instance setting.
+
+  - name: FeatureSmtp
+    default: Application mail (SMTP)
+
+  - name: FeatureEmailOverride
+    default: Outgoing mail redirect
+
+  - name: FeatureAiGateway
+    default: AI gateway
+
+  - name: FeatureFaktApp
+    default: FaktApp interface
+
+  - name: FeatureMakej
+    default: Makej interface
+
+  - name: FeatureCloseveo
+    default: Closeveo interface
+
+  - name: FeatureMes
+    default: MES interface
+
+  - name: StateConfigured
+    default: configured
+
+  - name: StateOff
+    default: 'off'
+
+  - name: StateOwnIntegration
+    default: the company's own integration is used
+
+  - name: StateInstanceFallback
+    default: the instance setting is used
+
+  - name: StateNotForCompany
+    default: the instance setting is not for this company
+
+  - name: ImportExportHelp
+    default: 'Company yaml: the configuration of the current company (settings, catalog, number series, templates). Data yaml: the whole company - the configuration, companies and price lists, business cases with their documents, purchases, production, stock and activities. Every import is validated first (Dry run shows the result without writing) and refused as a whole on an error; business data comes in as a snapshot (numbers, states and dates as in the file, no e-mails, no FaktApp hand-over, no workflow); the same file twice changes nothing. Integration keys are masked, files (PDF, ISDOC) are not exported. Import outside working hours.'
+
+  - name: CommandTitleActivityDismiss
+    default: Dismiss
+
+  - name: CommandTitleActivityDone
+    default: Done
+
+  - name: CommandTitleAddCaseCost
+    default: Book a cost
+
+  - name: CommandTitleAddCaseLine
+    default: Add a line
+
+  - name: CommandTitleAddCustomersToPriceList
+    default: Add Customers To Price List
+
+  - name: CommandTitleAddInvoiceLine
+    default: Add a line to the draft
+
+  - name: CommandTitleAddItemToCustomerPriceList
+    default: Add Item To Customer Price List
+
+  - name: CommandTitleAddItemToSupplierPriceList
+    default: Add Item To Supplier Price List
+
+  - name: CommandTitleAddOrderCost
+    default: Book a cost
+
+  - name: CommandTitleAddPurchaseLine
+    default: Add a line
+
+  - name: CommandTitleAddServiceToCustomerPriceList
+    default: Add Service To Customer Price List
+
+  - name: CommandTitleAddStockIssueItem
+    default: Add Stock Issue Item
+
+  - name: CommandTitleAddStockReceiptItem
+    default: Add Stock Receipt Item
+
+  - name: CommandTitleAddStockTransferItem
+    default: Add Stock Transfer Item
+
+  - name: CommandTitleAddSupplierInvoiceLine
+    default: Add an invoice line
+
+  - name: CommandTitleAddBillOfMaterialsInputs
+    default: Add BOM input
+
+  - name: CommandTitleAddBillOfMaterialsOutputs
+    default: Add BOM output
+
+  - name: CommandTitleBillSubscriptionOverflow
+    default: Bill usage above the included quantity
+
+  - name: CommandTitleCreateBusinessCase
+    default: Create business case
+
+  - name: CommandTitleCreateCreditNote
+    default: Create credit note
+
+  - name: CommandTitleCreateCustomInvoicingSettings
+    default: Create Custom Invoicing Settings
+
+  - name: CommandTitleCreatePurchaseCase
+    default: Create purchase
+
+  - name: CommandTitleCreateSupplierInvoice
+    default: Create supplier invoice
+
+  - name: CommandTitleCreditCaseLine
+    default: Credit the line
+
+  - name: CommandTitleEditCaseLine
+    default: Edit the line
+
+  - name: CommandTitleEditInvoiceLine
+    default: Edit the invoice line
+
+  - name: CommandTitleEditSubscription
+    default: Change the subscription
+
+  - name: CommandTitleEndSubscription
+    default: End the subscription
+
+  - name: CommandTitleExportInstance
+    default: Export data (yaml)
+
+  - name: CommandTitleExportTenant
+    default: Export tenant (yaml)
+
+  - name: CommandTitleFinanceSetView
+    default: Show the period
+
+  - name: CommandTitleFinanceUpdateSettings
+    default: Update finance settings
+
+  - name: CommandTitleChangeSubscription
+    default: Change the subscription from a date
+
+  - name: CommandTitleImportActivityTemplatesYaml
+    default: Import activity templates (yaml)
+
+  - name: CommandTitleImportBOMs
+    default: Import bills of materials
+
+  - name: CommandTitleImportCompanies
+    default: Import Companies
+
+  - name: CommandTitleImportInstance
+    default: Import data (yaml)
+
+  - name: CommandTitleImportTenant
+    default: Import tenant (yaml)
+
+  - name: CommandTitleInvoiceCaseLine
+    default: Invoice the line
+
+  - name: CommandTitleIssueApiToken
+    default: Issue API token
+
+  - name: CommandTitleIssueOrder
+    default: Issue Order
+
+  - name: CommandTitleMergeCompanies
+    default: Merge into another company
+
+  - name: CommandTitleCreateItems
+    default: Add items
+
+  - name: CommandTitleSelectDefaultPriceList
+    default: Select Default Price List
+
+  - name: CommandTitleCreateServices
+    default: Add services
+
+  - name: CommandTitleSetIntegrationApiKey
+    default: Change API key
+
+  - name: CommandTitleSetProcessFeatures
+    default: Change features
+
+  - name: CommandTitleSetServicePrice
+    default: Set a service price
+
+  - name: CommandTitleSetTenantModules
+    default: Change modules
+
+  - name: CommandTitleCreateStockTransfer
+    default: New stock transfer
+
+  - name: CommandTitleUpdateCompanySettings
+    default: Update Company Settings
+
+  - name: CommandTitleUpdateDefaultInvoicingSettings
+    default: Update Default Invoicing Settings
+
+  - name: CommandTitleUpdateEmailSettings
+    default: Update Email Settings
+
+  - name: CommandTitleImportCustomerOrder
+    default: Import a customer order (PDF)
+
+  - name: CommandTitleAddCompanyBankAccount
+    default: Add bank account
+
+  - name: CommandTitleEditCompanyBankAccount
+    default: Edit bank account
+
+  - name: CommunicationNeedsParty
+    default: 'A communication belongs to the tenant through its customer or supplier: choose at least one.'
+
+  - name: FinBdRevenue
+    default: Revenue
+
+  - name: FinBdSalaries
+    default: Salaries
+
+  - name: FinBdCosts
+    default: Costs
+
+  - name: FinBdResult
+    default: Result
+
+  - name: FinBdTotal
+    default: Total
+
+  - name: FinBdSupplier
+    default: Supplier
+
+  - name: FinBdHandCost
+    default: 'Hand order cost: {0}'
+
+  - name: FinBdNoCustomer
+    default: No customer
+
+  - name: FinBdCustomers
+    default: Customers by month (by the due date)
+
+  - name: FinBdSuppliers
+    default: Suppliers by month (by the due date)
+
+  - name: FinBdNoData
+    default: No actuals from January 2026 in the period (Period).
+
+  - name: FinEstOverrideLink
+    default: Change amount
+
+  - name: FinEstOverrideNone
+    default: "This row cannot be replaced by an item: add a regular item in Finance items."
+
+  - name: FinBkTitle
+    default: Documents and bank by month
+
+  - name: FinBkNote
+    default: Documents by the due date with VAT (salaries in their month), the bank by the date of the movement (salaries by their period), in {0}. The last row of a group is the bank minus the documents, the difference (not a loss). Movements between the companies of the group, currency exchanges, own transfers, VAT, taxes and owners are below, apart.
+
+  - name: FinBkDiffNote
+    default: 'A difference: a payment in another month than the due date, a document without a payment, a payment without a document (below) or a document of 2025.'
+
+  - name: FinBkNoData
+    default: No bank movements in the period. Import them in Settings > Import and export (section finance.bankMovements, from the statement export of the bank).
+
+  - name: FinBkDocs
+    default: Documents
+
+  - name: FinBkBank
+    default: Bank
+
+  - name: FinBkDifference
+    default: 'Difference of the bank against the documents'
+
+  - name: FinBkRevenue
+    default: Revenue
+
+  - name: FinBkContractors
+    default: Contractors
+
+  - name: FinBkSalaries
+    default: Salaries (with contributions and taxes)
+
+  - name: FinBkOther
+    default: Other costs
+
+  - name: FinBkApart
+    default: Apart from the operations (bank)
+
+  - name: FinBkInternal
+    default: Between the companies of the group
+
+  - name: FinBkInternalDocs
+    default: Documents between the companies of the group
+
+  - name: FinBkFx
+    default: Currency exchanges
+
+  - name: FinBkOwn
+    default: Own transfers
+
+  - name: FinBkVat
+    default: VAT
+
+  - name: FinBkTax
+    default: Taxes
+
+  - name: FinBkOwner
+    default: Owners and loans
+
+  - name: FinBkWithoutDoc
+    default: Bank costs without a document, by supplier (not in Result by month)
+
+  - name: FinBkCatCloud
+    default: Cloud and hosting
+
+  - name: FinBkCatAi
+    default: AI
+
+  - name: FinBkCatSaas
+    default: SaaS
+
+  - name: FinBkCatAds
+    default: Advertising
+
+  - name: FinBkCatDomains
+    default: Domains
+
+  - name: FinBkCatTravel
+    default: Travel
+
+  - name: FinBkCatFees
+    default: Bank fees
+
+  - name: FinBkCatOther
+    default: Other
+
+  - name: FinGrTitle
+    default: 'Group of companies: {0}'
+
+  - name: FinGrNote
+    default: The result of the companies together by the taxable date (DUZP), without VAT, in CZK at the CNB rate, from the documents up to today; the documents between the companies of the group are left out. The cash flow below is from the bank by the date of the movement.
+
+  - name: FinGrNoGroup
+    default: 'The company is in no group (Settings > Finance: Group of companies).'
+
+  - name: FinGrNoAccess
+    default: The joint report is only for an owner of every company of the group.
+
+  - name: FinGrPnl
+    default: Profit and loss (documents)
+
+  - name: FinGrInternal
+    default: 'Left out: documents between the companies of the group (result)'
+
+  - name: FinGrByCompany
+    default: Result by company and month (without the documents between them)
+
+  - name: FinGrByCompanyNote
+    default: 'Without the documents between the companies, so a company''s result here differs from its own Overview and Result.'
+
+  - name: FinGrBetween
+    default: 'Documents between the companies that do not match'
+
+  - name: FinGrBetweenNote
+    default: 'Sums per pair of companies and month by the taxable date (DUZP), without VAT, in CZK. An issued invoice and the supplier invoice of the other company belong together by the number or the variable symbol, else by the amount and the month. Only the months where something is missing or differs are listed; find the documents in the lists of each company.'
+
+  - name: FinGrBetweenNone
+    default: 'Every document between the companies has its other side.'
+
+  - name: FinGrBetweenPair
+    default: 'Who invoices whom'
+
+  - name: FinGrBetweenPairOf
+    default: '{0} to {1}'
+
+  - name: FinGrBetweenMonth
+    default: 'Month'
+
+  - name: FinGrBetweenIssuedCount
+    default: 'Issued (count)'
+
+  - name: FinGrBetweenIssued
+    default: 'Issued (amount)'
+
+  - name: FinGrBetweenReceivedCount
+    default: 'Received (count)'
+
+  - name: FinGrBetweenReceived
+    default: 'Received (amount)'
+
+  - name: FinGrBetweenDifference
+    default: 'Difference'
+
+  - name: FinGrBetweenWhat
+    default: 'What does not match'
+
+  - name: FinGrNoSupplierInvoice
+    default: 'no supplier invoice in {0}: {1}'
+
+  - name: FinGrNoIssuedInvoice
+    default: 'no issued invoice in {0}: {1}'
+
+  - name: FinGrOtherAmount
+    default: 'different amount: {0}'
+
+  - name: FinGrOtherMonth
+    default: 'different month: {0}'
+
+  - name: FinGrCompany
+    default: Company
+
+  - name: FinGrCash
+    default: Cash flow from the bank
+
+  - name: FinGrOperating
+    default: Operating cash flow
+
+  - name: FinGrInternalCash
+    default: 'Left out: payments between the companies of the group (net)'
+
+  - name: FinGrFxDiff
+    default: 'Left out: currency exchanges and own transfers (exchange differences, transfers in transit)'
+
+  - name: FinGrBankWithoutDocument
+    default: 'The group''s result is without the bank costs without a document: {0}.'
+
+  - name: FinGrBankWithoutDocumentCompany
+    default: '{0}: {1} {2}, {3} payments'
+
+  - name: FinBkSetClassTitle
+    default: Correct the class of a bank movement
+
+  - name: FinBkSetClassNoMovement
+    default: Choose a bank movement of this company.
+
+  - name: FinBkSetClassUnknown
+    default: 'Unknown class. Use one of: {0}; empty = automatic.'
+
+  - name: FinBkSetClassCleared
+    default: The class is automatic again.
+
+  - name: FinBkSetClassDone
+    default: 'The class is set by hand: {0}.'
+
+  - name: FinBdExpectedTip
+    default: Actuals {0}, expected {1}
+
+  - name: FinBalTitle
+    default: Balance of the accounts
+
+  - name: FinBalNote
+    default: 'Month ends in {0}, foreign currencies at the CNB rate. Real: by the bank, the written balance and the bank movements (data until {1}). Expected (the last month of the outlook: {2}): by the documents and the plan, as on the Overview, also below 0. Money missing says how much must come in by then so that the balance never falls below 0.'
+
+  - name: FinBalNoteExpected
+    default: 'Month ends in {0}, foreign currencies at the CNB rate. Expected (the last month of the outlook: {2}): by the documents and the plan, as on the Overview, also below 0. Money missing says how much must come in by then so that the balance never falls below 0. The real balance by the bank is in Cash flow > Bank and balances.'
+
+  - name: FinBalGroupNote
+    default: 'The companies together in CZK (foreign currencies at the CNB rate), as in Cash flow > Bank and balances of each company: real from the bank, expected from today, also below 0. Money missing is counted per company (the surplus of one company does not cover another without a transfer) and summed.'
+
+  - name: FinBalExpected
+    default: Expected balance (end of the month)
+
+  - name: FinBalReal
+    default: Real balance (bank)
+
+  - name: FinBalExpectedShort
+    default: expected
+
+  - name: FinBalRealShort
+    default: real
+
+  - name: FinBalAccounts
+    default: By account ({0})
+
+  - name: FinBalInBase
+    default: '{0} ({1}, in {2})'
+
+  - name: FinBalByCompany
+    default: By company
+
+  - name: FinBalNoWritten
+    default: '{0}: no written balance, not in the sum'
+
+  - name: FinBalNoBalance
+    default: 'No balance of an account is written yet (Finance > Overview: Enter account balance; a company without a bank account first adds it in Settings > Company > Bank accounts), so the balance of the accounts cannot be computed.'
+
+  - name: FinBalNoRate
+    default: 'No CNB rate for {0}: those amounts are summed unconverted (Finance > Settings: Load CNB rates).'
+
+  - name: FinOwTitle
+    default: Owners and loans
+
+  - name: FinOwNote
+    default: Outside the profit and loss. Actuals from the bank movements of the class Owners (money in = a deposit, money out = a repayment, the word interest = interest); in italics the plan from the items "Estimate only" of the cost category OWNER (Revenue = a deposit, Cost = a repayment, interest in the name = interest), this month only what the bank has not paid yet.
+
+  - name: FinOwDeposits
+    default: Deposits
+
+  - name: FinOwRepayments
+    default: Repayments
+
+  - name: FinOwInterest
+    default: Interest
+
+  - name: FinBalShort
+    default: Money missing (a deposit or a project needed)
+
+  - name: OrderLineAvailableItems
+    default: 'Available items: {0}'
+
+  - name: CreditNoteLinesDiffer
+    default: 'The lines of the credit note differ from its stored amount: it lowers the invoice by {0}, its lines give {1}.'
+
+  - name: CashBalanceUnexplained
+    default: 'Difference against the expected balance: {0}'
+
+  - name: CashBalanceReplaced
+    default: replaced by a later balance of the day
+
+  - name: CashBalanceTodayMore
+    default: 'The balances entered today are {0} {1} more than expected.'
+
+  - name: CashBalanceTodayLess
+    default: 'The balances entered today are {0} {1} less than expected.'
+
+  - name: CashBalanceTodaySame
+    default: 'The balances entered today match the expected state.'
+
+  - name: CashBalanceMissing
+    default: 'Account {0}: no balance entered yet.'
+
+  - name: CashBalanceBehind
+    default: 'Accounts with an old or no balance: {0} of {1}.'
+
+  - name: CashBalanceUpToDate
+    default: 'All account balances are up to date.'
+
+  - name: CashBalanceAmountMissing
+    default: 'Type the balance of the account (0 for an empty account).'
+
+  - name: CashBalanceStale
+    default: 'Account {0}: the last balance is of {1}.'
+
+  - name: CashBalanceExpected
+    default: 'Expected balance of {0} on {1} by the documents: {2} {3}.'
+
+  - name: CashBalanceExpectedIn
+    default: 'Expected balance of {0} on {1} by the documents: {2} {3} ({4} {5}).'
+
+  - name: CashBalanceExpectedNoRate
+    default: 'Expected balance of {0} on {1} by the documents: {2} {3}; there is no rate of {4}, so it cannot be given in {5}.'
+
+  - name: CashBalanceAmount
+    default: Amount
+
+  - name: CashBalanceAmountIn
+    default: 'Amount in {0}'
+
+  - name: CashBalanceFirst
+    default: 'The first balance of {0}: nothing to compare it with.'
+
+  - name: CashBalanceNotOwnAccount
+    default: 'The account is not an account of your company.'
+
+  - name: CashBalanceNoAccount
+    default: 'The company has no bank account yet: add it in Settings > Company > Bank accounts, then enter its balance here.'
+
+  - name: CashBalanceNoWrite
+    default: 'Your role in the company may not write: the balance of an account is entered by a role that may.'
+
+  - name: CashBalanceSettingsLink
+    default: 'Bank accounts in Settings'
+
+  - name: CustomerItemPriceListDefaultTitle
+    default: Default customer item price list
+
+  - name: CustomerItemPriceListTitle
+    default: Customer item price list
+
+  - name: CustomerServicePriceListDefaultTitle
+    default: Default customer service price list
+
+  - name: CustomerServicePriceListTitle
+    default: Customer service price list
+
+  - name: CustomerPriceListServices
+    default: Services
+
+  - name: CustomerPriceListItems
+    default: Items
+
+  - name: CustomerPriceListOpenItemList
+    default: Open item price list
+
+  - name: CustomerPriceListOpenServiceList
+    default: Open service price list
+
+  - name: CustomerPriceListsUnpairedItems
+    default: Item price lists without a service price list
+
+  - name: PriceListValid
+    default: Valid
+
+  - name: PriceListNotYetValid
+    default: Not yet valid
+
+  - name: PriceListEnded
+    default: Ended
+
+  - name: PriceListValidityCaption
+    default: 'Validity: {0}'
+
+  - name: UnifiedPriceListsTitle
+    default: Price lists
+
+  - name: UnifiedPriceListNew
+    default: New price list
+
+  - name: UnifiedPriceListDerive
+    default: Create derived price list
+
+  - name: UnifiedPriceListDetailTitle
+    default: Price list
+
+  - name: UnifiedPriceListItemsTab
+    default: Price list items
+
+  - name: UnifiedPriceListCustomersTab
+    default: Customers
+
+  - name: UnifiedPriceListAddItem
+    default: Add line
+
+  - name: UnifiedPriceListAssignCustomers
+    default: Assign customers
+
+  - name: UnifiedPriceListAssignToCustomer
+    default: Assign price lists
+
+  - name: UnifiedPriceListKindService
+    default: Service
+
+  - name: UnifiedPriceListKindGoods
+    default: Goods
+
+  - name: UnifiedPriceListArchived
+    default: Archived
+
+  - name: UnifiedPriceListActive
+    default: Active
+
+  - name: UnifiedPriceListRemove
+    default: Remove
+
+  - name: UnifiedPriceListItemDetailTitle
+    default: Price list item
+
+  - name: UnifiedPriceListCustomerListsLabel
+    default: Price lists
+
+  - name: IndividualPriceSource
+    default: Individual price
+
+  - name: MsgExtensionPriceFailed
+    default: 'The price calculation "{0}" failed for "{1}", nothing was saved. Contact your FlowERP administrator.'
+
+  - name: ManualPriceSource
+    default: Manual
+
+  - name: IndivPriceTitle
+    default: Individual prices
+
+  - name: IndivPriceAdd
+    default: Add individual price
+
+  - name: IndivPriceDetailTitle
+    default: Individual price
+
+  - name: IndivPriceRemove
+    default: Remove
+
+  - name: IndivPriceProduct
+    default: Service / Goods
+
+  - name: IndivPriceFixedPrice
+    default: Fixed price
+
+  - name: IndivPriceDiscount
+    default: Discount (%)
+
+  - name: CompanySubscriptionsCount
+    default: Subscriptions ({0})
+
+  - name: CompanyAgreedRatesCount
+    default: Agreed rates ({0})
+
+  - name: CompanyOpenOffersCount
+    default: Offers waiting for the customer ({0})
+
+  - name: CompanyOpenOrdersCount
+    default: Open orders ({0})
+
+  - name: CompanySubscriptions
+    default: Subscriptions
+
+  - name: CompanyNotInvoiced
+    default: Not invoiced
+
+  - name: CaseFactLeftToInvoice
+    default: Left to invoice
+
+  - name: CaseFactAgreedInvoicedNote
+    default: 'agreed {0} · invoiced {1} (excl. VAT, drafts included)'
+
+  - name: CompanyUnpaid
+    default: Unpaid
+
+  - name: CompanyBusinessCases
+    default: Cases
+
+  - name: CompanyBusinessCasesCount
+    default: Cases ({0})
+
+  - name: CompanyServicePrices
+    default: Service prices
+
+  - name: CompanyServicePricesCount
+    default: Service prices ({0})
+
+  - name: CompanyItemPrices
+    default: Item prices
+
+  - name: CompanyItemPricesCount
+    default: Item prices ({0})
+
+  - name: CompanyContacts
+    default: Contacts
+
+  - name: CompanyContactsCount
+    default: Contacts ({0})
+
+  - name: CompanyEndedSubscriptions
+    default: Ended subscriptions
+
+  - name: CompanyEndedSubscriptionsCount
+    default: Ended subscriptions ({0})
+
+  - name: CompanyInvoices
+    default: Invoices
+
+  - name: CompanyInvoicesCount
+    default: Invoices ({0})
+
+  - name: CompanyActivities
+    default: Activities
+
+  - name: CompanyActivitiesCount
+    default: Activities ({0})
+
+  - name: CompanyCommunication
+    default: Communication
+
+  - name: CompanyCommunicationCount
+    default: Communication ({0})
+
+  - name: CompanyAttachments
+    default: Attachments
+
+  - name: CompanyAttachmentsCount
+    default: Attachments ({0})
+
+  - name: CompanyUntitled
+    default: Company
+
+  - name: CompanyTitleWithId
+    default: '{0} · Company ID {1}'
+
+  - name: CompanyStatusCustomer
+    default: customer
+
+  - name: CompanyStatusSupplier
+    default: supplier
+
+  - name: CompanyStatusAwaitingApproval
+    default: awaiting approval
+
+  - name: CompanyPriceListAgreed
+    default: 'agreed: {0}'
+
+  - name: CompanyInvoiceDraft
+    default: draft
+
+  - name: CompanyInvoiceIssued
+    default: issued
+
+  - name: CompanyInvoicePartiallyPaid
+    default: partially paid
+
+  - name: CompanyInvoiceOverdue
+    default: overdue
+
+  - name: CompanyInvoicePaid
+    default: paid
+
+  - name: CompanyInvoiceCancelled
+    default: cancelled
+
+  - name: CompanyContactDisabled
+    default: disabled
+
+  - name: CompanyNextInvoice
+    default: next invoice {0}
+
+  - name: CompanyBusinessCasesOpenCount
+    default: Cases ({1} open of {0})
+
+  - name: CompanyDeleteQuestion
+    default: Delete company {0}?
+
+  - name: CompanyMergeExplained
+    default: 'Company {0} merges into the chosen company: its business cases, purchases, invoices, contacts, activities, communication and attachments move there, the empty fields of the chosen company are filled from it, and {0} is deleted. This cannot be undone.'
+
+  - name: CompanyMergeQuestion
+    default: Merge {0} into the chosen company and delete it?
+
+  - name: MsgCompanyMergeSame
+    default: Choose another company to merge into.
+
+  - name: MsgCompanyMergeOtherTenant
+    default: Both companies must be records of the tenant you work in.
+
+  - name: InboxTeam
+    default: Team {0}
+
+  - name: TodayTitle
+    default: Today ({0})
+
+  - name: JournalWhatDaily
+    default: 'Daily invoicing of subscriptions: {0} invoice drafts'
+
+  - name: JournalWhatDailyAmount
+    default: 'Daily invoicing of subscriptions: {0} invoice drafts, {1} without VAT'
+
+  - name: JournalWhatDraft
+    default: Invoice draft from a completed order
+
+  - name: JournalWhatFaktApp
+    default: Invoice handed to FaktApp
+
+  - name: JournalWhatFaktAppPayment
+    default: Payment or cancellation of an invoice from FaktApp
+
+  - name: JournalWhatSupplierFaktApp
+    default: Payment or state of a received invoice from FaktApp
+
+  - name: JournalWhatCostClassify
+    default: Cost classified
+
+  - name: JournalWhatCostConfirm
+    default: Cost proposals confirmed
+
+  - name: JournalWhatCostUndo
+    default: Classification undone
+
+  - name: JournalWhatCostProposalUndo
+    default: Classification from a proposal undone
+
+  - name: JournalWhatPurposeUndo
+    default: Purpose of a cost undone
+
+  - name: JournalWhatPurposeSet
+    default: Purpose of a cost set by a person
+
+  - name: JournalWhatUndone
+    default: '{0} (undone)'
+
+  - name: JournalWhatTrustSet
+    default: Trust level of an AI action changed
+
+  - name: JournalWhatTrustUndo
+    default: Change of a trust level undone
+
+  - name: JournalWhatPartnerEvent
+    default: Event sent to the delivery partner
+
+  - name: JournalWhatEngineStep
+    default: Process step
+
+  - name: JournalWhatOrderImport
+    default: Customer's order imported from a PDF
+
+  - name: JournalWhatPeopleBirthday
+    default: Birthday notification sent
+
+  - name: MsgJournalCorrectionBirthday
+    default: The notification e-mail was already sent; turn birthday notifications off in Settings > Company to stop future ones.
+
+  - name: MsgJournalOrderImportReason
+    default: 'AI read the customer''s order {0} of {1} from its PDF; business case {2} with the confirmed order.'
+
+  - name: MsgJournalCorrectionOrderImport
+    default: 'Delete the case on the list of cases while nothing of it is invoiced; the company, the contact, the services and the prices stay.'
+
+  - name: MsgOrderImportNeedsConfirm
+    default: 'The import confirms the order: your role in the company may not confirm orders (Owner, Admin, or a role with the right to confirm orders). Nothing was written.'
+
+  - name: MsgOrderImportNoOrder
+    default: 'The import did not find the business case or the order {0} after writing it: what it wrote stays (the company, its contact, services and prices), nothing was confirmed. Check the list of cases and import again.'
+
+  - name: MsgOrderImportNotConfirmed
+    default: 'Business case {0} was written with its order NEW, but the order was not confirmed ({1}): confirm it on the case, or delete the case and import again.'
+
+  - name: MsgOrderImportConfirmFailed
+    default: an error of the confirmation, in the log
+
+  - name: JournalStateDone
+    default: Done
+
+  - name: JournalStateApproved
+    default: Approved
+
+  - name: JournalStateUndone
+    default: Undone
+
+  - name: JournalTrustUnknown
+    default: Unknown
+
+  - name: JournalWhoAgent
+    default: 'AI: {0}'
+
+  - name: JournalDetailWhen
+    default: When
+
+  - name: JournalDetailWho
+    default: Who
+
+  - name: JournalDetailCompany
+    default: Company
+
+  - name: JournalDetailRecord
+    default: Record
+
+  - name: JournalDetailRecords
+    default: Number of records
+
+  - name: JournalDetailAmount
+    default: Amount
+
+  - name: JournalDetailArea
+    default: Area
+
+  - name: JournalDetailTrust
+    default: Trust level
+
+  - name: JournalDetailState
+    default: State
+
+  - name: JournalDetailWhy
+    default: Why
+
+  - name: JournalDetailConfidence
+    default: Confidence
+
+  - name: JournalDetailConfig
+    default: Configuration version
+
+  - name: JournalDetailUndoes
+    default: Undoes the step
+
+  - name: JournalDetailNone
+    default: Nothing recorded.
+
+  - name: JournalDetailYes
+    default: 'yes'
+
+  - name: JournalDetailNo
+    default: 'no'
+
+  - name: JournalDetailStateChange
+    default: Change of state
+
+  - name: JournalMemberNames
+    default: 'CostCategory=Cost category|Classification=Classified by|ClassificationNote=Note on the classification|Purpose=Purpose|Split=Split|MappedAccount=FaktApp account|Level=Trust level|TrustLevel=Trust level|Action=Action|Status=State|AmountPaid=Paid|PaidDate=Paid on|FaktAppID=Document in FaktApp|DocumentState=State in FaktApp|PaymentStatus=Payment in FaktApp|HeldStatus=State in FlowERP before|HeldAmountPaid=Paid in FlowERP before|HeldPaidDate=Paid on in FlowERP before|key=Event key|path=Address|payload=Content|queued=Queued|Proposal=Proposal|Line=Line of the proposal|Outcome=Outcome|ProposedBy=Proposed by|ProposedVia=Proposed through|Proposed=Proposed change|Invoice=Invoice|Supplier=Supplier|Name=Name|Description=Description|Account=Account|Amount=Amount|Currency=Currency|Suggested=Suggestion of AI|Case=Business case|rule=Rule|text=Text of the line|confirmed=Confirmed|StepOperation=Step operation|ApiUrl=API address|Sale=Business case|SalesOrder=Order|Customer=Customer|Total=Total|Tenant=Company|IdentificationNumber=Company ID|CustomerOrderNumber=Customer order number|CaseNumber=Case number|AiModel=AI model|ConfigVersion=Configuration version|Day=Day|Amounts=Amounts|day=Day|amounts=Amounts|Text=Text|DueDate=Due date'
+
+  - name: JournalWhatCostProposal
+    default: Line of a cost classification proposal
+
+  - name: JournalWhatPurposeProposal
+    default: Line of a cost purpose proposal
+
+  - name: MsgFinUndoNotReversible
+    default: This step cannot be undone.
+
+  - name: MsgFinUndoAlready
+    default: This classification has been undone already.
+
+  - name: MsgFinUndoNoLine
+    default: The supplier invoice line of this step is not in the current company.
+
+  - name: MsgFinUndoChanged
+    default: 'The line {0} has been classified again since; it stays as it is.'
+
+  - name: MsgFinUndone
+    default: 'the classification of {0}; the line waits for a person and the supplier''s rule no longer classifies by itself.'
+
+  - name: MsgJournalUndone
+    default: 'Undone: {0}'
+
+  - name: MsgJournalUndoAlready
+    default: This step has been undone already.
+
+  - name: MsgJournalUndoOtherCompany
+    default: 'This step belongs to the company {0}: switch to it to undo the step.'
+
+  - name: MsgJournalUndoNotAllowed
+    default: You may not undo this step.
+
+  - name: MsgTrustJournalReason
+    default: A person changed the trust level of the action.
+
+  - name: MsgJournalPartnerEventReason
+    default: 'Queued for Makej: {0}.'
+
+  - name: MsgJournalCorrectionPartner
+    default: 'Makej keeps what it received (it has no delete): correct the record in FlowERP and send it to Makej again, or correct it in Makej.'
+
+  - name: MsgJournalCorrectionPaidReport
+    default: 'The invoice stays paid. Check the payment in FaktApp; a payment recorded by mistake is cancelled only by a person.'
+
+  - name: JournalWhatPaymentReport
+    default: FaktApp's report on a paid invoice, not applied as sent
+
+  - name: MsgJournalCorrectionFaktAppPayment
+    default: 'FaktApp keeps the payments and the state of the invoice: correct them in FaktApp, its next report changes the invoice here.'
+
+  - name: MsgJournalCorrectionSupplierFaktApp
+    default: 'FaktApp keeps the received invoice: correct its payment or state in FaktApp, then load the paid dates again.'
+
+  - name: JournalWhoCustomer
+    default: Customer
+
+  - name: MsgJournalCorrectionOfferConfirmed
+    default: 'A confirmation by the customer cannot be undone: the offer is confirmed and its order made. If it was a mistake, cancel the order and the offer.'
+
+  - name: MsgJournalCorrectionOfferDeclined
+    default: 'A decline by the customer cannot be undone: a declined offer stays declined. If the customer changes their mind, prepare a new offer.'
+
+  - name: MsgJournalCorrectionSupplierLowered
+    default: 'FaktApp keeps the supplier invoice: check its payment there; the payments FlowERP took back stay listed as cancelled.'
+
+  - name: MsgFaktAppOverpaid
+    default: 'FaktApp reports an overpayment of the paid invoice {0}: {1} more ({2} paid, FlowERP had {3}). FlowERP recorded it as a payment; refund the overpayment or offset it.'
+
+  - name: MsgFaktAppPaidCancelled
+    default: 'FaktApp cancelled the invoice {0}, which FlowERP holds paid ({1}). FlowERP keeps it as it is; check the invoice and its payment in FaktApp.'
+
+  - name: MsgFaktAppPaidLower
+    default: 'FaktApp reports a lower amount paid of the paid invoice {0}: {1}, FlowERP has {2}. The invoice stays paid; check the payment in FaktApp.'
+
+  - name: MsgJournalCorrectionFaktApp
+    default: 'FaktApp owns the invoice now: correct it there with a credit note or a cancellation.'
+
+  - name: MsgJournalCorrectionDraft
+    default: 'Correct the lines of the draft or cancel it; Makej keeps the completed order.'
+
+  - name: MsgJournalCorrectionDaily
+    default: 'Each invoice of the run is corrected on its own: a draft by editing or cancelling it, an issued invoice with a credit note.'
+
+  - name: MsgJournalCorrectionAiText
+    default: 'Only a text was written: correct it or ignore it.'
+
+  - name: MsgJournalCorrectionApi
+    default: 'The data went out to the address of the step and the receiver keeps it: correct it there.'
+
+  - name: MsgJournalCorrectionAction
+    default: 'The step changed the case or the purchase by its action: correct the record by hand.'
+
+  - name: MsgFinUndoReason
+    default: A person undid the automatic classification.
+
+  - name: JournalWhatState
+    default: 'State {0} → {1}'
+
+  - name: JournalWhyDaily
+    default: The subscriptions had their billing day today
+
+  - name: JournalWhyDraft
+    default: The partner reported the order as completed
+
+  - name: JournalWhyFaktApp
+    default: The company issues its invoices through FaktApp
+
+  - name: TodayOverdueCaption
+    default: 'incl. VAT · {0}, {1}'
+
+  - name: TodayOverdueCaptionNone
+    default: 'incl. VAT'
+
+  - name: TodayOverdueNone
+    default: 'Nothing overdue'
+
+  - name: TodayOverdueInvoicesOne
+    default: '{0} invoice'
+
+  - name: TodayOverdueInvoicesFew
+    default: '{0} invoices'
+
+  - name: TodayOverdueInvoicesMany
+    default: '{0} invoices'
+
+  - name: TodaySummarySuppliersOne
+    default: '{0} supplier'
+
+  - name: TodaySummarySuppliersFew
+    default: '{0} suppliers'
+
+  - name: TodaySummarySuppliersMany
+    default: '{0} suppliers'
+
+  - name: TodaySummaryAmount
+    default: '{0} excl. VAT'
+
+  - name: TodaySummaryAmountGross
+    default: '{0} incl. VAT'
+
+  - name: TodaySummaryDraftsOne
+    default: '{0} draft'
+
+  - name: TodaySummaryDraftsFew
+    default: '{0} drafts'
+
+  - name: TodaySummaryDraftsMany
+    default: '{0} drafts'
+
+  - name: TodaySummaryOrdersOne
+    default: '{0} order'
+
+  - name: TodaySummaryOrdersFew
+    default: '{0} orders'
+
+  - name: TodaySummaryOrdersMany
+    default: '{0} orders'
+
+  - name: TodaySummaryCustomersOne
+    default: '{0} customer'
+
+  - name: TodaySummaryCustomersFew
+    default: '{0} customers'
+
+  - name: TodaySummaryCustomersMany
+    default: '{0} customers'
+
+  - name: TodaySummaryRenewalsOne
+    default: '{0} subscription ends'
+
+  - name: TodaySummaryRenewalsFew
+    default: '{0} subscriptions end'
+
+  - name: TodaySummaryRenewalsMany
+    default: '{0} subscriptions end'
+
+  - name: TidyPreview
+    default: 'Gets the template of its kind: {0} · Closes as replaced: {1} · Stays open: {2}'
+
+  - name: MsgTidyDone
+    default: 'Tasks without a template tidied: {0} got the template of their kind, {1} closed as replaced, {2} stay open.'
+
+  - name: MsgTidySummaryMissing
+    default: 'Nothing was tidied: the summary {0} that replaces some of the tasks could not open (its template is missing). Try again after the templates are loaded.'
+
+  - name: MsgTidyForeignTask
+    default: 'Nothing was tidied: the task "{0}" is not a task of the current company without a template.'
+
+  - name: MsgTidyHasTemplate
+    default: 'Nothing was tidied: the task "{0}" has a template now, so closing it would run the rules of its template. Open the page again.'
+
+  - name: TidyWhyManual
+    default: 'Written by hand: its name names no kind of task.'
+
+  - name: TidyWhyOtherNumber
+    default: 'Unclear: the name says {0}, the task is linked to {1}.'
+
+  - name: TidyWhyNoRecord
+    default: 'Unclear: no single document of the company has the number {0}.'
+
+  - name: TidyWhyNoSubscription
+    default: 'Unclear: the task is linked to no subscription and to no business case with one.'
+
+  - name: TidyWhyNoTemplate
+    default: 'Its document still waits, but the company has no template of its kind.'
+
+  - name: TidyWhyGone
+    default: 'Its document no longer waits.'
+
+  - name: TidyWhySummary
+    default: 'A summary task of the company counts its document.'
+
+  - name: TidyWhyDuplicate
+    default: 'An open task of its kind on the same document exists.'
+
+  - name: TidyWhyNameOnly
+    default: 'Unclear: a summary task counts the document {0}, but the task names it only by the number in its name, without a link.'
+
+  - name: TidyWhyForeignLink
+    default: 'Unclear: the task is linked to a record of another company.'
+
+  - name: MsgSummaryClosesItself
+    default: 'This task closes itself once nothing it sums up waits any more.'
+
+  - name: TodayOverdueOldestOne
+    default: 'the oldest {0} day'
+
+  - name: TodayOverdueOldestFew
+    default: 'the oldest {0} days'
+
+  - name: TodayOverdueOldestMany
+    default: 'the oldest {0} days'
+
+  - name: TodayToInvoiceLabel
+    default: 'To invoice {0}'
+
+  - name: TodayToInvoiceCaption
+    default: '{0}, invoiced {1}'
+
+  - name: TodayToInvoiceNone
+    default: 'Nothing to invoice'
+
+  - name: TodayToInvoiceDocsOne
+    default: '{0} document'
+
+  - name: TodayToInvoiceDocsFew
+    default: '{0} documents'
+
+  - name: TodayToInvoiceDocsMany
+    default: '{0} documents'
+
+  - name: TodayTitleEmpty
+    default: Today
+
+  - name: TodaySortOverdue
+    default: Sort out overdue ({0})
+
+  - name: TodayWaitingTitle
+    default: Waiting for AI / connections ({0})
+
+  - name: TodaySnoozeTomorrow
+    default: Tomorrow ({0})
+
+  - name: TodaySnoozeMonday
+    default: Next Monday ({0})
+
+  - name: TodayWatchOpenOutlook
+    default: 'Open the outlook'
+
+  - name: TaskNameOfferNew
+    default: Offer to send
+
+  - name: TaskNameOfferSent
+    default: Waiting for the customer
+
+  - name: TaskNameOfferExpired
+    default: Renew or drop the offer
+
+  - name: TaskNameOrderConfirmedOnCompletion
+    default: Waiting for completion
+
+  - name: TaskNameOrderProcessed
+    default: Issue the invoice
+
+  - name: TaskNameInvoiceIssued
+    default: Invoice sent?
+
+  - name: TaskNameInvoiceOverdue
+    default: Chase the payment
+
+  - name: TaskNameSubscriptionEnding
+    default: Renew or end the subscription
+
+  - name: TaskNameCostClassify
+    default: Classify the cost
+
+  - name: TaskNameCashLow
+    default: Cash runs low
+
+  - name: TaskNameBudgetOver
+    default: Costs over budget
+
+  - name: TaskNameCloseMonth
+    default: Close the month
+
+  - name: TaskNameNightJobFailed
+    default: A night job failed
+
+  - name: TaskNameAiSuggests
+    default: AI suggests
+
+  - name: TaskNameAiSuggestsInvoice
+    default: AI suggests an invoice
+
+  - name: TaskNameOrderNotInvoiced
+    default: Invoice or close the order
+
+  - name: TaskNameFaktAppCheck
+    default: Check the invoice in FaktApp
+
+  - name: TaskNamePayConfirm
+    default: Confirm the payment
+
+  - name: TaskNameInvoicingWaits
+    default: Invoicing waits for a person
+
+  - name: TaskNameFinanceDataMissing
+    default: Fill in the finance data
+
+  - name: TaskNameFinanceOutlookLow
+    default: Will we make it next month?
+
+  - name: TaskNameFinanceWagesHigh
+    default: Wages above revenue
+
+  - name: TaskNameInvoiceDraftCheck
+    default: Check the draft invoices
+
+  - name: TaskNameInvoiceBillingConflict
+    default: Billing conflict
+
+  - name: TaskRecordInvoice
+    default: invoice
+
+  - name: TaskRecordIncomingInvoice
+    default: incoming invoice
+
+  - name: TaskRecordOrder
+    default: order
+
+  - name: TaskRecordOffer
+    default: offer
+
+  - name: TaskRecordSubscription
+    default: subscription
+
+  - name: TaskRecordCase
+    default: case
+
+  - name: TaskRecordPurchase
+    default: purchase
+
+  - name: TaskDescOfferNew
+    default: 'Check the offer and send it to the customer (Send to customer on the offer). Closes itself when the offer is sent.'
+
+  - name: TaskDescOfferSent
+    default: 'The offer is with the customer until its validity date. Closes itself when the customer confirms or declines, or when the offer expires.'
+
+  - name: TaskDescOfferExpired
+    default: 'The offer expired unanswered. Set a new validity date and send it again (Expired -> New), or cancel it. Closes itself either way.'
+
+  - name: TaskDescOrderConfirmedOnCompletion
+    default: 'The order is invoiced when the work is done. Closes itself when the order is processed.'
+
+  - name: TaskDescOrderProcessed
+    default: 'The draft invoice waits to be checked and issued (Send Invoices on the invoice list). Closes itself when the invoice is issued.'
+
+  - name: TaskDescInvoiceIssued
+    default: 'Make sure the issued invoice reached the customer; Done when it did. Closes itself when the invoice is paid.'
+
+  - name: TaskDescInvoiceOverdue
+    default: 'The invoice is past its due date. Remind the customer; Done when a reminder went out. Closes itself when the invoice is paid.'
+
+  - name: TaskDescSubscriptionEnding
+    default: 'The subscription ends within 30 days. Agree a renewal (set a new end date, or clear it) or let it end; Done or Dismiss with the reason.'
+
+  - name: TaskDescCostClassify
+    default: 'A supplier invoice came from FaktApp and some of its lines have no cost category yet, or only the AI''s suggestion. Check the category and the business case of each line and confirm. Closes itself when every line is classified.'
+
+  - name: TaskDescCashLow
+    default: 'The cash forecast of the realistic scenario falls below the minimum cash (Settings > Finance) within the warning weeks. Open Finance > Outlook and Finance > Receivables: chase the receivables, move payments or plan financing. Closes itself when the forecast is above the minimum again.'
+
+  - name: TaskDescBudgetOver
+    default: 'A cost category spent more than its budget so far this year (Finance > Costs > Budget). Check the costs of the category and decide whether to cut them or change the budget. Closes itself when every category is within its budget.'
+
+  - name: TaskDescFinanceMonthly
+    default: 'A new month started: classify the supplier invoices of the last month, write the bank balance (Finance > Cash flow > Bank and balances) and check the recurring items (salaries, rent). The forecast is recomputed every night.'
+
+  - name: TaskDescOrderNotInvoiced
+    default: 'The confirmed order has no invoice two months after the month it was expected to be invoiced in (the cash outlook moves it to this month every month). Invoice it, set the date it will be invoiced on (Next billing of its lines or Required date), or close the order. The outlook keeps counting it until then.'
+
+  - name: TaskDescFaktAppCheck
+    default: 'FlowERP and FaktApp disagree about this invoice: read what happened below and check the invoice in FaktApp.'
+
+  - name: TaskDescPayConfirm
+    default: 'A rule of the process asks to pay the supplier invoices of the purchase. The step below says which invoices and how much; Done (Confirm the step) marks them paid - only a person who may pay supplier invoices in the company of the purchase. Closes itself when the invoices are paid another way.'
+
+  - name: TaskDescInvoicingWaits
+    default: 'What waits for a person and why is in the note above. Lines of the case past the agreed price: raise the agreed price (add or change an order line) or invoice a part of a line on the case, then Done. An error of an automatic invoicing: check the case and invoice the lines by hand, then Done. A subscription the daily invoicing run left unbilled: the run will not bill it by itself; Done when the periods are billed and the next billing is set, and if the subscription is still behind, the task comes back the next night.'
+
+  - name: TaskDescFinanceDataMissing
+    default: 'The outlook cannot answer whether we make it next month: the account balance is missing or too old, or the outlook is not computed. Enter the balance or recompute on Finance > Outlook. Closes itself when the data is there.'
+
+  - name: TaskDescFinanceOutlookLow
+    default: 'The outlook answers No or Tight for next month: the balance falls below the month''s salaries and contributions. What helps is on Finance > Outlook. Closes itself when the answer is Yes again.'
+
+  - name: TaskDescFinanceWagesHigh
+    default: 'Last month''s wages with contributions are above the average revenue of the last three months (Finance > Monthly result). Closes itself when they are not.'
+
+  - name: TaskDescInvoiceDraftCheck
+    default: 'A draft invoice has a zero total, or repeats another draft of the same case. Check the drafts the row names: cancel what is not to be billed. Closes itself when no such draft waits.'
+
+  - name: TaskDescInvoiceBillingConflict
+    default: 'An order and a running subscription bill the same service of the same customer over the same days. Check the order and the subscription the row names before invoicing. Closes itself when they no longer meet.'
+
+  - name: TaskDescCloseMonth
+    default: 'The previous month is not closed. Check its numbers on Finance > Outlook and close it there. Closes itself when the month is closed.'
+
+  - name: TaskDescNightJobFailed
+    default: 'A job of the night failed in this company; the reason says which job and why. What the job finished before the failure stays saved, the rest runs again the next night, which closes this task when it succeeds. If it fails again, tell the support.'
+
+  - name: TaskDescAiSuggests
+    default: 'The AI or a rule suggests a change; the name says what, the reason why and from which data. Do makes the change as your decision (it goes to the journal, Undo there takes it back), Dismiss asks why and the same suggestion never comes again. Closes itself when the data changed.'
+
+  - name: TaskDescAiSuggestsInvoice
+    default: 'A rule suggests a draft invoice or a merge of drafts; the name says what, the reason why and from which data. Do only makes or merges the draft, it never issues nor sends an invoice. Dismiss asks why and the same suggestion never comes again. Closes itself when the data changed.'
+
+  - name: TaskSummaryDrafts
+    default: 'Draft invoices wait to be checked and issued. The row counts them and their total with VAT; it opens the drafts. Closes itself when no draft waits.'
+
+  - name: TaskSummaryClassify
+    default: 'Lines of supplier invoices wait for their cost category. The row counts the invoices, the suppliers and the amount; it opens the list of the suppliers to classify. Closes itself when every line is classified.'
+
+  - name: TaskSummaryOrders
+    default: 'Confirmed orders have no invoice two months after the month they were expected to be invoiced in (the cash outlook moves them to this month every month). Invoice them, set the date they will be invoiced on (Next billing of their lines or Required date), or close them. The row counts them and their open lines without VAT. Closes itself when none waits.'
+
+  - name: TaskSummaryOverdue
+    default: 'Invoices past their due date wait for their payment. FlowERP sends no reminders: who owes what is in the list of the unpaid invoices. Closes itself when every invoice is paid.'
+
+  - name: TaskSummaryRenewals
+    default: 'Subscriptions end within 30 days. Agree a renewal with each customer (set a new end date of the subscription, or clear it) or let it end. The row counts them and their customers. Closes itself when none ends within 30 days.'
+
+  - name: TaskSummaryMoreOrders
+    default: 'and {0} more order(s).'
+
+  - name: TaskSummaryMoreSubscriptions
+    default: 'and {0} more subscription(s).'
+
+  - name: TaskSummaryEnds
+    default: '(ends {0})'
+
+  - name: TodayGroupSoon
+    default: Today and tomorrow
+
+  - name: TodayWatchSettled
+    default: 'No longer holds: the task can be closed'
+
+  - name: TodayWatchWhatHelps
+    default: 'What helps'
+
+  - name: TodayWatchWages
+    default: 'Wages and contributions of last month {0} are above the average revenue of the last 3 months {1}'
+
+  - name: TodayWatchOpenResult
+    default: 'Monthly result'
+
+  - name: TodayWatchDraftZero
+    default: 'zero total'
+
+  - name: TodayWatchDraftDuplicate
+    default: 'repeats {0}'
+
+  - name: TodayWatchConflict
+    default: '{0}: order and subscription'
+
+  - name: TodayWatchMore
+    default: 'and {0} more'
+
+  - name: MsgFinWatchersOpen
+    default: '{0} finance watcher(s) open'
+
+  - name: TodayBriefMoney
+    default: 'Money: {0} {1}.'
+
+  - name: TodayBriefMoneyHelps
+    default: ' What helps most: {0}, {1}.'
+
+  - name: TodayBriefMoneyUnknown
+    default: 'Money: {0} {1}: {2}.'
+
+  - name: TodayBriefOpenOutlook
+    default: 'Open the outlook'
+
+  - name: TodayBriefDecide
+    default: 'Decide today: {0}.'
+
+  - name: TodayBriefItem
+    default: '“{0}”{1}'
+
+  - name: TodayBriefAiItem
+    default: 'AI suggests {0}'
+
+  - name: TodayBriefHappened
+    default: 'Happened by itself in {1} days: {0}.'
+
+  - name: TodayBriefStepsOne
+    default: '{0} step'
+
+  - name: TodayBriefStepsFew
+    default: '{0} steps'
+
+  - name: TodayBriefStepsMany
+    default: '{0} steps'
+
+  - name: TodayBriefException
+    default: ' Exception: {0}.'
+
+  - name: TodayBriefOpenException
+    default: 'Open the exception'
+
+  - name: TodayBriefOpenJournal
+    default: 'Open the journal'
+
+  - name: TodayBriefOpenTask
+    default: 'Open the task'
+
+  - name: MsgActivitySnoozeDay
+    default: Choose a day after today.
+
+  - name: MsgActivityBatchStopped
+    default: '{0} of {1} selected tasks went through; it stopped at the task "{2}": {3}'
+
+  - name: MsgActivityBatchError
+    default: an unexpected error (written to the log)
+
+  - name: MsgActivityNoneSelected
+    default: No task is selected.
+
+  - name: MsgActivityBatchRefused
+    default: 'Nothing will change: you may not handle the task "{0}"{1}, {2}. Remove it from the selection.'
+
+  - name: MsgActivityRefusedReadOnly
+    default: in this company you may only read
+
+  - name: MsgActivityRefusedKind
+    default: you lack the permission for this kind of task
+
+  - name: MsgActivityRefusedTake
+    default: it is a queue task you may not take
+
+  - name: MsgActivityBatchRefusedUnseen
+    default: 'Nothing will change: the selection holds a task you have no access to.'
+
+  - name: MsgActivityBatchSkipped
+    default: '{0} of {1} selected tasks skipped: closed already {2}, a payment step only its payer declines or snoozes {3}.'
+
+  - name: MsgActivityNoneApplies
+    default: 'Nothing was changed: the action applies to none of the selected tasks.'
+
+  - name: MsgActivityDismissReasonText
+    default: Say why the task is dismissed.
+
+  - name: CommandTitleActivitySnooze
+    default: Snooze
+
+  - name: CommandTitleActivityDismissMany
+    default: Dismiss the tasks
+
+  - name: InboxToPayTitle
+    default: Supplier invoices to pay ({0})
+
+  - name: InboxToPayStepWaits
+    default: a payment step waits
+
+  - name: ActivityOpenStep
+    default: Open the step
+
+  - name: InboxGroupOverdue
+    default: Overdue
+
+  - name: InboxGroupToday
+    default: Today
+
+  - name: InboxGroupThisWeek
+    default: This week
+
+  - name: InboxGroupLater
+    default: Later
+
+  - name: InboxGroupNoDueDate
+    default: No due date
+
+  - name: InboxFilterCount
+    default: '{0} ({1})'
+
+  - name: InboxDueOverdueOne
+    default: '{0} day overdue'
+
+  - name: InboxDueOverdueFew
+    default: '{0} days overdue'
+
+  - name: InboxDueOverdueMany
+    default: '{0} days overdue'
+
+  - name: InboxDueTomorrow
+    default: Tomorrow
+
+  - name: InboxDueThisWeek
+    default: This week ({0})
+
+  - name: InboxUnassigned
+    default: Unassigned
+
+  - name: InboxTeamQueue
+    default: Team queue {0}
+
+  - name: InboxRecordInvoice
+    default: Invoice {0}
+
+  - name: InboxRecordOrder
+    default: Order {0}
+
+  - name: InboxRecordOffer
+    default: Offer {0}
+
+  - name: InboxRecordSubscription
+    default: Subscription {0}
+
+  - name: InboxRecordIncomingInvoice
+    default: Incoming invoice {0}
+
+  - name: InboxRecordCase
+    default: Case {0}
+
+  - name: InboxRecordPurchase
+    default: Purchase {0}
+
+  - name: InboxRecordNoNumber
+    default: '(no number yet)'
+
+  - name: InboxRecordDue
+    default: due {0}
+
+  - name: InboxRecordAiSuggestion
+    default: AI suggestion to confirm
+
+  - name: InvoiceListTitle
+    default: Issued invoices ({0})
+
+  - name: InvoiceTabDrafts
+    default: Drafts ({0})
+
+  - name: InvoiceTabUnpaid
+    default: To be paid ({0})
+
+  - name: InvoiceTabAll
+    default: All ({0})
+
+  - name: InvoiceNoDrafts
+    default: No drafts waiting to be issued.
+
+  - name: InvoiceNoUnpaid
+    default: No invoice waits for payment.
+
+  - name: InvoiceNoInvoices
+    default: No invoices yet.
+
+  - name: InvoiceColCustomerCase
+    default: Customer · case
+
+  - name: InvoiceColNet
+    default: excl. VAT
+
+  - name: InvoiceColVat
+    default: VAT
+
+  - name: InvoiceColLineNet
+    default: Total excl. VAT
+
+  - name: InvoiceOverdueOne
+    default: '{0} day overdue'
+
+  - name: InvoiceOverdueFew
+    default: '{0} days overdue'
+
+  - name: InvoiceOverdueMany
+    default: '{0} days overdue'
+
+  - name: InvoiceDraftNoNumber
+    default: draft
+
+  - name: InvoiceCaseOf
+    default: Case {0}
+
+  - name: InvoiceCustomerOrder
+    default: Customer order
+
+  - name: InvoiceNoteLabel
+    default: Note on the invoice
+
+  - name: InvoiceNoteNone
+    default: none
+
+  - name: InvoiceNoteEdit
+    default: Edit the note (PO)
+
+  - name: InvoiceNoteHint
+    default: 'Printed on the invoices of this case. The place for the number of the customer''s purchase order (PO).'
+
+  - name: InvoiceNoteNoCase
+    default: The invoice has no business case to keep its note.
+
+  - name: InvoiceMoveTitle
+    default: Move to another case
+
+  - name: InvoiceMoveHint
+    default: Only the case of the invoice changes. The invoice, its lines and payments stay as they are.
+
+  - name: InvoiceMoveNoCase
+    default: Choose the business case the invoice moves to.
+
+  - name: InvoiceMoveOtherCustomer
+    default: The invoice moves only to a case of the same customer.
+
+  - name: InvoiceMoveBilledElsewhere
+    default: The invoice bills an order or a subscription of another case, so it stays with it.
+
+  - name: InvoiceTotalWithVat
+    default: Total incl. VAT
+
+  - name: InvoiceIssuedLabel
+    default: Issued
+
+  - name: InvoiceDueLabel
+    default: Due
+
+  - name: InvoiceTaxPointLabel
+    default: Tax point
+
+  - name: InvoicePaidLabel
+    default: Paid
+
+  - name: InvoicePaidRemaining
+    default: '{0} · {1} remaining'
+
+  - name: InvoicePaymentTitle
+    default: 'Payment {0} · {1}'
+
+  - name: InvoicePaymentBack
+    default: 'Invoice {0}'
+
+  - name: InvoiceCreditedLabel
+    default: Credit note
+
+  - name: InvoiceNoLines
+    default: The invoice has no lines yet.
+
+  - name: InvoiceDraftInFaktApp
+    default: FaktApp holds this draft and issues it; its lines no longer change here.
+
+  - name: InvoiceDraftZero
+    default: Every line is discounted in full, the total is 0. Issue it only if you mean to; with monthly invoicing such lines wait for the customer's next invoice.
+
+  - name: InvoiceDraftMonthly
+    default: The customer's monthly draft collects the work of the month; issue it at the end of the month.
+
+  - name: InvoiceIssuedByOthers
+    default: The owner of the company or a role allowed to issue invoices issues it.
+
+  - name: InvoiceIssueWithoutSending
+    default: Issue without sending
+
+  - name: InvoiceDeleteDraft
+    default: Delete draft
+
+  - name: InvoiceSendDraftsQuestion
+    default: 'Issue and send every draft of the company, also those the list''s filter hides? Drafts: {0}, total without VAT {1}.'
+
+  - name: InvoiceSendSelectedQuestion
+    default: 'Issue and send the selected drafts? Drafts: {0}, total without VAT {1}.'
+
+  - name: InvoiceSendDraftsZero
+    default: 'Drafts at 0 stay drafts (count: {0}; {1}).'
+
+  - name: InvoiceSendDraftsRefused
+    default: 'Drafts the issue refuses (no lines, no company details in the Settings or another condition of the issue) stay drafts (count: {0}; {1}).'
+
+  - name: InvoiceSendDraftsNotDraft
+    default: 'Invoices that are no drafts any more are skipped (count: {0}; {1}).'
+
+  - name: InvoiceSendNoneSelected
+    default: Select the drafts to issue and send.
+
+  - name: InvoiceSendForeign
+    default: 'The selection holds an invoice that is not this company''s: nothing is issued.'
+
+  - name: InvoiceSendQuestionFailed
+    default: The drafts could not be counted; the answer after the issue says what was issued.
+
+  - name: InvoiceSendNoNumber
+    default: no number ({0})
+
+  - name: InvoiceSendColNumber
+    default: Number
+
+  - name: InvoiceSendColCustomer
+    default: Customer
+
+  - name: InvoiceSendColOutcome
+    default: Outcome
+
+  - name: InvoiceSendColReason
+    default: Reason
+
+  - name: InvoiceSendOutcomeSent
+    default: Issued, the mail goes out in a moment
+
+  - name: InvoiceSendOutcomeByFaktApp
+    default: Issued, not mailed by FlowERP
+
+  - name: InvoiceSendOutcomeWaiting
+    default: Issued, its mail was waiting already (not sent twice)
+
+  - name: InvoiceSendOutcomeNotSent
+    default: Issued, not sent (send it by mail from its detail)
+
+  - name: InvoiceSendOutcomeFailed
+    default: Not issued, still a draft
+
+  - name: InvoiceSendOutcomeZero
+    default: Skipped, total 0 (issue it on its own if you mean to)
+
+  - name: InvoiceSendOutcomeNotDraft
+    default: Skipped, no draft
+
+  - name: InvoiceSendOutcomeBusy
+    default: Not issued, another run is issuing it
+
+  - name: InvoiceSendOutcomeMeanwhile
+    default: Issued meanwhile by another run
+
+  - name: InvoiceDeleteDraftQuestion
+    default: Delete the draft invoice {0}?
+
+  - name: InvoiceCancelDraft
+    default: Cancel draft
+
+  - name: InvoiceCancelDraftQuestion
+    default: Cancel the draft invoice {0}? It stays in the list as cancelled.
+
+  - name: InvoiceCancelDraftDone
+    default: The draft invoice {0} is cancelled.
+
+  - name: InvoiceCancelDraftNotDraft
+    default: Only a draft invoice can be cancelled here; the invoice {0} is {1}.
+
+  - name: InvoiceCancelIssued
+    default: Cancel invoice
+
+  - name: InvoiceCancelIssuedIntro
+    default: The invoice {0} will be cancelled, in FaktApp too when FaktApp has it. Its lines stay on it; a one-off line can be invoiced again from its business case.
+
+  - name: InvoiceCancelReasonMissing
+    default: Enter the reason for the cancellation.
+
+  - name: InvoiceCancelNotUnpaid
+    default: Only an issued invoice nobody paid can be cancelled; the invoice {0} is {1}.
+
+  - name: InvoiceCancelIssuedDone
+    default: The invoice {0} is cancelled.
+
+  - name: InvoiceCancelReasonText
+    default: 'Reason for cancellation: {0}'
+
+  - name: InvoiceCorrect
+    default: Correct invoice
+
+  - name: InvoiceCorrectIntro
+    default: The invoice {0} will be cancelled and a new draft with the same lines opens. Change the draft and issue it; the new invoice gets a new number.
+
+  - name: InvoiceCorrectDefaultReason
+    default: Correction of the invoice
+
+  - name: InvoiceCorrectNoCase
+    default: The invoice {0} belongs to no business case, so it cannot be corrected by a new draft.
+
+  - name: InvoiceCorrectDeliveryNote
+    default: The invoice {0} is the invoice of a delivery note; correct it with a credit note.
+
+  - name: InvoiceCorrectCredited
+    default: The invoice {0} has a credit note already, so it cannot be corrected by a new draft.
+
+  - name: InvoiceItemsTab
+    default: Invoice Items ({0})
+
+  - name: InvoiceCommunicationTab
+    default: Communication ({0})
+
+  - name: InvoiceActivitiesTab
+    default: Activities ({0})
+
+  - name: InvoiceNoCommunication
+    default: No messages about this invoice yet.
+
+  - name: InvoiceNoActivities
+    default: No activities.
+
+  - name: InvoicePublicLink
+    default: The invoice page for the customer
+
+  - name: InvoiceCatalogItems
+    default: Goods of the catalog to add
+
+  - name: InvoiceLinesTotal
+    default: 'Total excl. VAT: {0}'
+
+  - name: SaleListTitle
+    default: Cases ({0})
+
+  - name: SaleListChipActive
+    default: Active ({0})
+
+  - name: SaleListChipServices
+    default: Services ({0})
+
+  - name: SaleListChipSubscriptions
+    default: Subscriptions ({0})
+
+  - name: SaleListChipUnpaid
+    default: Unpaid ({0})
+
+  - name: SaleListChipMine
+    default: Waiting for me ({0})
+
+  - name: SaleListChipClosed
+    default: Ended ({0})
+
+  - name: SaleListChipAll
+    default: All ({0})
+
+  - name: SubscriptionListTitle
+    default: Subscriptions ({0})
+
+  - name: SubscriptionListChipActive
+    default: Active ({0})
+
+  - name: SubscriptionListChipFuture
+    default: Upcoming ({0})
+
+  - name: SubscriptionListChipEnded
+    default: Ended ({0})
+
+  - name: SubscriptionListChipAll
+    default: All ({0})
+
+  - name: SaleListColumnCase
+    default: Business case
+
+  - name: SaleListTypeService
+    default: Service
+
+  - name: SaleListStateActive
+    default: Active
+
+  - name: SaleListStateEnded
+    default: Ended
+
+  - name: SaleListTypeSubscription
+    default: Subscription
+
+  - name: CompanyListTitle
+    default: Customers and suppliers ({0})
+
+  - name: CompanyListChipAll
+    default: All ({0})
+
+  - name: CompanyListChipCustomers
+    default: Customers ({0})
+
+  - name: CompanyListChipSuppliers
+    default: Suppliers ({0})
+
+  - name: CompanyListChipApproval
+    default: Awaiting approval ({0})
+
+  - name: CompanyListNew
+    default: New company
+
+  - name: CompanyListColumnCity
+    default: City
+
+  - name: CompanyListColumnRelation
+    default: Relation
+
+  - name: CompanyListRelationCustomer
+    default: Customer
+
+  - name: CompanyListRelationSupplier
+    default: Supplier
+
+  - name: CompanyListRelationApproval
+    default: Awaiting approval
+
+  - name: CompanyListRelationInactive
+    default: (inactive)
+
+  - name: CompanyListChipInactive
+    default: Inactive ({0})
+
+  - name: CompanyListColumnProposal
+    default: Proposal
+
+  - name: CompanyListProposalInactiveCustomer
+    default: Inactive customer?
+
+  - name: CompanyListProposalInactiveSupplier
+    default: Inactive supplier?
+
+  - name: CompanyCreateItemPriceList
+    default: Create Item Price List
+
+  - name: ValueActive
+    default: active
+
+  - name: ValueInactive
+    default: inactive
+
+  - name: ValueRevoked
+    default: revoked
+
+  - name: ValueOn
+    default: on
+
+  - name: ValueOff
+    default: off
+
+  - name: ValueSharedRole
+    default: shared
+
+  - name: ValueDefault
+    default: Default
+
+  - name: ValueNotDefault
+    default: Not default
+
+  - name: ValueDefaultLower
+    default: default
+
+  - name: ValueOpenEnded
+    default: open-ended
+
+  - name: ValueOnCompletion
+    default: on completion
+
+  - name: ValueOnConfirmation
+    default: on confirmation
+
+  - name: ValueTeam
+    default: Team
+
+  - name: ValueMonthly
+    default: monthly
+
+  - name: ValuePerHour
+    default: per hour
+
+  - name: ValueDraftMark
+    default: (draft)
+
+  - name: ValueRefInvoice
+    default: invoice
+
+  - name: ValueRefOrder
+    default: order
+
+  - name: ValueRefOffer
+    default: offer
+
+  - name: ValueRefSubscription
+    default: subscription
+
+  - name: ValueRefCase
+    default: case
+
+  - name: ValueToClassify
+    default: to classify
+
+  - name: MarginNoCosts
+    default: No costs booked
+
+  - name: MarginInvestment
+    default: Investment (no revenue)
+
+  - name: MarginLoss
+    default: Loss
+
+  - name: MarginProfit
+    default: Profit
+
+  - name: MsgCaseNoBusinessCase
+    default: 'No business case.'
+
+  - name: MsgCaseChooseUnit
+    default: 'Choose the unit of the line: no unit is set as the default one.'
+
+  - name: MsgCaseClosedOpenNew
+    default: 'The business case is closed - open a new one.'
+
+  - name: MsgCaseLineNeedsServiceOrName
+    default: 'A line needs a service or a name.'
+
+  - name: MsgCaseLineQuantityPositive
+    default: 'The quantity of a line must be more than 0.'
+
+  - name: MsgCaseDiscountRange
+    default: 'The discount is 0-100 %.'
+
+  - name: MsgCaseUnitPriceNotNegative
+    default: 'The unit price must not be negative (a credit is a credit note).'
+
+  - name: MsgCaseNoLine
+    default: 'No line.'
+
+  - name: MsgCaseLineIsSubscription
+    default: 'The line is a subscription - change it on the subscription.'
+
+  - name: MsgCaseLineOrderCancelled
+    default: 'The order of the line is cancelled.'
+
+  - name: MsgCaseLineOnFaktAppDraft
+    default: 'The line is on draft {0} that FaktApp holds - change it in FaktApp.'
+
+  - name: MsgCaseLineOnIssuedInvoice
+    default: 'The line is on issued invoice {0} - correct it with a credit note.'
+
+  - name: MsgCaseLineNeedsName
+    default: 'A line needs a name.'
+
+  - name: MsgCaseQuantityPositive
+    default: 'The quantity must be more than 0.'
+
+  - name: MsgCaseSubscriptionEndedNotDeleted
+    default: 'A subscription is ended, not deleted.'
+
+  - name: MsgCaseLineInvoicedCredit
+    default: 'The line is invoiced - correct it with a credit note.'
+
+  - name: MsgCaseNoSubscription
+    default: 'No subscription.'
+
+  - name: MsgCaseSubscriptionOnInvoice
+    default: 'The subscription is on invoice {0} - end it (Valid to) instead of deleting it.'
+
+  - name: MsgCaseOrderInvoiced
+    default: 'The order is invoiced ({0}) - correct it with a credit note.'
+
+  - name: MsgCaseOrderGoodsIssued
+    default: 'Goods were issued for the order.'
+
+  - name: MsgCaseOrderHasCosts
+    default: 'Costs are booked on the order - move or delete them first.'
+
+  - name: MsgCaseNoOrder
+    default: 'No order.'
+
+  - name: MsgCaseNamedLineInvoiced
+    default: '''{0}'' is invoiced ({1}) - correct it with a credit note.'
+
+  - name: MsgCaseFromCrm
+    default: 'The business case comes from the CRM - close it there.'
+
+  - name: MsgCaseDeliveredThrough
+    default: 'The business case is delivered through {0} - close it instead.'
+
+  - name: MsgCaseHasInvoice
+    default: 'The business case has invoice {0} - an invoiced case is not deleted (a draft: delete it first).'
+
+  - name: MsgCaseDraftMark
+    default: '(draft)'
+
+  - name: MsgCaseHasDeliveryNote
+    default: 'The business case has a delivery note.'
+
+  - name: MsgCaseHasPurchase
+    default: 'A purchase belongs to the business case - move it first.'
+
+  - name: MsgCaseHasSupplierInvoice
+    default: 'A supplier invoice is booked on the business case - move it first.'
+
+  - name: MsgCaseHasEnquiryOrOffer
+    default: 'The business case has an enquiry or an offer.'
+
+  - name: MsgCaseSubscriptionBySchedule
+    default: 'A subscription is invoiced by its schedule (next billing).'
+
+  - name: MsgCaseLineInvoicedAlready
+    default: 'The line is invoiced already.'
+
+  - name: MsgCaseLineNothingToInvoice
+    default: 'The line has no quantity or price to invoice.'
+
+  - name: MsgCaseNothingToInvoiceMonthly
+    default: 'Nothing to invoice (a line at 0 of a monthly service waits for the month''s draft).'
+
+  - name: MsgCasePartInvalid
+    default: 'The part is more than the line, or not a part.'
+
+  - name: MsgCaseNothingToInvoiceAll
+    default: 'Nothing to invoice - every line is invoiced or waits for the month''s draft.'
+
+  - name: MsgCaseCreditIssuedOnly
+    default: 'Only a line of an issued invoice is credited (a draft line is changed or deleted).'
+
+  - name: MsgCaseCredited
+    default: 'Credit note {0} created; ''{1}'' is back among the lines to invoice - change it and invoice it again.'
+
+  - name: MsgCaseSubscriptionEnded
+    default: 'The subscription ended on {0}.'
+
+  - name: MsgCaseSubscriptionStarts
+    default: 'The subscription starts on {0}.'
+
+  - name: MsgCaseSubscriptionEndsStartNew
+    default: 'The subscription ends on {0} - start a new one instead.'
+
+  - name: MsgCaseSubscriptionNoCase
+    default: 'The subscription has no business case.'
+
+  - name: MsgCaseSubscriptionBehindTaskLine
+    default: 'As of {4}: {0} period(s) not billed since {1} ({2} {3} a period): the daily run bills a subscription only on the day of its next billing, so it will not bill these by itself, and a period of a subscription cannot be invoiced by hand. Bill each missing period as a line of the business case without the subscription''s service (Add a line, then Invoice the line), and on the subscription set the next billing to the first period later than today (the daily run bills at 8:00, so a next billing of today set after that is not billed), so the daily run goes on; then Done. While the next billing is in the past and the subscription is valid, the task comes back each night after it is closed.'
+
+  - name: MsgCaseNoPurchase
+    default: 'No purchase.'
+
+  - name: MsgCasePurchaseLineNeedsName
+    default: 'A line needs a service, an item or a name.'
+
+  - name: MsgCaseNoInvoice
+    default: 'No invoice.'
+
+  - name: MsgCaseInvoiceIssuedCredit
+    default: 'Invoice {0} is issued - correct it with a credit note.'
+
+  - name: MsgCaseDraftInFaktApp
+    default: 'FaktApp holds this draft - change it in FaktApp.'
+
+  - name: MsgCaseDraftNoCase
+    default: 'The draft has no business case - add the line on a business case.'
+
+  - name: MsgCaseSubscriptionOnCase
+    default: 'A subscription is added on the business case (Items), not on one invoice.'
+
+  - name: MsgCaseNoOtherDraft
+    default: 'The customer has no other draft to merge.'
+
+  - name: MsgCaseDraftsMerged
+    default: '{0} line(s) from {1} draft(s) moved onto this invoice; the emptied drafts are cancelled.'
+
+  - name: MsgCaseReopened
+    default: 'Reopened: {0}.'
+
+  - name: MsgCaseReopenOnlyClosed
+    default: 'Only a closed or cancelled business case is reopened.'
+
+  - name: MsgCaseNoStateTransition
+    default: 'The state machine has no way from {0} to {1}.'
+
+  - name: MsgCaseBarCancelled
+    default: 'Cancelled'
+
+  - name: MsgCaseBarPhase
+    default: 'Phase {0} of {1}: {2}'
+
+  - name: MsgCaseWithProcess
+    default: 'Process: {0}.'
+
+  - name: MsgCaseNextStepWhy
+    default: 'Next step {0}: {1}.'
+
+  - name: MsgCaseNextStep
+    default: 'Next step: {0}.'
+
+  - name: CaseFactDraftLabel
+    default: Invoicing
+
+  - name: CaseOriginCloseveo
+    default: from Closeveo
+
+  - name: CaseOriginPartner
+    default: from a partner
+
+  - name: CaseOriginMakej
+    default: delivered through Makej
+
+  - name: CaseSteps
+    default: Phases
+
+  - name: CaseStages
+    default: Stages
+
+  - name: CaseStagePaid
+    default: paid
+
+  - name: CaseStageInvoiced
+    default: invoiced
+
+  - name: CaseStageDraft
+    default: on a draft
+
+  - name: CaseStageOpen
+    default: waiting
+
+  - name: CaseNextStepAsk
+    default: 'Next step {0}: ask the owner or an admin of the company.'
+
+  - name: CaseFactSubscription
+    default: Subscription
+
+  - name: CaseFactNextInvoice
+    default: Next invoice
+
+  - name: CaseFactEnds
+    default: Ends
+
+  - name: CaseFactOffer
+    default: 'Offer {0}'
+
+  - name: CaseFactOfferValid
+    default: '{0} · valid until {1}'
+
+  - name: CaseFactOfferExpired
+    default: '{0} · expired {1}'
+
+  - name: CaseFactDeadline
+    default: Deadline
+
+  - name: CaseFactDeadlineOverdue
+    default: '{0} · overdue'
+
+  - name: CaseFactDraft
+    default: Draft invoice waits to be issued
+
+  - name: CaseFactDrafts
+    default: '{0} draft invoices wait to be issued'
+
+  - name: CaseFactTaskLabel
+    default: Task
+
+  - name: CaseFactTaskOpen
+    default: Open task
+
+  - name: CaseFactTaskMore
+    default: '(+{0} more)'
+
+  - name: CaseDetailsResponsible
+    default: Responsible
+
+  - name: CaseDetailsNobody
+    default: nobody (the case came through the API)
+
+  - name: CaseDetailsOrderNumber
+    default: 'Customer''s order number'
+
+  - name: CaseDetailsDelivery
+    default: Delivered through
+
+  - name: CaseDetailsDueDays
+    default: Own due date of invoices
+
+  - name: CaseDetailsDueDaysValue
+    default: '{0} days'
+
+  - name: CaseInvoicedPaid
+    default: 'Invoiced incl. VAT, drafts not counted, {0} · paid {1} · remaining {2}'
+
+  - name: CaseVatMissing
+    default: missing
+
+  - name: CaseMonthlyInvoice
+    default: on the monthly invoice
+
+  - name: CaseColQuantity
+    default: Quantity
+
+  - name: CaseColVat
+    default: VAT
+
+  - name: CaseColNextInvoice
+    default: Next invoice
+
+  - name: CaseColLastInvoice
+    default: Last invoice
+
+  - name: CaseColPlanned
+    default: Invoice on
+
+  - name: CaseColIncluded
+    default: Included
+
+  - name: CaseColProduction
+    default: Production date
+
+  - name: CaseColNet
+    default: Total excl. VAT
+
+  - name: CaseColPeriodNet
+    default: Per period excl. VAT
+
+  - name: CaseLineInvoice
+    default: Invoice
+
+  - name: CaseEndSubscription
+    default: End
+
+  - name: CaseTabItems
+    default: Items
+
+  - name: CaseTabInvoices
+    default: Invoices
+
+  - name: CaseTabOffers
+    default: Offers
+
+  - name: CaseTabCosts
+    default: Costs
+
+  - name: CaseTabActivities
+    default: Activities
+
+  - name: CaseTabOrders
+    default: Orders
+
+  - name: CaseTabEnquiries
+    default: Enquiries
+
+  - name: CaseTabDeliveryNotes
+    default: Delivery Notes
+
+  - name: CaseTabCommunication
+    default: Communication
+
+  - name: MsgCaseInvoiceOverAgreed
+    default: 'Refused: the invoice would bill {2} {1}, but only {0} {1} of the agreed price remains to invoice, so the invoices of the case would bill more than the case agreed. Invoice the rest line by line: "Invoice" on a line with a part of it (a quantity or a percent), up to {0} {1}. To invoice all of it, first raise the agreed price of the case: on the case, tab Items, add an order line ("Add a line") or change one ("Edit the line"); anyone who may change the case may do it (not READONLY or EXTERNAL).'
+
+  - name: MsgCaseInvoiceAgreedBilled
+    default: 'Refused: the invoices of the case already bill {2} {1} of the agreed price {0} {1}: nothing remains to invoice, and the invoice of {3} {1} would pass it. To invoice more, raise the agreed price: on the case, tab Items, add an order line ("Add a line") or change one ("Edit the line"); anyone who may change the case may do it (not READONLY or EXTERNAL).'
+
+  - name: MsgCaseOverAgreedTaskLine
+    default: '{0} {1}, not invoiced {2}: the lines left off would take the invoices of the case past the agreed price by {3} {1} (agreed {4} {1}, invoiced {5} {1}). Raise the agreed price (on the case, tab Items: add an order line with "Add a line" or change one with "Edit the line"; anyone who may change the case, not READONLY or EXTERNAL), or invoice a part of the line on the case.'
+
+  - name: MsgCaseFailedTaskLine
+    default: '{0} {1}, not invoiced {2} because of an error: {3}. Check the case and invoice it by hand.'
+
+  - name: MsgCaseFreeLinesCountedAsParts
+    default: 'Why: lines of the invoices of the case that come from no order line ({0} {1}: beside the order lines on one invoice, or on a case with a subscription, such as the hours above a flat rate of the old platform) count as billed parts of the agreed price, so nothing is billed twice. If such a line was no part of the agreed work, raise the agreed price by its amount as above.'
+
+  - name: MsgCaseUnnumberedDraftTaskLine
+    default: 'the draft invoice made {0} has no number a day later: it was saved without its events (the daily run stopped before it was undone), so it is never numbered by itself. Check it: delete it, or issue it if its lines are right.'
+
+  - name: MsgCaseWaitsOnConfirmation
+    default: 'on the confirmation of the order'
+
+  - name: MsgCaseWaitsOnCompletion
+    default: 'on the completion of the order'
+
+  - name: MsgCaseWaitsPlanned
+    default: 'by the daily run on its planned day {0}'
+
+  - name: MsgCaseWaitsMonthly
+    default: 'on the customer''s monthly draft'
+
+  - name: MsgCaseWaitsSubscriptions
+    default: 'by the daily run of the subscriptions'
+
+  - name: MsgCaseChooseCustomer
+    default: 'Choose the customer (a company has to be a customer first, on the Customer tab of the company).'
+
+  - name: MsgCaseCustomerLocked
+    default: 'The customer of the business case cannot be changed: it is held by {0}. An unpaid invoice can be cancelled and a subscription ended; otherwise open a new business case for the other customer.'
+
+  - name: MsgCaseCustomerLockInvoice
+    default: 'the invoice {0}'
+
+  - name: MsgCaseCustomerLockFaktAppDraft
+    default: 'the draft {0} handed over to FaktApp'
+
+  - name: MsgCaseCustomerLockSubscription
+    default: 'the subscription {0}'
+
+  - name: MsgCaseCustomerLockMore
+    default: '{0} more'
+
+  - name: MsgCaseChooseCurrencyCustomer
+    default: 'Choose the currency (the customer has none).'
+
+  - name: MsgCaseChooseSupplier
+    default: 'Choose the supplier (a company has to be a supplier first, on the Supplier tab of the company).'
+
+  - name: MsgCaseChooseCurrencySupplier
+    default: 'Choose the currency (the supplier has none).'
+
+  - name: MsgProcessUnknownAction
+    default: 'Unknown process action ''{0}''.'
+
+  - name: MsgProcessNoCase
+    default: 'no business case'
+
+  - name: MsgProcessNoAction
+    default: 'no action'
+
+  - name: MsgProcessCaseClosed
+    default: 'the case is closed'
+
+  - name: MsgProcessNothingToConfirm
+    default: 'nothing to confirm (no new order with lines)'
+
+  - name: MsgProcessNoOrderInProgress
+    default: 'no order in progress'
+
+  - name: MsgProcessCaseCancelled
+    default: 'the case is cancelled'
+
+  - name: MsgProcessNothingToInvoice
+    default: 'nothing to invoice (every line is invoiced, or has quantity or price 0)'
+
+  - name: MsgProcessNoNewOffer
+    default: 'no new offer with lines'
+
+  - name: MsgProcessCaseClosedAlready
+    default: 'the case is closed already'
+
+  - name: MsgProcessCaseClosesWhenPaid
+    default: 'the case closes once it is paid'
+
+  - name: MsgProcessCaseHasIssuedInvoice
+    default: 'an issued invoice is on the case - cancel it with a credit note first'
+
+  - name: MsgProcessActionOfPurchase
+    default: '{0} is an action of a purchase'
+
+  - name: MsgProcessNotActionOfCase
+    default: '{0} is not an action of a business case.'
+
+  - name: MsgProcessOfferConfirmed
+    default: 'Offer {0} confirmed - its order is made.'
+
+  - name: MsgProcessOrderCannotConfirmFrom
+    default: 'Order {0} cannot be confirmed from {1}.'
+
+  - name: MsgProcessConfirmedLines
+    default: 'Confirmed ({0} line(s)).'
+
+  - name: MsgProcessOrdersDone
+    default: '{0} order(s) done.'
+
+  - name: MsgProcessNothingNewToInvoice
+    default: 'Nothing new to invoice (the lines wait for the customer''s monthly invoice).'
+
+  - name: MsgProcessLinesOnMonthlyDraft
+    default: 'The lines are on the customer''s monthly draft - a person issues it.'
+
+  - name: MsgProcessMonthlyNote
+    default: 'The lines of the services invoiced monthly are on the customer''s monthly draft, which a person issues.'
+
+  - name: MsgProcessDraftWaits
+    default: 'Draft invoice ({0:N2} {1}) made - it waits for issuing (Inbox: Issue the invoice).'
+
+  - name: MsgProcessDraftToFaktApp
+    default: 'Draft invoice ({0:N2} {1}) made and goes to FaktApp, which issues and sends it.'
+
+  - name: MsgProcessDraftIssued
+    default: 'Draft invoice ({0:N2} {1}) made and is issued in a moment.'
+
+  - name: MsgProcessOfferCannotSend
+    default: 'Offer {0} cannot be sent: check its validity date and the customer''s e-mail for offers.'
+
+  - name: MsgOfferSendNoLines
+    default: 'Offer {0} has no lines: add the services or goods first, then send it.'
+
+  - name: MsgOfferSendNoValidity
+    default: 'Offer {0} has no validity date: fill in Valid until first, then send it.'
+
+  - name: MsgProcessSent
+    default: 'Sent: {0}.'
+
+  - name: MsgProcessCaseCannotClose
+    default: 'The case cannot be closed from {0}.'
+
+  - name: MsgProcessClosed
+    default: 'Closed.'
+
+  - name: MsgProcessCaseCannotCancel
+    default: 'The case cannot be cancelled from {0}.'
+
+  - name: MsgProcessCancelledSubscriptions
+    default: 'Cancelled, {0} subscription(s) ended.'
+
+  - name: MsgProcessCancelled
+    default: 'Cancelled.'
+
+  - name: MsgProcessNoPurchase
+    default: 'no purchase'
+
+  - name: MsgProcessPurchaseClosed
+    default: 'the purchase is closed'
+
+  - name: MsgProcessNoNewOrder
+    default: 'no new order with lines'
+
+  - name: MsgProcessEveryOrderInvoiced
+    default: 'every order has its invoice'
+
+  - name: MsgProcessNoInvoiceToPay
+    default: 'no invoice to pay'
+
+  - name: MsgProcessPurchaseClosedAlready
+    default: 'the purchase is closed already'
+
+  - name: MsgProcessPurchaseClosesWhenPaid
+    default: 'the purchase closes once it is paid'
+
+  - name: MsgProcessPurchaseHasPaidInvoice
+    default: 'a paid invoice is on the purchase'
+
+  - name: MsgProcessActionOfCase
+    default: '{0} is an action of a business case'
+
+  - name: MsgProcessNotActionOfPurchase
+    default: '{0} is not an action of a purchase.'
+
+  - name: MsgProcessOrdered
+    default: 'Ordered.'
+
+  - name: MsgProcessSupplierInvoicesRecorded
+    default: '{0} supplier invoice(s) recorded - fill in the supplier''s number and dates.'
+
+  - name: MsgProcessInvoicesPaid
+    default: '{0} invoice(s) paid.'
+
+  - name: MsgProcessOrderCannotConfirm
+    default: 'Order {0} cannot be confirmed.'
+
+  - name: MsgProcessOrderCannotFinish
+    default: 'Order {0} cannot be finished from {1}.'
+
+  - name: MsgProcessTheAction
+    default: 'The action'
+
+  - name: MsgProcessLintFine
+    default: 'The processes are fine.'
+
+  - name: MsgProcessLintError
+    default: 'ERROR {0}'
+
+  - name: MsgProcessLintWarning
+    default: 'warning {0}'
+
+  - name: MsgProcessLintProcess
+    default: 'process {0}'
+
+  - name: MsgProcessLintUnknownFeatures
+    default: '{0}: unknown feature(s) {1}'
+
+  - name: MsgProcessLintNoPhases
+    default: '{0}: no phases - the case shows its state only'
+
+  - name: MsgProcessLintStateTwice
+    default: '{0}: the state {1} is in {2} phases'
+
+  - name: MsgProcessLintPhaseRunsCaseAction
+    default: '{0}: phase ''{1}'' runs {2}, an action of a business case'
+
+  - name: MsgProcessLintPhaseRunsPurchaseAction
+    default: '{0}: phase ''{1}'' runs {2}, an action of a purchase'
+
+  - name: MsgProcessLintTemplate
+    default: '{0} / template ''{1}'''
+
+  - name: MsgProcessLintActionNotOfPurchase
+    default: '{0}: action {1} does not belong to a purchase'
+
+  - name: MsgProcessLintActionNotOfCase
+    default: '{0}: action {1} does not belong to a business case'
+
+  - name: MsgProcessLintNeverCreated
+    default: '{0}: no trigger and no rule opens it - it is never created'
+
+  - name: MsgProcessLintUnknownTrigger
+    default: '{0}: unknown trigger {1}'
+
+  - name: MsgProcessLintNoAiGateway
+    default: '{0}: an AI step, but the AI gateway is not configured - it will be skipped'
+
+  - name: MsgProcessLintRuleOpensArchived
+    default: '{0}: rule {1} opens the archived template ''{2}'''
+
+  - name: MsgProcessLintRuleOpensItself
+    default: '{0}: rule {1} opens the template itself'
+
+  - name: MsgProcessLintRuleUnknownState
+    default: '{0}: rule {1} moves to the unknown state ''{2}'''
+
+  - name: MsgProcessLintRuleNotPurchaseAction
+    default: '{0}: rule {1} runs {2}, not an action of a purchase'
+
+  - name: MsgProcessLintRuleNotCaseAction
+    default: '{0}: rule {1} runs {2}, not an action of a business case'
+
+  - name: MsgProcessLintRuleDoesNothing
+    default: '{0}: rule {1} does nothing'
+
+  - name: MsgProcessLintDefaultIsPurchase
+    default: 'tenant {0}: the default process {1} is a purchase process'
+
+  - name: MsgProcessLintDefaultPurchaseNotPurchase
+    default: 'tenant {0}: the default purchase process {1} is not a purchase process'
+
+  - name: MsgProcessYamlCodeFormat
+    default: '{0}: code is 2-30 letters, digits, _ or -'
+
+  - name: MsgProcessYamlCodeTwice
+    default: '{0}: the code twice'
+
+  - name: MsgProcessYamlNameRequired
+    default: '{0}: name is required'
+
+  - name: MsgProcessYamlNotOneOf
+    default: '{0}: {1} ''{2}'' is not one of {3}'
+
+  - name: MsgProcessYamlUnknownFeatures
+    default: '{0}: unknown feature(s) {1} (known: {2})'
+
+  - name: MsgProcessYamlUnknownState
+    default: '{0}: unknown state ''{1}'''
+
+  - name: MsgProcessYamlLabelRequired
+    default: '{0}: label is required'
+
+  - name: MsgProcessYamlNameTwice
+    default: '{0}: the name twice in the process'
+
+  - name: MsgProcessYamlUnknownTrigger
+    default: '{0}: unknown trigger ''{1}'''
+
+  - name: MsgProcessYamlStepNeedsAction
+    default: '{0}: a process-action step needs its action'
+
+  - name: MsgProcessYamlApiUrlUnknown
+    default: '{0}: apiUrl ''{1}'' is not known (https://…, crm://sale.push, makej://sale.send)'
+
+  - name: MsgProcessYamlAiNeedsPrompt
+    default: '{0}: an AI step needs its prompt'
+
+  - name: MsgProcessYamlNextNotInProcess
+    default: '{0}: next ''{1}'' is not a template of the process - a shared template of that name is used, if there is one'
+
+  - name: MsgProcessYamlMonthlyGone
+    default: 'processes.{0}: invoicing MONTHLY is no longer a process setting - imported as ON_COMPLETED; monthly invoicing is switched on on the service (Monthly Invoicing)'
+
+  - name: MsgProcessYamlTwoDefaults
+    default: 'processes: more than one default process'
+
+  - name: MsgProcessYamlTwoPurchaseDefaults
+    default: 'processes: more than one default purchase process'
+
+  - name: MsgProcessYamlApiUrlDeveloperOnly
+    default: 'processes.{0}.templates.{1}: apiUrl is set by a developer only - the stored url stays'
+
+  - name: MsgProcessYamlApiUrlHostNotAllowed
+    default: 'processes.{0}.templates.{1}: apiUrl names a host that is not allowed (the partners of the Features, the configuration OutboundHosts) - the stored url stays'
+
+  - name: MsgProcessYamlCheck
+    default: 'process check: {0}'
+
+  - name: MsgProcessNoTenant
+    default: 'No tenant.'
+
+  - name: MsgProcessPresetsDefault
+    default: 'default {0}'
+
+  - name: MsgProcessPresetsPurchase
+    default: 'purchase {0}'
+
+  - name: MsgProcessPresetsLoaded
+    default: '{0}: {1} sample process(es) created{2}. {3}'
+
+  - name: MsgProcessChangeOwnerOnly
+    default: 'Only an owner or admin of the tenant changes a process.'
+
+  - name: MsgProcessFeaturesSet
+    default: 'Features: {0}.'
+
+  - name: MsgProcessLoadOwnerOnly
+    default: 'Only an owner or admin of the tenant loads processes.'
+
+  - name: MsgActivityImportDeveloperOnly
+    default: 'Only a developer imports activity templates.'
+
+  - name: MsgActivityYamlNoTemplates
+    default: 'The yaml has no defaultActivities.'
+
+  - name: MsgActivityYamlNoName
+    default: 'A template without a name (key {0}).'
+
+  - name: MsgActivityYamlUnknownOutcome
+    default: 'Template ''{0}'': unknown outcome ''{1}''.'
+
+  - name: MsgActivityYamlUnknownKey
+    default: 'Template ''{0}'': rule {1} points at an unknown key ''{2}''.'
+
+  - name: MsgActivityYamlSharedRuleProcessNext
+    default: 'Template ''{0}'' has no process, so its new rule {1} runs for every company and cannot open ''{2}'', a template of one company''s process. Choose a template without a process.'
+
+  - name: MsgActivityYamlImported
+    default: '{0} template(s) created, {1} updated, {2} rule(s) added.'
+
+  - name: MsgActivityYamlNoTemplateList
+    default: 'The yaml has no defaultActivities list.'
+
+  - name: MsgActivityNotEngineStep
+    default: 'Not an engine step.'
+
+  - name: MsgActivityStepNotOpen
+    default: 'The step is {0} - only an open step runs again.'
+
+  - name: MsgActivityStepNoWrite
+    default: 'Changing data is not available to you in the tenant of ''{0}''.'
+
+  - name: MsgActivityStepQueuedAgain
+    default: '''{0}'' queued again.'
+
+  - name: MsgActivityStepMaybeSent
+    default: 'The step may have reached its recipient ({0}), but it is not certain. Check with the recipient whether it arrived: if it did, press Done; if not, Confirm the step sends it again; Dismiss ends it without sending.'
+
+  - name: MsgActivityStepNothingToConfirm
+    default: '''{0}'' waits for no confirmation: it is queued, or its sending may still be running.'
+
+  - name: MsgActivityStepStillSending
+    default: '''{0}'' may still be sending: Done waits until its sending is over (at most 20 minutes).'
+
+  - name: MsgActivityEngineRunning
+    default: 'The engine is running already.'
+
+  - name: MsgActivityNoStepDue
+    default: 'No step due.'
+
+  - name: MsgActivityStepsRan
+    default: '{0} step(s): {1}'
+
+  - name: MsgActivityDuplicateClosed
+    default: '{0} duplicate activity closed.'
+
+  - name: MsgActivityDuplicatesClosed
+    default: '{0} duplicate activities closed.'
+
+  - name: MsgActivityStepAlready
+    default: 'The step is {0} already.'
+
+  - name: MsgActivityStepNeedsAction
+    default: 'Template ''{0}'': a process-action step needs its Action.'
+
+  - name: MsgActivityStepNeedsApiUrl
+    default: 'Template ''{0}'': an API step needs its API url.'
+
+  - name: MsgActivityStepApiUrlUnknown
+    default: 'Template ''{0}'': API url ''{1}'' is not known (https://…, http://…, crm://sale.push, makej://sale.send).'
+
+  - name: MsgActivityStepApiHostNotAllowed
+    default: 'Template ''{0}'': API url ''{1}'' names a host that is not allowed (the partners of the Features, the configuration OutboundHosts).'
+
+  - name: MsgActivityStepNeedsPrompt
+    default: 'Template ''{0}'': an AI step needs its prompt.'
+
+  - name: MsgActivityStepForeignTemplate
+    default: The step does not run because its template belongs to the process of another company. The activity waits for a person to dismiss it.
+
+  - name: MsgTenancyChangingData
+    default: 'Changing data'
+
+  - name: MsgTenancyPermissionOf
+    default: 'Permission {0}'
+
+  - name: MsgTenancyNoUser
+    default: '{0}: no user.'
+
+  - name: MsgTenancyRecordWithoutTenant
+    default: '{0}: the record has no tenant.'
+
+  - name: MsgTenancyNotMemberAny
+    default: '{0}: you are not a member of any tenant.'
+
+  - name: MsgTenancyNotMemberOf
+    default: '{0}: you are not a member of tenant {1}.'
+
+  - name: MsgTenancyNotForRole
+    default: '{0} is not available to a {1} member of {2}.'
+
+  - name: MsgTenancyNotForTechnicalUser
+    default: '{0} is not available to the technical user {1}.'
+
+  - name: MsgTenancyTokenNeedsTenant
+    default: 'A token belongs to a tenant - choose one.'
+
+  - name: MsgTenancyAccountNoCompany
+    default: 'No company to add the account to.'
+
+  - name: MsgTenancyAccountChooseCurrency
+    default: 'Choose the currency of the account.'
+
+  - name: MsgTenancyAccountExists
+    default: 'The company has this account already ({0} {1}).'
+
+  - name: MsgTenancyNoAccount
+    default: 'No account.'
+
+  - name: MsgTenancyAccountRemoved
+    default: 'The account {0} was removed.'
+
+  - name: MsgTenancyAccountRemovedNewDefault
+    default: 'The account {0} was removed; {1} is the default for {2} now.'
+
+  - name: MsgTenancyAccountFillNumber
+    default: 'Fill in the account number with the bank code, or the IBAN.'
+
+  - name: MsgTenancyAccountIbanInvalid
+    default: 'The IBAN ''{0}'' fails the IBAN check.'
+
+  - name: MsgTenancyAccountNumberDigits
+    default: 'The account number ''{0}'': digits only (the prefix in its own field, the bank in the bank code).'
+
+  - name: MsgTenancyAccountPrefixDigits
+    default: 'The account prefix ''{0}'': digits only.'
+
+  - name: MsgTenancyAccountBankCode
+    default: 'The bank code ''{0}'' must be 4 digits.'
+
+  - name: MsgTenancyOfferLinkInvalid
+    default: 'This offer link is not valid or has expired.'
+
+  - name: MsgTenancyPublicLinksDisabled
+    default: 'The company has no key of public links: the link cannot be made.'
+
+  - name: MsgTenancyCodeTaken
+    default: 'The code has 2 to 20 capital letters, digits or _ and no other company has it.'
+
+  - name: MsgTenancyNameMissing
+    default: 'Enter the name of the company.'
+
+  - name: MsgTenancyChooseTenant
+    default: 'Choose a tenant - you are not a member of any tenant of this FlowERP.'
+
+  - name: MsgTenancyNotMemberAskOwner
+    default: 'You are not a member of tenant {0} - ask its owner for a membership.'
+
+  - name: MsgTenancyOnlyPersonSwitches
+    default: 'Only a person switches the tenant.'
+
+  - name: SettingsFaktAppWaiting
+    default: '{0} issued invoice(s) wait for FaktApp ({1}); the daily run hands them over.'
+
+  - name: MsgTenancySwitched
+    default: 'You work in {0} ({1}) now. Reload the page so the menu shows this company.'
+
+  - name: MsgTenancyNothingCreated
+    default: 'You are not a member of any company of this FlowERP - nothing was created. Ask an owner of the company for a membership.'
+
+  - name: MsgTenancyUnknownModule
+    default: 'Unknown module ''{0}'' (known: {1}).'
+
+  - name: MsgTenancyNoTenant
+    default: 'No tenant.'
+
+  - name: MsgTenancyCurrentTitle
+    default: 'Current tenant: {0} ({1})'
+
+  - name: MsgTenancyNoMembership
+    default: 'No membership'
+
+  - name: MsgTenancyYourRole
+    default: 'Your role: {0}'
+
+  - name: MsgTenancyMemberOfOne
+    default: 'You are a member of this tenant only.'
+
+  - name: MsgTenancyMemberOfMany
+    default: 'You are a member of {0} tenants - switch below; lists, documents and number series follow the tenant you work in.'
+
+  - name: MsgTenancyImportRefused
+    default: 'Import refused, nothing was written: {0}'
+
+  - name: MsgTenancyWarningsList
+    default: 'warnings: {0}'
+
+  - name: MsgTenancyImportValidated
+    default: 'Validated tenant {0}: {1} created, {2} updated ({3})'
+
+  - name: MsgTenancyImportDone
+    default: 'Imported tenant {0}: {1} created, {2} updated ({3})'
+
+  - name: MsgTenancyYamlInvalid
+    default: 'not valid yaml: {0}'
+
+  - name: MsgTenancyYamlEmpty
+    default: 'the file is empty'
+
+  - name: MsgTenancyYamlNotAdministered
+    default: 'tenant.code ''{0}'': not a tenant you administer and work in (an owner or admin imports the tenant they work in, switched to it first - a new tenant is created by a developer with Seed tenants in the DEV PANEL)'
+
+  - name: MsgTenancyYamlActiveDeveloper
+    default: 'tenant.active: only the developer switches tenant ''{0}'' on or off'
+
+  - name: MsgTenancyYamlSharedKept
+    default: 'shared by every tenant - changed only by a developer; kept as it is'
+
+  - name: MsgTenancyYamlNotCreated
+    default: 'The tenant {0} could not be created.'
+
+  - name: MsgTenancyYamlNoMember
+    default: 'The company has no member, a developer adds its owner in the member administration.'
+
+  - name: MsgTenancyYamlHostIntegrationSkipped
+    default: 'integrations.{0}: the url names a host that is not allowed (the partners of the Features, the configuration OutboundHosts) - the integration is not imported'
+
+  - name: MsgTenancyYamlHostUrlSkipped
+    default: 'integrations.{0}: the url names a host that is not allowed (the partners of the Features, the configuration OutboundHosts) - the url is not imported'
+
+  - name: MsgTenancyYamlAccountCurrencySkipped
+    default: 'bankAccounts: the currency ''{0}'' is not in FlowERP - account {1}/{2} {3} skipped'
+
+  - name: MsgTenancyYamlUnknownSection
+    default: 'unknown section ''{0}'' ignored'
+
+  - name: MsgTenancyYamlInstanceSection
+    default: 'section ''{0}'' belongs to the instance data - ignored here, use Import data (yaml)'
+
+  - name: MsgTenancyYamlFormatVersion
+    default: 'formatVersion {0} is not supported (1..{1})'
+
+  - name: MsgTenancyYamlCodeRequired
+    default: 'tenant.code is required: 2-20 letters, digits or _ ({0})'
+
+  - name: MsgTenancyYamlMissing
+    default: 'missing'
+
+  - name: MsgTenancyYamlLanguage
+    default: 'tenant.language ''{0}'' must be a two-letter code (cs, en, de)'
+
+  - name: MsgTenancyYamlUnknownModule
+    default: 'modules.{0}: unknown module (known: {1})'
+
+  - name: MsgTenancyYamlModuleBool
+    default: 'modules.{0}: true or false, not ''{1}'''
+
+  - name: MsgTenancyYamlCountry
+    default: 'company.country ''{0}'' is not a known country code - left unchanged'
+
+  - name: MsgTenancyYamlIco
+    default: 'company.identificationNumber ''{0}'' is not numeric'
+
+  - name: MsgTenancyYamlIban
+    default: 'bank.iban ''{0}'' fails the IBAN check'
+
+  - name: MsgTenancyYamlAccountNumber
+    default: 'bank.accountNumber ''{0}'': digits only (prefix in accountPrefix, the bank in bankCode)'
+
+  - name: MsgTenancyYamlBankCode
+    default: 'bank.bankCode ''{0}'' must be 4 digits'
+
+  - name: MsgTenancyYamlAccountCurrency
+    default: '{0}: currency ''{1}'' must be a three-letter ISO code'
+
+  - name: MsgTenancyYamlSecondDefault
+    default: '{0}: a second default account for {1}'
+
+  - name: MsgTenancyYamlUnitSymbol
+    default: 'units: every unit needs a symbol'
+
+  - name: MsgTenancyYamlCurrencyCode
+    default: 'currencies.code ''{0}'' must be a three-letter ISO code'
+
+  - name: MsgTenancyYamlVatCode
+    default: 'vatRates.code ''{0}'' is not a VAT rate of FlowERP ({1})'
+
+  - name: MsgTenancyYamlVatRate
+    default: 'vatRates {0}: the file says {1} %, FlowERP''s rate is {2} % (rates are designer data; the FlowERP rate applies)'
+
+  - name: MsgTenancyYamlSeriesType
+    default: 'numberSeries.docType ''{0}'' is unknown ({1})'
+
+  - name: MsgTenancyYamlSeriesPattern
+    default: 'numberSeries {0}: the pattern ''{1}'' has no {{seq}} - every number would be the same'
+
+  - name: MsgTenancyYamlCatalogCodeName
+    default: 'catalog.{0}: every {1} needs a code and a name'
+
+  - name: MsgTenancyYamlPriceListName
+    default: 'priceLists: every price list needs a name'
+
+  - name: MsgTenancyYamlPriceListService
+    default: 'priceLists {0}: service ''{1}'' is neither in catalog.services nor among the tenant''s or the shared services'
+
+  - name: MsgTenancyYamlPriceNumber
+    default: 'priceLists {0}: the price of ''{1}'' is not a number'
+
+  - name: MsgTenancyYamlTemplateType
+    default: 'templates.docType ''{0}'' is unknown ({1})'
+
+  - name: MsgTenancyYamlTemplateLanguage
+    default: 'templates {0}: language ''{1}'' must be a two-letter code'
+
+  - name: MsgTenancyYamlLabelLine
+    default: 'templates {0}/{1}: label line ''{2}'' is not ''key: text'''
+
+  - name: MsgTenancyYamlLabelUnused
+    default: 'templates {0}/{1}: label ''{2}'' is not used by FlowERP'
+
+  - name: MsgTenancyYamlPartner
+    default: 'integrations.partner ''{0}'' is unknown ({1})'
+
+  - name: MsgTenancyYamlUrl
+    default: 'integrations {0}: url ''{1}'' is not an absolute URL'
+
+  - name: MsgTenancyYamlNoUrl
+    default: 'integrations {0}: enabled without a url'
+
+  - name: MsgTenancyYamlUnitRequired
+    default: '{0}: unit is required'
+
+  - name: MsgTenancyYamlUnitUnknown
+    default: '{0}: unit ''{1}'' is neither in units nor in FlowERP'
+
+  - name: MsgTenancyYamlDuplicate
+    default: '{0} ''{1}'' is in the file {2}x'
+
+  - name: MsgTenancyYamlPurposeParent
+    default: 'purpose ''{0}'': parent ''{1}'' must be an internal product without a parent of its own'
+
+  - name: MsgTenancyYamlDefaultPurpose
+    default: 'cost category ''{0}'': purpose ''{1}'' is unknown'
+
+  - name: MsgTenancyYamlPermissionUnknown
+    default: 'role ''{0}'': unknown permissions {1}'
+
+  - name: MsgTenancyYamlCodeName
+    default: '{0}: every row needs a code and a name'
+
+  - name: MsgTenancyYamlPhaseRemoved
+    default: 'process ''{0}'': the import removes phase {1} ({2}), open cases in it: {3}'
+
+  - name: MsgTenancyYamlRuleRemoved
+    default: 'process ''{0}'': the import removes rule ''{2}'' of template ''{1}'''
+
+  - name: MsgTenancyYamlNotReady
+    default: 'not ready: {0}'
+
+  - name: MsgTenancyYamlChanges
+    default: 'changes: {0}'
+
+  - name: MsgTenancyYamlImpact
+    default: 'open cases by phase: {0}'
+
+  - name: TenantReadinessSeries
+    default: 'a number series for {0}'
+
+  - name: TenantReadinessProcess
+    default: 'a default process'
+
+  - name: TenantReadinessCurrency
+    default: 'the currency {0}'
+
+  - name: TenantReadinessPriceList
+    default: 'a default price list in {0}'
+
+  - name: TenantReadinessAi
+    default: 'the AI gateway for the AI steps of the processes'
+
+  - name: MsgTenancyAccountAdded
+    default: 'Account {0} {1} ({2}) added.'
+
+  - name: MsgTenancyAccountNotOwn
+    default: 'The account is not an account of your company.'
+
+  - name: MsgTenancyRecordNotOwn
+    default: 'The record is not a record of your company.'
+
+  - name: MsgTenancyAccountSaved
+    default: 'Account {0} {1} ({2}) saved.'
+
+  - name: MsgTenancyAccountDefault
+    default: '{0} is the default account for {1}.'
+
+  - name: MsgTenancyOnlyAdminSeries
+    default: 'Only an owner or admin of the tenant changes its number series.'
+
+  - name: MsgTenancySeriesAdded
+    default: '{0} number series added to {1}.'
+
+  - name: MsgTenancyOnlyAdminIssuesTokens
+    default: 'Only an owner or admin of the tenant issues its tokens.'
+
+  - name: MsgTenancyTokenIssued
+    default: 'API token of {0} (copy it now, it is not shown again): {1}'
+
+  - name: MsgTenancyOnlyAdminRevokesTokens
+    default: 'Only an owner or admin of the tenant revokes its tokens.'
+
+  - name: MsgTenancyTokenRevoked
+    default: 'Token {0} revoked.'
+
+  - name: MsgTenancyIntegrationKeySet
+    default: 'API key: set (it is not shown again; Change API key replaces it)'
+
+  - name: MsgTenancyIntegrationKeyNotSet
+    default: 'API key: not set'
+
+  - name: MsgTenancyIntegrationKeyKept
+    default: 'The API key stays as it was (the new key was empty).'
+
+  - name: MsgTenancyIntegrationKeyChanged
+    default: 'The API key of the integration {0} is changed.'
+
+  - name: MsgTenancyOnlyAdminModules
+    default: 'Only an owner or admin of the tenant changes its modules.'
+
+  - name: MsgTenancyModulesSet
+    default: '{0}: {1}. Reload the page to see the menu.'
+
+  - name: MsgTenancyModuleOn
+    default: '{0} on'
+
+  - name: MsgTenancyModuleOff
+    default: '{0} off'
+
+  - name: MsgTenancyModuleHeldElsewhere
+    default: 'The module {0} is already on in another company of this instance. Warehouse and production can be on in one company only.'
+
+  - name: MsgTenancyYamlWarehousesSkipped
+    default: 'warehouses: not imported, the module warehouse is not on in the company.'
+
+  - name: MsgTenancyModuleDeveloperOnly
+    default: 'The module {0} is turned on by a developer only, until the warehouse is the data of each company.'
+
+  - name: MsgTenancyProductionNeedsWarehouse
+    default: 'The module production is turned on only together with the module warehouse of the same company.'
+
+  - name: MsgTenancyWarehouseUnderProduction
+    default: 'The module warehouse is not turned off while the module production is on: turn production off first.'
+
+  - name: MsgSalesGoodsNeedWarehouse
+    default: 'A company without the module warehouse sells no goods: its documents can hold services only.'
+
+  - name: MsgActivityEngineKickedAsScheduler
+    default: 'The engine runs the due steps now, as the Scheduler.'
+
+  - name: MsgActivityPayStepChanged
+    default: 'What the step pays changed - check it and confirm again: {0}'
+
+  - name: MsgActivityPayStepOnlyPayerDeclines
+    default: 'Only a person who may pay supplier invoices decides not to pay them: ''{0}'' keeps waiting. {1}'
+
+  - name: MsgActivityPayStepNotPrepared
+    default: 'The payment step could not prepare the payment ({0}): Run again on its detail, then confirm it.'
+
+  - name: MsgActivityPayStepPreparing
+    default: 'The payment step is being prepared - try again in a moment.'
+
+  - name: MsgActivityPayStepClosesByConfirm
+    default: 'The payment step closes when a person who may pay supplier invoices confirms it (Confirm the step), or by itself when the invoices are paid another way.'
+
+  - name: MsgProcessFaktAppHoldsPurchaseInvoice
+    default: 'FaktApp holds an invoice of the purchase: FaktApp''s payment makes it paid'
+
+  - name: MsgPurchaseNoInvoice
+    default: 'No supplier invoice.'
+
+  - name: MsgPurchaseInvoiceInFaktApp
+    default: 'FaktApp holds supplier invoice {0}: it becomes paid by FaktApp''s payment (its webhook, or Load paid dates from FaktApp on the Finance tab of the Settings), not by hand.'
+
+  - name: MsgPurchaseInvoiceWaitsForPerson
+    default: 'Supplier invoice {0} waits for a person who may pay supplier invoices: the engine never pays a supplier invoice without a person.'
+
+  - name: MsgPurchaseCancelAwaitedByPayStep
+    default: 'Only a person who may pay supplier invoices cancels supplier invoice {0}: the payment step ''{1}'' waits for it, and its cancel is a decision not to pay it. {2}'
+
+  - name: MsgPurchaseStatusSet
+    default: 'Supplier invoice {0}: {1}.{2}'
+
+  - name: MsgPurchaseStatusAlready
+    default: 'Supplier invoice {0} is {1} already.'
+
+  - name: MsgPurchaseCostBooked
+    default: 'Cost booked on case {0}.'
+
+  - name: MsgPurchaseCostNotBooked
+    default: 'Not booked (negative): {0}.'
+
+  - name: MsgPurchaseCostTakenOff
+    default: 'Its cost was taken off the case.'
+
+  - name: MsgPurchaseCostsTakenOff
+    default: 'Costs taken off: {0}.'
+
+  - name: MsgPurchaseCostsUpdated
+    default: 'Costs updated: {0}.'
+
+  - name: MsgPurchaseCostNoteNoCase
+    default: 'No case - set one when it is a cost of a case.'
+
+  - name: MsgPurchaseCostNoteOne
+    default: 'A cost of case {0}'
+
+  - name: MsgPurchaseCostNoteMany
+    default: 'A cost of cases {0}'
+
+  - name: MsgPurchaseCostNoteOnceApproved
+    default: '(once approved)'
+
+  - name: MsgPurchaseCostNoteOnceFaktAppApproves
+    default: '(once approved in FaktApp)'
+
+  - name: MsgPurchaseCostNoteOnceLinesApproved
+    default: '(once it has lines and is approved)'
+
+  - name: MsgPurchaseCostNoteLinesWithoutCase
+    default: 'lines without a case: {0}'
+
+  - name: MsgPurchaseCancelAwaitedNoPerson
+    default: 'Supplier invoice {0} is not cancelled without a person: the payment step ''{1}'' waits for a person who may pay supplier invoices, and the cancel is a decision not to pay it.'
+
+  - name: MsgPurchaseInvoiceOtherTenant
+    default: 'Supplier invoice {0} is not of the tenant you work in.'
+
+  - name: MsgActivityPayStepNothingToRetry
+    default: '''{0}'' has not failed: only a failed payment step runs again (a new run would rewrite what it pays while a payer may have it open).'
+
+  - name: MsgProcessYamlTemplateStepsOpen
+    default: 'processes.{0}.templates.{1}: steps of the template are open - its step and action stay until they are closed'
+
+  - name: MsgFinInvoiced
+    default: 'invoiced'
+
+  - name: MsgFinInvoicedForecast
+    default: 'invoiced + forecast'
+
+  - name: MsgFinToClassify
+    default: '{0} line(s) to classify (Result > Costs)'
+
+  - name: MsgFinWithoutOwnWork
+    default: 'without own work (allocation)'
+
+  - name: MsgFinMarginOf
+    default: 'margin {0}'
+
+  - name: MsgOrderCaseMargin
+    default: 'Whole time, {2} without VAT (CNB rate of the document''s date): invoiced {0}, direct costs {1}'
+
+  - name: MsgOrderCostBooked
+    default: 'Cost ''{0}'' booked.'
+
+  - name: MsgFinCashSince
+    default: 'balance of {0} + payments since'
+
+  - name: MsgFinWriteBalance
+    default: 'enter the account balance (Enter account balance; without a bank account first add it in Settings > Company > Bank accounts)'
+
+  - name: MsgFinWarnNotComputed
+    default: 'The forecast was not computed yet - use Recompute (the Daily Agent then keeps it fresh).'
+
+  - name: MsgFinWarnNoBalance
+    default: 'No bank balance written yet: the cash flow starts at zero (Overview: Enter account balance; without a bank account first add it in Settings > Company > Bank accounts).'
+
+  - name: MsgFinWarnUnclassified
+    default: '{0} supplier invoice line(s) without a cost category - the costs by category are incomplete.'
+
+  - name: MsgFinWarnNoRecurring
+    default: 'No recurring items (salaries, rent): the costs hold only supplier invoices (Finance > Recurring items).'
+
+  - name: MsgFinWarnOverBudget
+    default: 'Costs are over the budget: {0} against {1} so far.'
+
+  - name: MsgFinViewText
+    default: '{0} to {1}, amounts in {2}.'
+
+  - name: MsgFinViewComputed
+    default: 'The numbers ahead were computed on {0} at {1}.'
+
+  - name: MsgFinViewNotComputed
+    default: 'The numbers ahead are not computed yet (Recompute).'
+
+  - name: MsgFinBusinessCases
+    default: 'Cases'
+
+  - name: MsgFinPnlOwnWork
+    default: 'Own work on cases (allocated salaries)'
+
+  - name: MsgFinNotClassified
+    default: 'Not classified'
+
+  - name: MsgFinOther
+    default: 'Other'
+
+  - name: MresRevenueHead
+    default: 'Revenue'
+
+  - name: MresCostsHead
+    default: 'Costs'
+
+  - name: MresRevenueTotal
+    default: 'Revenue total'
+
+  - name: MresCostsTotal
+    default: 'Other costs total'
+
+  - name: MresWages
+    default: 'Salaries and contributions'
+
+  - name: MresDetailRest
+    default: 'Other ({0})'
+
+  - name: MresResult
+    default: 'Result'
+
+  - name: MresBudget
+    default: 'Budget'
+
+  - name: MresAgainstBudget
+    default: 'Against the budget'
+
+  - name: MresProbable
+    default: 'Offers and new business (probable, not in the revenue)'
+
+  - name: MresMrr
+    default: 'Monthly recurring revenue today (information)'
+
+  - name: MresActual
+    default: 'actual'
+
+  - name: MresNowActual
+    default: 'so far'
+
+  - name: MresNowTotal
+    default: 'with the plan'
+
+  - name: MresPlan
+    default: 'plan'
+
+  - name: MresIncomplete
+    default: 'incomplete'
+
+  - name: MresExpected
+    default: 'Expected documents that did not arrive (assumption)'
+
+  - name: MresWithExpected
+    default: 'Result with the assumptions'
+
+  - name: MresItemsTitle
+    default: 'Items of {0}'
+
+  - name: MresUnclassified
+    default: '{0} lines of supplier invoices for {1} {2} have no category: they are under Not classified.'
+
+  - name: MresMissingInvoices
+    default: 'No supplier invoice in {0}: the costs of these months may be missing.'
+
+  - name: MresNoWages
+    default: 'No salaries are entered: the result is without wages. Enter them in Cash flow, tab Planned items (Hire a person).'
+
+  - name: MresNoPlan
+    default: 'The plan is not computed yet: the plan columns are empty. Recompute it on Overview.'
+
+  - name: MresBankWithoutDocument
+    default: 'The result is without the bank costs without a document: {0} payments, {1} {2} in total. They are listed in Cash flow, tab Bank and balances.'
+
+  - name: MresPaid
+    default: 'paid'
+
+  - name: MresDue
+    default: 'due'
+
+  - name: MresOverdue
+    default: 'overdue'
+
+  - name: MsgFinForecastNoCustomer
+    default: 'Forecast (no customer)'
+
+  - name: MsgFinCategory
+    default: 'Category'
+
+  - name: MsgFinPrevPeriod
+    default: 'Previous period'
+
+  - name: MsgFinChange
+    default: 'Change'
+
+  - name: MsgFinNew
+    default: 'new'
+
+  - name: MsgFinNoPrevPeriod
+    default: 'No change is shown: the previous period is not whole in the data, the first costs are from {0}.'
+
+  - name: MsgFinThisPeriod
+    default: 'This period'
+
+  - name: MsgFinMonthsWithInvoice
+    default: 'Months with an invoice'
+
+  - name: MsgFinUtilization
+    default: 'Salaries with contributions {0}, of them on cases (own work from Makej) {1} = {2}. The rest ({3}) is internal work, holidays and idle time - capacity to sell or to save.'
+
+  - name: MsgFinCashNoBalance
+    default: 'No bank balance written yet - the cash starts at zero.'
+
+  - name: MsgFinCashStart
+    default: 'Start: the balance of {0} account(s) {1} on {2}.'
+
+  - name: MsgFinCashScenario
+    default: 'Scenario: {0}. Incl. VAT; unpaid invoices at their due date.'
+
+  - name: MsgFinCashNoScenario
+    default: 'none (actuals only)'
+
+  - name: MsgFinOpening
+    default: 'Opening'
+
+  - name: MsgFinClosing
+    default: 'Closing'
+
+  - name: MsgFinCashReceivables
+    default: 'Receivables'
+
+  - name: MsgFinCashPayables
+    default: 'Payables'
+
+  - name: MsgFinCashPlannedRevenue
+    default: 'Planned revenue'
+
+  - name: MsgFinCashPlannedCosts
+    default: 'Planned costs'
+
+  - name: MsgFinCashRecurring
+    default: 'Salaries and recurring'
+
+  - name: MsgFinReceivablesTitle
+    default: 'Receivables: unpaid issued invoices ({0})'
+
+  - name: MsgFinPayablesTitle
+    default: 'Payables: unpaid supplier invoices ({0})'
+
+  - name: MsgFinRowSupplier
+    default: Supplier
+
+  - name: MsgFinRowAboveItem
+    default: '(above the regular item)'
+
+  - name: MsgFinRowRunRate
+    default: Run-rate
+
+  - name: MsgFinRowOtherCosts
+    default: Other costs
+
+  - name: MsgFinRowDraft
+    default: 'Draft'
+
+  - name: MsgFinRowOrder
+    default: 'Order'
+
+  - name: MsgFinRowPipeline
+    default: 'Offer'
+
+  - name: MsgFinRowNewBusiness
+    default: 'New business (run-rate)'
+
+  - name: MsgFinRowSalary
+    default: 'salary and contributions'
+
+  - name: MsgFinRowSaving
+    default: 'saving'
+
+  - name: MsgFinRowSubscription
+    default: Subscription
+
+  - name: MsgFinEntrySource
+    default: '{0} · {1} · {2} · {3} + VAT {4}'
+
+  - name: MsgFinPlanMonths
+    default: 'A plan has 1 to 60 months.'
+
+  - name: MsgFinFrozen
+    default: 'frozen'
+
+  - name: MsgFinComputed
+    default: '{0} rows, profit {1}, end cash {2}'
+
+  - name: MsgFinRecomputed
+    default: 'journal {0}; forecast {1}; {2}; {3}'
+
+  - name: MsgFinNoForecast
+    default: 'no forecast'
+
+  - name: MsgFinCashLowCreated
+    default: 'cash low: activity created'
+
+  - name: MsgFinCashLowOpen
+    default: 'cash low: activity open'
+
+  - name: MsgFinOrdersNotInvoiced
+    default: 'orders without an invoice two months after their month: {0}'
+
+  - name: MsgFinCashOk
+    default: 'cash ok ({0} closed)'
+
+  - name: MsgFinOverBudget
+    default: 'over budget: {0}'
+
+  - name: MsgFinBankNone
+    default: 'bank: no movements'
+
+  - name: MsgFinBankMovements
+    default: 'bank: {0} movements ({1})'
+
+  - name: MsgFinNoRate
+    default: 'NO RATE for {0}'
+
+  - name: MsgFinRebuilt
+    default: '{0} rows (revenue {1}, costs {2} {3}), {4}'
+
+  - name: MsgFinRebuiltNoRate
+    default: 'NO RATE for {0} - amounts left unconverted (Load CNB rates on the Finance tab of the Settings)'
+
+  - name: MsgFinRatesNoForeign
+    default: 'no foreign currency - no rates needed'
+
+  - name: MsgFinRatesFailed
+    default: 'CNB rates not loaded: {0}'
+
+  - name: MsgFinRatesDaily
+    default: 'CNB daily rates: {0} stored'
+
+  - name: MsgFinRatesYear
+    default: 'CNB year rates: {0} stored'
+
+  - name: MsgFinPayNoTenant
+    default: 'No tenant - nothing loaded.'
+
+  - name: MsgFinPayOff
+    default: 'FaktApp is off for tenant {0} - nothing loaded.'
+
+  - name: MsgFinPayUnreachable
+    default: 'FaktApp cannot be reached: {0} - nothing loaded.'
+
+  - name: MsgFinPayDone
+    default: 'paid dates from FaktApp: {0} issued invoice(s) not paid in full and {1} supplier invoice(s) not paid in full read, {2} + {3} changed, {4} report(s) on paid invoices for a person'
+
+  - name: MsgFinPayFailed
+    default: '{0} failed: {1}'
+
+  - name: MsgFinPayStopped
+    default: 'The load of paid dates stopped at the invoice {0}: {1}. The {2} invoice(s) changed before it stay saved; the next load starts again with it.'
+
+  - name: MsgFinPaymentLowered
+    default: 'FaktApp lowered the amount paid to {0}'
+
+  - name: MsgFinNoSupplierInvoice
+    default: 'No supplier invoice.'
+
+  - name: MsgFinAiNotConfigured
+    default: 'The AI gateway is not configured (Feature AIGateway).'
+
+  - name: MsgFinAllClassified
+    default: 'Every line is classified already.'
+
+  - name: MsgFinAiSuggested
+    default: 'AI suggested {0} of {1} line(s) - check them and confirm.'
+
+  - name: MsgFinNoLine
+    default: 'No line.'
+
+  - name: MsgFinChooseCategory
+    default: 'Choose the cost category.'
+
+  - name: MsgFinPurposeCancelled
+    default: 'The supplier invoice is cancelled: its lines get no purpose.'
+
+  - name: MsgFinCategoryCancelled
+    default: 'The supplier invoice is cancelled: its lines get no category.'
+
+  - name: MsgFinPurposeOrSplit
+    default: 'Choose one purpose or split the cost, not both.'
+
+  - name: MsgFinPurposeLineHasCase
+    default: 'The line is a cost of the business case {0}. Remove the case from the line first.'
+
+  - name: MsgFinPurposeForeign
+    default: 'The purpose or the business case is not of the company of the invoice.'
+
+  - name: PurposesCategoryRecurring
+    default: recurring
+
+  - name: PurposesCategoryDefault
+    default: 'default purpose {0}'
+
+  - name: PurposesCategoryArchived
+    default: archived
+
+  - name: MsgFinPurposeInactive
+    default: 'The purpose {0} is not active.'
+
+  - name: PurposeDeleteQuestion
+    default: 'Delete the purpose {0}?'
+
+  - name: ServiceDeleteQuestion
+    default: 'Delete the service {0}?'
+
+  - name: MsgFinShareOneTarget
+    default: 'Each share names one business case or one purpose.'
+
+  - name: MsgFinShareRange
+    default: 'A share is more than 0 and at most 100 %.'
+
+  - name: MsgFinShareTwice
+    default: 'A business case or a purpose is in the split twice.'
+
+  - name: MsgFinShareSum
+    default: 'The shares add up to {0} %, they must add up to 100 %.'
+
+  - name: MsgFinPurposeSet
+    default: '{0}: purpose {1}.'
+
+  - name: MsgFinPurposeSplit
+    default: '{0}: split {1}.'
+
+  - name: MsgFinPurposeCleared
+    default: '{0}: no purpose and no split.'
+
+  - name: MsgFinOwnCasesConverted
+    default: 'Cases of the own company converted: {0}. New purposes: {1}, existing ones used: {2}.'
+
+  - name: MsgFinOwnCasesSkipped
+    default: 'Cases left as they are because the purpose of their number is not active: {0}.'
+
+  - name: MsgFinOwnCasesNoIco
+    default: 'The company settings have no company ID: the business cases of the own company cannot be recognised.'
+
+  - name: MsgFinPurposeLines
+    default: '{0} line(s) got the purpose {1}.'
+
+  - name: MsgFinPurposeSplitOf
+    default: 'Split:'
+
+  - name: MsgFinMoreFollow
+    default: '{0} more line(s) of the supplier follow it.'
+
+  - name: MsgFinSetCategoryOf
+    default: 'Set the cost category of: {0}.'
+
+  - name: MsgFinConfirmed
+    default: 'Classification of {0} confirmed ({1} line(s)).'
+
+  - name: MsgFinNoSupplier
+    default: 'No supplier.'
+
+  - name: MsgFinSupplierClassified
+    default: '{0}: {1} line(s) of {2} invoice(s) -> {3}.'
+
+  - name: MsgFinSuggestedAll
+    default: 'AI suggested the categories of {0} supplier invoice(s).'
+
+  - name: MsgFinSuggestedAllMore
+    default: 'AI suggested the categories of {0} supplier invoice(s); {1} more - press again.'
+
+  - name: MsgFinOpenSummary
+    default: '{0} line(s) of {1} invoice(s), {2}–{3}, {4} excl. VAT'
+
+  - name: MsgFinOpenSummaryAi
+    default: '{0}× suggested by AI'
+
+  - name: MsgFinOpenSummaryKinds
+    default: '{0} different items - consider opening them'
+
+  - name: MsgFinSuggestionNone
+    default: 'No suggestion'
+
+  - name: MsgFinSuggestionRow
+    default: 'chosen in the row'
+
+  - name: MsgFinSuggestionRule
+    default: 'rule: confirmed {0}×'
+
+  - name: MsgFinSuggestionAccount
+    default: 'FaktApp account {0}'
+
+  - name: MsgFinSuggestionsPreview
+    default: '{0} line(s) of {1} invoice(s) will be confirmed, {2} excl. VAT: {3}.'
+
+  - name: MsgFinSuggestionsOrigin
+    default: 'Suggested by a rule {0}, by AI {1}, chosen in the row {2}.'
+
+  - name: MsgFinSuggestionsLeftOut
+    default: 'Left out: without a suggestion {0}, classified already {1}, of a cancelled invoice {2}.'
+
+  - name: MsgFinSuggestionsNothing
+    default: 'None of the selected lines has a suggestion to confirm.'
+
+  - name: MsgFinSuggestionsConfirmed
+    default: 'Confirmed {0} line(s) of {1} invoice(s): {2}.'
+
+  - name: MsgFinConfirmedSuggestion
+    default: 'A suggestion confirmed by a person.'
+
+  - name: MsgFinConfirmedAi
+    default: 'The AI suggestion confirmed by a person: {0}'
+
+  - name: MsgFinRuleClassified
+    default: 'A person classified the supplier''s last {0} invoices with this text as {1}.'
+
+  - name: MsgFinNetExclVat
+    default: '{0} {1} excl. VAT'
+
+  - name: MsgFinLineInvoice
+    default: 'Invoice {0} of {1}'
+
+  - name: MsgFinLineAccount
+    default: 'FaktApp account {0}'
+
+  - name: MsgFinClassify
+    default: 'Classify...'
+
+  - name: MsgIntCrmNotConfigured
+    default: 'Closeveo is not configured for tenant {0} - add its CLOSEVEO integration (address and API key), or turn on the Feature CrmAPI and list the tenant in the configuration PartnerFallbackTenants.'
+
+  - name: MsgIntCrmNoAnswer
+    default: 'Closeveo did not answer: {0}'
+
+  - name: MsgIntCrmRefused
+    default: 'Closeveo refused the update ({0}): {1}'
+
+  - name: MsgIntCrmSent
+    default: 'Sent to Closeveo.'
+
+  - name: MsgIntCrmNoTenant
+    default: 'This {0} belongs to no tenant (shared or from before the tenancy upgrade) - set its tenant before sending it to Closeveo.'
+
+  - name: MsgIntCrmNotSaved
+    default: 'Send to Closeveo needs a saved record.'
+
+  - name: MsgIntNoSale
+    default: 'No business case.'
+
+  - name: MsgIntMakejNotDelivered
+    default: 'Business case {0} is not delivered through Makej - nothing changed.'
+
+  - name: MsgIntMakejStopped
+    default: 'Business case {0} is no longer delivered through Makej: its next orders do not go there; what Makej already has stays.'
+
+  - name: MsgIntMakejOff
+    default: 'Makej is off for tenant {0}: switch on the Feature MakejAPI (BaseURL, Key) or the tenant''s MAKEJ integration first.'
+
+  - name: MsgIntMakejNoCustomer
+    default: 'Business case {0} has no customer - Makej needs the company the work is for.'
+
+  - name: MsgIntMakejWhat
+    default: 'the application and {0} entitlement(s) from {1} confirmed order(s)'
+
+  - name: MsgIntMakejWhatInvoices
+    default: ', {0} issued invoice(s)'
+
+  - name: MsgIntMakejFromNow
+    default: 'delivered through Makej from now on;'
+
+  - name: MsgIntMakejQueued
+    default: 'Business case {0}: {1}{2} sent to Makej; what Makej did not take is not retried by itself: send it again with Resend to Makej.'
+
+  - name: MsgIntFaktAppOff
+    default: 'FaktApp is off for tenant {0} - nothing loaded.'
+
+  - name: MsgIntFaktAppUnreachable
+    default: 'FaktApp cannot be reached: {0}'
+
+  - name: MsgIntFaktAppNoList
+    default: 'FaktApp lists no supplier invoices: short list {0}; full list {1}'
+
+  - name: MsgIntFaktAppLoaded
+    default: '{0} supplier invoice(s) in FaktApp{1}, {2} known, {3} loaded{4}{5}. AI suggests the categories in the Daily Agent or on the invoice.'
+
+  - name: MsgIntFaktAppFullList
+    default: '(full list)'
+
+  - name: MsgIntFaktAppFailed
+    default: ', {0} failed: {1}'
+
+  - name: MsgIntFaktAppLoadStopped
+    default: '{0} supplier invoice(s) loaded{1}{3}. The load stopped at {2}: nothing of that invoice is saved, the next load starts with it.'
+
+  - name: MsgIntFaktAppSendsInvoices
+    default: 'FaktApp sends the invoices of this tenant (FlowERP hands them over as FaktApp drafts) - FlowERP mails none.'
+
+  - name: MsgIntFaktAppOnlyNotConnected
+    default: 'The invoices of this tenant go through FaktApp only (Invoicing settings) and FaktApp is not connected for it - FlowERP mails none.'
+
+  - name: MsgIntMesNone
+    default: 'This tenant has no production system (MES) - set the MES integration of the tenant.'
+
+  - name: MsgIntMesUnreachable
+    default: 'The production system (MES) is not reachable: {0}'
+
+  - name: MsgIntMesAnswered
+    default: 'The production system (MES) answered {0}: {1}'
+
+  - name: MsgIntMesRefused
+    default: 'The production system (MES) refused: {0}'
+
+  - name: MsgIntNoProductionOrder
+    default: 'No production order.'
+
+  - name: MsgIntProductionCompleted
+    default: 'Production order {0} is completed.'
+
+  - name: MsgIntProductionNoItems
+    default: 'Production order {0} has no items.'
+
+  - name: MsgIntProductionOwn
+    default: 'Production order {0} is in production (this tenant has no MES).'
+
+  - name: MsgIntProductionNoOutput
+    default: 'Line {0} has no output item in its bill of materials.'
+
+  - name: MsgIntProductionNoCode
+    default: 'Item {0} has no code - the MES finds items by their code.'
+
+  - name: MsgIntProductionReleased
+    default: 'Production order {0} released: {1} order(s) sent to the MES ({2}).'
+
+  - name: MsgIntAskNoItem
+    default: 'Only a line with an item (goods) can be asked - a service line has no production.'
+
+  - name: MsgIntAskNoQuantity
+    default: 'The line has no quantity.'
+
+  - name: MsgIntNoOrderLine
+    default: 'No order line.'
+
+  - name: MsgIntNoOfferLine
+    default: 'No offer line.'
+
+  - name: MsgIntAskOrderAnswer
+    default: 'Production answers for {0}: {1}. Stored on the line; the order itself is not changed.'
+
+  - name: MsgIntAskOfferAnswer
+    default: 'Production answers for {0}: {1}. Stored on the line; the offer itself is not changed.'
+
+  - name: MsgIntRegistryNotFound
+    default: 'Subject {0} not found'
+
+  - name: MsgIntFailTimeout
+    default: 'no answer in time'
+
+  - name: MsgIntFailConnection
+    default: 'connection failed'
+
+  - name: MsgIntFailUnreadable
+    default: 'the answer is not readable'
+
+  - name: MsgIntFailCall
+    default: 'the call failed'
+
+  - name: MsgIntRefusedNoMessage
+    default: 'refused without a message'
+
+  - name: MsgIntFaktAppRefusedNoMessage
+    default: 'FaktApp refused without a message'
+
+  - name: MsgIntNoMessage
+    default: 'without a message'
+
+  - name: MsgIntPartnerRefused
+    default: 'refused: {0}'
+
+  - name: MsgIntFaktAppShortList
+    default: 'FaktApp short list ({0}): {1}'
+
+  - name: MsgIntHostNotAllowed
+    default: '{0}: the host {1} is not allowed (the partners of the Features, the configuration OutboundHosts)'
+
+  - name: MsgIntTestModeLocalOnly
+    default: '{0}: a test instance calls only this machine, not {1}'
+
+  - name: MsgIntRedirectNotFollowed
+    default: 'the partner at {0} answered {1} with a redirect to {2}: FlowERP does not follow it, correct the partner''s address'
+
+  - name: MsgIntRedirectNotFollowedNoHost
+    default: 'the partner at {0} answered {1} with a redirect: FlowERP does not follow it, correct the partner''s address'
+
+  - name: MsgIntFaktAppHasItOddId
+    default: 'FaktApp has invoice {0} already, under an id outside the allowed form: not handed over again; check the document in FaktApp.'
+
+  - name: MsgIntFaktAppListUnprovable
+    default: 'FaktApp lists a document under an id outside the allowed form without FlowERP''s external id:nothing proves that invoice {0} is not in FaktApp, not handed over.'
+
+  - name: MsgExpDataExportPermission
+    default: 'Permission DataExport is required to export the data of {0}.'
+
+  - name: MsgExpSharedExport
+    default: 'The shared records are exported by a developer only.'
+
+  - name: MsgExpConfigImportPermission
+    default: 'Permission ConfigImport is required to export the settings of {0}.'
+
+  - name: MsgExpFileTooLarge
+    default: 'the file is larger than {0} MB'
+
+  - name: MsgExpSectionModuleOff
+    default: 'section {0} not imported: the module {1} is not on in the company'
+
+  - name: MsgExpSectionIgnored
+    default: 'section {0} ignored - use Import data (yaml) for it'
+
+  - name: MsgExpBusinessDataPermission
+    default: 'business data (sales, invoices, purchases, stock, activities) is imported by an owner or admin of the tenant only (permission DataImport)'
+
+  - name: MsgExpBusinessDataExists
+    default: 'the tenant {0} has business data already - check the dry run, then import again with "Merge" ticked (existing records are skipped, the rest is added)'
+
+  - name: MsgExpNoKey
+    default: '{0}: no {1}'
+
+  - name: MsgExpTwice
+    default: '{0}: {1} ''{2}'' is in the file twice'
+
+  - name: MsgExpExactlyOne
+    default: '{0}: exactly one of {1} and {2} is required'
+
+  - name: MsgExpNotAllowed
+    default: '{0}: {1} {2} is out of the allowed range'
+
+  - name: MsgExpControlInvalid
+    default: '{0}: a control total needs a known section and a count, or a number field and its sum'
+
+  - name: MsgExpControlFile
+    default: 'control total {0}: the source has {1}, the file {2}'
+
+  - name: MsgExpControlTarget
+    default: 'control total {0}: the source has {1}, the company after the import {2}'
+
+  - name: MsgExpControlAgrees
+    default: 'control totals agree: {0}'
+
+  - name: MsgExpNotGuid
+    default: '{0}: id ''{1}'' is not a GUID'
+
+  - name: MsgExpRequired
+    default: '{0}: {1} is required'
+
+  - name: MsgExpNotNumber
+    default: '{0}: {1} ''{2}'' is not a number'
+
+  - name: MsgExpNotWholeNumber
+    default: '{0}: {1} ''{2}'' is not a whole number'
+
+  - name: MsgExpNotBool
+    default: '{0}: {1} ''{2}'' is not true / false'
+
+  - name: MsgExpNotDate
+    default: '{0}: {1} ''{2}'' is not a date (yyyy-MM-dd)'
+
+  - name: MsgExpOutOfRange
+    default: '{0}: {1} ''{2}'' is not between {3} and {4}'
+
+  - name: MsgFinProductWordsLine
+    default: 'The line "{0}" is no rule of the products. Write "product: word, word", one product on a line.'
+
+  - name: MsgFinOrdersCutoffDayRange
+    default: The cutoff day of the orders is a day of a month, 1 to 31.
+
+  - name: MsgOutQuestion
+    default: 'Will we make it in the next {0} days?'
+
+  - name: MsgOutMonthsIn
+    default: 'in January|in February|in March|in April|in May|in June|in July|in August|in September|in October|in November|in December'
+
+  - name: MsgOutMonthsOf
+    default: 'January|February|March|April|May|June|July|August|September|October|November|December'
+
+  - name: MsgOutRunwayBelow
+    default: 'Without new orders the balance falls below the minimum of {1} {0}.'
+
+  - name: MsgOutRunwayOk
+    default: 'Without new orders the balance stays above the minimum to the end of {0}.'
+
+  - name: MsgOutAssumption
+    default: 'Assumption'
+
+  - name: MsgOutPaidByBank
+    default: 'Paid'
+
+  - name: MsgOutGroupPaidPart
+    default: 'Already paid by the bank'
+
+  - name: MsgOutGroupBankOther
+    default: 'Other payments (bank)'
+
+  - name: MsgOutRowTransfers
+    default: 'Transfers (group, currencies, own accounts)'
+
+  - name: MsgOutRowUnexplained
+    default: 'Change of the balance without a movement'
+
+  - name: MsgOutRowAgainstDocuments
+    default: 'Difference against the documents'
+
+  - name: MsgOutColBankTo
+    default: '{0}, bank to {1}'
+
+  - name: MsgOutCashWritten
+    default: 'last written {0}, then by the bank movements'
+
+  - name: MsgOutLowestIn
+    default: 'Lowest balance in {0} days'
+
+  - name: MsgFinSourceIssued
+    default: Issued invoice
+
+  - name: MsgFinSourceSupplier
+    default: Supplier invoice
+
+  - name: MsgFinSourceOrder
+    default: Order
+
+  - name: MsgFinSourceSubscription
+    default: Subscription
+
+  - name: MsgFinSourceItem
+    default: Planned item
+
+  - name: MsgFinLowestIn
+    default: 'in {0} days, {1}'
+
+  - name: MsgOutCloseMonthItems
+    default: 'These planned items without a document and without a payment leave the outlook too:'
+
+  - name: MsgOutYes
+    default: 'Yes'
+
+  - name: MsgOutTight
+    default: 'Tight'
+
+  - name: MsgOutNo
+    default: 'No'
+
+  - name: MsgOutUnknown
+    default: 'Don''t know'
+
+  - name: MsgOutReasonYes
+    default: 'Even if customers pay late, the balance does not fall below {0} ({1}), above the minimum of {2} for salaries and contributions.'
+
+  - name: MsgOutReasonTight
+    default: 'Realistically yes, but if customers pay late, the balance falls to {1} on {0}, below the minimum of {2} for salaries and contributions.'
+
+  - name: MsgOutReasonNo
+    default: 'The balance falls to {1} on {0}, {2} below the minimum of {3} for salaries and contributions {4}.'
+
+  - name: MsgOutReasonNoBalance
+    default: 'Without an account balance nobody can say how much money there will be.'
+
+  - name: MsgOutReasonStale
+    default: 'The outlook rests on an old account balance; the numbers below are only an estimate.'
+
+  - name: MsgOutReasonNoForecast
+    default: 'The outlook has not been computed yet: the planned income and costs are missing in it.'
+
+  - name: MsgOutMissingBalance
+    default: 'The company has no account balance yet.'
+
+  - name: MsgOutMissingStale
+    default: 'The latest account balance is from {0}, older than {1} days: since then the outlook only estimates the payments.'
+
+  - name: MsgOutMissingForecast
+    default: 'The outlook has not been computed yet.'
+
+  - name: MsgOutHelps
+    default: 'What helps'
+
+  - name: MsgOutHelpDraft
+    default: 'Issue the draft'
+
+  - name: MsgOutHelpRemind
+    default: 'Ask to pay'
+
+  - name: MsgOutHelpPostpone
+    default: 'Postpone'
+
+  - name: MsgOutHelpDraftEffect
+    default: 'the money comes earlier, the lowest point rises'
+
+  - name: MsgOutHelpRemindEffect
+    default: 'overdue; the outlook expects it tomorrow'
+
+  - name: MsgOutHelpOverdue
+    default: '(overdue invoices: {0})'
+
+  - name: MsgOutHelpPostponeEffect
+    default: 'payment {0}'
+
+  - name: MsgOutAdvTitle
+    default: 'What helps the cash'
+
+  - name: MsgOutAdvInvoiceOrder
+    default: 'Invoice the order'
+
+  - name: MsgOutAdvInvoiceEarlier
+    default: 'Invoice earlier'
+
+  - name: MsgOutAdvInvoiceEffect
+    default: 'expected {0}; invoiced now, the money comes earlier'
+
+  - name: MsgOutAdvChangedSince
+    default: 'Changed since {0}: {1}'
+
+  - name: MsgOutAdvChangedPlan
+    default: 'Against the plan: {0}'
+
+  - name: MsgOutCashToday
+    default: 'Account balance today'
+
+  - name: MsgOutCashTodayOpens
+    default: 'Opens the account balances.'
+
+  - name: MsgOutCashSince
+    default: 'balance at {0} and payments of documents since, without assumptions'
+
+  - name: MsgOutCashSinceAccounts
+    default: 'balance of {1} accounts at {0} and payments of documents since, without assumptions'
+
+  - name: MsgOutCashOld
+    default: 'The account balance is {0} days old.'
+
+  - name: MsgOutCashNone
+    default: 'without an account balance'
+
+  - name: MsgOutEndOf
+    default: 'End of {0}'
+
+  - name: MsgOutOpensItems
+    default: 'Opens the items of {0}.'
+
+  - name: MsgOutRealistically
+    default: 'realistically'
+
+  - name: MsgOutCautiously
+    default: 'cautiously'
+
+  - name: MsgOutLowest
+    default: 'Lowest point'
+
+  - name: MsgOutToday
+    default: 'today'
+
+  - name: MsgOutMinimum
+    default: 'minimum {0} (salaries and contributions)'
+
+  - name: MsgCurrencyCzk
+    default: 'CZK'
+
+  - name: MsgFinReceivablesOverdueTitle
+    default: 'Receivables overdue ({0})'
+
+  - name: MsgFinReceivablesSoonTitle
+    default: 'Receivables due within 14 days ({0})'
+
+  - name: MsgFinReceivablesTodayTotal
+    default: '{0}; at the rates of the documents {1} in total'
+
+  - name: MsgFinDueOverdue
+    default: '{0}, overdue'
+
+  - name: MsgDuesInvoices
+    default: 'invoices: {0}'
+
+  - name: MsgDuesOldest
+    default: 'the oldest {0} days'
+
+  - name: MsgDuesBehaviour
+    default: 'usually {0} days late, {1} of {2} paid late (12 months)'
+
+  - name: MsgDuesBehaviourOnTime
+    default: 'usually on time, {0} of {1} paid late (12 months)'
+
+  - name: MsgAdvBasisDue
+    default: 'by the due day'
+
+  - name: MsgAdvBasisOne
+    default: 'from 1 paid invoice'
+
+  - name: MsgAdvBasisMany
+    default: 'from {0} paid invoices'
+
+  - name: MsgAdvBasisNone
+    default: 'no payment history'
+
+  - name: MsgAdvRiskWord
+    default: 'at risk: {0}'
+
+  - name: MsgAdvRisk
+    default: '{0} days overdue, usually pays {1} days late'
+
+  - name: MsgAdvRiskOnTime
+    default: '{0} days overdue, usually pays on time'
+
+  - name: MsgAdvRiskNoHistory
+    default: '{0} days overdue, no payment history'
+
+  - name: MsgAdvNoContact
+    default: 'no phone or e-mail on record ({0})'
+
+  - name: MsgAdvOpening
+    default: 'Hello, we would like to kindly remind you of an unpaid invoice.'
+
+  - name: MsgAdvOpeningFirm
+    default: 'Hello, we have not yet received payment for the invoice below, although it is well past its due date.'
+
+  - name: MsgAdvClosing
+    default: 'Please pay it or let us know when you will. If you have already paid, please ignore this message. Thank you.'
+
+  - name: MsgDuesNoHistory
+    default: 'no paid invoice in 12 months'
+
+  - name: MsgDuesReminder
+    default: 'Invoice {0} due {1} is {2} days overdue; {3} remains to pay. Variable symbol {4}, account {5}.'
+
+  - name: MsgDuesNoAccount
+    default: 'none in the currency of the invoice (Settings > Bank accounts)'
+
+  - name: MsgOutMonthsLower
+    default: 'January|February|March|April|May|June|July|August|September|October|November|December'
+
+  - name: MsgOutCloseMonth
+    default: 'Close {0}'
+
+  - name: MsgOutNoCompany
+    default: 'No company is chosen: switch to your company first.'
+
+  - name: MsgOutRevertRefused
+    default: 'This row of the outlook cannot be changed by you: only a forecast row of your company, by a role that may change finance.'
+
+  - name: MsgOutStale
+    default: 'The outlook was computed on {0}, more than a day ago: new documents may be missing in it.'
+
+  - name: MsgOutItemAmount
+    default: 'The amount is more than 0.'
+
+  - name: MsgItemDay
+    default: 'Day'
+
+  - name: MsgItemFrom
+    default: 'From'
+
+  - name: MsgItemOneOff
+    default: 'One-off'
+
+  - name: MsgItemNetYear
+    default: 'Net a year: {0}'
+
+  - name: MsgItemSplitRefused
+    default: 'Only a role that may change the outlook changes an item of its company.'
+
+  - name: MsgItemSplitKind
+    default: 'From this month changes a monthly item or a salary.'
+
+  - name: MsgItemSplitMonth
+    default: 'Choose this month or a later one: the months before stay as they were.'
+
+  - name: MsgItemSplitEnded
+    default: 'The item ends before that month.'
+
+  - name: MsgItemSplitText
+    default: '{0}: now {1} a month since {2}. The new amount holds from the month you choose; the months before it keep theirs.'
+
+  - name: MsgOutChangedSince
+    default: 'Since {0}: {1}.'
+
+  - name: MsgOutChangedEnd
+    default: 'the end of {0} {1} ({2} → {3})'
+
+  - name: MsgOutChangedItems
+    default: 'changed items: {0}'
+
+  - name: MsgOutChangedTitle
+    default: 'Changed since {0}'
+
+  - name: MsgOutChangedTitleNone
+    default: 'Changed items'
+
+  - name: MsgOutChangedWatch
+    default: 'The outlook shows what changed since your last visit once it remembers today''s numbers.'
+
+  - name: MsgItemSplitHr
+    default: 'A salary from Lidé changes by a new rate of the person from the month (Lidé); the months before stay.'
+
+  - name: MsgItemHasPastHr
+    default: 'A salary from Lidé with months before this one: change it by a new rate of the person from the month; the past months stay.'
+
+  - name: MsgItemHasPastOther
+    default: 'The item has months before this one: to change it from a month, end it (Valid To) and add a new item from that month; the past months stay.'
+
+  - name: MsgItemHasPast
+    default: 'The item has months before this one: change its amount with From this month, the past months stay.'
+
+  - name: MsgOutMoneyByMonth
+    default: 'Money by month'
+
+  - name: MsgOutMoneyByWeek
+    default: 'Money by week'
+
+  - name: MsgOutWeeksLowest
+    default: 'Lowest balance up to {0}: {1} ({2})'
+
+  - name: MsgOutToInvoice
+    default: 'to invoice {0} (documents: {1}), invoiced {2}'
+
+  - name: MsgOutMonths
+    default: 'January|February|March|April|May|June|July|August|September|October|November|December'
+
+  - name: MsgOutColPrevious
+    default: 'not closed'
+
+  - name: MsgOutColCurrent
+    default: 'so far and the rest'
+
+  - name: MsgOutColCurrentPast
+    default: 'to date'
+
+  - name: MsgOutColCurrentRest
+    default: 'remaining'
+
+  - name: MsgOutCustomers
+    default: 'payments: {0}, customers: {1}'
+
+  - name: MsgOutRowOpening
+    default: 'Beginning'
+
+  - name: MsgOutSecCertain
+    default: 'Certain income'
+
+  - name: MsgOutSecExpected
+    default: 'Expected income'
+
+  - name: MsgOutRowIn
+    default: 'Income in total'
+
+  - name: MsgOutSecCosts
+    default: 'Costs'
+
+  - name: MsgOutRowOut
+    default: 'Costs in total'
+
+  - name: MsgOutRowRateDifference
+    default: 'Exchange rate difference'
+
+  - name: MsgOutRowRateDifferenceNote
+    default: 'accounts in another currency at today''s rate, not at the rates of their balance and payments'
+
+  - name: MsgOutRowEnd
+    default: 'End'
+
+  - name: MsgOutRowToPay
+    default: 'To pay (rest of the month)'
+
+  - name: MsgOutProbable
+    default: 'Probable income outside the answer: {0}, items: {1}'
+
+  - name: MsgOutOwedOverdue
+    default: 'overdue: {0}, invoices: {1}'
+
+  - name: MsgOutOwedSoon
+    default: 'due within 14 days: {0}, invoices: {1}'
+
+  - name: MsgOutItemsTwo
+    default: 'Items of {0} and {1}'
+
+  - name: MsgOutItemsMonth
+    default: 'Items of {0}'
+
+  - name: MsgOutItemsGroup
+    default: 'Items: {0}'
+
+  - name: MsgOutCertain
+    default: 'Certain'
+
+  - name: MsgOutExpected
+    default: 'Expected'
+
+  - name: MsgOutProbableWord
+    default: 'Probable'
+
+  - name: MsgOutLongOverdue
+    default: 'Long overdue (more than {0} days), outside the list below: income {1} (items: {2}), costs {3} (items: {4})'
+
+  - name: MsgOutLongOverdueShow
+    default: 'Show them'
+
+  - name: MsgOutItemsLongOverdue
+    default: 'Items long overdue (more than {0} days)'
+
+  - name: MsgOutPriorOverdue
+    default: 'Overdue from earlier months, outside the list below: income {0} (items: {1}), costs {2} (items: {3})'
+
+  - name: MsgOutItemsPriorOverdue
+    default: 'Overdue items from earlier months'
+
+  - name: MsgOutProbableShow
+    default: 'Show them'
+
+  - name: MsgOutChartTitle
+    default: 'Balance at month end and the lowest point ({0})'
+
+  - name: MsgOutFlowsAhead
+    default: 'from tomorrow to the end of {0}: income {1}; costs {2}'
+
+  - name: MsgOutOldOrders
+    default: 'Older approved orders without an invoice ({0}), {1}, have no invoice date within the last 3 months (since {2}) and are excluded from the outlook - invoice or close them. Newer orders and orders with a future date are included in the table below.'
+
+  - name: MsgOutOverdueOf
+    default: '(of which overdue {0})'
+
+  - name: MsgExpNotTimeFormat
+    default: '{0}: {1} ''{2}'' is not a time (yyyy-MM-ddTHH:mm:ss)'
+
+  - name: MsgExpNotTime
+    default: '{0}: {1} ''{2}'' is not a time'
+
+  - name: MsgExpNotCode
+    default: '{0}: {1} ''{2}'' is not a code of {3}'
+
+  - name: MsgExpNoUserLeftEmpty
+    default: '{0}: no user ''{1}'' in this instance - {2} left empty'
+
+  - name: MsgExpNotMemberLeftEmpty
+    default: '{0}: {1} ''{2}'' is no active member of the tenant - {1} left empty'
+
+  - name: MsgExpNoSuchRef
+    default: '{0}: {1} ''{2}'' - no such {3} in the file or in the tenant'
+
+  - name: MsgExpBankNotOwn
+    default: '{0}: the account {1} is no bank account of {2} (Bank accounts on the Company tab of the Settings) - check the company of the statement'
+
+  - name: MsgExpBankMerged
+    default: 'bank: {0} movement(s) of the FaktApp webhook merged into the statement'
+
+  - name: MsgExpFinanceSettingsMissing
+    default: 'financeSettings: the tenant has no settings - left out'
+
+  - name: MsgExpServicePriceNoService
+    default: '{0}: servicePrices needs a service'
+
+  - name: MsgExpServicePriceNoSuchService
+    default: '{0}: servicePrices ''{1}'' - no such service in the file or in the tenant'
+
+  - name: MsgExpServicePriceNotNumber
+    default: '{0}: servicePrices ''{1}'': price ''{2}'' is not a number'
+
+  - name: MsgExpRateTenantMissing
+    default: '{0}: rate for company ''{1}'' not imported - the company does not exist or you may not see its people'
+
+  - name: MsgExpRateStoredOtherCompany
+    default: '{0}: rate for company ''{1}'' not imported - the stored rate is now for another company'
+
+  - name: MsgExpPeopleHrView
+    default: 'people: people and HR are imported only by a person who may see them in the company'
+
+  - name: MsgExpRateCurrencyMissing
+    default: '{0}: currency ''{1}'' does not exist - the rate is imported without a currency'
+
+  - name: MsgExpContractNotBase64
+    default: 'contract ''{0}'': the content is not base64 - left out'
+
+  - name: MsgExpDocumentNeedsId
+    default: '{0}: a document without a number needs its id'
+
+  - name: MsgExpNextBillingPast
+    default: '{0}: nextBilling {1} is in the past - the subscription job bills only on the day itself, this one is never billed automatically until nextBilling is moved'
+
+  - name: MsgExpNextBillingToday
+    default: '{0}: nextBilling is today - the subscription job bills it at 08:00'
+
+  - name: MsgExpTaxPointRequired
+    default: '{0}: taxPointDate is required (only a draft invoice may leave it empty)'
+
+  - name: MsgExpNoSuchSale
+    default: '{0}: sales ''{1}'' - no such business case in the file or in the tenant'
+
+  - name: MsgExpInvoiceStateIssue
+    default: '{0}: an invoice in the state {1} is imported only by whoever may issue invoices (permission InvoiceIssue: owner, Finance) - import it as DRAFT or let them import it'
+
+  - name: MsgExpCreditNotesIssue
+    default: '{0}: credit notes are imported only by whoever may issue invoices (permission InvoiceIssue: owner, Finance)'
+
+  - name: MsgExpFaktAppIdIssue
+    default: '{0}: an invoice with a FaktApp id is imported only by whoever may issue invoices (permission InvoiceIssue: owner, Finance) - import it without faktAppId or let them import it'
+
+  - name: MsgExpPurchaseFaktAppIdDeveloper
+    default: '{0}: a supplier invoice with a FaktApp id is imported only by a developer (FaktApp''s state and payment make it paid) - import it without the FaktApp id'
+
+  - name: MsgExpDecidingActivityDeveloper
+    default: '{0}: an open task "{1}" decides about held invoice lines and is imported only by a developer - import it closed, or leave it out (the system opens such a task itself)'
+
+  - name: MsgExpActivityKindPermission
+    default: '{0}: an open task "{1}" is imported only by who holds the permission {2} in this company - import it closed, or let such a person import it'
+
+  - name: MsgExpMemberNoUser
+    default: '{0}: no user ''{1}'' in this instance - create the user first'
+
+  - name: MsgExpActivityTemplatesDeveloper
+    default: 'activityTemplates: instance-wide - imported by a developer only; left as they are'
+
+  - name: MsgExpDuplicateIdentifiers
+    default: 'The provided file contains duplicate identifier numbers, which cannot be imported:'
+
+  - name: MsgExpChooseFile
+    default: 'Choose a file.'
+
+  - name: MsgExpRowNoNumbers
+    default: 'Row missing both Registration Number and VAT Number: {0}'
+
+  - name: MsgExpNoName
+    default: '(no name)'
+
+  - name: MsgTenancyYamlLanguageUnknown
+    default: 'tenant.language ''{0}'' is no language of FlowERP (cs, en, de): the tenant gets {1}'
+
+  - name: FinMgPeriod
+    default: '{0}, {1} without VAT (CNB rate of the taxable date). Revenue: issued invoices and credit notes; direct costs: labour, purchases and contractors booked on the cases.'
+
+  - name: FinMgMonths
+    default: '{0} to {1}'
+
+  - name: FinMgAllTimeUntil
+    default: 'Whole time up to {0}'
+
+  - name: FinMgAllTimeUntilInText
+    default: 'whole time up to {0}'
+
+  - name: FinMgUnassigned
+    default: 'Unassigned ({0}, {1} rows): revenue {2}, direct costs {3}'
+
+  - name: FinMgOthersService
+    default: 'Others, invoice lines without a service of the catalog ({0} rows): revenue {1}, their part of the direct costs {2}'
+
+  - name: FinMgWithoutRevenue
+    default: 'Cases without revenue in the period ({0} rows): direct costs {1}'
+
+  - name: FinMgUnassignedProcess
+    default: 'invoice lines and case costs without a process of the company'
+
+  - name: FinMgUnassignedCase
+    default: 'invoice lines without a business case'
+
+  - name: FinMgUnassignedCustomer
+    default: 'invoice lines and case costs without a customer'
+
+  - name: FinMgWithoutCase
+    default: 'Costs without a case do not enter the margin in this period: {0} documents, {1}, of which contractors {2}.'
+
+  - name: FinMgNoMakejLabour
+    default: 'No developer hours from Makej have arrived for this period yet, so margins do not include development labour costs (contractors without a case: {0}).'
+
+  - name: FinMgPeriodPurposes
+    default: 'A line takes the purpose of the invoice line, else of its case; the purposes also carry their costs without a case (the purpose of a supplier invoice line or its split).'
+
+  - name: FinMgDirectCases
+    default: 'labour, purchases and contractors of the cases'
+
+  - name: FinMgDirectPurposes
+    default: 'of the cases and the purposes'' costs without a case'
+
+  - name: FinMgUnassignedPurpose
+    default: 'invoice lines and case costs without a purpose of the company'
+
+  - name: CommandTitleSetTrustLevel
+    default: Trust of AI
+
+  - name: MsgTrustChangeNotAllowed
+    default: 'Only the owner of the company, or an administrator with a role that allows changing trust, changes the trust of AI.'
+
+  - name: MsgTrustCoreRule
+    default: '{0} can never be set to "{1}": a document or a message to a customer, prices, money and an irreversible step always wait for a person (a core rule).'
+
+  - name: MsgTrustSet
+    default: '{0}: {1}.'
+
+  - name: MsgTrustExecuteNever
+    default: 'Never on its own: {0} (a core rule)'
+
+  - name: MsgTrustRuleIrreversible
+    default: an irreversible step
+
+  - name: MsgTrustMoneyConfirmed
+    default: 'Money actions (invoice drafts, merging drafts, prices, payments) always wait for a person: the core never lets AI do them alone.'
+
+  - name: AdvisorTurnOn
+    default: Turn on
+
+  - name: AdvisorTurnOff
+    default: Turn off
+
+  - name: MsgProposalRecordGone
+    default: The record of the line is no longer there.
+
+  - name: MsgProposalCostCancelled
+    default: The supplier invoice is cancelled.
+
+  - name: MsgProposalCostNoCategory
+    default: The proposed cost category is not among the active categories of the company.
+
+  - name: MsgProposalCostDone
+    default: The line is classified already.
+
+  - name: MsgProposalCostNone
+    default: no category
+
+  - name: MsgProposalCostCorrection
+    default: Change the category on the line of the supplier invoice.
+
+  - name: MsgProposalCostUndoChanged
+    default: 'The line {0} has changed since the proposal was approved; it stays as it is.'
+
+  - name: MsgProposalCostUndoGone
+    default: 'The category or the purpose the line {0} had before the approval is no longer the company''s; change the line by hand.'
+
+  - name: MsgProposalCostUndoAccountKept
+    default: 'The account {0} stays with the category {1}: other lines of the company with it are classified so.'
+
+  - name: MsgProposalCostUndoReason
+    default: A person undid the classification approved from a proposal.
+
+  - name: MsgProposalCostUndone
+    default: 'the classification of {0} approved from a proposal; the line is as it was before the approval.'
+
+  - name: MsgProposalCostByAi
+    default: 'AI suggests {0}: {1}'
+
+  - name: MsgProposalCostByRule
+    default: The earlier lines of the supplier {0} with this text are {1} ({2}).
+
+  - name: MsgProposalCostByAccount
+    default: The company maps the FaktApp account {0} of the line to {1}.
+
+  - name: MsgProposalPurposeUnreadable
+    default: The proposed purpose or split cannot be read.
+
+  - name: MsgProposalPurposeNone
+    default: no purpose
+
+  - name: MsgProposalPurposeCorrection
+    default: Change the purpose on the line of the supplier invoice (Purpose of the cost).
+
+  - name: MsgAiSuggestsCost
+    default: '{0}: {1} as {2}'
+
+  - name: MsgAiSuggestsPurpose
+    default: '{0}: {1} with the purpose {2}'
+
+  - name: MsgAiSuggestsInvoiceDraft
+    default: 'Create a draft invoice for order {0} ({1})'
+
+  - name: MsgAiWhyInvoiceDraft
+    default: '{0} line(s) have waited {1} days without an invoice, {2} {3} without VAT.'
+
+  - name: MsgAiSuggestsMergeDrafts
+    default: 'Merge {0} drafts of {1} into one invoice'
+
+  - name: MsgAiWhyMergeDrafts
+    default: '{0} drafts of one customer in {1}, together {2} {3} without VAT.'
+
+  - name: MsgAiSuggestsDuplicate
+    default: 'Check a possible duplicate invoice {0} ({1})'
+
+  - name: MsgAiWhyDuplicate
+    default: 'Invoice {0} repeats invoice {1} of the same supplier (the same document number, or the same amount and issue date), {2} {3} with VAT.'
+
+  - name: MsgAiSuggestsPriceUp
+    default: 'Check the price rise of {0} at {1}'
+
+  - name: MsgAiWhyPriceUp
+    default: 'The unit price rose by {0} % from {1} to {2} {3} since invoice {4}.'
+
+  - name: AdvisorInvoicingName
+    default: Invoicing advisor
+
+  - name: AdvisorCostsName
+    default: Costs advisor
+
+  - name: AdvisorReceivablesName
+    default: Whom to call (receivables)
+
+  - name: AdvisorCashName
+    default: Cash advisor (Outlook)
+
+  - name: AdvisorBriefName
+    default: AI sentence in the Today brief
+
+  - name: AdvisorConfigName
+    default: Configuration with AI
+
+  - name: AdvisorRuleReceivables
+    default: 'Shows, never sends: off hides the expected payment and the risk of a receivable.'
+
+  - name: AdvisorRuleCash
+    default: 'Shows, never pays: off leaves the Outlook with its plain help.'
+
+  - name: AdvisorRuleBrief
+    default: 'Off: the brief lists the same points without the AI sentence.'
+
+  - name: AdvisorRuleConfig
+    default: 'Off: no AI proposal on Configuration nor through the assistant; the yaml by hand works.'
+
+  - name: AiKindCostDuplicate
+    default: Possible duplicate invoice
+
+  - name: AiKindSupplierPriceUp
+    default: Supplier price rise
+
+  - name: MsgAiStatsLow
+    default: 'People accept few suggestions of: {0}. Under {1} % of at least {2} decided in 30 days; think of turning that advisor off.'
+
+  - name: AdvisorStateOn
+    default: On (Suggest)
+
+  - name: AdvisorStateOff
+    default: 'Off'
+
+  - name: MsgAdvisorUnknown
+    default: Unknown advisor.
+
+  - name: MsgAdvisorSet
+    default: '{0}: {1}.'
+
+  - name: MsgAdvisorsInfo
+    default: 'The advisors are on in every company until you turn them off. They look at the data every night and only suggest: a draft invoice for an order long without an invoice, merging the drafts of one customer, a possible duplicate supplier invoice and a price rise of a regular supplier over the company''s threshold. They never issue or send an invoice. Turned off, the expected payment, the risk of a receivable and the Outlook advice disappear, the Today brief stays without the AI sentence and the configuration is edited only by hand.'
+
+  - name: AdvisorLimitDays
+    default: after {0} days
+
+  - name: AdvisorLimitPercent
+    default: from {0} %
+
+  - name: AdvisorLimitsName
+    default: Advisors' thresholds
+
+  - name: MsgAdvisorLimitsInvalid
+    default: Days must be 1 to {0} and the percent 1 to {1}.
+
+  - name: MsgAdvisorLimitsSet
+    default: 'Thresholds set: {0} days, {1} %.'
+
+  - name: MsgAiSuggestionStale
+    default: The data changed, the suggestion no longer applies.
+
+  - name: MsgAiSuggestionChanged
+    default: The data of the suggestion changed or you may not decide it; the next night suggests again.
+
+  - name: MsgAiSuggestionDone
+    default: Done as suggested.
+
+  - name: MsgProposalPurposeBySupplier
+    default: '{1} of {2} lines of the supplier {0} with a purpose have the purpose {3}.'
+
+  - name: MsgProposalPurposeUndoChanged
+    default: 'The purpose of the line {0} has been changed since; it stays as it is.'
+
+  - name: MsgProposalPurposeUndoReason
+    default: A person undid the purpose proposal.
+
+  - name: MsgProposalPurposeUndone
+    default: 'the purpose of {0}, back to {1}.'
+
+  - name: ProposalMemberCostCategory
+    default: Cost category
+
+  - name: ProposalMemberClassification
+    default: Classified by
+
+  - name: ProposalMemberPurpose
+    default: Purpose
+
+  - name: ProposalMemberSplit
+    default: Split
+
+  - name: ProposalSplitNone
+    default: no split
+
+  - name: OrderDocConfirmedSubject
+    default: 'Order {0} was received.'
+
+  - name: OrderDocConfirmedTitle
+    default: 'Order confirmed'
+
+  - name: OrderDocConfirmedLead
+    default: 'Thank you: we are already working on it.'
+
+  - name: OrderDocGreeting
+    default: 'Hello,'
+
+  - name: OrderDocConfirmedIntro
+    default: 'your order no. {0} has just been confirmed and passed on for processing. The order was created on {1}. We will let you know as soon as the goods are ready. Expected delivery date: {2}.'
+
+  - name: OrderDocNotSet
+    default: 'not set'
+
+  - name: OrderDocAttachments
+    default: 'Attached to this e-mail you will find the {0} and the {1} of your order.'
+
+  - name: OrderDocAttachmentInvoice
+    default: 'invoice'
+
+  - name: OrderDocAttachmentDeliveryNote
+    default: 'delivery note'
+
+  - name: OrderDocTrack
+    default: 'Track the order status'
+
+  - name: OrderDocOrderedItems
+    default: 'Ordered items'
+
+  - name: OrderDocProduct
+    default: 'Product'
+
+  - name: OrderDocCode
+    default: 'Code'
+
+  - name: OrderDocCount
+    default: 'Quantity'
+
+  - name: OrderDocPriceNet
+    default: 'Price (excl. VAT)'
+
+  - name: OrderDocTaxBase
+    default: 'Tax base'
+
+  - name: OrderDocVat
+    default: 'VAT ({0} %)'
+
+  - name: OrderDocTotalToPay
+    default: 'Total to pay'
+
+  - name: OrderDocAddresses
+    default: 'Addresses'
+
+  - name: OrderDocBillingAddress
+    default: 'Billing address'
+
+  - name: OrderDocShippingAddress
+    default: 'Shipping address'
+
+  - name: OrderDocCompanyId
+    default: 'Company ID'
+
+  - name: OrderDocVatId
+    default: 'VAT ID'
+
+  - name: OrderDocNoReply
+    default: 'Please do not reply to this e-mail.'
+
+  - name: OrderDocDispatchedSubject
+    default: 'Order {0} was handed over to the carrier.'
+
+  - name: OrderDocDispatchedTitle
+    default: 'Order handed over to the carrier'
+
+  - name: OrderDocDispatchedLead
+    default: 'Your goods are on their way.'
+
+  - name: OrderDocDispatchedIntro
+    default: 'we are pleased to let you know that your order no. {0} has been handed over to the carrier and is now on its way to you. The order was dispatched on {1}. Expected delivery date: {2}.'
+
+  - name: OrderDocDispatchedNote
+    default: 'Your parcel has left our warehouse and was handed over to the carrier. You can follow the status of your order on the page below.'
+
+  - name: OrderDocPageTitle
+    default: 'Order no. {0}'
+
+  - name: OrderDocPageLead
+    default: 'The status of your order'
+
+  - name: OrderDocCreated
+    default: 'Created'
+
+  - name: OrderDocExpectedDelivery
+    default: 'Expected delivery'
+
+  - name: OrderDocProgress
+    default: 'Order progress'
+
+  - name: OrderDocStepAwaitingStock
+    default: 'Awaiting stock'
+
+  - name: OrderDocStepConfirmed
+    default: 'Confirmed'
+
+  - name: OrderDocStepDispatched
+    default: 'Dispatched'
+
+  - name: OrderDocStepCompleted
+    default: 'Completed'
+
+  - name: OrderDocStateAwaitingStock
+    default: 'Your order is waiting for the goods to come into stock.'
+
+  - name: OrderDocStateConfirmed
+    default: 'The order is confirmed: the goods are reserved and wait to be handed over to the carrier.'
+
+  - name: OrderDocStateInTransit
+    default: 'Your parcel was handed over to the carrier and is on its way to you.'
+
+  - name: OrderDocStateDelivered
+    default: 'The order was delivered. Thank you for your purchase!'
+
+  - name: OrderDocOrderNumber
+    default: 'Order number'
+
+  - name: OrderDocCustomer
+    default: 'Customer'
+
+  - name: OrderDocOrderItems
+    default: 'Order items'
+
+  - name: OrderDocUnitPrice
+    default: 'Unit price'
+
+  - name: OrderDocTotal
+    default: 'Total'
+
+  - name: DeliveryNoteDocTitle
+    default: 'Delivery note {0}'
+
+  - name: DeliveryNoteDocIssued
+    default: 'Issue date: {0}'
+
+  - name: DeliveryNoteDocParties
+    default: 'Parties'
+
+  - name: DeliveryNoteDocSender
+    default: 'Sender'
+
+  - name: DeliveryNoteDocRecipient
+    default: 'Recipient'
+
+  - name: DeliveryNoteDocReference
+    default: 'Reference'
+
+  - name: DeliveryNoteDocNumber
+    default: 'Delivery note number'
+
+  - name: DeliveryNoteDocInvoiceNumber
+    default: 'Invoice number'
+
+  - name: DeliveryNoteDocItems
+    default: 'Items'
+
+  - name: DeliveryNoteDocItem
+    default: 'Item'
+
+  - name: DeliveryNoteDocQuantity
+    default: 'Quantity'
+
+  - name: DeliveryNoteDocUnit
+    default: 'Unit'
+
+  - name: DeliveryNoteDocWeight
+    default: 'Weight'
+
+  - name: DeliveryNoteDocTotalWeight
+    default: 'Total weight'
+
+  - name: DeliveryNoteDocHandedOver
+    default: 'Handed over by / sender'
+
+  - name: DeliveryNoteDocReceived
+    default: 'Received by / recipient'
+
+  - name: DeliveryNoteDocReceivedOn
+    default: 'Date of receipt'
+
+  - name: MsgInvoiceMailOnlyIssued
+    default: 'Only an issued invoice is sent by mail.'
+
+  - name: MsgInvoiceMailNoAddress
+    default: 'The customer of {0} has no e-mail address (company or an invoice contact).'
+
+  - name: MsgInvoiceMailWaiting
+    default: 'Its mail to {0} is being sent already: not sent twice.'
+
+  - name: MsgInvoiceMailQueued
+    default: 'Its mail to {0} goes out in a moment.'
+
+  - name: MsgInvoiceMailNotSent
+    default: 'Not sent: {0}.'
+
+  - name: MsgInvoiceMailFailed
+    default: '{0} Send it by mail from its detail, or close this task when it went another way.'
+
+  - name: MsgInvoiceMailSending
+    default: 'Being sent by FlowERP to {0}.'
+
+  - name: MsgInvoiceMailSent
+    default: 'Sent by FlowERP to {0} ({1}).'
+
+  - name: TodayWatchReasonStale
+    default: 'The outlook rests on an old account balance; its numbers are only an estimate.'
+
+  - name: MresMissingInvoicesOne
+    default: 'No supplier invoice in {0}: the costs of this month may be missing.'
+
+  - name: MsgFinLinesOne
+    default: '{0} line'
+
+  - name: MsgFinLinesFew
+    default: '{0} lines'
+
+  - name: MsgFinLinesMany
+    default: '{0} lines'
+
+  - name: MsgFinInvoicesOne
+    default: '{0} invoice'
+
+  - name: MsgFinInvoicesMany
+    default: '{0} invoices'
+
+  - name: MsgFinOpenSummaryPeriod
+    default: '{0} of {1}, {2}, {3} excl. VAT'
+
+  - name: JournalAgentCostClassification
+    default: 'Cost classification'
+
+  - name: JournalAgentPurposeAssignment
+    default: 'Purpose assignment'
+
+  - name: PurchaseIncomingInvoiceTitle
+    default: 'Incoming Invoice'
+
+  - name: ActivityOpenDraftInvoices
+    default: 'Draft invoices'
+
+  - name: ActivityOpenCostsToClassify
+    default: 'Costs to classify'
+
+  - name: InvoiceDraftDuePast
+    default: 'This draft has a due date in the past; check it before issuing.'
+
+  - name: MsgFinOpenWithoutSupplier
+    default: 'There are also {0} of {1} without a supplier that cannot be grouped by supplier; classify them on Purchasing.'
+
+  - name: MsgPurchaseCostNoteOverhead
+    default: 'Overhead cost - not booked to business case margins.'
+
+  - name: MsgPurchaseCostNotePurpose
+    default: 'Cost purpose: {0}.'
+
+  - name: PurchaseListTitle
+    default: 'Received invoices ({0})'
+
+  - name: PurchaseColSupplierCase
+    default: 'Supplier · case'
+
+  - name: PurchaseTabAll
+    default: 'All ({0})'
+
+  - name: PurchaseTabToClassify
+    default: 'To classify ({0})'
+
+  - name: PurchaseTabUnpaid
+    default: 'Unpaid ({0})'
+
+  - name: PurchaseTabOverdue
+    default: 'Overdue ({0})'
+
+  - name: PurchaseNoInvoices
+    default: 'No supplier invoices yet.'
+
+  - name: PurchaseNoToClassify
+    default: 'All supplier invoices are classified.'
+
+  - name: PurchaseNoUnpaid
+    default: 'No unpaid supplier invoices.'
+
+  - name: PurchaseNoOverdue
+    default: 'No overdue supplier invoices.'
+
+  - name: JournalStateNotDelivered
+    default: Not delivered
+
+  - name: JournalWhyNotDelivered
+    default: 'Not delivered to {0} ({1}).'
+
+  - name: JournalWhyNotDeliveredQueued
+    default: 'Not delivered to {0} ({1}); queued for retry.'
+
+  - name: JournalWhyFaktAppPayment
+    default: 'FaktApp reported the payment.'
+
+  - name: JournalWhyFaktAppSupplierPaid
+    default: 'FaktApp reported the supplier invoice paid.'
+
+  - name: ActivitySwitchCompany
+    default: 'Switch to {0}'
+
+  - name: ActivityCompanyLabel
+    default: 'Company: {0}'
+
+  - name: InvoiceGeneratePdf
+    default: Generate PDF
+
+  - name: InvoicePreviewPdf
+    default: Preview PDF
+
+  - name: TenantSwitcherCurrent
+    default: Current
+
+  - name: MsgConfigScreenAiFailed
+    default: 'The AI could not prepare the proposal ({0}); the yaml is the current configuration.'
+
+  - name: MsgConfigScreenAiStillErrors
+    default: 'The proposal still has errors after {0} repairs: fix them in the yaml or describe the change differently.'
+
+  - name: MsgConfigScreenStale
+    default: The configuration changed since this proposal was prepared. Describe the change again or load the current configuration.
+
+  - name: MsgConfigScreenNoSource
+    default: NOT in the transcript, check it with the customer
+
+  - name: MsgConfigScreenTranscriptLong
+    default: 'The transcript is longer than {0} characters: split it. The yaml is the current configuration.'
+
+  - name: MsgConfigScreenNoChange
+    default: The proposal changes nothing.
+
+  - name: MsgConfigScreenCreate
+    default: Added
+
+  - name: MsgConfigScreenUpdate
+    default: Changed
+
+  - name: MsgConfigScreenRemove
+    default: Removed
+
+  - name: MsgConfigScreenArchive
+    default: Archived
+
+  - name: MsgConfigVersionFirst
+    default: The configuration before the first saved version
+
+  - name: MsgConfigVersionOutside
+    default: Changed outside the configuration screen
+
+  - name: MsgConfigVersionArchived
+    default: '{0} {1}: not in the file, it will be archived'
+
+  - name: MsgConfigVersionRevertSummary
+    default: Revert to version {0}
+
+  - name: MsgConfigProposalName
+    default: 'Configuration proposal: {0}'
+
+  - name: MsgConfigProposalDescription
+    default: The AI proposes a change of the configuration. Paste the yaml below into Settings > Configuration, check it and save it there; it is refused when the configuration changed since.
+
+  - name: MsgConfigScreenNoImpact
+    default: No open case is in a changed process.
+
+  - name: MsgConfigScreenImpactLine
+    default: '{0}, phase {1}: {2} open cases'
+
+  - name: MsgConfigScreenImpactRemoved
+    default: '{0}, phase {1} (removed): {2} open cases'
+
+  - name: MsgConfigScreenReady
+    default: Ready
+
+  - name: MsgConfigScreenMissing
+    default: Missing
+
+  - name: MsgConfigScreenNoRight
+    default: Only a developer or the OWNER of the current company changes its configuration.
+
+  - name: MsgConfigScreenEmpty
+    default: Describe the change or edit the yaml first.
+
+  - name: AdvisorDataName
+    default: Data quality advisor
+
+  - name: AdvisorSalesName
+    default: Sales and company profile advisor
+
+  - name: AdvisorMonthlyName
+    default: Monthly result commentary
+
+  - name: AdvisorRuleData
+    default: Only suggests on Today (checks unclassified costs and stale FaktApp sync)
+
+  - name: AdvisorRuleSales
+    default: Only suggests on Today (stale offers, cases, low margin, MRR drop, concentration)
+
+  - name: AdvisorRuleMonthly
+    default: Commentary on Result by month (core numbers with optional AI summary)
+
+  - name: AiKindDataUnclassified
+    default: Unclassified supplier costs
+
+  - name: AiKindFaktAppStale
+    default: Stale FaktApp sync
+
+  - name: AiKindOfferStale
+    default: Offer without response
+
+  - name: AiKindMarginLow
+    default: Case below target margin
+
+  - name: AiKindMrrDrop
+    default: Recurring revenue drop (MRR)
+
+  - name: AiKindConcentration
+    default: High receivable concentration
+
+  - name: MsgAiStatsPromote
+    default: 'You accepted {0} {1}× in a row without a rejection - you can switch to Do and report.'
+
+  - name: MsgAiWeeklySummary
+    default: 'AI in the last 7 days: {0} suggestion(s) ({1} accepted, {2} dismissed, {3} waiting) and {4} automatic step(s) in the journal.'
+
+  - name: MsgAiUsageNone
+    default: '{0}: no AI gateway calls recorded in this process yet (LiteLLM spend tag: FlowERP, tenant:{1}).'
+
+  - name: MsgAiUsageUnpriced
+    default: unpriced (the gateway did not return cost)
+
+  - name: MsgAiUsagePartial
+    default: '{0} USD (+ {1} unpriced call(s))'
+
+  - name: MsgAiUsageSummary
+    default: '{0}: {1} call(s), {2} tokens, cost {3}. Operations: {4}. (LiteLLM tag: tenant:{5})'
+
+  - name: MsgAiSuggestsDataUnclassified
+    default: 'Classify {0} supplier invoice lines without a category'
+
+  - name: MsgAiWhyDataUnclassified
+    default: '{0} supplier invoice lines from the last 60 days ({1} {2}) have no cost category and distort the outlook and margins.'
+
+  - name: MsgAiSuggestsFaktAppStale
+    default: Check FaktApp synchronization
+
+  - name: MsgAiWhyFaktAppStale
+    default: 'FaktApp is enabled and there are open invoices, but no FaktApp payment or invoice sync arrived in the last {0} days.'
+
+  - name: MsgAiSuggestsOfferStale
+    default: 'Follow up on offer {0} ({1})'
+
+  - name: MsgAiWhyOfferStale
+    default: 'Sent offer {0} has waited {1} days without a response ({2} {3} without VAT).'
+
+  - name: MsgAiSuggestsMarginLow
+    default: 'Check low margin on case {0} ({1} %)'
+
+  - name: MsgAiWhyMarginLow
+    default: 'Case {0} has margin {1} % over the last 6 months (revenue {2} {4}, direct costs {3} {4}).'
+
+  - name: MsgAiSuggestsMrrDrop
+    default: 'Review recurring revenue drop ({0} % MRR)'
+
+  - name: MsgAiWhyMrrDrop
+    default: '{0} subscription(s) ended in the last 30 days (-{1} {2}/month, {3} % drop; current MRR {4} {2}).'
+
+  - name: MsgAiSuggestsConcentration
+    default: 'High receivable concentration: {0} ({1} %)'
+
+  - name: MsgAiWhyConcentration
+    default: 'Customer {0} accounts for {1} % of open receivables ({2} of {3} {4}).'
+
+  - name: MresAdvisorTitle
+    default: 'Monthly commentary - {0}'
+
+  - name: MresAdvisorSummary
+    default: 'Result {0} {1} ({2} vs. {3}; revenue {4}, costs and wages {5}).'
+
+  - name: MresAdvisorWeakCase
+    default: 'Weakest case margin: {0} ({1} {2}, {3} %).'
+
+  - name: CaseFactOverdueNote
+    default: 'overdue {0}'
+
+  - name: CaseFactMargin
+    default: Margin
+
+  - name: CaseFactMarginCosts
+    default: 'costs {0}'
+
+  - name: MsgFaktAppDidNotTake
+    default: 'FaktApp did not take invoice {0} ({1}) - it stays a draft; issue it again later.'
+
+  - name: MsgFaktAppNoId
+    default: 'FaktApp gave invoice {0} no id - it stays a draft; issue it again later.'
+
+  - name: SettingsLookNotSet
+    default: not set
+
+  - name: SettingsLookInvalidImage
+    default: not a JPEG/PNG image
+
+  - name: SettingsLookStored
+    default: stored
+
+  - name: ModuleNameGoods
+    default: Goods
+
+  - name: ModuleNameServices
+    default: Services
+
+  - name: ModuleNameWarehouse
+    default: Warehouse
+
+  - name: ModuleNamePurchase
+    default: Purchase
+
+  - name: ModuleNameProduction
+    default: Production
+
+  - name: ModuleNameFinance
+    default: Finance
+
+  - name: SettingsProcessesEmpty
+    default: 'The company has no processes yet. **Load sample processes** creates the service job, sale of goods, Makej project, subscription and purchase - then edit them or configure them in Settings > Configuration.'
+
+  - name: SettingsProcessesDefaults
+    default: 'Default process of a business case: **{0}**, of a purchase: **{1}**. A case takes the process of its customer''s company, else this default.'
+
+  - name: CaseRedesignTabCatalog
+    default: 'Catalog'
+
+  - name: CaseRedesignTabDocuments
+    default: 'Documents'
+
+  - name: CaseRedesignTabCostsMargin
+    default: 'Costs and margin'
+
+  - name: CaseRedesignCreditNotes
+    default: 'Credit notes'
+
+  - name: CaseRedesignInvoicingSection
+    default: 'Invoicing'
+
+  - name: CaseRedesignModeOneOff
+    default: 'One-off'
+
+  - name: CaseRedesignModeMonthly
+    default: 'Monthly collection'
+
+  - name: CaseRedesignModeSubscription
+    default: 'Subscription'
+
+  - name: CaseRedesignModeGoods
+    default: 'Goods'
+
+  - name: CaseRedesignStateActive
+    default: 'Active'
+
+  - name: CaseRedesignStateEnded
+    default: 'Ended'
+
+  - name: CaseRedesignColMode
+    default: 'Mode'
+
+  - name: CaseRedesignOneOffTotal
+    default: 'One-off in total'
+
+  - name: CaseRedesignMonthlyTotal
+    default: 'Recurring per month'
+
+  - name: CaseRedesignListChipToInvoice
+    default: 'To invoice ({0})'
+
+  - name: CaseRedesignListChipDelivery
+    default: 'Waiting for delivery ({0})'
+
+  - name: CaseRedesignListChipSubscriptions
+    default: 'Subscriptions ({0})'
+
+  - name: CaseRedesignListTypeOneOff
+    default: 'One-off'
+
+  - name: CaseRedesignListTypeMixed
+    default: 'Mixed'
+
+  - name: CaseRedesignListTypeSubscription
+    default: 'Subscription'
+
+  - name: CaseCatalogCustomerLists
+    default: 'Price lists of the customer'
+
+  - name: CaseCatalogCustomerListsNote
+    default: 'The active price lists of the customer in the currency of the case, by priority.'
+
+  - name: CaseCatalogOtherLists
+    default: 'Other price lists of the company'
+
+  - name: CaseCatalogOtherListsNote
+    default: 'A row goes on this case only, the customer card stays as it is.'
+
+  - name: CaseCatalogEmpty
+    default: 'The customer has no active price list in the currency of the case.'
+
+  - name: CaseCatalogKindService
+    default: 'Service'
+
+  - name: CaseCatalogKindGoods
+    default: 'Goods'
+
+  - name: CaseCatalogAdd
+    default: 'Add'
+
+  - name: CaseCatalogAddQuantity
+    default: 'Quantity…'
+
+  - name: CaseCatalogAddTitle
+    default: 'Add from the price list'
+
+  - name: CaseCatalogCustomLine
+    default: 'Custom line'
+
+  - name: CaseCatalogMsgNotOffered
+    default: 'The row is in no active price list of the company in the currency of the case.'
+
+  - name: CaseCatalogMsgNoGoods
+    default: 'The company does not sell goods (the module Warehouse is off).'
+
+  - name: CaseCatalogMsgMinQuantity
+    default: 'The price applies from the quantity {0}.'
+
+  - name: CaseMarginRevenue
+    default: 'Revenue without VAT'
+
+  - name: CaseMarginLabour
+    default: 'Own work'
+
+  - name: CaseMarginPurchases
+    default: 'Supplier invoices'
+
+  - name: CaseMarginOther
+    default: 'Other costs'
+
+  - name: CaseMarginMargin
+    default: 'Margin'
+
+  - name: CaseMarginHours
+    default: '{0} h'
+
+  - name: CaseMarginPercent
+    default: '{0} % of the revenue'
+
+  - name: CaseMarginNote
+    default: 'Revenue: the issued invoices, the drafts and the agreed price not invoiced yet. Costs: booked on the orders of the case (own work from Makej or by hand, approved supplier invoices, other costs).'
+
+  - name: CaseCatalogAddSelected
+    default: 'Add selected'
+
+  - name: CaseCatalogMsgNoneSelected
+    default: 'Select at least one catalog row to add.'
+
+  - name: CasePartnerLinesLabel
+    default: 'Partner reports and deliveries'
+
+  - name: CaseColDiscount
+    default: 'Discount (%)'
+
+  - name: MsgFinWarnMissingRates
+    default: 'Missing CNB exchange rate for: {0} (amounts in these currencies are not converted).'
+
+  - name: MsgFinActualDocs
+    default: 'actuals, excl. VAT'
+
+  - name: MsgFinBankAsOf
+    default: 'bank balance as of {0}'
+
+  - name: MsgOutGroupPlannedRevenue
+    default: 'Planned income'
+
+  - name: MsgOutAtRiskOverdue
+    default: 'At-risk receivables (> 60 days overdue, excluded from cautious cash-flow): {0} (invoices: {1})'
+
+  - name: FinMgOverheadSummary
+    default: 'Overhead & unassigned costs: {0} · Company operating result in period: {1}'
+
+  - name: FinMgOverheadOwnWork
+    default: 'Overhead & unassigned costs, all salaries included: {0} · Own work counted in the margins and paid in these salaries: {2} · Company operating result in period: {1}'
+
+  - name: MsgFinSuggestSuppliersAdded
+    default: 'Added {0} regular supplier(s) to the plan: {1}.'
+
+  - name: MsgFinSuggestSuppliersNone
+    default: 'No new regular suppliers found (all suppliers with invoices in 3+ of the last 5 months are already in the plan).'
+
+  - name: MsgOutModeRealisticDesc
+    default: 'Realistic mode, amounts with VAT by due date (paid ones by payment date); click any number to see the items it is made of.'
+
+  - name: MsgOutModeCautiousDesc
+    default: 'Cautious mode (late customer payments, no uninvoiced orders, no at-risk overdue > 60d, no VAT refunds); amounts with VAT.'
+
+  - name: CasePillDeliveryNone
+    default: 'Delivery: Not delivered'
+
+  - name: CasePillDeliveryPartial
+    default: 'Delivery: Partial'
+
+  - name: CasePillDeliveryDone
+    default: 'Delivery: Delivered'
+
+  - name: CasePillInvoicingNone
+    default: 'Billing: Not invoiced'
+
+  - name: CasePillInvoicingPartial
+    default: 'Billing: Partial'
+
+  - name: CasePillInvoicingDone
+    default: 'Billing: Invoiced'
+
+  - name: CasePillInvoicingPaid
+    default: 'Billing: Paid'
+
+  - name: CaseCatalogAddNonZero
+    default: 'Add non-zero'
+
+  - name: CaseCatalogAddNonZeroEmpty
+    default: 'Enter a quantity > 0 on at least one catalog row first.'
+
+  - name: CaseCatalogAddedNonZero
+    default: 'Added {0} item(s) to the case.'
+
+  - name: CaseLineSplit
+    default: 'Split line'
+
+  - name: CaseLineSplitQuantity
+    default: 'Quantity to split off'
+
+  - name: CaseLineSplitInvalid
+    default: 'Split quantity must be greater than 0 and less than the line quantity ({0}).'
+
+  - name: CaseLineSplitDone
+    default: 'Line split into {0} + {1}.'
+
+  - name: CaseColDocuments
+    default: 'Documents'
+
+  - name: CaseInvoicingInherited
+    default: 'Empty fields inherit from customer/company defaults: due {0} d, delivery {1} d, required {2} d.'
+
+  - name: TodayTabActionable
+    default: 'To do now'
+
+  - name: TodayTabUpcoming
+    default: 'Upcoming'
+
+  - name: TodayTabToPay
+    default: 'To pay'
+
+  - name: TodayTabSystem
+    default: 'System activity'
+
+  - name: OvNoDate
+    default: 'Add a date'
+
+  - name: OvCollision
+    default: 'Production after customer deadline'
+
+  - name: OvSoon
+    default: 'Due within 7 days or overdue'
+
+  - name: OvClear
+    default: 'No priority checks today.'
+
+  - name: OvReview
+    default: 'What to check first'
+
+  - name: OvRisk
+    default: 'Deliveries at risk · {0} · No date · {1}'
+
+  - name: PovChange
+    default: '{0} days · change {1}'
+
+  - name: PovPending
+    default: '{0} drafts · {1} sent · {2} confirmed'
+
+  - name: PovLimits
+    default: 'Excluded without issue date · {0}. Missing exchange rates · {1}.'
+
+  - name: PovUnknown
+    default: 'No supplier'
+
+  - name: PovGraph
+    default: 'Net purchases in {0}-day intervals · {1}'
+
+  - name: PovSupplier
+    default: 'Assign a supplier'
+
+  - name: PovPrice
+    default: 'Check price list'
+
+  - name: PovReceipt
+    default: 'Receipt fulfilled · check order status'
+
+  - name: PovDraft
+    default: 'Check and send the draft'
+
+  - name: PovLate
+    default: 'Check delivery with supplier'
+
+  - name: WovBlocked
+    default: '{0} customer orders'
+
+  - name: WovClear
+    default: 'No issues awaiting allocation.'
+
+  - name: WovFree
+    default: '{0} also in free stock'
+
+  - name: WovBuy
+    default: 'Purchase queue'
+
+  - name: WovMake
+    default: 'Production queue'
+
+  - name: WovLink
+    default: 'Check source of supply'
+
+  - name: WovLast
+    default: 'Last missing line'
+
+  - name: WovAllocate
+    default: 'Check free stock'
+
+  - name: WovCheck
+    default: 'Check status and quantities'
+
+  - name: WovIssue
+    default: 'Release goods'
+
+  - name: MovBom
+    default: 'Missing BOM · {0}'
+
+  - name: MovStates
+    default: '{0} new · {1} waiting · {2} running'
+
+  - name: MovDates
+    default: 'No deadline · {0}'
+
+  - name: MovCheckBom
+    default: 'Check BOM output'
+
+  - name: MovPlan
+    default: 'Plan production'
+
+  - name: MovLate
+    default: 'Check internal deadline'
+
+  - name: MovMaterial
+    default: 'Check stock availability'
+
+  - name: MovMes
+    default: 'Verify MES report'
+
+  - name: MovEmpty
+    default: 'No lines'
+
+  - name: MovOverdue
+    default: 'Overdue'
+
+  - name: OvUndated
+    default: 'Undated'
+
+  - name: SovMargin
+    default: 'Low margin over six months including this month · {0}'
+
+  - name: SovCosts
+    default: 'Check costs and pricing'
+
+  - name: SovAbsent
+    default: 'No repeat order · {0}'
+
+  - name: SovWin
+    default: 'Offer success over 90 days · {0} ({1}/{2})'
+
+  - name: SovCounts
+    default: 'One-off orders in {0} days · {1}, previously {2}. A rate is missing, so we cannot compare values.'
+
+  - name: SovFlat
+    default: 'was unchanged'
+
+  - name: SovDown
+    default: 'fell by {0}'
+
+  - name: SovUp
+    default: 'rose by {0}'
+
+  - name: SovVerdict
+    default: 'The value of one-off orders over {0} days {1}. Order count · {2} → {3}.'
+
+  - name: SovMix
+    default: 'Ordering customers · {0}. Largest share of order value · {1} ({2}).'
+
+  - name: SovResults
+    default: '{0} to {1} · accepted {2}, declined {3}, expired {4}. Success rate · {5}.'
+
+  - name: SovCycle
+    default: 'Median days from sending to acceptance or rejection · {0} (sample of {1}).'
+
+  - name: SovSkipped
+    default: 'Final offers without dated decisions across all time · {0}. Excluded from the rate.'
+
+  - name: SovAssigned
+    default: 'Campaign assigned to {0} of {1} one-off orders over {2} days. Case labels do not establish the acquisition source or ad return.'
+
+  - name: SovCampaignMissing
+    default: 'Campaign unavailable in this period'
+
+  - name: SovNoAi
+    default: 'AI commentary unavailable. The verified figures still apply.'
+
+  - name: OvRange
+    default: 'Created {0} to {1} vs {2} to {3} · status as of today'
+
+  - name: PovCounts
+    default: 'Supplier invoices in {0} days · {1} → {2}.'
+
+  - name: PovShare
+    default: 'Largest supplier by net purchases · {0} ({1} %).'
+
+  - name: PovAffected
+    default: 'Linked customer orders · {0}'
+
+  - name: PovConflict
+    default: 'Purchase due after delivery · request an earlier date'
+
+  - name: WovVerdict
+    default: 'Created in {0} days · sales issues {1} → {2}, receipts {3} → {4}.'
+
+  - name: WovSupply
+    default: 'Shortages · covered by free stock {0}, covered after receipts {1}, still short {2}.'
+
+  - name: WovStale
+    default: 'Reserved receipts older than a week · {0}'
+
+  - name: MovVerdict
+    default: 'Jobs created in {0} days · {1} → {2}. Still open from the new period · {3}.'
+
+  - name: MovBottleneck
+    default: 'BOM · {0} · active {1}, overdue {2}, waiting for stock {3}.'
+
+  - name: MovScrap
+    default: 'Check reported scrap'
+
+  - name: MovReceive
+    default: 'Check receipt of completed output'
+
+  - name: MovSlip
+    default: 'Promise later than internal deadline'
+
+  - name: AdvisorPurchaseName
+    default: 'Purchase overview'
+
+  - name: AdvisorRulePurchase
+    default: 'On request, suggest a check based on the overview totals.'
+
+  - name: AdvisorWarehouseName
+    default: 'Warehouse overview'
+
+  - name: AdvisorRuleWarehouse
+    default: 'On request, suggest a check based on the overview totals.'
+
+  - name: AdvisorProductionName
+    default: 'Production overview'
+
+  - name: AdvisorRuleProduction
+    default: 'On request, suggest a check based on the overview totals.'
+
+  - name: MovQualityRange
+    default: 'Active jobs and completed jobs created since {0} through yesterday. Scrap is reported for the whole job.'
+
+  - name: MovBomGroups
+    default: 'A job using multiple BOMs appears once under each of them.'
+
+  - name: OvUnavailable
+    default: 'Selection unavailable in this view'

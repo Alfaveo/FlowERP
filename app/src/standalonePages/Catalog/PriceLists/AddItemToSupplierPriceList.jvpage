@@ -1,0 +1,18 @@
+command: AddItemToSupplierPriceList
+accessCondition: (model, db, ctx) => model.SupplierPriceList != null && Scope.Belongs(db, ctx, model.SupplierPriceList, model.Item) && Scope.CanChange(db, ctx, model.SupplierPriceList)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleAddItemToSupplierPriceList
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Item
+              options: (model, db, ctx) => PriceListLines.ItemsToAdd(db, ctx, Scope.Own(db, ctx, model.SupplierPriceList))
+          - - type: Field
+              property: Price

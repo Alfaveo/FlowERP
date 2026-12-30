@@ -1,0 +1,31 @@
+command: AddPurchaseLine
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => model.Purchase != null && Scope.Belongs(db, ctx, model.Purchase, model.Service, model.Item)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleAddPurchaseLine
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    gap: Md
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Service
+              options: (model, db, ctx) => ServiceArchive.Offered(Scope.Of(db, ctx, db.ServiceSet))
+          - - type: Field
+              property: Item
+              options: (model, db, ctx) => Scope.Of(db, ctx, db.ItemSet)
+              visible: (model, db, ctx) => TenantModules.IsOn(db, ctx, TenantModules.Goods)
+      - type: Field
+        property: Name
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Quantity
+              value: (model, db, ctx) => 1
+          - - type: Field
+              property: UnitPrice

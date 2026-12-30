@@ -1,0 +1,27 @@
+entity: Communication
+entityPage: Create
+address: communication-create
+elements:
+  - type: PageHeader
+    title:
+      text: Communication
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Communication detail
+  - type: PageContent
+    elements:
+      - type: NotificationBox
+        notificationBoxType: Info
+        content: |-
+          (communication, db, ctx) => App.Translations.CommunicationNeedsParty
+      - type: Field
+        property: Customer
+        options: (communication, db, ctx) => Scope.Customers(db, ctx, db.CustomerSet)
+      - type: Field
+        property: Supplier
+        options: (communication, db, ctx) => Scope.Suppliers(db, ctx, db.SupplierSet)
+
+accessCondition: (communication, db, ctx) => Scope.MayWrite(db, ctx, communication)

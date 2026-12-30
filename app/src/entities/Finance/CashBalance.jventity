@@ -1,0 +1,63 @@
+id: dec399e0-07ff-43d0-bf0f-94a19dbcc22f
+displayName:
+  text: Cash Balance
+
+displayNamePlural:
+  text: Cash Balances
+
+display: (item) => item.Name
+inherits:
+  - ITenantOwned
+  - TimeStamp
+  - Originated
+attributes:
+  - type: String
+    id: 7f944fc8-49a8-4528-bd74-d54a62d45865
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: DateTime
+    id: 3838937c-a39c-4c29-83c9-5f7fe3a98393
+    name: Date
+    dateTimeKind: DateOnly
+    defaultLabel:
+      text: Date
+
+  - type: Decimal
+    id: 119922ac-b27f-4ed3-a450-4657f88e4f66
+    name: Amount
+    defaultLabel:
+      text: Amount
+
+  - type: String
+    id: 4a1cd2f0-43b9-43b7-9636-0086ffe0a134
+    name: Account
+    defaultLabel:
+      text: Account
+
+  - type: String
+    id: 5b0898a6-b918-41e4-97ae-b66a99b90107
+    name: Note
+    defaultLabel:
+      text: Note
+
+references:
+  - type: DirectNullable
+    id: 3527bdc4-05e9-4490-8c51-8e976fec4c6d
+    name: Currency
+    entity: Currency
+    defaultLabel:
+      text: Currency
+
+  - id: 4bebad6b-1621-4a1e-ab1d-9394bf92a8a4
+    type: DirectNullable
+    name: BankAccount
+    entity: CompanyBankAccount
+    options: (cashBalance, db, ctx) => Scope.BankAccounts(db, ctx, db.CompanyBankAccountSet)
+    defaultLabel:
+      text: Bank account
+
+createCondition: (cashBalance, db, ctx) => FinanceQuery.CanSee(db, ctx) && Scope.CanSave(db, ctx, cashBalance) && Origins.KeepsNew(cashBalance, ctx)
+updateCondition: (cashBalance, db, ctx) => FinanceQuery.CanSee(db, ctx) && Scope.CanSave(db, ctx, cashBalance) && Origins.KeepsStored(db, cashBalance)
+deleteCondition: (cashBalance, db, ctx) => FinanceQuery.CanSee(db, ctx) && Scope.CanDelete(db, ctx, cashBalance)

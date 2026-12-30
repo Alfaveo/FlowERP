@@ -1,0 +1,12 @@
+commandApis:
+  - type: CommandPOST
+    name: v1 Sales Order Create
+    endpointName: v1-sales-order-create
+    description: "Creates an order in a business case of the token's tenant. The price of a line (items): a unitPrice of 0, or none, means no price. A line of a service without a unitPrice takes the price of the customer's price-list chain (the customer's list, the lists it is based on, the tenant's default list) and is refused when the chain does not price the service; a Makej line without an item, a service and a price takes the customer's hourly rate service (with none it stays at 0 for a person to price). A free service is therefore not sent as unitPrice 0: send discountPercent 100 (a line at price 0 is never invoiced)."
+    command: V1SalesOrderCreate
+    authentication: Custom
+    allowedUsers:
+      - API
+    customAuthentication: Partner token
+    modelMapping: MapBodyText
+    modelMappingAttribute: Data

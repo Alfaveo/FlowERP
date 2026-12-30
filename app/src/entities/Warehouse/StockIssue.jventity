@@ -1,0 +1,125 @@
+id: deb01cad-31cb-427b-a362-36e1cdaa5954
+displayName:
+  text: Stock Issue
+
+displayNamePlural:
+  text: Stock Issues
+
+display: (item) => item.Number
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: 6725f8a9-5e99-4477-93e2-4560b617b7e6
+    name: Number
+    defaultLabel:
+      text: Number
+
+references:
+  - type: EntityComposition
+    id: 1411e3fd-8bd8-4262-ac3b-8d800269e27f
+    name: Items
+    entity: StockIssueItem
+    defaultLabel:
+      text: Items
+
+    complementary: StockIssue
+  - type: Direct
+    id: c742e904-64f1-48e8-8f55-005b65031d34
+    name: Customer
+    entity: Customer
+    options: (stockIssue, db, ctx) => Scope.Customers(db, ctx, db.CustomerSet)
+    defaultLabel:
+      text: Customer
+
+  - type: Direct
+    id: c122aed4-7b65-421a-ae6b-977d18c05af7
+    name: Order
+    entity: SalesOrder
+    options: (stockIssue, db, ctx) => Scope.Of(db, ctx, db.SalesOrderSet)
+    defaultLabel:
+      text: Order
+
+  - type: Codebook
+    id: f03df1ca-1487-4102-addf-82137363b5f1
+    name: Status
+    codebook: WarehouseDocumentStatus
+    defaultCodebookEntry: DRAFT
+    defaultLabel:
+      text: Status
+
+  - type: EntityAggregation
+    id: 2d74bfc3-3f92-43c8-839f-edae38f5bbec
+    name: DeliveryNotes
+    entity: SalesDeliveryNote
+    defaultLabel:
+      text: Delivery Notes
+
+    complementary: StockIssue
+  - type: Codebook
+    id: f4a704f1-6e13-4230-a074-1b8df90a96c4
+    name: Type
+    codebook: StockIssueType
+    defaultCodebookEntry: SALE
+    defaultLabel:
+      text: Type
+
+  - type: DirectNullable
+    id: c7862b6f-2320-41ef-8402-367c992f8fec
+    name: ProductionOrder
+    entity: ProductionOrder
+    defaultLabel:
+      text: Production Order
+
+createCondition: (stockIssue, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Scope.CanChangeLine(db, ctx, stockIssue.Order) && Scope.Belongs(db, ctx, stockIssue.Customer) && Scope.KeepsLinks(db, stockIssue, "ProductionOrder") && Compositions.AddsOnly(db, stockIssue, stockIssue.Items, "StockIssue", line => StockRows.MayAddStockIssueItem(db, ctx, stockIssue, line))
+updateCondition: (stockIssue, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Scope.CanChangeLine(db, ctx, stockIssue.Order) && Scope.Belongs(db, ctx, stockIssue.Customer) && Scope.KeepsLinks(db, stockIssue, "Order", "ProductionOrder") && Compositions.AddsOnly(db, stockIssue, stockIssue.Items, "StockIssue", line => StockRows.MayAddStockIssueItem(db, ctx, stockIssue, line))
+deleteCondition: (stockIssue, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Scope.CanChangeLine(db, ctx, stockIssue.Order)
+workflow:
+  stateReference: Status
+  states:
+    - state: RESERVED
+    - state: DRAFT
+    - state: CANCELED
+    - state: FULFILLED
+    - state: AWAITING_STOCK
+  transitions:
+    - originalState: DRAFT
+      destinationState: RESERVED
+    - originalState: DRAFT
+      destinationState: CANCELED
+    - originalState: RESERVED
+      destinationState: FULFILLED
+      onTransition: |-
+        (stockIssue, db, ctx) =>
+        {
+            InventoryManagementService.CommitIssueReservation(db, stockIssue);
+        }
+    - originalState: DRAFT
+      destinationState: FULFILLED
+    - originalState: RESERVED
+      destinationState: CANCELED
+      onTransition: |-
+        (stockIssue, db, ctx) =>
+        {
+            InventoryManagementService.CancelIssueReservation(db, stockIssue);
+        }
+    - originalState: DRAFT
+      destinationState: AWAITING_STOCK
+    - originalState: AWAITING_STOCK
+      destinationState: RESERVED
+      conditions:
+        - message:
+            text: All items are reserved from stock.
+
+          severity: Error
+          when: (stockIssue, db, ctx) => stockIssue.Items.All(i => i.Allocations.Sum(a => a.Quantity) == i.Quantity)
+    - originalState: AWAITING_STOCK
+      destinationState: CANCELED
+businessEvents:
+  - command: OnStockIssueCreated
+    triggers:
+      - type: EntityCreated
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

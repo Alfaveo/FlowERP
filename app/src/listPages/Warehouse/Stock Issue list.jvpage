@@ -1,0 +1,135 @@
+address: stock-issues-list
+accessCondition: (model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse)
+elements:
+  - type: PageHeader
+    title:
+      text: Stock Issues
+
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: IssueOrder
+        openTarget: Modal
+        label:
+          text: Issue Order
+
+        icon: Share
+        visible: (model, db, ctx) => Access.CanWrite(ctx, db)
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: Stock Issue create
+        openTarget: Modal
+        label:
+          text: Stock Issue
+
+        icon: FolderPlus
+  - type: DataGrid
+    dataSource: (_, db, ctx) => Scope.StockIssues(db, ctx, db.StockIssueSet)
+    entity: StockIssue
+    pageSize: 50
+    columns:
+      - type: Entity
+        name: StockIssue
+        label:
+          text: Stock Issue
+
+        value: (stockIssue, model, db, ctx) => stockIssue
+        display: (item, model, db, ctx) => item.Number
+        detailPage: Stock Issue detail
+      - type: Entity
+        name: Customer
+        label:
+          text: Customer
+
+        value: (stockIssue, model, db, ctx) => stockIssue.Customer
+        display: (stockIssue, model, db, ctx) => stockIssue.Customer.Company.Name
+        detailPage: Customer detail
+      - type: Entity
+        name: Order
+        label:
+          text: Order
+
+        value: (stockIssue, model, db, ctx) => stockIssue.Order
+        display: (stockIssue, model, db, ctx) => stockIssue.Order.Number
+        detailPage: Sales Order detail
+      - type: Tags
+        name: Status
+        label:
+          text: Status
+
+        tags:
+          - label: (stockIssue, model, db, ctx) => stockIssue.Status.Name
+            color: (stockIssue, model, db, ctx) => StatusTone.Of(stockIssue.Status.Code)
+        customSort: (stockIssue, model, db, ctx) => stockIssue.Status.Name
+      - type: Action
+        name: Actions
+        actions:
+          - actionType: ExecuteCommand
+            parameters:
+              Entity: (row, model, db, ctx) => row
+            enabled: (stockIssue, model, db, ctx) => stockIssue.Status == WarehouseDocumentStatus.RESERVED
+            visible: (stockIssue, model, db, ctx) => Access.CanWrite(ctx, db)
+            command: CommitIssue
+            label:
+              text: Commit Issue
+
+          - actionType: EntityDelete
+            label:
+              text: Delete
+
+    filters:
+      - name: Number
+        label:
+          text: Number
+
+        constraint: Contains
+        value: (stockIssue) => stockIssue.Number
+      - name: Customer
+        label:
+          text: Customer
+
+        value: (stockIssue) => stockIssue.Customer
+      - name: Order
+        label:
+          text: Order
+
+        value: (stockIssue) => stockIssue.Order
+      - name: Status
+        label:
+          text: Status
+
+        value: (stockIssue) => stockIssue.Status
+      - name: ContainsAnyOf
+        label:
+          text: Contains Any Of
+
+        dataType: EntityCollection
+        constraint: AnyOf
+        entity: Item
+        value: (stockIssue) => stockIssue.Items.Select(i => i.Item)
+    filtersView:
+      elements:
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: Number
+            - - type: Field
+                property: Order
+                options: (model, db, ctx) => Scope.Of(db, ctx, db.SalesOrderSet)
+            - - type: Field
+                property: Customer
+                options: (model, db, ctx) => Scope.Customers(db, ctx, db.CustomerSet)
+            - - type: Field
+                property: Status
+              - type: Field
+                property: ContainsAnyOf
+                options: (model, db, ctx) => Scope.Of(db, ctx, db.ItemSet)
+    batchActions:
+      - actionType: EntityDelete
+        label:
+          text: Delete
+
+    pageModel: true
+    fullPage: true

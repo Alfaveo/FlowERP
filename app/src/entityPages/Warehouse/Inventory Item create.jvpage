@@ -1,0 +1,13 @@
+entity: InventoryItem
+entityPage: Create
+address: inventoryitem-create
+elements:
+  - type: PageHeader
+    title:
+      text: Inventory Item
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Inventory Item detail

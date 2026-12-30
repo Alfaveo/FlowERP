@@ -1,0 +1,18 @@
+title:
+  text: Load the paid dates from FaktApp
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      Access.Require(ctx, db, Permission.InvoiceIssue);
+      var tenant = Fin.Current(db, ctx);
+      var r = FinanceAlerts.LoadPayments(db, tenant);
+      FinanceCache.Save(db);
+      var journal = FinanceLedger.Rebuild(db, tenant);
+
+      FinanceCache.Save(db);
+      return new CommandResult(true, r + "; " + journal);
+  }
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.InvoiceIssue)

@@ -1,0 +1,126 @@
+id: 5c5e4d23-06cd-46e0-a2d8-3754a172c3fc
+displayName:
+  text: Sales Subscription
+
+displayNamePlural:
+  text: Sales Subscriptions
+
+display: (item) => item.Name
+inherits:
+  - TimeStamp
+  - Originated
+  - IBusinessDocumentItem
+  - ISubscription
+  - ITenantOwned
+attributes:
+  - type: Decimal
+    id: d85d9e95-9777-4b4a-b3e5-baf2fb5b0688
+    name: IncludedQuantity
+    defaultLabel:
+      text: Included quantity
+
+  - id: c6f22560-aa0e-4f2c-94c1-dacea30f3213
+    type: String
+    name: InvoiceText
+    defaultLabel:
+      text: Text on invoice
+
+  - id: 105df426-5f9a-4405-8b83-d72f5f453d18
+    type: String
+    name: PriceSource
+    default: ""
+    defaultLabel:
+      text: Price source
+
+  - id: 47e30848-1829-4bd7-b715-849dcc65a427
+    type: Decimal
+    name: ListPrice
+    nullable: true
+    defaultLabel:
+      text: List price
+
+  - id: 872a3d45-9c8f-451e-99ab-7a82fba28b25
+    type: String
+    name: ExternalId
+    default: ""
+    indexed: true
+    defaultLabel:
+      text: External id
+
+references:
+  - type: Direct
+    id: d17909f3-ecbd-45b2-89d3-a7a5c2ff24b0
+    name: Sale
+    entity: Sale
+    defaultLabel:
+      text: Sale
+
+  - type: EntityAggregation
+    id: 5a97a0d6-53ed-4f05-b9f9-a81f8309259f
+    name: InvoiceItems
+    entity: OutgoingInvoiceItem
+    defaultLabel:
+      text: Invoice Items
+
+    complementary: SalesSubscription
+  - type: EntityAggregation
+    id: a1d00ff0-1aec-4b65-928c-9655ee989d2b
+    name: OrderItems
+    entity: SalesOrderItem
+    defaultLabel:
+      text: Order Items
+
+    complementary: SalesSubscription
+  - type: Codebook
+    id: dd40a522-88e5-4cf7-9bbd-fe496794c893
+    name: TaxType
+    codebook: TaxType
+    defaultCodebookEntry: STANDARD_RATE_21
+    defaultLabel:
+      text: Tax Type
+
+  - type: Direct
+    id: 53b79ee6-45f0-4db2-a880-1657c8cea493
+    name: Customer
+    entity: Customer
+    defaultLabel:
+      text: Customer
+
+  - type: Codebook
+    id: 46910a86-25ca-4ce6-989b-1f4b3599366c
+    name: BillingFrequency
+    codebook: BillingFrequency
+    defaultCodebookEntry: MONTHLY
+    defaultLabel:
+      text: Billing Frequency
+
+  - type: DirectNullable
+    id: 466defc0-974d-4358-a15b-e7f347e2010d
+    name: OverflowService
+    entity: Service
+    options: (salesSubscription, db, ctx) => Scope.Of(db, ctx, db.ServiceSet).Where(s => !s.Archived || s == salesSubscription.OverflowService)
+    defaultLabel:
+      text: Overflow service
+
+  - id: e0c852d7-a7d0-4800-9568-cf0af6318f59
+    type: Codebook
+    name: Payment
+    codebook: SubscriptionPayment
+    defaultCodebookEntry: TRANSFER
+    defaultLabel:
+      text: Payment
+
+createCondition: (salesSubscription, db, ctx) => Scope.CanSave(db, ctx, salesSubscription) && Origins.KeepsNew(salesSubscription, ctx)
+updateCondition: (salesSubscription, db, ctx) => Scope.CanSave(db, ctx, salesSubscription) && Scope.KeepsLinks(db, salesSubscription, "Sale", "Customer") && Origins.KeepsStored(db, salesSubscription)
+deleteCondition: (salesSubscription, db, ctx) => Scope.CanDelete(db, ctx, salesSubscription)
+businessEvents:
+
+  - command: OnSalesSubscriptionForecast
+    triggers:
+      - type: EntityCreated
+      - type: EntityUpdated
+    executionMode: Inline
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

@@ -1,0 +1,65 @@
+id: d9a92da0-d607-4da3-92fb-3a559068bc1b
+displayName:
+  text: Purchase Enquiry
+
+displayNamePlural:
+  text: Purchase Enquiries
+
+display: (item) => item.Number
+inherits:
+  - TimeStamp
+  - IBusinessDocument
+  - IEnquiry
+  - ITenantOwned
+references:
+  - type: DirectNullable
+    id: 4549301d-9579-4bf4-8a96-e0fbd9b75ae9
+    name: Purchase
+    entity: Purchase
+    defaultLabel:
+      text: Purchase
+
+  - type: EntityComposition
+    id: 1e9a5251-055a-479a-8321-3b78e94e1dac
+    name: Items
+    entity: PurchaseEnquiryItem
+    implements:
+      - IBusinessDocument.DocumentItems
+    defaultLabel:
+      text: Items
+
+    complementary: Enquiry
+  - type: EntityAggregation
+    id: 5eef8072-0f8f-4ee3-9fbb-e53d8f451ee6
+    name: Offers
+    entity: PurchaseOffer
+    defaultLabel:
+      text: Offers
+
+    complementary: Enquiry
+  - type: EntityAggregation
+    id: 85fc6f7b-4bf0-4021-ba47-e05874ca536d
+    name: Communications
+    entity: Communication
+    defaultLabel:
+      text: Communications
+
+    complementary: PurchaseEnquiry
+  - type: DirectNullable
+    id: 435d7ec4-5ae5-4a4f-ab8e-8e60a1768560
+    name: Currency
+    entity: Currency
+    defaultLabel:
+      text: Currency
+
+createCondition: (purchaseEnquiry, db, ctx) => Scope.CanSave(db, ctx, purchaseEnquiry) && Compositions.AddsOnly(db, purchaseEnquiry, purchaseEnquiry.Items, "Enquiry", line => CompositionRules.MayAddPurchaseEnquiryLine(db, ctx, purchaseEnquiry, line))
+updateCondition: (purchaseEnquiry, db, ctx) => Scope.CanSave(db, ctx, purchaseEnquiry) && Scope.KeepsLinks(db, purchaseEnquiry, "Purchase") && Compositions.AddsOnly(db, purchaseEnquiry, purchaseEnquiry.Items, "Enquiry", line => CompositionRules.MayAddPurchaseEnquiryLine(db, ctx, purchaseEnquiry, line))
+deleteCondition: (purchaseEnquiry, db, ctx) => Scope.CanDelete(db, ctx, purchaseEnquiry)
+businessEvents:
+  - command: OnPurchaseEnquiryCreated
+    triggers:
+      - type: EntityCreated
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

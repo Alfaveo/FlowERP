@@ -1,0 +1,18 @@
+entity: SalesEnquiry
+entityPage: Create
+address: sales-enquiry-create
+elements:
+  - type: PageHeader
+    title:
+      text: Sales Enquiry
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Sales Enquiry detail
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: Stack

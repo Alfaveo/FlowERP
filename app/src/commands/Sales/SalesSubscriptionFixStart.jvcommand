@@ -1,0 +1,30 @@
+title:
+  text: Fix the start of the subscription
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      Access.Require(ctx, db, Permission.ReportsView);
+
+      var subscription = Scope.Own(db, ctx, model.Subscription) ?? throw new BusinessException(App.Translations.MsgTenancyRecordNotOwn);
+      return new CommandResult(true, SubscriptionReview.FixStart(db, subscription, model.ValidFrom));
+  }
+model:
+  attributes:
+    - type: DateTime
+      name: ValidFrom
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Start
+
+  references:
+    - type: Direct
+      name: Subscription
+      entity: SalesSubscription
+      defaultLabel:
+        text: Subscription
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.ReportsView) && Scope.Belongs(db, ctx, model.Subscription)

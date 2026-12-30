@@ -1,0 +1,8 @@
+displayName: IInvoiceItem
+displayNamePlural: IInvoiceItems
+attributes:
+  - type: String
+    id: 5ad26dcc-994e-435e-b1b9-8eb26c1ca33f
+    name: FaktAppID
+    defaultLabel:
+      text: FaktApp ID

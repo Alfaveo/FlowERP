@@ -1,0 +1,19 @@
+title:
+  text: Generate Outgoing Invoice PDF
+
+code: |-
+  (model, db, ctx) =>
+  {
+      var outgoingInvoice = model.Entity;
+
+      StandaloneInvoicing.Ensure(db, outgoingInvoice, force: true);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: OutgoingInvoice
+      defaultLabel:
+        text: Entity
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.InvoiceDraftEdit) && Scope.Belongs(db, ctx, model.Entity)

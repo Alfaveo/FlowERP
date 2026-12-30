@@ -1,0 +1,5 @@
+@namespace AppTemplates.Documents
+@using static FlowERP.DocumentHtml
+@model OfferPageModel
+
+<div style="background:#ffffff;color:#0f172a;padding:20px;border-radius:12px;border:1px solid #e2e8f0"><div style="font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif;max-width:820px;margin:0 auto 12px;padding:10px 12px;border-radius:6px;color:@Model.Color;background:@Model.Background">@E(Model.Text)@if (Model.Comment != null) {<div style="margin-top:6px;white-space:pre-line;font-style:italic">@E(Model.Comment)</div>}</div>@Html.Raw(Model.Doc.Html())</div>

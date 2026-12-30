@@ -1,0 +1,17 @@
+title:
+  text: On Sales Document Created Or Updated
+
+code: |-
+  (model, db, ctx) =>
+  {
+      var salesBusinessCase = model.Entity;
+
+      SaleWorkflowHandler.UpdateSaleStatus(salesBusinessCase);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Sale
+      defaultLabel:
+        text: Entity

@@ -1,0 +1,27 @@
+entity: StockIssue
+entityPage: Create
+address: stock-issue-create
+elements:
+  - type: PageHeader
+    title:
+      text: Stock Issue
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Stock Issue detail
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: Stack
+            elements:
+              - type: Field
+                property: Customer
+                options: (model, db, ctx) => Scope.Customers(db, ctx, db.CustomerSet)
+              - type: Field
+                property: Order
+                options: (model, db, ctx) => Scope.Of(db, ctx, db.SalesOrderSet)
+
+accessCondition: (stockIssue, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Scope.MayWrite(db, ctx, stockIssue)

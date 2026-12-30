@@ -1,0 +1,102 @@
+id: 805d580f-9c1d-4c78-962a-b414e2ff3f87
+displayName: Sale Status
+displayNamePlural: Business Case Statuses
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: a5e58dc9-39d0-495b-81bb-ea7fbc66497a
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: String
+    id: 86e06166-b26a-4671-ab59-26ff2855b3df
+    name: Description
+    defaultLabel:
+      text: Description
+
+entries:
+  - id: 16654b44-9d77-49cf-b5fc-ce6a310f164f
+    code: NEW
+    Name:
+      text: New
+
+    Description: Sale is new.
+  - id: b622a067-0e3a-45d9-aa11-d9fc914ccf16
+    code: OFFER_SENT
+    Name:
+      text: Offer Sent
+
+    Description: Offer was sent.
+  - id: a5832d6d-01e4-42cb-8dea-21f1190e0709
+    code: ORDER_READY
+    Name:
+      text: Order Ready
+
+    Description: Order is placed and stock is reserved.
+  - id: 6f42384d-0195-4c79-b0f3-46f7bcb968f3
+    code: PREPARING_ORDER
+    Name:
+      text: Preparing Order
+
+    Description: Order is placed and being prepared.
+  - id: e5dda91d-5a9d-4004-a3d0-025fcdf5b592
+    code: PAID
+    Name:
+      text: Paid
+
+    Description: Invoice was paid, awaiting delivery.
+  - id: e9290ab1-db41-4906-8e9b-9d1308e65d5a
+    code: ENQUIRY
+    Name:
+      text: Enquiry
+
+    Description: Enquiry was created.
+  - id: 432b5ac4-0625-414a-9dd9-246888b23da8
+    code: DONE
+    Name:
+      text: Done
+
+    Description: Everything was paid for and delivered.
+  - id: a396ceaf-40b9-4408-bf2e-f5d3a1191aa4
+    code: CANCELED
+    Name:
+      text: Cancelled
+
+    Description: Sale was canceled.
+  - id: 46744a68-1d56-444e-bf3e-b4c0e5eb0ab5
+    code: INVOICED
+    Name:
+      text: Invoiced
+
+    Description: Invoice was sent.
+  - id: ba13ca72-834c-4ebc-9f2a-fc0ea6aae5dd
+    code: DELIVERED
+    Name:
+      text: Delivered
+
+    Description: Stock is delivered, awaiting payment.
+  - id: 672a51db-fad5-48d1-9344-3b15f65d1b51
+    code: IN_TRANSIT_INVOICED
+    Name:
+      text: In Transit Invoiced
+
+    Description: Stock is being delivered and invoice was sent.
+  - id: 4cd570fe-f0d2-4d46-8ab0-fe32d569f25f
+    code: IN_TRANSIT
+    Name:
+      text: In Transit
+
+    Description: Stock is being delivered and invoice was not sent.
+  - id: eeedd5b2-911c-4130-af29-00c8cb4fbd4b
+    code: ORDER_DECLINED
+    Name:
+      text: Order Declined
+
+    Description: Order was declined.
+  - id: d17b2b18-3952-43fe-b7da-f8e918f13d96
+    code: OFFER_DECLINED
+    Name:
+      text: Offer Declined
+
+    Description: Offer was declined.

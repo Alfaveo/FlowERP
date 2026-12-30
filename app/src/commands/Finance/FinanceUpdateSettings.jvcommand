@@ -1,0 +1,95 @@
+title:
+  text: Update finance settings
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      Access.Require(ctx, db, Permission.TenantManage);
+
+      if (!Fin.OrdersCutoffDayValid(model.FinanceOrdersCutoffDay))
+          throw new BusinessException(App.Translations.MsgFinOrdersCutoffDayRange);
+      if (FinanceProducts.Invalid(model.FinanceProductWords) is { Length: > 0 } line)
+          throw new BusinessException(string.Format(App.Translations.MsgFinProductWordsLine, line));
+
+      var settings = Scope.Own(db, ctx, model.Settings) ?? throw new BusinessException(App.Translations.MsgTenancyRecordNotOwn);
+      settings.FinanceContributionPercent = model.FinanceContributionPercent;
+      settings.FinanceMinimumCash = model.FinanceMinimumCash;
+      settings.FinanceWarningWeeks = model.FinanceWarningWeeks;
+      settings.FinanceSalaryPayDay = model.FinanceSalaryPayDay;
+      settings.FinanceLabourFromMakej = model.FinanceLabourFromMakej;
+      settings.FinanceGroup = (model.FinanceGroup ?? "").Trim();
+      settings.FinanceFxAccounts = (model.FinanceFxAccounts ?? "").Trim();
+      settings.FinanceOwnerAccounts = (model.FinanceOwnerAccounts ?? "").Trim();
+
+      if (model.FinanceProductWords != null)
+          settings.FinanceProductWords = FinanceProducts.Clean(model.FinanceProductWords);
+      settings.FinanceOrdersCutoffDay = model.FinanceOrdersCutoffDay;
+      return new CommandResult(true, "");
+  }
+model:
+  attributes:
+    - type: Decimal
+      name: FinanceContributionPercent
+      defaultLabel:
+        text: Employer contributions %
+
+    - type: Decimal
+      name: FinanceMinimumCash
+      defaultLabel:
+        text: Minimum cash
+
+    - type: Long
+      name: FinanceWarningWeeks
+      defaultLabel:
+        text: Warn weeks ahead
+
+    - type: Long
+      name: FinanceSalaryPayDay
+      defaultLabel:
+        text: Salary pay day
+
+    - type: Long
+      name: FinanceOrdersCutoffDay
+      defaultLabel:
+        text: Orders confirmed after this day are paid a month later
+
+    - type: Bool
+      name: FinanceLabourFromMakej
+      defaultLabel:
+        text: Own work from Makej
+
+    - type: String
+      name: FinanceGroup
+      nullable: true
+      defaultLabel:
+        text: Group of companies
+
+    - type: String
+      name: FinanceFxAccounts
+      nullable: true
+      defaultLabel:
+        text: Currency exchange accounts
+
+    - type: String
+      name: FinanceOwnerAccounts
+      nullable: true
+      defaultLabel:
+        text: Owners accounts
+
+    - type: String
+      name: FinanceProductWords
+      stringKind: Multiline
+      nullable: true
+      defaultLabel:
+        text: Words of the products
+
+  references:
+    - type: Direct
+      name: Settings
+      entity: Settings
+      defaultLabel:
+        text: Settings
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) && Scope.Belongs(db, ctx, model.Settings)

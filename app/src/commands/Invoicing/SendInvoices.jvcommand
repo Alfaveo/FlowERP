@@ -1,0 +1,21 @@
+title:
+  text: Issue and send
+
+resultType: ReportResult
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var result = StandaloneInvoicing.IssueAndSendDrafts(db, ctx, model.Selection);
+      App.Log.Info("SendInvoices: " + result.Message);
+      return result;
+  }
+model:
+  references:
+    - type: EntityManyToMany
+      name: Selection
+      entity: OutgoingInvoice
+      defaultLabel:
+        text: Invoices
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.InvoiceIssue) && Scope.Belongs(db, ctx, model.Selection)

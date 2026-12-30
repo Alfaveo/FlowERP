@@ -1,0 +1,240 @@
+address: standalone/item-approval
+elements:
+  - type: PageHeader
+    title:
+      text: Item approval
+
+  - type: TabContainer
+    tabs:
+      - label:
+          text: Non-BOM items
+
+        elements:
+          - type: Stack
+            elements:
+              - type: Stack
+                elements:
+                  - type: DataGrid
+                    dataSource: |-
+                      (model, db, ctx) => Scope.Of(db, ctx, db.ItemSet)
+                          .Where(i => !db.BillOfMaterialsInputSet.Any(ii => ii.Item == i)
+                              && !db.BillOfMaterialsOutputSet.Any(oi => oi.Item == i)
+                          )
+                    entity: Item
+                    pageSize: 50
+                    columns:
+                      - type: Entity
+                        name: Name
+                        label:
+                          text: Name
+
+                        value: (item, model, db, ctx) => item
+                        display: (item, model, db, ctx) => item.Name
+                        detailPage: Item detail
+                        openTarget: Modal
+                      - type: RichText
+                        name: Description
+                        label:
+                          text: Description
+
+                        value: (item, model, db, ctx) => item.Description
+                      - type: Action
+                        name: Actions
+                        actions:
+                          - actionType: ExecuteCommand
+                            parameters:
+                              Selection: (row, model, db, ctx) => new[] { row }
+                            command: ApproveItem
+                            label:
+                              text: Approve Item
+
+                            visible: (row, model, db, ctx) => Access.CanWrite(ctx, db)
+                          - actionType: EntityDelete
+                            label:
+                              text: Delete
+
+                    highlights:
+                      - name:
+                          text: Needs Approval
+
+                        shading: Danger
+                        when: (item, model, db, ctx) => item.ReviewStatus == ReviewStatus.IS_UNKNOWN
+                      - name:
+                          text: Approved
+
+                        shading: Success
+                        when: (item, model, db, ctx) => item.ReviewStatus == ReviewStatus.IS_KNOWN
+                    filtersView:
+                      elements:
+                        - type: Stack
+                    batchActions:
+                      - actionType: ExecuteCommand
+                        parameters:
+                          Selection: (selection, model, db, ctx) => selection
+                        command: ApproveItem
+                        label:
+                          text: Approve Item
+
+                        visible: (model, db, ctx) => Access.CanWrite(ctx, db)
+      - label:
+          text: BOM output items
+
+        elements:
+          - type: Stack
+            elements:
+              - type: Stack
+                elements:
+                  - type: DataGrid
+                    dataSource: (model, db, ctx) => Scope.BillOfMaterialsOutputs(db, ctx, db.BillOfMaterialsOutputSet).Where(x => TenantModules.Enabled(db, ctx, TenantModules.Production))
+                    entity: BillOfMaterialsOutput
+                    pageSize: 50
+                    columns:
+                      - type: Entity
+                        name: Name
+                        label:
+                          text: Name
+
+                        value: (billOfMaterialsOutput, model, db, ctx) => billOfMaterialsOutput.Item
+                        display: (billOfMaterialsOutput, model, db, ctx) => billOfMaterialsOutput.Item.Name
+                        detailPage: Item detail
+                        openTarget: Modal
+                      - type: Text
+                        name: Weight
+                        label:
+                          text: Weight
+
+                        value: (billOfMaterialsOutput, model, db, ctx) => billOfMaterialsOutput.Item.Weight.ToString() + billOfMaterialsOutput.Item.WeightUnit.Symbol
+                      - type: Text
+                        name: Description
+                        label:
+                          text: Description
+
+                        value: (billOfMaterialsOutput, model, db, ctx) => billOfMaterialsOutput.Item.Description
+                      - type: Entity
+                        name: BillOfMaterials
+                        label:
+                          text: Bill Of Materials
+
+                        value: (billOfMaterialsOutput, model, db, ctx) => billOfMaterialsOutput.BillOfMaterials
+                        display: (billOfMaterialsOutput, model, db, ctx) => billOfMaterialsOutput.BillOfMaterials.Name
+                        detailPage: Bill Of Materials detail
+                        openTarget: Modal
+                      - type: Action
+                        name: Actions
+                        actions:
+                          - actionType: ExecuteCommand
+                            parameters:
+                              Selection: (row, model, db, ctx) => new[] { row }
+                            command: ApproveBOMOutputItem
+                            label:
+                              text: Approve BOM Output Item
+
+                            visible: (row, model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Production) && Access.CanWrite(ctx, db)
+                          - actionType: EntityDelete
+                            label:
+                              text: Delete
+
+                    highlights:
+                      - name:
+                          text: Needs Approval
+
+                        shading: Danger
+                        when: (billOfMaterialsOutput, model, db, ctx) => billOfMaterialsOutput.Item.ReviewStatus == ReviewStatus.IS_UNKNOWN
+                      - name:
+                          text: Approved
+
+                        shading: Success
+                        when: (billOfMaterialsOutput, model, db, ctx) => billOfMaterialsOutput.Item.ReviewStatus == ReviewStatus.IS_KNOWN
+                    filtersView:
+                      elements:
+                        - type: Stack
+                    batchActions:
+                      - actionType: ExecuteCommand
+                        parameters:
+                          Selection: (selection, model, db, ctx) => selection
+                        command: ApproveBOMOutputItem
+                        label:
+                          text: Approve BOM Output Item
+
+                        visible: (model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Production) && Access.CanWrite(ctx, db)
+      - label:
+          text: BOM input items
+
+        elements:
+          - type: Stack
+            elements:
+              - type: Stack
+                elements:
+                  - type: DataGrid
+                    dataSource: (model, db, ctx) => Scope.BillOfMaterialsInputs(db, ctx, db.BillOfMaterialsInputSet).Where(x => TenantModules.Enabled(db, ctx, TenantModules.Production))
+                    entity: BillOfMaterialsInput
+                    pageSize: 50
+                    columns:
+                      - type: Entity
+                        name: Name
+                        label:
+                          text: Name
+
+                        value: (billOfMaterialsInput, model, db, ctx) => billOfMaterialsInput.Item
+                        display: (billOfMaterialsInput, model, db, ctx) => billOfMaterialsInput.Item.Name
+                        detailPage: Item detail
+                        openTarget: Modal
+                      - type: Text
+                        name: Description
+                        label:
+                          text: Description
+
+                        value: (billOfMaterialsInput, model, db, ctx) => billOfMaterialsInput.Item.Description
+                      - type: Decimal
+                        name: Quantity
+                        label:
+                          text: Quantity
+
+                        value: (billOfMaterialsInput, model, db, ctx) => billOfMaterialsInput.Quantity
+                      - type: Entity
+                        name: BillOfMaterials
+                        label:
+                          text: Bill Of Materials
+
+                        value: (billOfMaterialsInput, model, db, ctx) => billOfMaterialsInput.BillOfMaterials
+                        display: (billOfMaterialsInput, model, db, ctx) => billOfMaterialsInput.BillOfMaterials.Name
+                        detailPage: Bill Of Materials detail
+                        openTarget: Modal
+                      - type: Action
+                        name: Actions
+                        actions:
+                          - actionType: ExecuteCommand
+                            parameters:
+                              Selection: (row, model, db, ctx) => new[] { row }
+                            command: ApproveBOMInputItem
+                            label:
+                              text: Approve BOM Input Item
+
+                            visible: (row, model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Production) && Access.CanWrite(ctx, db)
+                          - actionType: EntityDelete
+                            label:
+                              text: Delete
+
+                    highlights:
+                      - name:
+                          text: Needs Approval
+
+                        shading: Danger
+                        when: (billOfMaterialsInput, model, db, ctx) => billOfMaterialsInput.Item.ReviewStatus == ReviewStatus.IS_UNKNOWN
+                      - name:
+                          text: Approved
+
+                        shading: Success
+                        when: (billOfMaterialsInput, model, db, ctx) => billOfMaterialsInput.Item.ReviewStatus == ReviewStatus.IS_KNOWN
+                    filtersView:
+                      elements:
+                        - type: Stack
+                    batchActions:
+                      - actionType: ExecuteCommand
+                        parameters:
+                          Selection: (selection, model, db, ctx) => selection
+                        command: ApproveBOMInputItem
+                        label:
+                          text: Approve BOM Input Item
+
+                        visible: (model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Production) && Access.CanWrite(ctx, db)

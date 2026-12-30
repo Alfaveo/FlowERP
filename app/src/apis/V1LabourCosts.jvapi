@@ -1,0 +1,11 @@
+commandApis:
+  - type: CommandPOST
+    name: V1LabourCosts
+    endpointName: v1-labour-costs
+    command: V1LabourCosts
+    authentication: Custom
+    allowedUsers:
+      - API
+    customAuthentication: Partner token
+    modelMapping: MapBodyText
+    modelMappingAttribute: Data

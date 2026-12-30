@@ -1,0 +1,24 @@
+title:
+  text: On Outgoing Invoice Updated
+
+mode: AsyncRead
+code: |-
+  (model, db, ctx) =>
+  {
+      var outgoingInvoice = model.Entity;
+
+      ActivityEngine.OnInvoiceChanged(db, outgoingInvoice);
+      PartnerEvents.OnInvoiceStatusChanged(db, outgoingInvoice);
+
+      SaleOrderEvents.OnInvoiceStateChanged(db, outgoingInvoice);
+
+      StandaloneInvoicing.OnStatusChanged(db, outgoingInvoice);
+      FaktAppHandoff.Dispatch(db, outgoingInvoice);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: OutgoingInvoice
+      defaultLabel:
+        text: Entity

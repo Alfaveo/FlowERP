@@ -1,0 +1,28 @@
+title:
+  text: Add Customers To Price List
+
+code: |-
+  (model, db, ctx) =>
+  {
+      foreach (var customer in model.Customers)
+      {
+          model.CustomerPriceList.Customers.Add(customer);
+          customer.ItemPriceList = model.CustomerPriceList;
+      }
+  }
+model:
+  references:
+    - type: Direct
+      name: CustomerPriceList
+      entity: CustomerItemPriceList
+      defaultLabel:
+        text: Customer Price List
+
+    - type: EntityManyToMany
+      name: Customers
+      entity: Customer
+      options: (model, db, ctx) => Scope.Customers(db, ctx, db.CustomerSet)
+      defaultLabel:
+        text: Customers
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.CustomerPriceList, model.Customers)

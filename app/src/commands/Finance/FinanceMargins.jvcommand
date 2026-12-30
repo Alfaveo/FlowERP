@@ -1,0 +1,27 @@
+title:
+  text: Who earns what
+
+resultType: Any
+
+mode: AsyncRead
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return DataResult.CommandJson(FinanceTools.Margins(db, ctx, model.View, model.Months ?? 12), message: "Who earns what");
+  }
+model:
+  attributes:
+    - type: String
+      name: View
+      nullable: true
+      defaultLabel:
+        text: View
+
+    - type: Long
+      name: Months
+      nullable: true
+      defaultLabel:
+        text: Months
+
+executeCondition: (model, db, ctx) => FinanceQuery.CanSee(db, ctx) && Fin.Current(db, ctx) != null && Access.Can(ctx, db, Permission.CostsView)

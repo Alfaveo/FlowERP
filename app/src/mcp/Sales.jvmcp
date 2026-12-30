@@ -1,0 +1,263 @@
+description: >-
+  The sales of the current tenant: business cases (a customer's case under a process), their enquiries, offers and
+  orders with their lines. A new case, a line of a case, an offer from an enquiry and sending an offer go through the
+  commands; the lines of an offer that has not been sent yet change directly.
+available: (db, ctx) => AiTools.CanRead(db, ctx)
+data:
+  - entity: Sale
+    description: The business cases (a customer's deal from the enquiry to the invoice), by their running number
+    read: true
+    list: true
+
+    update: (sale, db, ctx) => AiTools.CanSaveSale(db, ctx, sale)
+    delete: (sale, db, ctx) => sale.Status == SaleStatus.NEW && AiTools.CanChange(db, ctx, sale)
+    src: (db, ctx) => Scope.Of(db, ctx, db.SaleSet)
+    detailPage: Sale detail
+    members:
+      - RunningNumber
+      - member: Name
+        editable: true
+      - Status
+      - member: Customer
+        editable: |-
+          (sale, db, ctx) => SaleLocks.CustomerLock(db, sale) == ""
+      - member: Currency
+        editable: |-
+          (sale, db, ctx) => SaleLocks.CurrencyLock(db, sale) == ""
+      - member: Process
+        editable: true
+      - CreatedBy
+      - DateCreated
+      - DateModified
+  - entity: Process
+    description: The processes of the tenant's business cases (what a case goes through, how it is invoiced)
+    read: true
+    list: true
+    update: (process, db, ctx) => AiTools.Can(db, ctx, Permission.TenantManage) && AiTools.CanChange(db, ctx, process)
+    src: (db, ctx) => Scope.Of(db, ctx, db.ProcessSet)
+    detailPage: Process detail
+    members:
+      - member: Name
+        editable: true
+      - member: Code
+        editable: true
+      - member: Kind
+        editable: true
+      - member: Invoicing
+        editable: true
+      - member: Archived
+        editable: true
+      - member: Description
+        editable: true
+  - entity: SalesEnquiry
+    description: The customers' enquiries
+    read: true
+    list: true
+    update: (enquiry, db, ctx) => AiTools.CanChange(db, ctx, enquiry)
+    src: (db, ctx) => Scope.Of(db, ctx, db.SalesEnquirySet)
+    detailPage: Sales Enquiry detail
+    members:
+      - member: Number
+        editable: true
+      - Sale
+      - Status
+      - ValidUntil
+      - member: Note
+        editable: true
+      - Currency
+      - DateCreated
+  - entity: SalesEnquiryItem
+    description: The lines of the enquiries
+    read: true
+    list: true
+
+    update: (line, db, ctx) => AiTools.CanChange(db, ctx, line.Enquiry)
+    delete: (line, db, ctx) => AiTools.CanChange(db, ctx, line.Enquiry)
+    src: (db, ctx) => Scope.EnquiryItems(db, ctx, db.SalesEnquiryItemSet)
+    detailPage: Sales Enquiry Item detail
+    members:
+      - Enquiry
+      - Name
+      - Description
+      - member: Quantity
+        editable: |-
+          (line, db, ctx) => line.Enquiry != null && CaseLines.CanEditEnquiryLines(db, ctx, line.Enquiry.Id)
+      - UnitOfMeasure
+      - UnitPrice
+      - DiscountPercent
+      - Item
+      - Service
+  - entity: SalesOffer
+    description: The offers to the customers; NEW is not sent yet, SENT waits for the customer's answer
+    read: true
+    list: true
+
+    update: (offer, db, ctx) => AiTools.CanChange(db, ctx, offer)
+    delete: (offer, db, ctx) => offer.Status == SalesOfferStatus.NEW && AiTools.CanChange(db, ctx, offer)
+    src: (db, ctx) => Scope.Of(db, ctx, db.SalesOfferSet)
+    detailPage: Sales Offer detail
+    members:
+      - member: Number
+        editable: true
+      - member: Name
+        editable: true
+      - Sale
+      - Enquiry
+      - Status
+      - member: ValidUntil
+        editable: true
+      - member: Intro
+        editable: true
+      - Note
+      - Conditions
+      - Currency
+      - member: InvoiceOnCompletion
+        editable: true
+      - DateCreated
+  - entity: SalesOfferItem
+    description: The lines of the offers; only the lines of an offer that has not been sent (NEW) change
+    read: true
+    list: true
+    create: (line, db, ctx) => AiTools.CanChangeOffer(db, ctx, line.Offer)
+    update: (line, db, ctx) => AiTools.CanChangeOffer(db, ctx, line.Offer)
+    delete: (line, db, ctx) => AiTools.CanChangeOffer(db, ctx, line.Offer)
+    src: (db, ctx) => Scope.OfferItems(db, ctx, db.SalesOfferItemSet)
+    detailPage: Sales Offer Item detail
+    members:
+
+      - member: Offer
+        editable: |-
+          (line, db, ctx) => !db.SalesOfferItemSet.Any(x => x.Id == line.Id) && AiTools.CanChangeOffer(db, ctx, line.Offer)
+      - member: Name
+        editable: |-
+          (line, db, ctx) => AiTools.CanChangeOffer(db, ctx, line.Offer)
+      - Description
+      - member: Quantity
+        editable: |-
+          (line, db, ctx) => AiTools.CanChangeOffer(db, ctx, line.Offer)
+      - member: UnitOfMeasure
+        editable: |-
+          (line, db, ctx) => AiTools.CanChangeOffer(db, ctx, line.Offer)
+      - member: UnitPrice
+        editable: |-
+          (line, db, ctx) => AiTools.CanChangeOffer(db, ctx, line.Offer)
+      - ListPrice
+      - PriceSource
+      - member: DiscountPercent
+        editable: |-
+          (line, db, ctx) => AiTools.CanChangeOffer(db, ctx, line.Offer)
+      - member: Item
+        editable: |-
+          (line, db, ctx) => AiTools.CanChangeOffer(db, ctx, line.Offer)
+      - member: Service
+        editable: |-
+          (line, db, ctx) => AiTools.CanChangeOffer(db, ctx, line.Offer)
+      - Delivery
+  - entity: SalesOrder
+    description: The customers' orders
+    read: true
+    list: true
+
+    update: (order, db, ctx) => AiTools.CanChange(db, ctx, order)
+    src: (db, ctx) => Scope.Of(db, ctx, db.SalesOrderSet)
+    detailPage: Sales Order detail
+    members:
+      - member: Number
+        editable: true
+      - Sale
+      - Offer
+      - Status
+      - member: CustomerOrderNumber
+        editable: true
+      - RequiredDate
+      - Currency
+      - InvoicingMode
+      - member: InvoiceOnCompletion
+        editable: true
+      - IsRecurring
+      - BillingFrequency
+      - NextGenerationDate
+      - OutgoingInvoice
+      - DateCreated
+  - entity: SalesOrderItem
+    description: The lines of the orders (a recurring line bills from its billing start)
+    read: true
+    list: true
+
+    update: (line, db, ctx) => AiTools.CanChange(db, ctx, line.Order)
+    src: (db, ctx) => Scope.OrderItems(db, ctx, db.SalesOrderItemSet)
+    detailPage: Sales Order Item detail
+    members:
+      - Order
+      - Name
+      - Description
+      - Quantity
+      - UnitOfMeasure
+      - UnitPrice
+      - ListPrice
+      - PriceSource
+      - DiscountPercent
+      - Item
+      - Service
+      - BillingFrequency
+      - BillingStart
+      - ValidFrom
+      - ValidTo
+      - LastBilling
+      - member: NextBilling
+        editable: |-
+          (line, db, ctx) => line.OutgoingInvoiceItem == null
+commands:
+  - command: SalesOverviewSummary
+    description: >-
+      Sales overview of the current company, read only. Sent offers, one-off orders confirmed over the last
+      30 or 90 complete days vs the preceding period at constant rates, customers, cases ready to invoice,
+      priorities and subscriptions if authorised. CompanyWide.Insights includes customer changes, the last
+      documented decision per offer in 90 complete days, median reply time and campaign assignments by case
+      purpose. Campaign labels do not establish acquisition or return on advertising. Use Url to link the
+      corresponding view. A missing amount or rate is unknown.
+    available: (db, ctx) => SalesOverview.CanSee(db, ctx)
+  - command: CreateBusinessCase
+    description: Creates a business case for a customer (name; the process and the currency default to the customer's)
+    available: (db, ctx) => AiTools.CanEdit(db, ctx)
+  - command: AddCaseLine
+    description: >-
+      Adds a line to a business case: a service (its name, unit and the customer's price when the price is 0) or a free
+      line, once or recurring from a date
+    available: (db, ctx) => AiTools.CanEdit(db, ctx)
+  - command: AddFromCatalog
+    description: Adds a service or item row from a unified price list directly onto a business case with its price and source
+    available: (db, ctx) => AiTools.CanEdit(db, ctx)
+  - command: CreateOfferFromEnquiry
+    description: Marks an enquiry processed, which creates the offer of its business case
+    available: (db, ctx) => AiTools.CanEdit(db, ctx)
+  - command: SendOfferToCustomer
+    description: Sends a new offer (state NEW) to the customer by mail (the customer gets a link to confirm or decline it); an offer already sent is refused
+    available: (db, ctx) => AiTools.Can(db, ctx, Permission.OfferSend)
+  - command: SalesOrderCancel
+    description: Cancels an order of the company (new, confirmed, awaiting stock or processed); the business case and its other orders stay
+    available: (db, ctx) => AiTools.Can(db, ctx, Permission.OrderCancel)
+  - command: CloseCase
+    description: Closes a business case that is paid or delivered (the button Close of the case); any other case is refused
+    available: (db, ctx) => AiTools.CanEdit(db, ctx)
+
+  - command: RunCaseAction
+    description: >-
+      Runs a step of a business case, which moves its state: CONFIRM (the order or the offer), COMPLETE, CREATE_INVOICE,
+      SEND_OFFER, CLOSE or CANCEL (with its open orders, offers and draft invoices); a step that cannot run now is refused
+    available: (db, ctx) => AiTools.CanEdit(db, ctx)
+  - command: ReopenCase
+    description: Reopens a closed business case (done or cancelled)
+    available: (db, ctx) => AiTools.CanEdit(db, ctx)
+  - command: DeleteCase
+    description: Deletes a business case entered by mistake with its orders and subscriptions; a case with an invoice, a delivery note, a purchase, an enquiry or an offer is refused
+    available: (db, ctx) => AiTools.CanEdit(db, ctx)
+  - command: DeleteCaseOrder
+    description: Deletes an order entered by mistake with its lines; an order with an issued invoice line is refused
+    available: (db, ctx) => AiTools.CanEdit(db, ctx)
+  - command: DeleteCaseLine
+    description: Deletes a line of a business case entered by mistake (also from its draft invoice); an invoiced line is refused
+    available: (db, ctx) => AiTools.CanEdit(db, ctx)
+  - command: EditCaseLine
+    description: Changes a line of a business case (and its line on a draft invoice); an invoiced line is credited instead and refused here
+    available: (db, ctx) => AiTools.CanEdit(db, ctx)

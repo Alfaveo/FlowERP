@@ -1,0 +1,31 @@
+id: cebd23bd-14ce-43cf-a297-ca74d0d2b04d
+displayName: Incoming Invoice Status
+displayNamePlural: Incoming Invoice Statuses
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 13ab46f7-aa38-448e-b387-3e76c16bfe97
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: d237a46a-fec0-44fe-8629-2245cf505b52
+    code: NEW
+    Name:
+      text: New
+
+  - id: 188d9c74-98bd-4fb3-bb93-b52daa5aa304
+    code: APPROVED
+    Name:
+      text: Approved
+
+  - id: 23edd633-ee67-41cc-951c-01fcd4a9fbe5
+    code: PAID
+    Name:
+      text: Paid
+
+  - id: d6525e5c-c1c0-4c9e-a1df-0268fdd28700
+    code: CANCELLED
+    Name:
+      text: Cancelled

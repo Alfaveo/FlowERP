@@ -1,0 +1,186 @@
+id: 19b604a9-0ae6-425d-97f0-b974d0996752
+displayName:
+  text: Purchase
+
+displayNamePlural:
+  text: Purchases
+
+display: (item) => item.RunningNumber
+inherits:
+  - BusinessCase
+  - TimeStamp
+  - ITenantOwned
+references:
+  - type: EntityAggregation
+    id: 95df26df-d1db-4256-9336-6ba9c13f6053
+    name: Enquiries
+    entity: PurchaseEnquiry
+    defaultLabel:
+      text: Enquiries
+
+    complementary: Purchase
+  - type: EntityAggregation
+    id: 376f1f2f-9b70-425e-9513-5473e5e259c0
+    name: Orders
+    entity: PurchaseOrder
+    defaultLabel:
+      text: Orders
+
+    complementary: Purchase
+  - type: EntityAggregation
+    id: bcf7c1f2-5ee6-4526-8b26-86909182a692
+    name: Offers
+    entity: PurchaseOffer
+    defaultLabel:
+      text: Offers
+
+    complementary: Purchase
+  - type: EntityAggregation
+    id: ca05f9ce-acb2-4122-9d36-2b46079bdf65
+    name: Invoices
+    entity: IncomingInvoice
+    defaultLabel:
+      text: Invoices
+
+    complementary: Purchase
+  - type: DirectNullable
+    id: a906b80b-8b36-4076-9854-c0fbb7131e9b
+    name: Sale
+    entity: Sale
+    defaultLabel:
+      text: Sale
+
+  - type: EntityAggregation
+    id: b9eb49cf-a802-48fd-bc3c-0744c8800eca
+    name: StockReceipts
+    entity: StockReceipt
+    defaultLabel:
+      text: Stock Receipts
+
+    complementary: Purchase
+  - type: EntityAggregation
+    id: 103fd17e-7470-4d6a-8a95-637ae3295747
+    name: DeliveryNotes
+    entity: PurchaseDeliveryNote
+    defaultLabel:
+      text: Delivery Notes
+
+    complementary: Purchase
+  - type: Codebook
+    id: b35a2359-5ca3-4cfd-8415-97d26cbe3a1a
+    name: Status
+    codebook: SaleStatus
+    defaultCodebookEntry: NEW
+    defaultLabel:
+      text: Status
+
+  - type: Direct
+    id: a2840a67-431e-4549-b9c1-c72d0a88b004
+    name: Supplier
+    entity: Supplier
+    options: (purchase, db, ctx) => CompanyActivity.Suppliers(db, ctx, purchase.Supplier)
+    defaultLabel:
+      text: Supplier
+
+  - type: Direct
+    id: e0e9bf98-9e97-49ce-b789-fe8b3ea6e3c6
+    name: Currency
+    entity: Currency
+    defaultLabel:
+      text: Currency
+
+  - type: DirectNullable
+    id: b59299e7-692a-47a4-a8ee-d0196b0c12b6
+    name: Process
+    entity: Process
+    defaultLabel:
+      text: Process
+
+createCondition: (purchase, db, ctx) => Scope.CanSave(db, ctx, purchase)
+updateCondition: (purchase, db, ctx) => Scope.CanSave(db, ctx, purchase)
+deleteCondition: (purchase, db, ctx) => Scope.CanDelete(db, ctx, purchase)
+workflow:
+  stateReference: Status
+  states:
+    - state: OFFER_SENT
+      onEnter: (purchase, db, ctx, previousState) => StateHistory.Record(db, ctx, purchase, previousState?.Code, SaleStatus.OFFER_SENT.Code)
+    - state: NEW
+      onEnter: (purchase, db, ctx, previousState) => StateHistory.Record(db, ctx, purchase, previousState?.Code, SaleStatus.NEW.Code)
+    - state: ORDER_READY
+      onEnter: (purchase, db, ctx, previousState) => StateHistory.Record(db, ctx, purchase, previousState?.Code, SaleStatus.ORDER_READY.Code)
+    - state: PREPARING_ORDER
+      onEnter: (purchase, db, ctx, previousState) => StateHistory.Record(db, ctx, purchase, previousState?.Code, SaleStatus.PREPARING_ORDER.Code)
+    - state: PAID
+      onEnter: (purchase, db, ctx, previousState) => StateHistory.Record(db, ctx, purchase, previousState?.Code, SaleStatus.PAID.Code)
+    - state: ENQUIRY
+      onEnter: (purchase, db, ctx, previousState) => StateHistory.Record(db, ctx, purchase, previousState?.Code, SaleStatus.ENQUIRY.Code)
+    - state: CANCELED
+      onEnter: (purchase, db, ctx, previousState) => StateHistory.Record(db, ctx, purchase, previousState?.Code, SaleStatus.CANCELED.Code)
+    - state: DONE
+      onEnter: (purchase, db, ctx, previousState) => StateHistory.Record(db, ctx, purchase, previousState?.Code, SaleStatus.DONE.Code)
+    - state: INVOICED
+      onEnter: (purchase, db, ctx, previousState) => StateHistory.Record(db, ctx, purchase, previousState?.Code, SaleStatus.INVOICED.Code)
+  transitions:
+    - originalState: NEW
+      destinationState: OFFER_SENT
+    - originalState: NEW
+      destinationState: ORDER_READY
+    - originalState: NEW
+      destinationState: PREPARING_ORDER
+    - originalState: NEW
+      destinationState: PAID
+    - originalState: NEW
+      destinationState: ENQUIRY
+    - originalState: NEW
+      destinationState: CANCELED
+    - originalState: ENQUIRY
+      destinationState: OFFER_SENT
+    - originalState: OFFER_SENT
+      destinationState: ORDER_READY
+    - originalState: ORDER_READY
+      destinationState: PREPARING_ORDER
+    - originalState: PREPARING_ORDER
+      destinationState: PAID
+    - originalState: ENQUIRY
+      destinationState: CANCELED
+    - originalState: OFFER_SENT
+      destinationState: CANCELED
+    - originalState: ORDER_READY
+      destinationState: CANCELED
+    - originalState: PREPARING_ORDER
+      destinationState: CANCELED
+    - originalState: PAID
+      destinationState: CANCELED
+    - originalState: PAID
+      destinationState: DONE
+    - originalState: ORDER_READY
+      destinationState: INVOICED
+    - originalState: NEW
+      destinationState: INVOICED
+    - originalState: INVOICED
+      destinationState: PAID
+    - originalState: INVOICED
+      destinationState: CANCELED
+    - originalState: CANCELED
+      destinationState: NEW
+businessEvents:
+  - command: OnPurchaseCreated
+    triggers:
+      - type: EntityCreated
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+  - command: OnPurchaseStatusChanged
+    triggers:
+      - type: EntityPropertyUpdated
+        property: Status
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)
+searchIndexes:
+  - name: Purchases
+    entity: Purchase
+    detailPage: Purchase detail
+    title: |-
+      (purchase, db, ctx) => purchase.RunningNumber + " " + purchase.Name
+    attributes: [RunningNumber, Name]

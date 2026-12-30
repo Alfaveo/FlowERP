@@ -1,0 +1,43 @@
+description: >-
+  The mail of the current tenant and the attachments of its companies and catalog items: the received and sent mails
+  with the customer, supplier, contact and document they belong to; attachments by name only (their files are not read).
+available: (db, ctx) => AiTools.CanRead(db, ctx)
+data:
+  - entity: Communication
+    description: The mails received from and sent to the customers and suppliers, with the document each belongs to
+    read: true
+    list: true
+    src: (db, ctx) => Scope.Communications(db, ctx, db.CommunicationSet)
+    detailPage: Communication detail
+    members:
+      - EmailDate
+      - CommunicationDirection
+      - State
+      - EmailFrom
+      - EmailTo
+      - EmailCc
+      - EmailSubject
+      - EmailBody
+      - Customer
+      - Supplier
+      - Contact
+      - SalesEnquiry
+      - SalesOffer
+      - SalesOrder
+      - OutgoingInvoice
+      - PurchaseEnquiry
+      - PurchaseOffer
+      - PurchaseOrder
+      - PurchaseDeliveryNote
+      - IncomingInvoice
+  - entity: Attachment
+    description: The attachments of the companies and catalog items, by name (the file itself is not read)
+    read: true
+    list: true
+    src: (db, ctx) => Scope.Attachments(db, ctx, db.AttachmentSet)
+    detailPage: Attachment detail
+    members:
+      - Name
+      - Company
+      - Item
+      - DateCreated

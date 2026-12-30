@@ -1,0 +1,29 @@
+
+
+address: standalone/inbox
+elements:
+  - type: PageHeader
+    title:
+      text: The Inbox is now Today
+
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Activity list
+        label:
+          text: All activities
+
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: Today
+        label:
+          text: Today
+
+        icon: Home
+  - type: NotificationBox
+    content:
+      text: The tasks that waited here, their actions and the supplier invoices to pay are on Today, the first item of the menu.
+
+    notificationBoxType: Info

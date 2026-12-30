@@ -1,0 +1,31 @@
+id: 6a73f1e8-773d-4ba8-9333-e2341ecbfa00
+displayName:
+  text: Customer Price List Assignment
+
+displayNamePlural:
+  text: Customer Price List Assignments
+
+display: (item) => item.PriceList.Name
+references:
+  - id: 5ca49fd9-439c-4c31-946b-1101a60691bd
+    type: Direct
+    name: Customer
+    entity: Customer
+    defaultLabel:
+      text: Customer
+
+  - id: 76b3ada7-01f6-4c0e-ae28-55784004d38c
+    type: Direct
+    name: PriceList
+    entity: PriceList
+    options: (link, db, ctx) => Scope.Of(db, ctx, db.PriceListSet)
+    defaultLabel:
+      text: Price list
+
+indexes:
+  - members: [Customer, PriceList]
+createCondition: (link, db, ctx) => PriceListRules.CanSaveLink(db, ctx, link)
+updateCondition: (link, db, ctx) => PriceListRules.CanSaveLink(db, ctx, link) && Scope.KeepsLinks(db, link, "Customer", "PriceList")
+deleteCondition: (link, db, ctx) => link.Customer != null && Scope.Belongs(db, ctx, link.Customer) && Scope.MayWrite(db, ctx, link.Customer)
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

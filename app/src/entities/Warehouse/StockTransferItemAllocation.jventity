@@ -1,0 +1,48 @@
+id: 77bce138-d194-4ff8-9a43-875910f2fe8d
+displayName:
+  text: Stock Transfer Item Allocation
+
+displayNamePlural:
+  text: Stock Transfer Item Allocations
+
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 0006d7c0-11b9-4164-99d8-7a98f400acf2
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: Decimal
+    id: a5b73df6-bd1c-4c57-9720-810a338775ac
+    name: Quantity
+    defaultLabel:
+      text: Quantity
+
+references:
+  - type: Direct
+    id: 7ad4fd37-af10-4e7e-abb0-19f73393281c
+    name: StockTransferItem
+    entity: StockTransferItem
+    defaultLabel:
+      text: Stock Transfer Item
+
+  - type: Direct
+    id: 86cf1716-d50c-48d9-8a61-39aa990f9391
+    name: InventoryItem
+    entity: InventoryItem
+    defaultLabel:
+      text: Inventory Item
+
+  - type: Direct
+    id: 7580946d-c31d-468b-90eb-7cef917161e4
+    name: Unit
+    entity: UnitOfMeasure
+    defaultLabel:
+      text: Unit
+
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)
+createCondition: (stockTransferItemAllocation, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse)
+updateCondition: (stockTransferItemAllocation, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse)
+deleteCondition: (stockTransferItemAllocation, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse)

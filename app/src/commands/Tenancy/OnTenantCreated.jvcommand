@@ -1,0 +1,18 @@
+title:
+  text: On Tenant Created
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      TenantSettings.Ensure(db, model.Entity);
+      TenantSeed.EnsureInvoicingSettings(db, model.Entity);
+      NumberSeriesService.EnsureFixed(db, model.Entity);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Tenant
+      defaultLabel:
+        text: Entity

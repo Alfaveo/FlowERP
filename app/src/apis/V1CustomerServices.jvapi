@@ -1,0 +1,11 @@
+commandApis:
+  - type: CommandPOST
+    name: V1CustomerServices
+    endpointName: v1-customer-services
+    command: V1CustomerServices
+    authentication: Custom
+    allowedUsers:
+      - API
+    customAuthentication: Partner token
+    modelMapping: MapBodyText
+    modelMappingAttribute: Data

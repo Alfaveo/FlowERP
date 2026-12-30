@@ -1,0 +1,38 @@
+id: 352f9c39-4a20-4d77-b841-c9af420618eb
+displayName:
+  text: Purchase Offer Item
+
+displayNamePlural:
+  text: Purchase Offer Items
+
+display: (item) => item.Name
+inherits:
+  - IBusinessDocumentItem
+references:
+  - type: DirectNullable
+    id: a572d2a9-6183-4c7c-ba94-9dbd0919d8ba
+    name: EnquiryItem
+    entity: PurchaseEnquiryItem
+    defaultLabel:
+      text: Enquiry Item
+
+  - type: EntityAggregation
+    id: 1cf28315-e43d-48fd-b2cd-fdecad1b34b3
+    name: OrderItems
+    entity: PurchaseOrderItem
+    defaultLabel:
+      text: Order Items
+
+    complementary: OfferItem
+  - type: Direct
+    id: ad5fe006-237a-4256-ae1d-06fd10e5c8de
+    name: PurchaseOffer
+    entity: PurchaseOffer
+    defaultLabel:
+      text: Purchase Offer
+
+createCondition: (purchaseOfferItem, db, ctx) => Scope.CanChangeLine(db, ctx, purchaseOfferItem.PurchaseOffer) && Scope.KeepsReferences(db, purchaseOfferItem, purchaseOfferItem.PurchaseOffer.Tenant) && Scope.KeepsLinks(db, purchaseOfferItem, "EnquiryItem")
+updateCondition: (purchaseOfferItem, db, ctx) => Scope.CanChangeLine(db, ctx, purchaseOfferItem.PurchaseOffer) && Scope.KeepsReferences(db, purchaseOfferItem, purchaseOfferItem.PurchaseOffer.Tenant) && Scope.KeepsLinks(db, purchaseOfferItem, "PurchaseOffer", "EnquiryItem")
+deleteCondition: (purchaseOfferItem, db, ctx) => Scope.CanChangeLine(db, ctx, purchaseOfferItem.PurchaseOffer)
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

@@ -1,0 +1,38 @@
+entity: CustomerIndividualPrice
+entityPage: Detail
+address: customer-individual-price-detail
+elements:
+  - type: PageHeader
+    title: (price, db, ctx) => App.Translations.IndivPriceDetailTitle
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Service
+                  options: (price, db, ctx) => ServiceArchive.Offered(Scope.Of(db, ctx, db.ServiceSet))
+                  visible: (price, db, ctx) => price.Service != null
+                - type: Field
+                  property: Item
+                  options: (price, db, ctx) => Scope.Of(db, ctx, db.ItemSet)
+                  visible: (price, db, ctx) => price.Item != null
+                - type: Field
+                  property: Currency
+                - type: Field
+                  property: Note
+              - - type: Field
+                  property: Price
+                - type: Field
+                  property: DiscountPercent
+                - type: Field
+                  property: ValidFrom
+                - type: Field
+                  property: ValidTo
+accessCondition: (price, db, ctx) => Scope.CanView(db, ctx, price) && price.Customer != null && Scope.Belongs(db, ctx, price.Customer)
+modalWindowSize: Medium

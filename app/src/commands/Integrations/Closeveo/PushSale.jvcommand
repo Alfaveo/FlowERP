@@ -1,0 +1,18 @@
+title:
+  text: Send to Closeveo
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      return new CommandResult(true, CrmPush.Push(db, "sale", model.Sale.Id));
+  }
+model:
+  references:
+    - type: Direct
+      name: Sale
+      entity: Sale
+      defaultLabel:
+        text: Sale
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Sale)

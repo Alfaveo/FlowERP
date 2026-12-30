@@ -1,0 +1,27 @@
+title:
+  text: Night job of one company
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      NightWork.Run(db, ctx, model.TenantId, model.Job, model.Failure);
+  }
+model:
+  attributes:
+    - type: String
+      name: TenantId
+      defaultLabel:
+        text: Company id
+
+    - type: String
+      name: Job
+      defaultLabel:
+        text: Job
+
+    - type: String
+      name: Failure
+      defaultLabel:
+        text: Failure
+
+executeCondition: (model, db, ctx) => TenancyUi.IsScheduler(ctx)

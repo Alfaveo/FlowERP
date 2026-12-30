@@ -1,0 +1,93 @@
+address: activities-list
+elements:
+  - type: PageHeader
+    title:
+      text: Activities
+
+  - type: DataGrid
+
+    dataSource: (_, db, ctx) => ActivityKinds.Listed(db, ctx, Scope.Of(db, ctx, db.ActivitySet))
+    entity: Activity
+    autoRefresh: true
+    pageSize: 50
+    columns:
+      - type: Entity
+        name: Activity
+        label:
+          text: Activity
+
+        value: (activity, model, db, ctx) => activity
+
+        display: (activity, model, db, ctx) => ActivityTexts.Name(activity.Name, activity.Template.Name, activity.Template.TriggerEvent)
+        customSort: (activity, model, db, ctx) => activity.Name
+        detailPage: Activity detail
+      - type: Tags
+        name: Status
+        label:
+          text: Status
+
+        tags:
+          - label: '(activity, model, db, ctx) => activity.Status.Name + (activity.Outcome == null || activity.Outcome == ActivityOutcome.NONE || activity.Outcome == ActivityOutcome.DONE || activity.Outcome == ActivityOutcome.DISMISSED ? "" : " (" + activity.Outcome.Name + ")")'
+            color: (activity, model, db, ctx) => StatusTone.Of(activity.Status.Code)
+        customSort: '(activity, model, db, ctx) => activity.Status.Name + (activity.Outcome == null || activity.Outcome == ActivityOutcome.NONE || activity.Outcome == ActivityOutcome.DONE || activity.Outcome == ActivityOutcome.DISMISSED ? "" : " (" + activity.Outcome.Name + ")")'
+      - type: Text
+        name: Due
+        label:
+          text: Due
+
+        value: '(activity, model, db, ctx) => activity.DueDate == null ? "" : activity.DueDate.Value.ToShortDateString()'
+        customSort: (activity, model, db, ctx) => activity.DueDate
+      - type: Text
+        name: Record
+        label:
+          text: Record
+
+        value: '(activity, model, db, ctx) => activity.OutgoingInvoice != null ? App.Translations.ValueRefInvoice + " " + activity.OutgoingInvoice.Number : (activity.SalesOrder != null ? App.Translations.ValueRefOrder + " " + activity.SalesOrder.Number : (activity.SalesOffer != null ? App.Translations.ValueRefOffer + " " + activity.SalesOffer.Number : (activity.SalesSubscription != null ? App.Translations.ValueRefSubscription + " " + activity.SalesSubscription.Name : (activity.Sale != null ? App.Translations.ValueRefCase + " " + activity.Sale.RunningNumber : (activity.Company != null ? activity.Company.Name : "")))))'
+      - type: Text
+        name: Owner
+        label:
+          text: Owner
+
+        value: '(activity, model, db, ctx) => activity.Team == "" ? "" : App.Translations.ValueTeam + " " + activity.Team'
+      - type: Text
+        name: Created
+        label:
+          text: Created
+
+        value: (activity, model, db, ctx) => activity.DateCreated.ToString("d. M. yyyy HH:mm")
+        customSort: (activity, model, db, ctx) => activity.DateCreated
+      - type: Text
+        name: Visibility
+        label:
+          text: Visibility
+
+        value: (activity, model, db, ctx) => activity.Visibility.Name
+    filters:
+      - name: Name
+        label:
+          text: Activity
+
+        constraint: Contains
+        value: (activity) => activity.Name
+      - name: Status
+        label:
+          text: Status
+
+        constraint: AnyOf
+        value: (activity) => activity.Status
+    filtersView:
+      elements:
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: Name
+            - - type: Field
+                property: Status
+    batchActions:
+      - actionType: EntityDelete
+        label:
+          text: Delete
+
+    pageModel: true
+    density: Compact
+    fullPage: true

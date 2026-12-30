@@ -1,0 +1,55 @@
+entity: Purpose
+entityPage: Create
+address: purpose-create
+
+elements:
+  - type: PageHeader
+    title:
+      text: Purpose
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Purpose detail
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Name
+                  validators:
+                    - message:
+                        text: Name the purpose.
+
+                      severity: Error
+                      when: (purpose, db, ctx) => !string.IsNullOrWhiteSpace(purpose.Name)
+                - type: Field
+                  property: Code
+                  validators:
+                    - message:
+                        text: Give the purpose a code (its id in the configuration of the company).
+
+                      severity: Error
+                      when: (purpose, db, ctx) => !string.IsNullOrWhiteSpace(purpose.Code)
+                    - message:
+                        text: Another purpose of the company already has this code.
+
+                      severity: Error
+                      when: (purpose, db, ctx) => CostPurposes.CodeFree(db, ctx, purpose)
+                - type: Field
+                  property: Kind
+              - - type: Field
+                  property: Parent
+                  options: (purpose, db, ctx) => Scope.Of(db, ctx, PurposesUi.Parents(db.PurposeSet, purpose))
+                  validators:
+                    - message:
+                        text: A parent is an internal product without a parent of its own, never the purpose itself; a purpose with sub-purposes stays a top-level internal product.
+
+                      severity: Error
+                      when: (purpose, db, ctx) => CostPurposes.ValidParent(db, purpose)
+                - type: Field
+                  property: Active
+accessCondition: (purpose, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) && Access.CanWrite(ctx, db)

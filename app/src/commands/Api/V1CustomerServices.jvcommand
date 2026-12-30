@@ -1,0 +1,20 @@
+title:
+  text: V1CustomerServices
+
+resultType: Any
+
+mode: AsyncRead
+code: |-
+  (model, db, ctx) =>
+  {
+      TenantContext.Bind(db, ctx);
+      App.Log.Debug("v1 customer services request", model.Data);
+      var response = CustomerServicesQuery.ReadHandler(db, model.Data);
+      return DataResult.CommandJson(response, message: "Success");
+  }
+model:
+  attributes:
+    - type: String
+      name: Data
+      defaultLabel:
+        text: Data

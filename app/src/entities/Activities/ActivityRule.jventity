@@ -1,0 +1,68 @@
+id: 986a0a25-59bf-4d0f-8dea-a0f460dc263a
+displayName:
+  text: Activity Rule
+
+displayNamePlural:
+  text: Activity Rules
+
+display: (item) => item.Name
+inherits:
+  - TimeStamp
+  - ITenantOwned
+attributes:
+  - type: String
+    id: d727f31a-bb55-4f66-9939-0e0f37b6f7e0
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: String
+    id: 244613cf-975f-4646-978f-47d826ca7614
+    name: MoveTo
+    defaultLabel:
+      text: Move To
+
+references:
+  - type: Direct
+    id: 6d52b227-c847-4d80-8604-79ac1db6886b
+    name: Template
+    entity: DefaultActivity
+    defaultLabel:
+      text: Template
+
+  - type: Codebook
+    id: de742186-3449-4ac7-9643-4559ce2d6d42
+    name: Outcome
+    codebook: ActivityOutcome
+    defaultCodebookEntry: DONE
+    defaultLabel:
+      text: Activity Outcome
+
+  - type: DirectNullable
+    id: 0cb3fe10-82b0-49cf-91fa-dad69c4f4a7b
+    name: NextTemplate
+    entity: DefaultActivity
+    defaultLabel:
+      text: Next template
+
+  - type: Codebook
+    id: 27651b8a-14e1-4a0d-992c-0e8e81462686
+    name: Action
+    codebook: ProcessAction
+    defaultCodebookEntry: NONE
+    defaultLabel:
+      text: Action
+
+createCondition: (activityRule, db, ctx) => Scope.CanSave(db, ctx, activityRule, Permission.TenantManage)
+updateCondition: (activityRule, db, ctx) => Scope.CanSave(db, ctx, activityRule, Permission.TenantManage)
+deleteCondition: (activityRule, db, ctx) => Scope.CanDelete(db, ctx, activityRule, Permission.TenantManage)
+businessEvents:
+
+  - command: OnActivityRuleCreated
+    triggers:
+      - type: EntityCreated
+    executionMode: Inline
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

@@ -1,0 +1,192 @@
+
+
+address: finance/result-items
+modalWindowSize: Large
+model:
+  attributes:
+    - type: String
+      name: Month
+    - type: String
+      name: Line
+    - type: String
+      name: Part
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => FinanceResultUi.ItemsTitle(db, ctx, model.Month, model.Line, model.Part)
+  - type: Stack
+    gap: Md
+    elements:
+
+      - type: DataGrid
+        label:
+          text: Issued invoices
+
+        visible: (model, db, ctx) => FinanceResult.HasRevenue(model.Line) && FinanceResultUi.IsCurrentOrEarlier(model.Month)
+        dataSource: (model, db, ctx) => FinanceResultUi.Items(db.FinanceEntrySet, db, ctx, model.Month, FinanceResult.ItemsInvoices, model.Line, model.Part)
+        entity: FinanceEntry
+        displayMode: Compact
+        pageSize: 25
+        defaultSortColumn: Name
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+          visibleLastColumns: 1
+        columns:
+          - type: Entity
+            name: Name
+            label:
+              text: Invoice and line
+
+            value: (financeEntry, model, db, ctx) => financeEntry
+            display: (financeEntry, model, db, ctx) => financeEntry.Name
+            detailPage: Finance Entry detail
+            openTarget: Modal
+          - type: Text
+            name: Customer
+            label:
+              text: Customer
+
+            value: '(financeEntry, model, db, ctx) => financeEntry.Company != null ? financeEntry.Company.Name : ""'
+          - type: Decimal
+            name: Amount
+            label:
+              text: Amount
+
+            value: (financeEntry, model, db, ctx) => financeEntry.AmountBase
+            display: (financeEntry, model, db, ctx) => Fin.N0(financeEntry.AmountBase)
+            summaryType: Sum
+            summaryDisplay: (value) => value.ToString("#,##0")
+          - type: Text
+            name: Due
+            label:
+              text: Due or paid
+
+            value: '(financeEntry, model, db, ctx) => financeEntry.CashDate != null ? financeEntry.CashDate.Value.ToString("dd.MM.yyyy") : ""'
+            customSort: (financeEntry, model, db, ctx) => financeEntry.CashDate
+          - type: Text
+            name: State
+            label:
+              text: Payment
+
+            value: (financeEntry, model, db, ctx) => FinanceResultUi.PaymentState(financeEntry.Paid, financeEntry.CashDate, financeEntry.PlanItem != null)
+            sortable: false
+        highlights:
+          - name:
+              text: Overdue
+
+            shading: Danger
+            columns: [State]
+            when: (financeEntry, model, db, ctx) => financeEntry.PlanItem == null && FinanceResultUi.IsOverdue(financeEntry.Paid, financeEntry.CashDate)
+          - name:
+              text: Paid
+
+            shading: Success
+            columns: [State]
+            when: (financeEntry, model, db, ctx) => financeEntry.Paid
+
+      - type: DataGrid
+        label:
+          text: Drafts, approved for invoicing and the plan
+
+        visible: (model, db, ctx) => FinanceResult.HasRevenue(model.Line) && FinanceResultUi.IsCurrentOrLater(model.Month) && !FinanceResultUi.IsActualOnly(model.Month, model.Part)
+        dataSource: (model, db, ctx) => FinanceResultUi.Items(db.FinanceEntrySet, db, ctx, model.Month, FinanceResult.ItemsPlanRevenue, model.Line, model.Part)
+        entity: FinanceEntry
+        displayMode: Compact
+        pageSize: 25
+        defaultSortColumn: Group
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+          visibleLastColumns: 1
+        columns:
+          - type: Text
+            name: Group
+            label:
+              text: Group
+
+            value: (financeEntry, model, db, ctx) => financeEntry.CashGroup.Name
+          - type: Entity
+            name: Name
+            label:
+              text: Item
+
+            value: (financeEntry, model, db, ctx) => financeEntry
+
+            display: (financeEntry, model, db, ctx) => FinanceForecast.RowName(financeEntry.Name)
+            customSort: (financeEntry, model, db, ctx) => financeEntry.Name
+            detailPage: Finance Entry detail
+            openTarget: Modal
+          - type: Text
+            name: Customer
+            label:
+              text: Customer
+
+            value: '(financeEntry, model, db, ctx) => financeEntry.Company != null ? financeEntry.Company.Name : ""'
+          - type: Text
+            name: Certainty
+            label:
+              text: Certainty
+
+            value: (financeEntry, model, db, ctx) => financeEntry.Layer.Name
+          - type: Decimal
+            name: Amount
+            label:
+              text: Amount
+
+            value: (financeEntry, model, db, ctx) => financeEntry.AmountBase
+            display: (financeEntry, model, db, ctx) => Fin.N0(financeEntry.AmountBase)
+
+      - type: DataGrid
+        label:
+          text: Costs
+
+        visible: (model, db, ctx) => FinanceResult.HasCosts(model.Line)
+        dataSource: (model, db, ctx) => FinanceResultUi.Items(db.FinanceEntrySet, db, ctx, model.Month, FinanceResult.ItemsCosts, model.Line, model.Part)
+        entity: FinanceEntry
+        displayMode: Compact
+        pageSize: 25
+        defaultSortColumn: Category
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+          visibleLastColumns: 1
+        columns:
+          - type: Text
+            name: Category
+            label:
+              text: Category
+
+            value: '(financeEntry, model, db, ctx) => financeEntry.CostCategory != null ? financeEntry.CostCategory.Name : ""'
+          - type: Entity
+            name: Name
+            label:
+              text: Item
+
+            value: (financeEntry, model, db, ctx) => financeEntry
+
+            display: (financeEntry, model, db, ctx) => FinanceForecast.RowName(financeEntry.Name)
+            customSort: (financeEntry, model, db, ctx) => financeEntry.Name
+            detailPage: Finance Entry detail
+            openTarget: Modal
+          - type: Text
+            name: Supplier
+            label:
+              text: Supplier
+
+            value: '(financeEntry, model, db, ctx) => financeEntry.Company != null ? financeEntry.Company.Name : ""'
+          - type: Text
+            name: Source
+            label:
+              text: Source
+
+            value: (financeEntry, model, db, ctx) => financeEntry.Source.Name
+          - type: Decimal
+            name: Amount
+            label:
+              text: Amount
+
+            value: (financeEntry, model, db, ctx) => financeEntry.AmountBase
+            display: (financeEntry, model, db, ctx) => Fin.N0(financeEntry.AmountBase)
+            summaryType: Sum
+            summaryDisplay: (value) => value.ToString("#,##0")
+accessCondition: (model, db, ctx) => FinanceQuery.CanSee(db, ctx)

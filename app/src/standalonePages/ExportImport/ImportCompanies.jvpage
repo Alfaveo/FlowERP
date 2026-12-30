@@ -1,0 +1,48 @@
+command: ImportCompanies
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleImportCompanies
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: Stack
+        elements:
+          - type: NotificationBox
+            content:
+              text: |-
+                Xlsx file processor is able to create or update companies within the app.
+
+                For each line of the table, a value can be provided, and the columns must be named exactly as follows (the descriptions in parentheses are explanations only and must NOT be included in the column names):
+
+                1. Name (company name.)
+                2. Email (company email address.)
+                3. Phone (company phone number.)
+                4. Identification Number (company registration number, e.g. IČO.)
+                5. Vat Number (company VAT or tax identification number, e.g. DIČ.)
+                6. Street (billing street address.)
+                7. City (billing city.)
+                8. Zip Code (billing ZIP or postal code.)
+                9. Country (billing country. Prefer using the country code, e.g. CZ, DE, or the full country name such as Czech Republic or Germany.)
+                10. ShippingStreet (shipping street address.)
+                11. Shipping City (shipping city.)
+                12. ShippingZipcode (shipping ZIP or postal code.)
+                13. Shipping Country (shipping country. Prefer using the country code, e.g. CZ, DE, or the full country name such as Czech Republic or Germany.)
+                14. Account Number (bank account number.)
+                15. Bank Code (bank code.)
+
+                Each row represents one company that will either be created or updated.
+
+                During the import, companies are matched in the following order: Identification Number, Vat Number, and finally Name. If a matching company is found, its fields will be updated. If no matching company is found, a new company will be created.
+
+                If a field is left empty, it will not be processed. Existing values for a matched company will remain unchanged and will not be overwritten by empty values.
+
+                If shipping address values are not provided, the billing address values will automatically be used as the shipping address.
+
+                After the import, the imported companies must be approved in the Companies list before they can be used. If you are confident that the imported data is correct, you can select all imported companies and use the batch Approve command instead of approving them one by one.
+
+            notificationBoxType: Info
+          - type: Field
+            property: File

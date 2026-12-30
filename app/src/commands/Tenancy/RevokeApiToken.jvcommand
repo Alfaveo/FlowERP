@@ -1,0 +1,22 @@
+title:
+  text: Revoke
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      ApiToken token = model.Entity;
+      if (!TenancyUi.Can(db, ctx, token.Tenant, Permission.IntegrationsManage))
+          throw new BusinessException(App.Translations.MsgTenancyOnlyAdminRevokesTokens);
+      ApiAuth.Revoke(token);
+      return new CommandResult(true, string.Format(App.Translations.MsgTenancyTokenRevoked, token.Prefix));
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: ApiToken
+      defaultLabel:
+        text: Token
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.IntegrationsManage)

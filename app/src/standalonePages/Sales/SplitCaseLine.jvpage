@@ -1,0 +1,22 @@
+command: ExecuteSplitCaseLine
+accessCondition: (model, db, ctx) => model.Line != null && CaseLines.CanEditCaseLine(db, ctx, model.Line) && Access.CanWrite(ctx, db)
+elements:
+  - type: PageHeader
+    title:
+      text: Split line
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Split line
+
+  - type: Stack
+    gap: Md
+    elements:
+      - type: Text
+        content: '(model, db, ctx) => model.Line != null ? model.Line.Name + " (" + CaseLines.QuantityText(model.Line) + ")" : ""'
+        style: Important
+      - type: Field
+        property: SplitQuantity

@@ -1,0 +1,21 @@
+title:
+  text: Add default number series
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      if (!TenancyUi.Can(db, ctx, model.Tenant, Permission.TenantManage))
+          throw new BusinessException(App.Translations.MsgTenancyOnlyAdminSeries);
+      var created = NumberSeriesService.EnsureDefaults(db, model.Tenant, model.Tenant.Code.Substring(0, 1));
+      return new CommandResult(true, string.Format(App.Translations.MsgTenancySeriesAdded, created, model.Tenant.Code));
+  }
+model:
+  references:
+    - type: Direct
+      name: Tenant
+      entity: Tenant
+      defaultLabel:
+        text: Tenant
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage)

@@ -1,0 +1,267 @@
+title:
+  text: Add items
+
+code: (model, db, ctx) => CatalogCreate.Items(db, ctx, model)
+model:
+  attributes:
+    - type: String
+      name: Item1Name
+      defaultLabel:
+        text: Item 1 Name
+
+    - type: String
+      name: Item2Name
+      defaultLabel:
+        text: Item 2 Name
+
+    - type: String
+      name: Item3Name
+      defaultLabel:
+        text: Item 3 Name
+
+    - type: String
+      name: Item10Name
+      defaultLabel:
+        text: Item 10 Name
+
+    - type: String
+      name: Item4Name
+      defaultLabel:
+        text: Item 4 Name
+
+    - type: String
+      name: Item5Name
+      defaultLabel:
+        text: Item 5 Name
+
+    - type: String
+      name: Item6Name
+      defaultLabel:
+        text: Item 6 Name
+
+    - type: String
+      name: Item7Name
+      defaultLabel:
+        text: Item 7 Name
+
+    - type: String
+      name: Item8Name
+      defaultLabel:
+        text: Item 8 Name
+
+    - type: String
+      name: Item9Name
+      defaultLabel:
+        text: Item 9 Name
+
+    - type: String
+      name: Item1Description
+      stringKind: RichTextMarkdown
+      defaultLabel:
+        text: Item 1 Description
+
+    - type: String
+      name: Item2Description
+      stringKind: RichTextMarkdown
+      defaultLabel:
+        text: Item 2 Description
+
+    - type: String
+      name: Item3Description
+      stringKind: RichTextMarkdown
+      defaultLabel:
+        text: Item 3 Description
+
+    - type: String
+      name: Item4Description
+      stringKind: RichTextMarkdown
+      defaultLabel:
+        text: Item 4 Description
+
+    - type: String
+      name: Item5Description
+      stringKind: RichTextMarkdown
+      defaultLabel:
+        text: Item 5 Description
+
+    - type: String
+      name: Item6Description
+      stringKind: RichTextMarkdown
+      defaultLabel:
+        text: Item 6 Description
+
+    - type: String
+      name: Item7Description
+      stringKind: RichTextMarkdown
+      defaultLabel:
+        text: Item 7 Description
+
+    - type: String
+      name: Item8Description
+      stringKind: RichTextMarkdown
+      defaultLabel:
+        text: Item 8 Description
+
+    - type: String
+      name: Item9Description
+      stringKind: RichTextMarkdown
+      defaultLabel:
+        text: Item 9 Description
+
+    - type: String
+      name: Item10Description
+      stringKind: RichTextMarkdown
+      defaultLabel:
+        text: Item 10 Description
+
+    - type: String
+      name: Item1EAN
+      defaultLabel:
+        text: Item 1 EAN
+
+    - type: String
+      name: Item2EAN
+      defaultLabel:
+        text: Item 2 EAN
+
+    - type: String
+      name: Item3EAN
+      defaultLabel:
+        text: Item 3 EAN
+
+    - type: String
+      name: Item4EAN
+      defaultLabel:
+        text: Item 4 EAN
+
+    - type: String
+      name: Item5EAN
+      defaultLabel:
+        text: Item 5 EAN
+
+    - type: String
+      name: Item6EAN
+      defaultLabel:
+        text: Item 6 EAN
+
+    - type: String
+      name: Item7EAN
+      defaultLabel:
+        text: Item 7 EAN
+
+    - type: String
+      name: Item8EAN
+      defaultLabel:
+        text: Item 8 EAN
+
+    - type: String
+      name: Item9EAN
+      defaultLabel:
+        text: Item 9 EAN
+
+    - type: String
+      name: Item10EAN
+      defaultLabel:
+        text: Item 10 EAN
+
+    - type: Document
+      name: Item1Photo
+      defaultLabel:
+        text: Item 1 Photo
+
+    - type: Document
+      name: Item2Photo
+      defaultLabel:
+        text: Item 2 Photo
+
+    - type: Document
+      name: Item3Photo
+      defaultLabel:
+        text: Item 3 Photo
+
+    - type: Document
+      name: Item4Photo
+      defaultLabel:
+        text: Item 4 Photo
+
+    - type: Document
+      name: Item5Photo
+      defaultLabel:
+        text: Item 5 Photo
+
+    - type: Document
+      name: Item6Photo
+      defaultLabel:
+        text: Item 6 Photo
+
+    - type: Document
+      name: Item7Photo
+      defaultLabel:
+        text: Item 7 Photo
+
+    - type: Document
+      name: Item9Photo
+      defaultLabel:
+        text: Item 9 Photo
+
+    - type: Document
+      name: Item10Photo
+      defaultLabel:
+        text: Item 10 Photo
+
+    - type: Document
+      name: Item8Photo
+      defaultLabel:
+        text: Item 8 Photo
+
+    - type: String
+      name: Item1Code
+      defaultLabel:
+        text: Item 1 Code
+
+    - type: String
+      name: Item2Code
+      defaultLabel:
+        text: Item 2 Code
+
+    - type: String
+      name: Item3Code
+      defaultLabel:
+        text: Item 3 Code
+
+    - type: String
+      name: Item4Code
+      defaultLabel:
+        text: Item 4 Code
+
+    - type: String
+      name: Item5Code
+      defaultLabel:
+        text: Item 5 Code
+
+    - type: String
+      name: Item6Code
+      defaultLabel:
+        text: Item 6 Code
+
+    - type: String
+      name: Item7Code
+      defaultLabel:
+        text: Item 7 Code
+
+    - type: String
+      name: Item8Code
+      defaultLabel:
+        text: Item 8 Code
+
+    - type: String
+      name: Item9Code
+      defaultLabel:
+        text: Item 9 Code
+
+    - type: String
+      name: Item10Code
+      defaultLabel:
+        text: Item 10 Code
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && TenancyUi.HasCurrent(db, ctx)

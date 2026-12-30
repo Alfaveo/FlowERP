@@ -1,0 +1,26 @@
+id: 2fd7c605-fa41-403d-9001-dffbf772570a
+displayName: Payment Source
+displayNamePlural: Payment Sources
+display: (item) => item.Name
+attributes:
+  - id: 2a7ddb46-93a3-42d9-b906-998a452f7c8d
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: 89fcee35-ff1b-4485-bee4-1a9e3720e274
+    code: FAKTAPP
+    Name:
+      text: FaktApp
+
+  - id: 3f3dce19-c9e9-4c83-b3b9-77472dd1b151
+    code: MANUAL
+    Name:
+      text: Recorded by a person
+
+  - id: ef7ff9b7-3fe5-4f84-9124-1ab08b18be3f
+    code: BACKFILL
+    Name:
+      text: From the paid amount before payments were kept

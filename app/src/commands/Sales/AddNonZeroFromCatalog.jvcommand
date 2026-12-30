@@ -1,0 +1,15 @@
+title:
+  text: Add non-zero catalog items
+
+resultType: Any
+model:
+  references:
+    - name: Sale
+      type: Direct
+      entity: Sale
+code: |-
+  (model, db, ctx) =>
+  {
+      return SaleCatalogPicks.AddNonZero(db, ctx, model.Sale);
+  }
+executeCondition: (model, db, ctx) => model.Sale != null && Scope.CanSave(db, ctx, model.Sale) && Access.CanWrite(ctx, db)

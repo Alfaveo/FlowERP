@@ -1,0 +1,63 @@
+id: bf828c43-9da4-4b67-abad-78468ab36611
+displayName:
+  text: Number Series
+
+displayNamePlural:
+  text: Number Series
+
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 16eada96-f209-4979-ae92-8fdd2fdb3edd
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: String
+    id: 360cb486-3eda-454c-9b18-58b9e575f2d9
+    name: Prefix
+    defaultLabel:
+      text: Prefix
+
+  - type: String
+    id: 75997c1b-7ab6-477c-ab43-14364a7a8f4c
+    name: Pattern
+    defaultLabel:
+      text: Pattern
+
+  - type: Long
+    id: 47a358ec-acea-4fae-aadf-b7ae799da27f
+    name: Counter
+    defaultLabel:
+      text: Counter
+
+  - type: Bool
+    id: 7e870753-c43a-40db-8106-ef95e3ecc6f3
+    name: YearReset
+    defaultLabel:
+      text: Reset every year
+
+  - type: Long
+    id: bb82d003-ed44-481b-964c-0402951e3d6a
+    name: LastYear
+    defaultLabel:
+      text: Last year
+
+references:
+  - type: Direct
+    id: 235db9eb-58b6-426d-ad99-df2d2092a73c
+    name: Tenant
+    entity: Tenant
+    defaultLabel:
+      text: Tenant
+
+  - id: 55e49f73-c122-4bbf-83f7-ac8f53cfff1f
+    type: Codebook
+    name: DocumentType
+    codebook: DocumentType
+    defaultCodebookEntry: SALE
+    defaultLabel:
+      text: Document type
+
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

@@ -1,0 +1,56 @@
+
+
+command: ActivitySnooze
+modalWindowSize: Small
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleActivitySnooze
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+
+      - type: NotificationBox
+        notificationBoxType: Error
+        content: (model, db, ctx) => ActivityTriage.RefuseText(db, ctx, model.Selection, true)
+        visible: (model, db, ctx) => ActivityTriage.RefuseText(db, ctx, model.Selection, true) != ""
+
+      - type: NotificationBox
+        notificationBoxType: Warning
+        content: (model, db, ctx) => ActivityTriage.SkipText(db, ctx, model.Selection, true)
+        visible: (model, db, ctx) => ActivityTriage.SkipText(db, ctx, model.Selection, true) != ""
+
+      - type: Box
+        direction: Horizontal
+        wrap: true
+        gap: Sm
+        elements:
+          - type: Button
+            action: ExecuteCommand
+            command: ActivitySnooze
+            style: Normal
+            label: (model, db, ctx) => ActivityTriage.TomorrowLabel()
+            visible: (model, db, ctx) => ActivityTriage.MayRun(db, ctx, model.Selection, true)
+            parameters:
+              Selection: (model, db, ctx) => model.Selection
+              Until: (model, db, ctx) => ActivityTriage.Tomorrow()
+          - type: Button
+            action: ExecuteCommand
+            command: ActivitySnooze
+            style: Normal
+            label: (model, db, ctx) => ActivityTriage.NextMondayLabel()
+            visible: (model, db, ctx) => ActivityTriage.MayRun(db, ctx, model.Selection, true)
+            parameters:
+              Selection: (model, db, ctx) => model.Selection
+              Until: (model, db, ctx) => ActivityTriage.NextMonday()
+      - type: Field
+        property: Until
+        validators:
+
+          - message:
+              text: Choose a day after today.
+
+            severity: Error
+            when: (model, db, ctx) => ActivityTriage.IsSnoozeDay(model.Until)

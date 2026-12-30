@@ -1,0 +1,31 @@
+title:
+  text: Invoice the line
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var line = Scope.Own(db, ctx, model.Line) ?? throw new BusinessException(App.Translations.MsgTenancyRecordNotOwn);
+      var invoice = CaseLines.Invoice(db, line, model.Quantity > 0 && model.Quantity < line.Quantity ? model.Quantity : (decimal?)null, model.Percent > 0 && model.Percent < 100 ? model.Percent : (decimal?)null);
+      App.Log.Info($"[Process] {line.Name} on draft {invoice.Id}");
+  }
+model:
+  attributes:
+    - type: Decimal
+      name: Quantity
+      defaultLabel:
+        text: Quantity to invoice
+
+    - type: Decimal
+      name: Percent
+      defaultLabel:
+        text: Percent of the price
+
+  references:
+    - type: Direct
+      name: Line
+      entity: SalesOrderItem
+      defaultLabel:
+        text: Line
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.InvoiceDraftEdit) && Scope.Belongs(db, ctx, model.Line)

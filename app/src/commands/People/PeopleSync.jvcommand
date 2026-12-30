@@ -1,0 +1,12 @@
+title:
+  text: Sync people with Finance
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      if (!People.CanView(db, ctx)) throw new BusinessException("People and HR are for an owner or admin of the tenant.");
+      return new CommandResult(true, People.Sync(db, TenantContext.Current(db, ctx), ctx));
+  }
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.HrView)

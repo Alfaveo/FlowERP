@@ -1,0 +1,49 @@
+entity: TenantMembership
+entityPage: Create
+address: tenant-membership-create
+elements:
+  - type: PageHeader
+    title:
+      text: Tenant Membership
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Tenant Membership detail
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Tenant
+                  options: (model, db, ctx) => TenancyUi.Tenants(db.TenantSet, db, ctx)
+                  validators:
+                    - message:
+                        text: You do not administer the members of this company.
+
+                      severity: Error
+                      when: (tenantMembership, db, ctx) => TenancyUi.Can(db, ctx, tenantMembership.Tenant, Permission.MembersManage)
+                - type: Field
+                  property: User
+                  options: (tenantMembership, db, ctx) => Scope.AssignableUsers(db, ctx)
+                  validators:
+                    - message:
+                        text: The person already has a membership in this company.
+
+                      severity: Error
+                      when: (tenantMembership, db, ctx) => TenancyAdmin.IsOnlyMembership(db, tenantMembership)
+              - - type: Field
+                  property: Role
+                  options: (tenantMembership, db, ctx) => TenancyUi.GrantableRoles(db, ctx, tenantMembership.Tenant)
+                  validators:
+                    - message:
+                        text: The roles Owner and Admin are given and changed only by who administers the company (Owner only by an owner) or the developer.
+
+                      severity: Error
+                      when: (tenantMembership, db, ctx) => TenancyUi.CanSaveMembership(db, ctx, tenantMembership)
+                - type: Field
+                  property: Active
+accessCondition: (tenantMembership, db, ctx) => TenancyUi.Can(db, ctx, tenantMembership.Tenant ?? TenancyUi.CurrentTenant(db, ctx), Permission.MembersManage)

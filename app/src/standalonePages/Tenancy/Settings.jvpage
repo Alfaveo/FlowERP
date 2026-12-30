@@ -1,0 +1,1514 @@
+address: standalone/settings
+elements:
+  - type: PageHeader
+    title:
+      text: Settings
+
+  - type: Stack
+    direction: Horizontal
+    gap: Sm
+    align: Center
+    elements:
+      - type: Text
+        content: (model, db, ctx) => TenancyUi.BarText(db, ctx)
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Tenant Switcher
+        label: (model, db, ctx) => App.Translations.TenantBarSwitch
+        visible: (model, db, ctx) => TenancyUi.CanSwitch(db, ctx)
+        parameters:
+          Return: /app/standalone/settings
+
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: AutomationAndAi
+        label:
+          text: AI advisors
+
+        visible: (model, db, ctx) => TenancyUi.CurrentTenant(db, ctx) != null && TrustLevels.CanChange(db, ctx)
+  - type: TabContainer
+    tabs:
+      - label:
+          text: Company
+
+        elements:
+          - type: Stack
+            align: End
+            padding:
+              bottom: Md
+            elements:
+              - type: Box
+                direction: Horizontal
+                gap: Xs
+                align: Center
+                wrap: true
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: AddCompanyBankAccount
+                    openTarget: Modal
+                    label:
+                      text: Add bank account
+
+                    parameters:
+                      Settings: (model, db, ctx) => TenantSettings.Of(db, ctx)
+                    visible: (model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage)
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: UpdateCompanySettings
+                    openTarget: Modal
+                    label:
+                      text: Update Company Settings
+
+                    parameters:
+                      Settings: (model, db, ctx) => TenantSettings.Of(db, ctx)
+                    visible: (model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) && TenantSettings.Of(db, ctx) != null
+          - type: PageView
+            entity: Settings
+            value: (model, db, ctx) => TenantSettings.Of(db, ctx)
+            elements:
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: Name
+                    - type: Field
+                      property: Email
+                    - type: Field
+                      property: IdentificationNumber
+                    - type: Field
+                      property: VATIdentificationNumber
+                  - - type: Field
+                      property: City
+                    - type: Field
+                      property: Street
+                    - type: Field
+                      property: PostalCode
+                    - type: Field
+                      property: Country
+                    - type: Field
+                      property: BirthdayNotifications
+          - type: PageView
+            entity: Settings
+            value: (model, db, ctx) => TenantSettings.Of(db, ctx)
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Bank accounts
+
+              - type: Stack
+                elements:
+                  - type: DataGrid
+                    dataSource: (model, db, ctx) => BankAccounts.Of(db.CompanyBankAccountSet, db, ctx)
+                    entity: CompanyBankAccount
+                    pageSize: 50
+                    columns:
+                      - type: Text
+                        name: Currency
+                        label:
+                          text: Currency
+
+                        value: '(companyBankAccount, model, db, ctx) => companyBankAccount.Currency != null ? companyBankAccount.Currency.Code : ""'
+                        sortable: false
+                      - type: Text
+                        name: Default
+                        label:
+                          text: Default
+
+                        value: '(companyBankAccount, model, db, ctx) => companyBankAccount.IsDefault ? "✓" : ""'
+                        sortable: false
+                      - type: Text
+                        name: Account
+                        label:
+                          text: Account
+
+                        value: '(companyBankAccount, model, db, ctx) => (companyBankAccount.AccountPrefix != "" ? companyBankAccount.AccountPrefix + "-" : "") + companyBankAccount.AccountNumber + (companyBankAccount.BankCode != "" ? "/" + companyBankAccount.BankCode : "")'
+                        sortable: false
+                      - type: Text
+                        name: IBAN
+                        label:
+                          text: IBAN
+
+                        value: (companyBankAccount, model, db, ctx) => companyBankAccount.IBAN
+                        sortable: false
+                      - type: Text
+                        name: BIC
+                        label:
+                          text: BIC
+
+                        value: (companyBankAccount, model, db, ctx) => companyBankAccount.BIC
+                        sortable: false
+                      - type: Text
+                        name: Bank
+                        label:
+                          text: Bank
+
+                        value: (companyBankAccount, model, db, ctx) => companyBankAccount.BankName
+                        sortable: false
+                      - type: Text
+                        name: AccountHolder
+                        label:
+                          text: Account holder
+
+                        value: (companyBankAccount, model, db, ctx) => companyBankAccount.AccountHolder
+                        sortable: false
+                      - type: Action
+                        name: Actions
+                        actions:
+                          - actionType: OpenPage
+                            parameters:
+                              Account: (row, model, db, ctx) => row
+                            enabled: true
+                            page: EditCompanyBankAccount
+                            openTarget: Modal
+                            label:
+                              text: Edit
+
+                            visible: (row, model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage)
+                          - actionType: ExecuteCommand
+                            parameters:
+                              Account: (row, model, db, ctx) => row
+                            enabled: (row, model, db, ctx) => !row.IsDefault
+                            visible: (row, model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) && !row.IsDefault
+                            command: SetDefaultCompanyBankAccount
+
+                            label:
+                              text: Make default
+
+                          - actionType: ExecuteCommand
+                            parameters:
+                              Account: (row, model, db, ctx) => row
+                            enabled: true
+                            visible: (row, model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage)
+                            command: RemoveCompanyBankAccount
+                            label:
+                              text: Remove
+
+                    filtersView:
+                      elements:
+                        - type: Stack
+
+          - type: PageView
+            visible: (model, db, ctx) => FinanceQuery.CanSee(db, ctx)
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Account balances
+
+              - type: Box
+                direction: Horizontal
+                wrap: true
+                gap: Md
+                align: Center
+                elements:
+                  - type: Text
+                    content: (model, db, ctx) => CashBalances.TodayCaption(db, ctx)
+                    visible: (model, db, ctx) => CashBalances.TodayCaption(db, ctx) != ""
+
+                  - type: Button
+                    action: ExecuteCommand
+                    style: Link
+                    command: CashBalanceOpen
+                    label:
+                      text: Enter account balance
+
+                    visible: (model, db, ctx) => Access.Can(ctx, db, Permission.ReportsView) && Access.CanWrite(ctx, db) && CashBalances.FirstAccount(db, ctx) != null
+
+                    parameters:
+                      Return: /app/standalone/settings
+              - type: DataGrid
+                dataSource: (model, db, ctx) => CashBalances.NewestOf(db.CashBalanceSet, db, ctx)
+                entity: CashBalance
+                pageSize: 50
+                displayMode: Compact
+                responsive:
+                  mode: OverflowToPanel
+                  visibleFirstColumns: 2
+                columns:
+                  - type: Entity
+                    name: Date
+                    label:
+                      text: Date
+
+                    value: (cashBalance, model, db, ctx) => cashBalance
+                    display: (cashBalance, model, db, ctx) => cashBalance.Date.ToString("d. M. yyyy")
+                    detailPage: Cash Balance detail
+                    openTarget: Modal
+                  - type: Text
+                    name: Account
+                    label:
+                      text: Account
+
+                    value: (cashBalance, model, db, ctx) => CashBalances.AccountText(db, ctx, cashBalance)
+                    sortable: false
+                  - type: Decimal
+                    name: Amount
+                    label:
+                      text: Amount
+
+                    value: (cashBalance, model, db, ctx) => cashBalance.Amount
+                    display: (cashBalance, model, db, ctx) => cashBalance.Amount.ToString("N2")
+                  - type: Text
+                    name: Currency
+                    label:
+                      text: Currency
+
+                    value: '(cashBalance, model, db, ctx) => cashBalance.Currency != null ? cashBalance.Currency.Code : ""'
+                filtersView:
+                  elements:
+                    - type: Stack
+                clientEvaluation: true
+      - label:
+          text: Connections
+
+        visible: (model, db, ctx) => TenancyUi.CurrentTenant(db, ctx) != null && Access.Can(ctx, db, Permission.IntegrationsManage)
+        elements:
+          - type: Stack
+            align: End
+            padding:
+              bottom: Md
+            elements:
+              - type: Box
+                direction: Horizontal
+                gap: Xs
+                align: Center
+                wrap: true
+                elements:
+
+                  - type: Button
+                    action: ExecuteCommand
+                    command: LoadSupplierInvoicesFromFaktApp
+                    label:
+                      text: Load received invoices from FaktApp
+
+                    visible: (model, db, ctx) => Access.Can(ctx, db, Permission.CostsView)
+                    completion: Stay
+                  - type: Button
+                    action: ExecuteCommand
+                    command: FinanceLoadPayments
+                    label:
+                      text: Load paid dates from FaktApp
+
+                    visible: (model, db, ctx) => Access.Can(ctx, db, Permission.InvoiceIssue)
+                    completion: Stay
+                  - type: Button
+                    action: ExecuteCommand
+                    command: FinanceLoadRates
+                    label:
+                      text: Load CNB rates
+
+                    visible: (model, db, ctx) => Access.Can(ctx, db, Permission.ReportsView)
+                    completion: Stay
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: IssueApiToken
+                    visible: (model, db, ctx) => TenancyUi.CurrentTenant(db, ctx) != null
+                    openTarget: Modal
+                    label:
+                      text: Issue API token
+
+                    icon: Lock
+                    parameters:
+                      Tenant: (model, db, ctx) => TenancyUi.CurrentTenant(db, ctx)
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: SetTenantModules
+                    openTarget: Modal
+                    label:
+                      text: Change modules
+
+                    parameters:
+                      Tenant: (model, db, ctx) => InvoicingUi.Current(db, ctx)
+                    visible: (model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage)
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: UpdateTenantAiAndHosts
+                    openTarget: Modal
+                    label:
+                      text: AI and allowed hosts
+
+                    parameters:
+                      Settings: (model, db, ctx) => TenantSettings.Of(db, ctx)
+                    visible: (model, db, ctx) => TenancyUi.CurrentTenant(db, ctx) != null && Access.Can(ctx, db, Permission.IntegrationsManage)
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: Tenant Integration create
+                    openTarget: Modal
+                    label:
+                      text: Add integration
+
+                    icon: Create
+                    parameters:
+                      Tenant: (model, db, ctx) => InvoicingUi.Current(db, ctx)
+          - type: Stack
+            elements:
+
+              - type: NotificationBox
+                content: (model, db, ctx) => FaktAppHandoff.WaitingText(db, ctx)
+                notificationBoxType: Warning
+                visible: (model, db, ctx) => FaktAppHandoff.WaitingText(db, ctx) != ""
+
+              - type: DataGrid
+                label:
+                  text: Failed connection steps
+
+                dataSource: (model, db, ctx) => EngineQueue.FailedConnectionSteps(db.ActivitySet, db, ctx)
+                entity: Activity
+                pageSize: 50
+                displayMode: Compact
+                visible: (model, db, ctx) => Access.Can(ctx, db, Permission.IntegrationsManage)
+                responsive:
+                  mode: OverflowToPanel
+                  visibleFirstColumns: 1
+                  visibleLastColumns: 1
+                columns:
+                  - type: Entity
+                    name: Step
+                    label:
+                      text: Step
+
+                    value: (activity, model, db, ctx) => activity
+                    display: (activity, model, db, ctx) => activity.Name
+                    detailPage: Activity detail
+                  - type: Text
+                    name: Error
+                    label:
+                      text: Error
+
+                    value: (activity, model, db, ctx) => activity.ErrorMessage
+                  - type: Long
+                    name: Attempts
+                    label:
+                      text: Attempts
+
+                    value: (activity, model, db, ctx) => activity.Attempts
+                  - type: Action
+                    name: Actions
+                    actions:
+                      - actionType: ExecuteCommand
+                        command: RetryConnectionStep
+                        parameters:
+                          Entity: (row, model, db, ctx) => row
+                        label:
+                          text: Try again
+
+                        visible: (row, model, db, ctx) => EngineQueue.MayRetryConnection(db, ctx, row)
+                filtersView:
+                  elements:
+                    - type: Stack
+                clientEvaluation: true
+              - type: Stack
+                elements:
+                  - type: DataGrid
+                    dataSource: (model, db, ctx) => InvoicingUi.Integrations(db.TenantIntegrationSet, db, ctx)
+                    entity: TenantIntegration
+                    pageSize: 50
+                    columns:
+                      - type: Entity
+                        name: Partner
+                        label:
+                          text: Partner
+
+                        value: (tenantIntegration, model, db, ctx) => tenantIntegration
+                        display: (tenantIntegration, model, db, ctx) => tenantIntegration.Partner.Name
+                        detailPage: Tenant Integration detail
+                        openTarget: Modal
+                      - type: Text
+                        name: Url
+                        label:
+                          text: URL
+
+                        value: (tenantIntegration, model, db, ctx) => tenantIntegration.Url
+                      - type: Text
+                        name: RemoteTenant
+                        label:
+                          text: Remote tenant
+
+                        value: (tenantIntegration, model, db, ctx) => tenantIntegration.RemoteTenantCode
+                      - type: Text
+                        name: Enabled
+                        label:
+                          text: Enabled
+
+                        value: '(tenantIntegration, model, db, ctx) => tenantIntegration.Enabled ? App.Translations.ValueOn : App.Translations.ValueOff'
+                      - type: Text
+                        name: APIKey
+                        label:
+                          text: API key
+
+                        value: '(tenantIntegration, model, db, ctx) => tenantIntegration.ApiKey != "" ? "••••••••" : ""'
+                        sortable: false
+
+                      - type: Text
+                        name: Last
+                        label:
+                          text: Last activity
+
+                        value: (tenantIntegration, model, db, ctx) => IntegrationStatus.LastText(db, ctx, tenantIntegration)
+                        sortable: false
+                      - type: Text
+                        name: LastError
+                        label:
+                          text: Last error
+
+                        value: (tenantIntegration, model, db, ctx) => IntegrationStatus.ErrorText(db, ctx, tenantIntegration)
+                        sortable: false
+                    filtersView:
+                      elements:
+                        - type: Stack
+                    clientEvaluation: true
+          - type: PageView
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Modules
+
+              - type: Stack
+                gap: Xs
+                elements:
+                  - type: Stack
+                    direction: Horizontal
+                    gap: Sm
+                    elements:
+                      - type: Text
+                        content:
+                          text: 'On:'
+
+                        visible: (model, db, ctx) => InvoicingUi.ModulesOn(db, ctx) != ""
+                      - type: Text
+                        content: (model, db, ctx) => InvoicingUi.ModulesOn(db, ctx)
+                        style: Important
+                        visible: (model, db, ctx) => InvoicingUi.ModulesOn(db, ctx) != ""
+                  - type: Stack
+                    direction: Horizontal
+                    gap: Sm
+                    elements:
+                      - type: Text
+                        content:
+                          text: 'Off:'
+
+                        visible: (model, db, ctx) => InvoicingUi.ModulesOff(db, ctx) != ""
+                      - type: Text
+                        content: (model, db, ctx) => InvoicingUi.ModulesOff(db, ctx)
+                        style: Quoted
+                        visible: (model, db, ctx) => InvoicingUi.ModulesOff(db, ctx) != ""
+                  - type: Text
+                    content:
+                      text: A module that is off hides its menu areas; its records stay.
+
+          - type: PageView
+            elements:
+              - type: SectionHeader
+                title:
+                  text: API tokens
+
+              - type: Stack
+                elements:
+                  - type: DataGrid
+                    dataSource: (model, db, ctx) => TenancyUi.Tokens(db.ApiTokenSet, db, ctx)
+                    entity: ApiToken
+                    pageSize: 50
+                    columns:
+                      - type: Entity
+                        name: Name
+                        label:
+                          text: Name
+
+                        value: (apiToken, model, db, ctx) => apiToken
+                        display: (apiToken, model, db, ctx) => apiToken.Name
+                        detailPage: API Token detail
+                        openTarget: Modal
+                      - type: Text
+                        name: Prefix
+                        label:
+                          text: Prefix
+
+                        value: (apiToken, model, db, ctx) => apiToken.Prefix
+                      - type: Text
+                        name: Type
+                        label:
+                          text: Type
+
+                        value: (apiToken, model, db, ctx) => apiToken.Type.Name
+                      - type: Text
+                        name: State
+                        label:
+                          text: State
+
+                        value: '(apiToken, model, db, ctx) => apiToken.Active ? App.Translations.ValueActive : App.Translations.ValueRevoked'
+                      - type: Action
+                        name: Actions
+                        actions:
+                          - actionType: ExecuteCommand
+                            parameters:
+                              Entity: (row, model, db, ctx) => row
+                            enabled: (apiToken, model, db, ctx) => apiToken.Active
+                            visible: (apiToken, model, db, ctx) => Access.Can(ctx, db, Permission.IntegrationsManage)
+                            command: RevokeApiToken
+                            label:
+                              text: Revoke
+
+                            icon: Lock
+                    filtersView:
+                      elements:
+                        - type: Stack
+          - type: PageView
+            entity: Settings
+            value: '(model, db, ctx) => Access.Can(ctx, db, Permission.IntegrationsManage) ? TenantSettings.Of(db, ctx) : null!'
+            elements:
+              - type: SectionHeader
+                title:
+                  text: AI gateway and allowed outbound hosts
+
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: AiEnabled
+                    - type: Field
+                      property: AiGatewayUrl
+                    - type: Field
+                      property: AiGatewayModel
+                  - - type: Field
+                      property: OutboundHosts
+      - label:
+          text: Costs
+
+        elements:
+          - type: Stack
+            align: End
+            padding:
+              bottom: Md
+            elements:
+              - type: Box
+                direction: Horizontal
+                gap: Xs
+                align: Center
+                wrap: true
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Link
+                    page: PurposesAndCategories
+                    label:
+                      text: Purposes and categories
+
+                    visible: (model, db, ctx) => PurposesUi.CanSee(db, ctx)
+                  - type: Button
+                    action: ExecuteCommand
+                    command: LoadSupplierInvoicesFromFaktApp
+                    label:
+                      text: Load from FaktApp
+
+                    visible: (model, db, ctx) => Access.Can(ctx, db, Permission.CostsView)
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: FaktApp Account create
+                    openTarget: Modal
+                    label:
+                      text: New account
+
+                    icon: Create
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: Cost Category create
+                    openTarget: Modal
+                    label:
+                      text: New cost category
+
+                    icon: Create
+          - type: Stack
+            elements:
+              - type: ColumnLayout
+                columns:
+                  - - type: DataGrid
+                      pageSize: 100
+                      dataSource: (model, db, ctx) => CostsUi.Categories(db.CostCategorySet, db, ctx).OrderBy(c => c.Archived).ThenBy(c => c.Code)
+                      entity: CostCategory
+                      columns:
+                        - type: Entity
+                          name: CostCategories
+                          label:
+                            text: Cost categories
+
+                          value: (costCategory, model, db, ctx) => costCategory
+                          display: (costCategory, model, db, ctx) => costCategory.Name
+                          detailPage: Cost Category detail
+                          openTarget: Modal
+                        - type: Text
+                          name: Code
+                          label:
+                            text: Code
+
+                          value: (costCategory, model, db, ctx) => costCategory.Code
+                        - type: Text
+                          name: FaktAppAccounts
+                          label:
+                            text: FaktApp accounts
+
+                          value: (costCategory, model, db, ctx) => CostsUi.AccountsText(costCategory)
+                          sortable: false
+                        - type: Editor
+                          name: Archived
+                          label:
+                            text: Archived
+
+                          property: Archived
+                          editable: (costCategory, model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) && Access.CanWrite(ctx, db)
+                      filtersView:
+                        elements:
+                          - type: Stack
+                      clientEvaluation: true
+                  - - type: DataGrid
+                      pageSize: 100
+                      dataSource: (model, db, ctx) => CostsUi.Accounts(db.FaktAppAccountSet, db, ctx).OrderBy(a => a.Archived).ThenBy(a => a.Code)
+                      entity: FaktAppAccount
+                      columns:
+                        - type: Entity
+                          name: FaktAppAccounts
+                          label:
+                            text: FaktApp accounts
+
+                          value: (faktAppAccount, model, db, ctx) => faktAppAccount
+                          display: (faktAppAccount, model, db, ctx) => faktAppAccount.Code
+                          detailPage: FaktApp Account detail
+                          openTarget: Modal
+                        - type: Text
+                          name: Name
+                          label:
+                            text: Name
+
+                          value: (faktAppAccount, model, db, ctx) => faktAppAccount.Name
+                        - type: Text
+                          name: Categories
+                          label:
+                            text: Categories
+
+                          value: (faktAppAccount, model, db, ctx) => CostsUi.CategoriesText(db, faktAppAccount)
+                          sortable: false
+                        - type: Text
+                          name: Archived
+                          label:
+                            text: Archived
+
+                          value: '(faktAppAccount, model, db, ctx) => faktAppAccount.Archived ? "✓" : ""'
+                      filtersView:
+                        elements:
+                          - type: Stack
+                      clientEvaluation: true
+      - label:
+          text: Users and access
+
+        visible: (model, db, ctx) => TenancyUi.CurrentTenant(db, ctx) != null && Access.Can(ctx, db, Permission.MembersManage)
+        elements:
+          - type: Stack
+            align: End
+            padding:
+              bottom: Md
+            elements:
+              - type: Box
+                direction: Horizontal
+                gap: Xs
+                align: Center
+                wrap: true
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: Tenant Membership create
+                    visible: (model, db, ctx) => TenancyUi.CurrentTenant(db, ctx) != null
+                    openTarget: Modal
+                    label:
+                      text: Add member
+
+                    icon: Create
+                    parameters:
+                      Tenant: (model, db, ctx) => TenancyUi.CurrentTenant(db, ctx)
+          - type: Text
+            content: (model, db, ctx) => App.Translations.UsersNote
+          - type: PageView
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Users
+
+              - type: Stack
+                elements:
+                  - type: DataGrid
+                    dataSource: (model, db, ctx) => TenancyUi.Members(db.TenantMembershipSet, db, ctx)
+                    entity: TenantMembership
+                    pageSize: 50
+                    clientEvaluation: true
+                    columns:
+                      - type: Entity
+                        name: Member
+                        label:
+                          text: Member
+
+                        value: (tenantMembership, model, db, ctx) => tenantMembership
+                        display: (tenantMembership, model, db, ctx) => tenantMembership.User.Name
+                        detailPage: Tenant Membership detail
+                        openTarget: Modal
+                      - type: Text
+                        name: E_mail
+                        label:
+                          text: E-mail
+
+                        value: (tenantMembership, model, db, ctx) => tenantMembership.User.Email
+                      - type: Text
+                        name: Access
+                        label:
+                          text: Access level
+
+                        value: (tenantMembership, model, db, ctx) => tenantMembership.Role.Name
+                      - type: Text
+                        name: Areas
+                        label:
+                          text: Areas
+
+                        value: (tenantMembership, model, db, ctx) => TenancyUi.MemberAreasText(db, tenantMembership)
+                        sortable: false
+                      - type: Text
+                        name: Active
+                        label:
+                          text: Active
+
+                        value: '(tenantMembership, model, db, ctx) => tenantMembership.Active ? App.Translations.ValueActive : App.Translations.ValueInactive'
+                    filtersView:
+                      elements:
+                        - type: Stack
+      - label:
+          text: Invoicing
+
+        elements:
+          - type: Stack
+            align: End
+            padding:
+              bottom: Md
+            elements:
+              - type: Box
+                direction: Horizontal
+                gap: Xs
+                align: Center
+                wrap: true
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: Document Template create
+                    visible: (model, db, ctx) => TenancyUi.CanManage(db, ctx, TenancyUi.CurrentTenant(db, ctx))
+                    openTarget: Modal
+                    label:
+                      text: Add template
+
+                    icon: Create
+                    parameters:
+                      Tenant: (model, db, ctx) => InvoicingUi.Current(db, ctx)
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: UpdateDefaultInvoicingSettings
+                    openTarget: Modal
+                    label:
+                      text: Update Default Invoicing Settings
+
+                    parameters:
+                      InvoicingSettings: (model, db, ctx) => InvoicingSettingsQuery.GetDefaultSettings(db, TenantContext.Current(db, ctx))
+                    visible: (model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage)
+          - type: PageView
+            entity: InvoicingSettings
+            value: (model, db, ctx) => InvoicingSettingsQuery.GetDefaultSettings(db, TenantContext.Current(db, ctx))
+            elements:
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: StandardDeliveryTimeDays
+                    - type: Field
+                      property: StandardLeadTimesDays
+                    - type: Field
+                      property: StandardRequiredDays
+                    - type: Field
+                      property: AutoIssueInvoices
+                      tooltip:
+                        text: "For the whole tenant: drafts of subscriptions and of order lines (items from the CRM) go on by themselves as soon as they are made. With FaktApp on for the tenant the draft goes to FaktApp as a draft - it is checked, issued and sent there, and FaktApp reports the issue back. Without FaktApp FlowERP issues and mails it (not with Invoices only through FaktApp). Never the customer's monthly draft (the lines of a service with Monthly Invoicing) - it collects the month's work and a person issues it."
+
+                    - type: Field
+                      property: InvoicesOnlyThroughFaktApp
+                      tooltip:
+                        text: 'For the whole tenant: FlowERP never mails an invoice - not on issue, not by Send by mail or Send again, not after the automatic issuing. FaktApp sends the invoices. Without FaktApp connected the invoices are issued but nobody sends them.'
+
+                  - - type: Field
+                      property: InvoiceNote
+                    - type: Field
+                      property: PayVat
+                    - type: Field
+                      property: AutoSendPartnerOffers
+                      tooltip:
+                        text: "For the whole tenant: an offer a partner (Makej) creates goes to the customer by itself - to the approver contact, else to the company's e-mail. Without an e-mail, a validity date or lines it stays New and waits for a person."
+
+          - type: PageView
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Invoice look
+
+              - type: Stack
+                gap: Xs
+                elements:
+                  - type: Stack
+                    direction: Horizontal
+                    gap: Md
+                    align: Center
+                    elements:
+                      - type: Text
+                        width: 120px
+                        content:
+                          text: Logo
+
+                      - type: Image
+                        imageUrl: (model, db, ctx) => InvoicingUi.LookImageUrl(db, ctx, false)
+                        maxHeight: 48px
+                        visible: (model, db, ctx) => InvoicingUi.LookImageUrl(db, ctx, false) != ""
+                      - type: Text
+                        content: (model, db, ctx) => InvoicingUi.LookImageState(db, ctx, false)
+                        style: Important
+                        visible: (model, db, ctx) => InvoicingUi.LookImageState(db, ctx, false) != ""
+                  - type: Stack
+                    direction: Horizontal
+                    gap: Md
+                    align: Center
+                    elements:
+                      - type: Text
+                        width: 120px
+                        content:
+                          text: Signature
+
+                      - type: Image
+                        imageUrl: (model, db, ctx) => InvoicingUi.LookImageUrl(db, ctx, true)
+                        maxHeight: 48px
+                        visible: (model, db, ctx) => InvoicingUi.LookImageUrl(db, ctx, true) != ""
+                      - type: Text
+                        content: (model, db, ctx) => InvoicingUi.LookImageState(db, ctx, true)
+                        style: Important
+                        visible: (model, db, ctx) => InvoicingUi.LookImageState(db, ctx, true) != ""
+                  - type: Stack
+                    direction: Horizontal
+                    gap: Md
+                    elements:
+                      - type: Text
+                        width: 120px
+                        content:
+                          text: Payment QR
+
+                      - type: Text
+                        content: (model, db, ctx) => InvoicingUi.PaymentQrText(db, ctx)
+                        visible: (model, db, ctx) => InvoicingUi.PaymentQrText(db, ctx) != ""
+                  - type: NotificationBox
+                    content:
+                      text: No bank account in Company > Bank accounts - invoices go out without payment details and QR.
+
+                    notificationBoxType: Warning
+                    visible: (model, db, ctx) => InvoicingUi.PaymentQrText(db, ctx) == ""
+                  - type: Stack
+                    direction: Horizontal
+                    gap: Md
+                    elements:
+                      - type: Text
+                        width: 120px
+                        content:
+                          text: ISDOC
+
+                      - type: Text
+                        content:
+                          text: a separate attachment of the invoice mail
+
+                  - type: Button
+                    action: OpenPage
+                    style: Link
+                    page: Tenant detail
+                    entity: (model, db, ctx) => InvoicingUi.Current(db, ctx)
+                    label:
+                      text: Change the logo and the signature on the tenant
+
+                    visible: (model, db, ctx) => InvoicingUi.Current(db, ctx) != null
+          - type: PageView
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Templates
+
+              - type: Stack
+                elements:
+                  - type: DataGrid
+                    dataSource: (model, db, ctx) => InvoicingUi.Templates(db.DocumentTemplateSet, db, ctx)
+                    entity: DocumentTemplate
+                    pageSize: 50
+
+                    columns:
+                      - type: Entity
+                        name: Name
+                        label:
+                          text: Name
+
+                        value: (documentTemplate, model, db, ctx) => documentTemplate
+                        display: '(documentTemplate, model, db, ctx) => string.IsNullOrEmpty(documentTemplate.Name) ? documentTemplate.DocType : documentTemplate.Name'
+                        detailPage: Document Template detail
+                      - type: Text
+                        name: DocumentType
+                        label:
+                          text: Document type
+
+                        value: (documentTemplate, model, db, ctx) => documentTemplate.DocType
+                      - type: Text
+                        name: Language
+                        label:
+                          text: Language
+
+                        value: (documentTemplate, model, db, ctx) => documentTemplate.Language
+                      - type: Text
+                        name: Title
+                        label:
+                          text: Title
+
+                        value: (documentTemplate, model, db, ctx) => documentTemplate.Title
+                      - type: Text
+                        name: MailSubject
+                        label:
+                          text: Mail subject
+
+                        value: (documentTemplate, model, db, ctx) => documentTemplate.EmailSubject
+                    filtersView:
+                      elements:
+                        - type: Stack
+      - label:
+          text: Number series
+
+        visible: (model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage)
+        elements:
+          - type: Stack
+            align: End
+            padding:
+              bottom: Md
+            elements:
+              - type: Box
+                direction: Horizontal
+                gap: Xs
+                align: Center
+                wrap: true
+                elements:
+                  - type: Button
+                    action: ExecuteCommand
+                    command: AddDefaultNumberSeries
+                    label:
+                      text: Add default series
+
+                    visible: (model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage)
+                    parameters:
+                      Tenant: (model, db, ctx) => InvoicingUi.Current(db, ctx)
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: Number Series create
+                    visible: (model, db, ctx) => TenancyUi.CanManage(db, ctx, TenancyUi.CurrentTenant(db, ctx))
+                    openTarget: Modal
+                    label:
+                      text: Add series
+
+                    icon: Create
+                    parameters:
+                      Tenant: (model, db, ctx) => InvoicingUi.Current(db, ctx)
+          - type: Stack
+            elements:
+              - type: Stack
+                elements:
+                  - type: DataGrid
+                    dataSource: (model, db, ctx) => InvoicingUi.Series(db.NumberSeriesSet, db, ctx)
+                    entity: NumberSeries
+                    pageSize: 50
+                    columns:
+                      - type: Entity
+                        name: DocumentType
+                        label:
+                          text: Document type
+
+                        value: (numberSeries, model, db, ctx) => numberSeries
+                        display: (numberSeries, model, db, ctx) => numberSeries.DocumentType.Name
+                        detailPage: Number Series detail
+                        openTarget: Modal
+                      - type: Text
+                        name: Prefix
+                        label:
+                          text: Prefix
+
+                        value: (numberSeries, model, db, ctx) => numberSeries.Prefix
+                      - type: Text
+                        name: Pattern
+                        label:
+                          text: Pattern
+
+                        value: (numberSeries, model, db, ctx) => numberSeries.Pattern
+                      - type: Text
+                        name: Counter
+                        label:
+                          text: Counter
+
+                        value: (numberSeries, model, db, ctx) => numberSeries.Counter.ToString()
+                    filtersView:
+                      elements:
+                        - type: Stack
+      - label:
+          text: Finance
+
+        elements:
+          - type: Stack
+            align: End
+            padding:
+              bottom: Md
+            elements:
+              - type: Box
+                direction: Horizontal
+                gap: Xs
+                align: Center
+                wrap: true
+                elements:
+                  - type: Button
+                    action: ExecuteCommand
+                    command: FinanceRecompute
+                    label:
+                      text: Recompute
+
+                    visible: (model, db, ctx) => Access.Can(ctx, db, Permission.ReportsView)
+                    completion: Stay
+                  - type: Button
+                    action: ExecuteCommand
+                    command: FinanceLoadPayments
+                    visible: (model, db, ctx) => Access.Can(ctx, db, Permission.InvoiceIssue)
+                    label:
+                      text: Load paid dates from FaktApp
+
+                    completion: Stay
+                  - type: Button
+                    action: ExecuteCommand
+                    command: FinanceLoadRates
+                    label:
+                      text: Load CNB rates
+
+                    visible: (model, db, ctx) => Access.Can(ctx, db, Permission.ReportsView)
+                    completion: Stay
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: FinanceUpdateSettings
+                    openTarget: Modal
+                    label:
+                      text: Update finance settings
+
+                    visible: (model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage)
+                    parameters:
+                      Settings: (model, db, ctx) => TenantSettings.Of(db, ctx)
+          - type: NotificationBox
+            content:
+              text: The plan has an estimated income of a customer, but the words of the products are empty. The outlook then leaves out also the other subscriptions of that customer and shows less money. Add them in Update finance settings.
+
+            notificationBoxType: Warning
+            visible: (model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) && FinanceProducts.MissingWords(db, ctx)
+          - type: PageView
+            entity: Settings
+            value: (model, db, ctx) => TenantSettings.Of(db, ctx)
+            elements:
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: FinanceContributionPercent
+                      enabled: false
+                    - type: Field
+                      property: FinanceWarningWeeks
+                      enabled: false
+                    - type: Field
+                      property: FinanceLabourFromMakej
+                      enabled: false
+                    - type: Field
+                      property: FinanceGroup
+                    - type: Field
+                      property: FinanceOwnerAccounts
+                  - - type: Field
+                      property: FinanceMinimumCash
+                      enabled: false
+                    - type: Field
+                      property: FinanceSalaryPayDay
+                      enabled: false
+                    - type: Field
+                      property: FinanceFxAccounts
+                    - type: Field
+                      property: FinanceProductWords
+          - type: Stack
+            elements:
+              - type: Stack
+                elements:
+                  - type: DataGrid
+                    label:
+                      text: Exchange rates (CNB)
+
+                    dataSource: (model, db, ctx) => db.ExchangeRateSet.OrderByDescending(r => r.Date).Take(60)
+                    entity: ExchangeRate
+                    pageSize: 50
+                    columns:
+                      - type: Text
+                        name: Currency
+                        label:
+                          text: Currency
+
+                        value: '(exchangeRate, model, db, ctx) => exchangeRate.Currency != null ? exchangeRate.Currency.Code : ""'
+                      - type: Text
+                        name: Date
+                        label:
+                          text: Date
+
+                        value: (exchangeRate, model, db, ctx) => exchangeRate.Date.ToString("d. M. yyyy")
+                      - type: Decimal
+                        name: Rate
+                        label:
+                          text: Rate
+
+                        value: (exchangeRate, model, db, ctx) => exchangeRate.Rate
+                      - type: Decimal
+                        name: Units
+                        label:
+                          text: Units
+
+                        value: (exchangeRate, model, db, ctx) => exchangeRate.Units
+                    filtersView:
+                      elements:
+                        - type: Stack
+      - label:
+          text: Processes
+
+        elements:
+          - type: Stack
+            align: End
+            padding:
+              bottom: Md
+            elements:
+              - type: Box
+                direction: Horizontal
+                gap: Xs
+                align: Center
+                wrap: true
+                elements:
+                  - type: Button
+                    action: ExecuteCommand
+                    command: CheckProcesses
+                    label:
+                      text: Check the processes
+
+                    visible: (model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage)
+                    completion: Stay
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: Process create
+                    openTarget: Modal
+                    label:
+                      text: New process
+
+                    icon: Create
+                  - type: Button
+                    action: ExecuteCommand
+                    style: Primary
+                    command: LoadProcessPresets
+                    label:
+                      text: Load sample processes
+
+                    visible: (model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage)
+                    completion: Stay
+          - type: Stack
+            elements:
+              - type: Stack
+                elements:
+                  - type: NotificationBox
+                    content: (model, db, ctx) => ProcessFeaturesUi.EmptyText(db, ctx)
+                    notificationBoxType: Info
+                    visible: (model, db, ctx) => !ProcessFeaturesUi.HasProcesses(db, ctx)
+                  - type: NotificationBox
+                    content: (model, db, ctx) => ProcessFeaturesUi.DefaultsText(db, ctx)
+                    visible: (model, db, ctx) => ProcessFeaturesUi.HasProcesses(db, ctx)
+                  - type: DataGrid
+                    dataSource: (model, db, ctx) => ProcessUi.Processes(db.ProcessSet, db, ctx)
+                    entity: Process
+                    pageSize: 50
+
+                    columns:
+                      - type: Entity
+                        name: Name
+                        label:
+                          text: Name
+
+                        value: (process, model, db, ctx) => process
+                        display: '(process, model, db, ctx) => string.IsNullOrEmpty(process.Name) ? process.Code : process.Name'
+                        detailPage: Process detail
+                      - type: Text
+                        name: Code
+                        label:
+                          text: Code
+
+                        value: (process, model, db, ctx) => process.Code
+                      - type: Text
+                        name: Kind
+                        label:
+                          text: Kind
+
+                        value: (process, model, db, ctx) => process.Kind.Name
+                      - type: Text
+                        name: Invoicing
+                        label:
+                          text: Invoicing
+
+                        value: (process, model, db, ctx) => process.Invoicing.Name
+                      - type: Text
+                        name: Archived
+                        label:
+                          text: Archived
+
+                        value: '(process, model, db, ctx) => process.Archived ? "✓" : ""'
+                    filtersView:
+                      elements:
+                        - type: Stack
+      - label:
+          text: Mail
+
+        visible: (model, db, ctx) => Access.Can(ctx, db, Permission.IntegrationsManage)
+        elements:
+
+          - type: Stack
+            align: End
+            padding:
+              bottom: Md
+            elements:
+              - type: Button
+                action: OpenPage
+                style: Primary
+                page: UpdateEmailSettings
+                openTarget: Modal
+                label:
+                  text: Update Email Settings
+
+                parameters:
+                  Settings: (model, db, ctx) => TenantSettings.Of(db, ctx)
+          - type: PageView
+            entity: Settings
+            value: '(model, db, ctx) => Access.Can(ctx, db, Permission.IntegrationsManage) ? TenantSettings.Of(db, ctx) : null!'
+            elements:
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: ConnectionType
+                    - type: Field
+                      property: ImapPort
+                    - type: Field
+                      property: ImapServer
+                    - type: Field
+                      property: ImapSentFolder
+                  - - type: Field
+                      property: ImapLogin
+                    - type: Field
+                      property: ImapEmail
+              - type: SectionHeader
+                title:
+                  text: Outgoing mail (SMTP)
+
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: SmtpServer
+                    - type: Field
+                      property: SmtpPort
+                  - - type: Field
+                      property: SmtpLogin
+                    - type: Field
+                      property: SmtpEmail
+      - label:
+          text: Import & Export
+
+        visible: (model, db, ctx) => Access.Can(ctx, db, Permission.ConfigImport)
+        elements:
+          - type: Stack
+            align: End
+            padding:
+              bottom: Md
+            elements:
+              - type: Box
+                direction: Horizontal
+                gap: Xs
+                align: Center
+                wrap: true
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: ImportInstance
+                    openTarget: Modal
+                    label:
+                      text: Import data (yaml)
+
+                    icon: UploadFile
+                  - type: Button
+                    action: OpenPage
+                    page: ExportInstance
+                    openTarget: Modal
+                    label:
+                      text: Export data (yaml)
+
+                    icon: DownloadFile
+                    parameters:
+                      Tenant: (model, db, ctx) => InvoicingUi.Current(db, ctx)
+                      Partners: true
+                      Business: true
+                    visible: (model, db, ctx) => Access.Can(ctx, db, Permission.DataExport)
+
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: Configuration
+                    label:
+                      text: Configuration
+
+                    icon: Edit
+                    visible: (model, db, ctx) => ConfigTools.CanUse(db, ctx)
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: ImportTenant
+                    openTarget: Modal
+                    label:
+                      text: Import tenant (yaml)
+
+                    icon: UploadFile
+                  - type: Button
+                    action: OpenPage
+                    page: ExportTenant
+                    openTarget: Modal
+                    label:
+                      text: Export tenant (yaml)
+
+                    icon: DownloadFile
+                    parameters:
+                      Tenant: (model, db, ctx) => InvoicingUi.Current(db, ctx)
+          - type: Text
+            content: (model, db, ctx) => App.Translations.ImportExportHelp
+      - label:
+          text: Advanced
+
+        visible: (model, db, ctx) => TenancyUi.IsSuperadmin(ctx)
+        elements:
+          - type: Stack
+            align: End
+            padding:
+              bottom: Md
+            elements:
+              - type: Box
+                direction: Horizontal
+                gap: Xs
+                align: Center
+                wrap: true
+                elements:
+                  - type: Button
+                    action: ExecuteCommand
+                    command: RunEngineQueue
+                    label:
+                      text: Run the engine
+
+                    completion: Stay
+
+                  - type: Button
+                    action: OpenPage
+                    page: TidyTasksWithoutTemplate
+                    openTarget: Modal
+                    label:
+                      text: Tidy tasks without a template
+
+                    visible: (model, db, ctx) => Access.CanWrite(ctx, db) && Access.Can(ctx, db, Permission.TenantManage) && TenantContext.Current(db, ctx) != null
+          - type: PageView
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Engine
+
+              - type: Stack
+                elements:
+                  - type: DataGrid
+                    dataSource: (model, db, ctx) => EngineQueue.Steps(db.ActivitySet, db, ctx)
+                    entity: Activity
+                    pageSize: 50
+                    columns:
+                      - type: Entity
+                        name: Activity
+                        label:
+                          text: Activity
+
+                        value: (activity, model, db, ctx) => activity
+                        display: (activity, model, db, ctx) => activity.Name
+                        detailPage: Activity detail
+                      - type: Text
+                        name: Step
+                        label:
+                          text: Step
+
+                        value: (activity, model, db, ctx) => activity.Template.StepOperation.Name
+                      - type: Tags
+                        name: State
+                        label:
+                          text: State
+
+                        tags:
+                          - label: (activity, model, db, ctx) => activity.Status.Name
+                            color: (activity, model, db, ctx) => StatusTone.Of(activity.Status.Code)
+                        customSort: (activity, model, db, ctx) => activity.Status.Name
+                      - type: Text
+                        name: RunAt
+                        label:
+                          text: Run at
+
+                        value: '(activity, model, db, ctx) => activity.RunAt == null ? "" : activity.RunAt.Value.ToString("d. M. HH:mm")'
+                      - type: Decimal
+                        name: Attempts
+                        label:
+                          text: Attempts
+
+                        value: (activity, model, db, ctx) => activity.Attempts
+                      - type: Text
+                        name: Error
+                        label:
+                          text: Error
+
+                        value: (activity, model, db, ctx) => activity.ErrorMessage
+                      - type: Text
+                        name: Created
+                        label:
+                          text: Created
+
+                        value: (activity, model, db, ctx) => activity.DateCreated.ToString("d. M. yyyy HH:mm")
+                      - type: Action
+                        name: Actions
+                        actions:
+                          - actionType: ExecuteCommand
+                            parameters:
+                              Entity: (row, model, db, ctx) => row
+
+                            enabled: '(activity, model, db, ctx) => activity.Status == ActivityState.NEW && !(activity.Template.StepOperation == StepOperation.PROCESS_ACTION && activity.Template.Action == ProcessAction.PAY && (activity.ErrorMessage == null || activity.ErrorMessage.Trim() == "")) && !(activity.RunAt == null && activity.ErrorMessage != null && activity.ErrorMessage.Length > 20 && activity.ErrorMessage.Substring(4, 1) == "-" && activity.ErrorMessage.Substring(13, 1) == ":" && activity.ErrorMessage.Substring(16, 1) == ":")'
+                            command: RetryStep
+                            label:
+                              text: Run again
+
+                            visible: (activity, model, db, ctx) => Access.CanWrite(ctx, db)
+                    filtersView:
+                      elements:
+                        - type: Stack
+accessCondition: (model, db, ctx) => TenancyUi.CanOpenSettings(db, ctx)

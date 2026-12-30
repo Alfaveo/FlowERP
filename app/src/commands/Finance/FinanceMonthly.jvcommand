@@ -1,0 +1,17 @@
+title:
+  text: Close the month (finance)
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      App.Log.Info("FinanceMonthly: " + NightWork.EnqueuePerCompany(db, FinanceAlerts.MonthlyJob));
+  }
+executeCondition: (model, db, ctx) => TenancyUi.IsScheduler(ctx)
+scheduledTasks:
+  - technicalUser: Scheduler
+    scheduleType: Monthly
+    scheduledTimes:
+      - '06:00'
+    scheduledMonthDays:
+      - 1

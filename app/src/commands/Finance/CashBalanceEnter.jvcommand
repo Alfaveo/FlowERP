@@ -1,0 +1,42 @@
+title:
+  text: Enter account balance
+
+resultType: RedirectResult
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return CashBalances.Enter(db, ctx, model.BankAccount, model.Amount, model.Date, model.Next, model.Return);
+  }
+model:
+  attributes:
+
+    - type: Decimal
+      name: Amount
+      nullable: true
+      defaultLabel:
+        text: Amount
+
+    - type: DateTime
+      name: Date
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Date
+
+    - type: Bool
+      name: Next
+
+    - type: String
+      name: Return
+  references:
+    - type: Direct
+      name: BankAccount
+      entity: CompanyBankAccount
+
+      options: (model, db, ctx) => CashBalances.Accounts(db, ctx)
+      optionsLabel: (account) => CashBalances.Choice(account)
+      defaultLabel:
+        text: Account
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.ReportsView) && Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.BankAccount)

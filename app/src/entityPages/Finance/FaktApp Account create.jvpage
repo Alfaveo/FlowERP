@@ -1,0 +1,25 @@
+entity: FaktAppAccount
+entityPage: Create
+address: faktapp-account-create
+elements:
+  - type: PageHeader
+    title:
+      text: FaktApp Account
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: FaktApp Account detail
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Code
+                - type: Field
+                  property: Archived
+              - - type: Field
+                  property: Name

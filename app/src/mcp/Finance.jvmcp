@@ -1,0 +1,38 @@
+description: >-
+  The money of the current company, read-only: account balances, the outlook ("will we make it?"), the result by month,
+  who and what earns, overdue receivables and payables, the newest journal entries and the AI suggestions waiting for a
+  decision. Every answer is the numbers of a finance screen, computed by the application, and names that screen (Screen,
+  Url): link it in the answer. Amounts are in the company's base currency unless a row names its own.
+available: (db, ctx) => AiTools.CanRead(db, ctx)
+commands:
+
+  - command: FinanceBalances
+    description: The newest balance of every bank account and the expected cash today
+    available: (db, ctx) => FinanceQuery.CanSee(db, ctx)
+  - command: FinanceOutlookTo
+    description: >-
+      Will we make it: the outlook's verdict (YES, TIGHT, NO, UNKNOWN) with its reason, what is missing and what helps, the
+      balance at a Day (empty: the end of next month; at most the outlook's end) on the realistic and the cautious line,
+      and the outlook by period (opening, in, out, end, by group)
+    available: (db, ctx) => FinanceQuery.CanSee(db, ctx)
+  - command: FinanceResultByMonth
+    description: Revenue, costs, wages in total and the result of every month, past months actual, the rest with the plan
+    available: (db, ctx) => FinanceQuery.CanSee(db, ctx)
+  - command: FinanceMargins
+    description: >-
+      Who and what earns: revenue, direct costs and margin by View (customers, cases, services, processes, purposes;
+      empty: customers) over the last Months (3, 6, 12 or 999 for all time; empty: 12), the largest revenue first
+    available: (db, ctx) => FinanceQuery.CanSee(db, ctx) && Access.Can(ctx, db, Permission.CostsView)
+  - command: FinanceDuesSummary
+    description: >-
+      Overdue receivables (by age and each invoice, with the expected payment day) and payables (unpaid received
+      invoices, what goes out in the next months by group)
+    available: (db, ctx) => FinanceQuery.CanSee(db, ctx)
+  - command: JournalRecent
+    description: >-
+      The newest journal entries (what people, automation and AI did) of the last Days (empty: 7, at most 90), at most
+      Count of them (empty: 20, at most 50)
+    available: (db, ctx) => JournalUi.MenuShows(db, ctx)
+  - command: AiSuggestionsPending
+    description: >-
+      The AI suggestions waiting for a decision that the person reads, at most Count (empty: 20)

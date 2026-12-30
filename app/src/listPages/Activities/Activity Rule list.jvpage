@@ -1,0 +1,33 @@
+address: activityrule-list
+elements:
+  - type: PageHeader
+    title:
+      text: Activity Rules
+
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: Activity Rule create
+        label:
+          text: Activity Rule
+
+        icon: Create
+  - type: DataGrid
+    dataSource: (_, db, ctx) => Scope.ActivityRules(db, ctx, db.ActivityRuleSet)
+    entity: ActivityRule
+    pageSize: 50
+    columns:
+      - type: Entity
+        name: ActivityRule
+        label:
+          text: Activity Rule
+
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.Name
+        detailPage: Activity Rule detail
+    filtersView:
+      elements:
+        - type: Stack
+    pageModel: true
+    fullPage: true

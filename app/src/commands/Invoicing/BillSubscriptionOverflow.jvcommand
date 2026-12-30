@@ -1,0 +1,32 @@
+title:
+  text: Bill usage above the included quantity
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      var start = model.PeriodStart ?? DateTime.Today;
+      return new CommandResult(true, SubscriptionOverflow.Bill(db, model.Subscription, model.Used, new DateTime(start.Year, start.Month, 1)));
+  }
+model:
+  attributes:
+    - type: Decimal
+      name: Used
+      defaultLabel:
+        text: Used in the period
+
+    - type: DateTime
+      name: PeriodStart
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Period (any day of its first month)
+
+  references:
+    - type: Direct
+      name: Subscription
+      entity: SalesSubscription
+      defaultLabel:
+        text: Subscription
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.InvoiceIssue) && Scope.Belongs(db, ctx, model.Subscription)

@@ -1,0 +1,12 @@
+title:
+  text: Suggest categories with AI
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      Access.Require(ctx, db, Permission.CostsView);
+      return new CommandResult(true, CostClassifier.SuggestAll(db, TenantContext.Current(db, ctx)));
+  }
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.CostsView)

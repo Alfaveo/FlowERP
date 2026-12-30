@@ -1,0 +1,30 @@
+title:
+  text: On Sale Order Created
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      try
+      {
+          if (model.Entity.OriginOrder != null) NumberSeriesService.AssignSplit(db, model.Entity);
+          else if (!model.Entity.IsMined) NumberSeriesService.Assign(db, model.Entity);
+      }
+      catch
+      {
+
+          PartnerEvents.OnOrderCreated(db, model.Entity);
+          try { db.SaveChanges(); }
+          catch (Exception saveFailure) { App.Log.Error($"[Partner] the event of order {model.Entity.Id} could not be saved after its numbering failed ({saveFailure.Message})", saveFailure); }
+          throw;
+      }
+
+      PartnerEvents.OnOrderCreated(db, model.Entity);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: SalesOrder
+      defaultLabel:
+        text: Entity

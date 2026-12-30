@@ -1,0 +1,19 @@
+title:
+  text: Generate Sales Order PDF
+
+code: |-
+  (model, db, ctx) =>
+  {
+      var salesOrder = model.Entity;
+
+      GenerateSaleDocumentPDF.OrderDocumentGenerate(db, salesOrder);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: SalesOrder
+      defaultLabel:
+        text: Entity
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Entity)

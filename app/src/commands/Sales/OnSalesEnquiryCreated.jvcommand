@@ -1,0 +1,15 @@
+title:
+  text: On Sale Enquiry Created
+
+code: |-
+  (model, db, ctx) =>
+  {
+      if (!model.Entity.IsMined) NumberSeriesService.Assign(db, model.Entity);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: SalesEnquiry
+      defaultLabel:
+        text: Entity

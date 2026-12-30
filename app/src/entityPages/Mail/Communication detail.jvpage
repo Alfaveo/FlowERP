@@ -1,0 +1,82 @@
+entity: Communication
+entityPage: Detail
+address: communication-detail
+elements:
+  - type: PageHeader
+    title:
+      text: Communication
+
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Communication list
+        label:
+          text: List
+
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: EmailSubject
+                - type: Field
+                  property: EmailDate
+                - type: Field
+                  property: EmailMessageID
+                - type: Field
+                  property: EmailBody
+              - - type: Field
+                  property: EmailFrom
+                - type: Field
+                  property: EmailTo
+                - type: Field
+                  property: EmailCc
+              - - type: Field
+                  property: CommunicationDirection
+
+                - type: Field
+                  property: Contact
+                  options: (communication, db, ctx) => Scope.Contacts(db, ctx, db.ContactSet, communication)
+                - type: Field
+                  property: Customer
+                  options: (communication, db, ctx) => Scope.Customers(db, ctx, db.CustomerSet)
+                - type: Field
+                  property: IncomingInvoice
+                  options: (communication, db, ctx) => Scope.Of(db, ctx, db.IncomingInvoiceSet)
+                - type: Field
+                  property: OutgoingInvoice
+                  options: (communication, db, ctx) => Scope.Of(db, ctx, db.OutgoingInvoiceSet)
+                - type: Field
+                  property: PurchaseDeliveryNote
+                  options: (communication, db, ctx) => Scope.Of(db, ctx, db.PurchaseDeliveryNoteSet)
+                - type: Field
+                  property: PurchaseEnquiry
+                  options: (communication, db, ctx) => Scope.Of(db, ctx, db.PurchaseEnquirySet)
+                - type: Field
+                  property: PurchaseOffer
+                  options: (communication, db, ctx) => Scope.Of(db, ctx, db.PurchaseOfferSet)
+                - type: Field
+                  property: PurchaseOrder
+                  options: (communication, db, ctx) => Scope.Of(db, ctx, db.PurchaseOrderSet)
+                - type: Field
+                  property: SalesDeliveryNote
+                  options: (communication, db, ctx) => Scope.Of(db, ctx, db.SalesDeliveryNoteSet)
+                - type: Field
+                  property: SalesEnquiry
+                  options: (communication, db, ctx) => Scope.Of(db, ctx, db.SalesEnquirySet)
+                - type: Field
+                  property: SalesOffer
+                  options: (communication, db, ctx) => Scope.Of(db, ctx, db.SalesOfferSet)
+                - type: Field
+                  property: SalesOrder
+                  options: (communication, db, ctx) => Scope.Of(db, ctx, db.SalesOrderSet)
+                - type: Field
+                  property: Supplier
+                  options: (communication, db, ctx) => Scope.Suppliers(db, ctx, db.SupplierSet)
+accessCondition: (communication, db, ctx) => Scope.CanView(db, ctx, communication)

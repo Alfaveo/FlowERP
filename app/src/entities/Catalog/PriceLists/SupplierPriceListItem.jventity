@@ -1,0 +1,41 @@
+id: b4fd5820-18a7-4fdc-af89-f4cdc279aba7
+displayName:
+  text: Supplier Price List Item
+
+displayNamePlural:
+  text: Supplier Price List Items
+
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 5046002e-698a-4169-940b-af94cb5b4552
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: Decimal
+    id: 01c47465-ce84-405f-a057-0e090e0f3f01
+    name: Price
+    defaultLabel:
+      text: Price
+
+references:
+  - type: Direct
+    id: da674ee8-bde1-4489-8198-2c3ac83a698d
+    name: Item
+    entity: Item
+    defaultLabel:
+      text: Item
+
+  - type: Direct
+    id: f981482b-c1f5-4844-b37a-81ffe585333b
+    name: PriceList
+    entity: SupplierPriceList
+    defaultLabel:
+      text: Price List
+
+createCondition: (price, db, ctx) => Scope.CanChange(db, ctx, price) && Scope.MayWrite(db, ctx, price) && price.PriceList != null && Scope.KeepsReferences(db, price, price.PriceList.Tenant)
+updateCondition: (price, db, ctx) => Scope.CanChange(db, ctx, price) && Scope.MayWrite(db, ctx, price) && price.PriceList != null && Scope.KeepsReferences(db, price, price.PriceList.Tenant) && Scope.KeepsLinks(db, price, "PriceList")
+deleteCondition: (price, db, ctx) => Scope.CanChange(db, ctx, price) && Scope.MayWrite(db, ctx, price)
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

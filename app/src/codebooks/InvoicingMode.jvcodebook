@@ -1,0 +1,21 @@
+id: 7d00edf7-fa4d-4b85-b8e4-d1aabd0e1485
+displayName: Invoicing Mode
+displayNamePlural: Invoicing Modes
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 28947d01-5850-4050-b7ec-190fc5598929
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: 8a50bfb5-7bf9-42f3-ab64-0aa5ed939c13
+    code: PER_DELIVERY
+    Name:
+      text: Per Delivery
+
+  - id: 1ec56259-05a0-45b1-aa17-fe7f011dc644
+    code: MONTHLY_AGGREGATED
+    Name:
+      text: Monthly Aggregated

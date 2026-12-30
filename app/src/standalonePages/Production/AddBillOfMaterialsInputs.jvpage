@@ -1,0 +1,82 @@
+command: AddBillOfMaterialsInputs
+address: page/billofmaterialinputcustomcreate
+accessCondition: (model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Production) && Scope.Belongs(db, ctx, model.BillOfMaterials, model.Item1Item, model.Item2Item, model.Item3Item, model.Item4Item, model.Item5Item, model.Item6Item, model.Item7Item, model.Item8Item, model.Item9Item, model.Item10Item)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleAddBillOfMaterialsInputs
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Item1Item
+              options: (model, db, ctx) => Scope.Of(db, ctx, db.ItemSet)
+            - type: Field
+              property: Item2Item
+              options: (model, db, ctx) => Scope.Of(db, ctx, db.ItemSet)
+              visible: (model, db, ctx) => model.Item1Item != null || model.Item2Item != null
+            - type: Field
+              property: Item3Item
+              options: (model, db, ctx) => Scope.Of(db, ctx, db.ItemSet)
+              visible: (model, db, ctx) => model.Item2Item != null || model.Item3Item != null
+            - type: Field
+              property: Item4Item
+              options: (model, db, ctx) => Scope.Of(db, ctx, db.ItemSet)
+              visible: (model, db, ctx) => model.Item3Item != null || model.Item4Item != null
+            - type: Field
+              property: Item5Item
+              options: (model, db, ctx) => Scope.Of(db, ctx, db.ItemSet)
+              visible: (model, db, ctx) => model.Item4Item != null || model.Item5Item != null
+            - type: Field
+              property: Item6Item
+              options: (model, db, ctx) => Scope.Of(db, ctx, db.ItemSet)
+              visible: (model, db, ctx) => model.Item5Item != null || model.Item6Item != null
+            - type: Field
+              property: Item7Item
+              options: (model, db, ctx) => Scope.Of(db, ctx, db.ItemSet)
+              visible: (model, db, ctx) => model.Item6Item != null || model.Item7Item != null
+            - type: Field
+              property: Item8Item
+              options: (model, db, ctx) => Scope.Of(db, ctx, db.ItemSet)
+              visible: (model, db, ctx) => model.Item7Item != null || model.Item8Item != null
+            - type: Field
+              property: Item9Item
+              options: (model, db, ctx) => Scope.Of(db, ctx, db.ItemSet)
+              visible: (model, db, ctx) => model.Item8Item != null || model.Item9Item != null
+            - type: Field
+              property: Item10Item
+              options: (model, db, ctx) => Scope.Of(db, ctx, db.ItemSet)
+              visible: (model, db, ctx) => model.Item9Item != null || model.Item10Item != null
+          - - type: Field
+              property: Item1Quantity
+            - type: Field
+              property: Item2Quantity
+              visible: (model, db, ctx) => model.Item1Item != null || model.Item2Item != null
+            - type: Field
+              property: Item3Quantity
+              visible: (model, db, ctx) => model.Item2Item != null || model.Item3Item != null
+            - type: Field
+              property: Item4Quantity
+              visible: (model, db, ctx) => model.Item3Item != null || model.Item4Item != null
+            - type: Field
+              property: Item5Quantity
+              visible: (model, db, ctx) => model.Item4Item != null || model.Item5Item != null
+            - type: Field
+              property: Item6Quantity
+              visible: (model, db, ctx) => model.Item5Item != null || model.Item6Item != null
+            - type: Field
+              property: Item7Quantity
+              visible: (model, db, ctx) => model.Item6Item != null || model.Item7Item != null
+            - type: Field
+              property: Item8Quantity
+              visible: (model, db, ctx) => model.Item7Item != null || model.Item8Item != null
+            - type: Field
+              property: Item9Quantity
+              visible: (model, db, ctx) => model.Item8Item != null || model.Item9Item != null
+            - type: Field
+              property: Item10Quantity
+              visible: (model, db, ctx) => model.Item9Item != null || model.Item10Item != null

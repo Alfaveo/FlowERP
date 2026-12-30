@@ -1,0 +1,16 @@
+title:
+  text: On invoice payment changed (finance journal)
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      FinanceLedger.OnPaymentChanged(db, model.Entity);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: InvoicePayment
+      defaultLabel:
+        text: Invoice payment

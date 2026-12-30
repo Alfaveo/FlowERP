@@ -1,0 +1,21 @@
+entity: StockReceipt
+entityPage: Create
+address: stock-receipt-create
+elements:
+  - type: PageHeader
+    title:
+      text: Stock Receipt
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: Stack
+            elements:
+              - type: Field
+                property: Supplier
+                options: (model, db, ctx) => Scope.Suppliers(db, ctx, db.SupplierSet)

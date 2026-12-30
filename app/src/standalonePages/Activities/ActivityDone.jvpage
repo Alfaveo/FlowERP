@@ -1,0 +1,15 @@
+command: ActivityDone
+accessCondition: (model, db, ctx) => Scope.CanView(db, ctx, model.Entity)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleActivityDone
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: Stack
+        elements:
+          - type: Field
+            property: Reason

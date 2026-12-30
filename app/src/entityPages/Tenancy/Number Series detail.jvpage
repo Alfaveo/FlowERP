@@ -1,0 +1,45 @@
+entity: NumberSeries
+entityPage: Detail
+address: number-series-detail
+elements:
+  - type: PageHeader
+    title:
+      text: Number Series
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Tenant
+                  enabled: false
+                - type: Field
+                  property: DocumentType
+                  validators:
+                    - message:
+                        text: A number series stays in its company.
+
+                      severity: Error
+                      when: (numberSeries, db, ctx) => TenancyAdmin.KeepsTenant(db, numberSeries)
+                    - message:
+                        text: The company has a number series of this document type already.
+
+                      severity: Error
+                      when: (numberSeries, db, ctx) => NumberSeriesService.IsOnlyOfItsType(db, numberSeries)
+                - type: Field
+                  property: Prefix
+              - - type: Field
+                  property: Pattern
+                - type: Field
+                  property: Counter
+                - type: Field
+                  property: YearReset
+                - type: Field
+                  property: LastYear
+accessCondition: (numberSeries, db, ctx) => TenancyUi.CanManage(db, ctx, numberSeries.Tenant)

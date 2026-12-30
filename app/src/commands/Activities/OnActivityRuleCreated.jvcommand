@@ -1,0 +1,16 @@
+title:
+  text: On activity rule created
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      ActivityTemplates.OnRuleCreated(model.Entity);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: ActivityRule
+      defaultLabel:
+        text: Activity rule

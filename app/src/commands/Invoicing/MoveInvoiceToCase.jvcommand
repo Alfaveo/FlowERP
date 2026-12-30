@@ -1,0 +1,24 @@
+title:
+  text: Move to another case
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      App.Log.Info("[Invoicing] " + InvoiceCase.Move(db, model.Invoice, model.Sale));
+  }
+model:
+  references:
+    - type: Direct
+      name: Invoice
+      entity: OutgoingInvoice
+      defaultLabel:
+        text: Invoice
+
+    - type: Direct
+      name: Sale
+      entity: Sale
+      defaultLabel:
+        text: Business case
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.InvoiceIssue) && Scope.Belongs(db, ctx, model.Invoice) && Scope.Belongs(db, ctx, model.Sale)

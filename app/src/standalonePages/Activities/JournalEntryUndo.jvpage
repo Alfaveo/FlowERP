@@ -1,0 +1,20 @@
+
+
+command: JournalEntryUndo
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => model.Entry != null && Journal.CanRead(db, ctx, model.Entry)
+elements:
+  - type: PageHeader
+    title:
+      text: Undo the step
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Undo
+
+        visible: (model, db, ctx) => Access.CanWrite(ctx, db) && Journal.MayUndo(db, ctx, model.Entry)
+  - type: Text
+    content: (model, db, ctx) => Journal.UndoText(db, ctx, model.Entry)

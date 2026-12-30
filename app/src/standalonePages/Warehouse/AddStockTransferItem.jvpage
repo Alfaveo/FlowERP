@@ -1,0 +1,24 @@
+command: AddStockTransferItem
+accessCondition: (model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Scope.Belongs(db, ctx, model.StockTransfer, model.SourceWarehouse)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleAddStockTransferItem
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: Stack
+        elements:
+          - type: Field
+            property: InventoryItem
+            options: (model, db, ctx) => Scope.InventoryItems(db, ctx, db.InventoryItemSet).Where(i => i.Warehouse == model.StockTransfer.SourceWarehouse && i.QuantityAvailable > 0)
+          - type: Field
+            property: Quantity
+            validators:
+              - message:
+                  text: Not enough items on stock
+
+                severity: Error
+                when: (addStockTransferItem, db, ctx) => addStockTransferItem.SourceWarehouse.InventoryItems.Where(i => i.Item == addStockTransferItem.InventoryItem.Item).Sum(i => i.QuantityAvailable) >= addStockTransferItem.Quantity

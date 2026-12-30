@@ -1,0 +1,118 @@
+description: >-
+  Production for the current company when the production module is enabled: the bills
+  of materials with their inputs and outputs, the productions and their production orders with their lines (the MES
+  state, the quantity done and received). Adding to a bill of materials, approving it, asking the promise date of a
+  sales line and planning and releasing production orders go through the commands.
+available: (db, ctx) => AiStockTools.Production(db, ctx)
+data:
+
+  - entity: BillOfMaterials
+    description: The bills of materials (what an item is produced from and how long it takes)
+    read: true
+    list: true
+    src: (db, ctx) => Scope.Of(db, ctx, db.BillOfMaterialsSet)
+    detailPage: Bill Of Materials detail
+    members:
+      - Name
+      - ProductionDurationHours
+      - ProductionDurationDays
+      - ReviewStatus
+  - entity: BillOfMaterialsInput
+    description: The inputs of the bills of materials (an item and its quantity consumed)
+    read: true
+    list: true
+    src: (db, ctx) => Scope.BillOfMaterialsInputs(db, ctx, db.BillOfMaterialsInputSet)
+    display: (input) => "BOM input (" + input.Quantity + ")"
+    members:
+      - BillOfMaterials
+      - Item
+      - Quantity
+  - entity: BillOfMaterialsOutput
+    description: The outputs of the bills of materials (an item and its quantity produced)
+    read: true
+    list: true
+    src: (db, ctx) => Scope.BillOfMaterialsOutputs(db, ctx, db.BillOfMaterialsOutputSet)
+    display: (output) => "BOM output (" + output.Quantity + ")"
+    members:
+      - BillOfMaterials
+      - Item
+      - Quantity
+  - entity: Production
+    description: The productions (a batch of production orders)
+    read: true
+    list: true
+    src: (db, ctx) => Scope.Of(db, ctx, db.ProductionSet)
+    detailPage: Production detail
+    members:
+      - RunningNumber
+      - Name
+      - DateCreated
+  - entity: ProductionOrder
+    description: The production orders of the current company, with their MES state and the quantities done and received
+    read: true
+    list: true
+    src: (db, ctx) => Scope.Of(db, ctx, db.ProductionOrderSet)
+    detailPage: Production Order detail
+    members:
+      - Number
+      - Production
+      - Status
+      - DueDate
+      - Priority
+      - PromisedDate
+      - QuantityDone
+      - QuantityScrap
+      - QuantityReceived
+      - MesStatus
+      - MesNumber
+      - MesProgress
+      - MesNote
+  - entity: ProductionOrderItem
+    description: The lines of the production orders (an item to produce by its bill of materials)
+    read: true
+    list: true
+    src: (db, ctx) => AiStockTools.ProductionOrderItems(db, ctx, db.ProductionOrderItemSet)
+    members:
+      - Order
+      - Name
+      - Quantity
+      - BillOfMaterials
+      - PromisedDate
+      - QuantityDone
+      - QuantityReceived
+      - MesStatus
+commands:
+  - command: ProductionOverviewSummary
+    description: Jobs created by period, current work by BOM, internal and customer deadlines, queue, missing BOMs, reported scrap and receipt checks. A job may appear under several BOMs. Creation is not completion. Compare 30 or 90 complete days. Read only, current company. Link the overview and details using the returned URLs.
+    available: (db, ctx) => ProductionOverview.CanSee(db, ctx)
+
+  - command: AddBillOfMaterialsInputs
+    description: Adds up to ten input items with their quantities to a bill of materials
+    available: (db, ctx) => AiStockTools.ProductionEdit(db, ctx)
+  - command: AddBillOfMaterialsOutputs
+    description: Adds up to ten output items with their quantities to a bill of materials
+    available: (db, ctx) => AiStockTools.ProductionEdit(db, ctx)
+  - command: ApproveBOM
+    description: Approves the selected bills of materials
+    available: (db, ctx) => AiStockTools.ProductionEdit(db, ctx)
+  - command: ApproveBOMInputItem
+    description: Approves the items of the selected inputs of a bill of materials
+    available: (db, ctx) => AiStockTools.ProductionEdit(db, ctx)
+  - command: ApproveBOMOutputItem
+    description: Approves the items of the selected outputs of a bill of materials
+    available: (db, ctx) => AiStockTools.ProductionEdit(db, ctx)
+  - command: AskProductionOfferLine
+    description: Asks the production (MES) for the promise date of an offer line wanted by a date; the offer does not change
+    available: (db, ctx) => AiStockTools.ProductionEdit(db, ctx)
+  - command: AskProductionOrderLine
+    description: Asks the production (MES) for the promise date of a sales order line wanted by a date; the order does not change
+    available: (db, ctx) => AiStockTools.ProductionEdit(db, ctx)
+  - command: CreateBatchProductionOrder
+    description: Creates one production order of the selected lines of the production queue
+    available: (db, ctx) => AiStockTools.ProductionPlan(db, ctx)
+  - command: CreateProductionOrdersIndividually
+    description: Creates a production order for each selected line of the production queue
+    available: (db, ctx) => AiStockTools.ProductionPlan(db, ctx)
+  - command: ReleaseProductionOrder
+    description: Releases a production order to the production (to the company's MES when it has one)
+    available: (db, ctx) => AiStockTools.ProductionPlan(db, ctx)

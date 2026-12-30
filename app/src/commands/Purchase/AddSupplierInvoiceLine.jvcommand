@@ -1,0 +1,41 @@
+title:
+  text: Add an invoice line
+
+code: |-
+  (model, db, ctx) =>
+  {
+      var line = PurchaseCases.AddLine(db, model.Invoice, model.Service, null, model.Name, model.Quantity, model.UnitPrice);
+      App.Log.Info($"[Purchase] supplier invoice line {line.Name} {line.Quantity:0.##} x {line.UnitPrice:0.##}");
+  }
+model:
+  attributes:
+    - type: String
+      name: Name
+      defaultLabel:
+        text: Name
+
+    - type: Decimal
+      name: Quantity
+      defaultLabel:
+        text: Quantity
+
+    - type: Decimal
+      name: UnitPrice
+      defaultLabel:
+        text: Unit price
+
+  references:
+    - type: Direct
+      name: Invoice
+      entity: IncomingInvoice
+      defaultLabel:
+        text: Supplier invoice
+
+    - type: DirectNullable
+      name: Service
+      entity: Service
+      options: (model, db, ctx) => ServiceArchive.Offered(Scope.Of(db, ctx, db.ServiceSet))
+      defaultLabel:
+        text: Service
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Invoice, model.Service)

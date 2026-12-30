@@ -1,0 +1,223 @@
+description: >-
+  Stock management for the current company when the warehouse module is enabled: the
+  warehouses, the stock (inventory items with the quantity available and reserved), the stock issues, receipts and
+  transfers with their lines, and the reservations of the purchase and production queues. Besides the sales delivery
+  notes of the current company with their lines. Issuing an order, reserving it, stocking up a receipt, a transfer and
+  ordering from the queue go through the commands.
+available: (db, ctx) => AiTools.CanRead(db, ctx)
+data:
+
+  - entity: Warehouse
+    description: The warehouses
+    available: (db, ctx) => AiStockTools.Warehouse(db, ctx)
+    read: true
+    list: true
+    src: (db, ctx) => Scope.Of(db, ctx, db.WarehouseSet)
+    detailPage: Warehouse detail
+    members:
+      - Name
+      - Address
+  - entity: InventoryItem
+    description: >-
+      The stock: one row per item, warehouse and receipt, with its quantity received (InitialQuantity), reserved and
+      available
+    available: (db, ctx) => AiStockTools.Warehouse(db, ctx)
+    read: true
+    list: true
+    src: (db, ctx) => Scope.InventoryItems(db, ctx, db.InventoryItemSet)
+    detailPage: Inventory Item detail
+    members:
+      - Name
+      - Item
+      - Warehouse
+      - Status
+      - InitialQuantity
+      - QuantityReserved
+      - QuantityAvailable
+      - StockReceiptItem
+  - entity: StockIssue
+    description: The stock issues (goods out for a sales order or a production order)
+    available: (db, ctx) => AiStockTools.Warehouse(db, ctx)
+    read: true
+    list: true
+    src: (db, ctx) => Scope.StockIssues(db, ctx, db.StockIssueSet)
+    detailPage: Stock Issue detail
+    members:
+      - Number
+      - Status
+      - Type
+      - Order
+      - Customer
+      - ProductionOrder
+  - entity: StockIssueItem
+    description: The lines of the stock issues
+    available: (db, ctx) => AiStockTools.Warehouse(db, ctx)
+    read: true
+    list: true
+    src: (db, ctx) => AiStockTools.StockIssueItems(db, ctx, db.StockIssueItemSet)
+    detailPage: Stock Issue Item detail
+    members:
+      - StockIssue
+      - Name
+      - Item
+      - Quantity
+      - SalesOrderItem
+  - entity: StockReceipt
+    description: The stock receipts (goods in from a supplier's purchase or from a production order)
+    available: (db, ctx) => AiStockTools.Warehouse(db, ctx)
+    read: true
+    list: true
+    src: (db, ctx) => Scope.StockReceipts(db, ctx, db.StockReceiptSet)
+    detailPage: Stock Receipt detail
+    members:
+      - Number
+      - Status
+      - Supplier
+      - Purchase
+      - ProductionRequest
+      - Total
+  - entity: StockReceiptItem
+    description: The lines of the stock receipts
+    available: (db, ctx) => AiStockTools.Warehouse(db, ctx)
+    read: true
+    list: true
+    src: (db, ctx) => Scope.StockReceiptItems(db, ctx, db.StockReceiptItemSet)
+    members:
+      - StockReceipt
+      - Name
+      - Item
+      - Quantity
+      - Unit
+      - UnitPrice
+      - Total
+  - entity: StockTransfer
+    description: The stock transfers between two warehouses
+    available: (db, ctx) => AiStockTools.Warehouse(db, ctx)
+    read: true
+    list: true
+    src: (db, ctx) => Scope.Of(db, ctx, db.StockTransferSet)
+    detailPage: Stock Transfer detail
+    members:
+      - Number
+      - Status
+      - SourceWarehouse
+      - DestinationWarehouse
+  - entity: StockTransferItem
+    description: The lines of the stock transfers
+    available: (db, ctx) => AiStockTools.Warehouse(db, ctx)
+    read: true
+    list: true
+    src: (db, ctx) => AiStockTools.StockTransferItems(db, ctx, db.StockTransferItemSet)
+    detailPage: Stock Transfer Item detail
+    members:
+      - StockTransfer
+      - Name
+      - Item
+      - Quantity
+      - ResultInventoryItem
+  - entity: QueueReservation
+    description: The reservations of the sales orders waiting for goods (purchase or production)
+    available: (db, ctx) => AiStockTools.Warehouse(db, ctx)
+    read: true
+    list: true
+    src: (db, ctx) => Scope.QueueReservations(db, ctx, db.QueueReservationSet)
+    detailPage: Queue Reservation detail
+    members:
+      - Number
+      - Type
+      - Status
+      - StockIssue
+      - PurchaseOrder
+      - ProductionOrder
+  - entity: QueueReservationItem
+    description: The lines of the purchase and production queues (what is still to be bought or produced)
+    available: (db, ctx) => AiStockTools.Warehouse(db, ctx)
+    read: true
+    list: true
+    src: (db, ctx) => Scope.QueueItems(db, ctx, db.QueueReservationItemSet)
+    members:
+      - Reservation
+      - Name
+      - Item
+      - Quantity
+      - Status
+      - StockIssueItem
+      - PurchaseOrderItem
+      - ProductionOrderItem
+
+  - entity: SalesDeliveryNote
+    description: The delivery notes to the customers
+    read: true
+    list: true
+    src: (db, ctx) => Scope.Of(db, ctx, db.SalesDeliveryNoteSet)
+    detailPage: Sales Delivery Note detail
+    members:
+      - Number
+      - Sale
+      - Status
+      - StockIssue
+      - Currency
+      - DateCreated
+  - entity: SalesDeliveryNoteItem
+    description: The lines of the delivery notes to the customers
+    read: true
+    list: true
+    src: (db, ctx) => AiStockTools.DeliveryNoteItems(db, ctx, db.SalesDeliveryNoteItemSet)
+    detailPage: Sales Delivery Note Item detail
+    members:
+      - DeliveryNote
+      - Name
+      - Quantity
+      - UnitOfMeasure
+      - UnitPrice
+      - DiscountPercent
+      - Item
+      - Service
+      - StockIssueItem
+commands:
+  - command: WarehouseOverviewSummary
+    description: Created sales issues and receipts by period, ready and blocked issues today, free and incoming quantities against gaps, old reserved receipts. Creation is not a stock movement. Compare 30 or 90 complete days. Read only, current company. Link the overview and details using the returned URLs.
+    available: (db, ctx) => WarehouseOverview.CanSee(db, ctx)
+
+  - command: IssueOrder
+    description: Creates the stock issue of a sales order from the stock available
+    available: (db, ctx) => AiStockTools.WarehouseEdit(db, ctx)
+  - command: ReserveOrderManually
+    description: >-
+      Confirms a sales order against the stock: CONFIRMED when every item is available, else AWAITING_STOCK (its
+      missing goods go to the purchase or production queue)
+    available: (db, ctx) => AiStockTools.WarehouseEdit(db, ctx)
+  - command: AddStockIssueItem
+    description: Adds an item with its quantity to a stock issue
+    available: (db, ctx) => AiStockTools.WarehouseEdit(db, ctx)
+  - command: CommitIssue
+    description: Marks a stock issue fulfilled (the goods left the warehouse)
+    available: (db, ctx) => AiStockTools.WarehouseEdit(db, ctx)
+  - command: AddStockReceiptItem
+    description: Adds a line of a supplier's price list item with its quantity to a stock receipt
+    available: (db, ctx) => AiStockTools.WarehouseEdit(db, ctx)
+  - command: StockUpReceipt
+    description: Marks a stock receipt fulfilled (the goods are in the warehouse)
+    available: (db, ctx) => AiStockTools.WarehouseEdit(db, ctx)
+  - command: StockUpReceiptFromDeliveryNote
+    description: Stocks up the stock receipt of the purchase order of a supplier's delivery note
+    available: (db, ctx) => AiStockTools.WarehouseEdit(db, ctx)
+  - command: CreateStockTransfer
+    description: Creates a stock transfer of up to ten inventory items with their quantities into another warehouse
+    available: (db, ctx) => AiStockTools.WarehouseEdit(db, ctx)
+  - command: AddStockTransferItem
+    description: Adds an inventory item with its quantity to a stock transfer
+    available: (db, ctx) => AiStockTools.WarehouseEdit(db, ctx)
+  - command: MaterializeTransfer
+    description: Carries out a stock transfer (moves the stock into the destination warehouse)
+    available: (db, ctx) => AiStockTools.WarehouseEdit(db, ctx)
+  - command: CreatePurchaseOrdersBySupplier
+    description: Creates the purchase orders of the selected lines of the purchase queue, one per supplier
+    available: (db, ctx) => AiStockTools.WarehouseEdit(db, ctx)
+
+  - command: MarkSaleDeliveryNoteAsDelivered
+    description: Marks a delivery note to the customer delivered
+    available: (db, ctx) => AiTools.CanEdit(db, ctx)
+  - command: GenerateSalesDeliveryNotePDF
+    description: Generates the PDF document of a delivery note to the customer
+    available: (db, ctx) => AiTools.CanEdit(db, ctx)

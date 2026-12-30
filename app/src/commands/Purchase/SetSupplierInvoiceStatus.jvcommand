@@ -1,0 +1,27 @@
+title:
+  text: Set supplier invoice status
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      Access.Require(ctx, db, Permission.CostsView);
+      var status = ActivityTemplates.Codebook(IncomingInvoiceStatus.NEW, model.Status);
+      return new CommandResult(true, PurchaseCases.SetStatus(db, ctx, model.Invoice, status));
+  }
+model:
+  attributes:
+    - type: String
+      name: Status
+      defaultLabel:
+        text: Status
+
+  references:
+    - type: Direct
+      name: Invoice
+      entity: IncomingInvoice
+      defaultLabel:
+        text: Supplier invoice
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.CostsView) && Scope.Belongs(db, ctx, model.Invoice)

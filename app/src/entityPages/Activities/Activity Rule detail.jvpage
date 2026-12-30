@@ -1,0 +1,46 @@
+entity: ActivityRule
+entityPage: Detail
+address: activityrule-detail
+elements:
+  - type: PageHeader
+    title:
+      text: Activity Rule
+
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Activity Rule list
+        label:
+          text: List
+
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Template
+                  options: (model, db, ctx) => ProcessUi.Templates(db.DefaultActivitySet, db, ctx)
+                  validators:
+                    - message:
+                        text: 'A template without a process is shared by every company: its rules are created and changed by the developer.'
+
+                      severity: Error
+                      when: (activityRule, db, ctx) => ProcessUi.CanChangeRule(db, ctx, activityRule)
+                - type: Field
+                  property: MoveTo
+                - type: Field
+                  property: NextTemplate
+                  options: (model, db, ctx) => ProcessUi.Templates(db.DefaultActivitySet, db, ctx)
+              - - type: Field
+                  property: Outcome
+                - type: Field
+                  property: Action
+                - type: Field
+                  property: Name
+accessCondition: (activityRule, db, ctx) => Scope.CanView(db, ctx, activityRule)

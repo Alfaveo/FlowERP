@@ -1,0 +1,12 @@
+title:
+  text: Load the CNB exchange rates
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      Access.Require(ctx, db, Permission.ReportsView);
+      var r = FinanceRates.Backfill(db, Clock.Today.AddYears(-3)) + "; " + FinanceRates.Daily(db);
+      return new CommandResult(true, r);
+  }
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.ReportsView)

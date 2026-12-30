@@ -1,0 +1,38 @@
+entity: CostCategory
+entityPage: Create
+address: cost-category-create
+elements:
+  - type: PageHeader
+    title:
+      text: Cost Category
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Cost Category detail
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Code
+                - type: Field
+                  property: Accounts
+                  options: (model, db, ctx) => CostsUi.Accounts(db.FaktAppAccountSet, db, ctx).Where(a => !a.Archived)
+                - type: Field
+                  property: Description
+              - - type: Field
+                  property: Name
+                - type: Field
+                  property: Archived
+
+                - type: Field
+                  property: Recurring
+                - type: Field
+                  property: DefaultPurpose
+
+                  visible: (model, db, ctx) => PurposesUi.CanSee(db, ctx)
+                  options: (model, db, ctx) => Scope.Of(db, ctx, PurposesUi.Defaults(db.PurposeSet, model, PurposesUi.CanSee(db, ctx)))

@@ -1,0 +1,12 @@
+title:
+  text: Got it
+
+resultType: RedirectResult
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return FinanceChanges.Seen(db, ctx);
+  }
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.ReportsView)

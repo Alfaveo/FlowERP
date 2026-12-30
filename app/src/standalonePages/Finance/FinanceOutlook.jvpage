@@ -1,0 +1,893 @@
+
+
+address: finance-outlook
+model:
+  attributes:
+    - name: Scenario
+      type: String
+    - name: Month
+      type: String
+    - name: Group
+      type: String
+    - name: Orders
+      type: String
+    - name: View
+      type: String
+    - name: Mode
+      type: String
+    - name: Chart
+      type: Bool
+    - name: Ended
+      type: Bool
+      defaultLabel:
+        text: Show ended items too
+
+elements:
+  - type: PageHeader
+    title:
+      text: Cash flow
+
+    endActions:
+      - type: Button
+        action: ExecuteCommand
+        command: FinanceRecompute
+        completion: Stay
+        label:
+          text: Recompute
+
+        visible: (model, db, ctx) => Access.Can(ctx, db, Permission.ReportsView)
+      - type: Button
+        action: ExecuteCommand
+        command: CashBalanceOpen
+        label:
+          text: Enter account balance
+
+        visible: (model, db, ctx) => Access.Can(ctx, db, Permission.ReportsView) && Access.CanWrite(ctx, db) && CashBalances.FirstAccount(db, ctx) != null
+        parameters:
+          Return: /app/finance-outlook
+      - type: Button
+        action: OpenPage
+        page: Finance Item create
+        openTarget: Modal
+        style: Primary
+        icon: Create
+        label:
+          text: Add planned item
+
+        visible: (model, db, ctx) => Access.Can(ctx, db, Permission.ReportsView) && Access.CanWrite(ctx, db) && FinanceOutlook.CanAddItem(db, ctx)
+        parameters:
+          Method: (model, db, ctx) => FinanceMethod.ONE_OFF
+
+  - type: PageView
+    entity: FinanceView
+    value: (model, db, ctx) => FinanceLinks.On("FinanceOutlook")
+    visible: (model, db, ctx) => TenantModules.MenuShows(db, ctx, TenantModules.Finance)
+    sharedView: Finance links
+  - type: NotificationBox
+    content:
+      text: Finance needs the Finance role (permission ReportsView).
+
+    notificationBoxType: Warning
+    visible: (model, db, ctx) => !FinanceQuery.CanSee(db, ctx)
+
+  - type: Box
+    visible: (model, db, ctx) => FinanceOutlook.Stale(db, ctx, model.Scenario)
+    direction: Horizontal
+    surface: Warning
+    radius: Md
+    padding:
+      vertical: Sm
+      horizontal: Md
+    gap: Md
+    align: Center
+    wrap: true
+    elements:
+      - type: Text
+        content: (model, db, ctx) => FinanceOutlook.StaleText(db, ctx, model.Scenario)
+      - type: Button
+        action: ExecuteCommand
+        command: FinanceRecompute
+        completion: Stay
+        label:
+          text: Recompute
+
+        visible: (model, db, ctx) => Access.Can(ctx, db, Permission.ReportsView)
+
+  - type: Stack
+    visible: (model, db, ctx) => FinanceOutlook.Shown(db, ctx, model.Scenario)
+    gap: Md
+    elements:
+      - type: HtmlBox
+        htmlContent: (model, db, ctx) => FinanceOutlook.AnswerHtml(FinanceOutlook.Following(db, db.FinanceItemSet), ctx, model.Scenario)
+        stylesheet: (model, db, ctx) => FinanceOutlook.Stylesheet
+      - type: Text
+        content: (model, db, ctx) => FinanceOutlook.RunwayText(FinanceOutlook.Following(db, db.FinanceItemSet), ctx, model.Scenario)
+        visible: (model, db, ctx) => FinanceOutlook.HasRunway(db, ctx, model.Scenario)
+      - type: HtmlBox
+        htmlContent: (model, db, ctx) => FinanceCashAdvisor.Html(FinanceOutlook.Following(db, db.FinanceItemSet), ctx, model.Scenario)
+        stylesheet: (model, db, ctx) => FinanceCashAdvisor.Stylesheet
+        visible: (model, db, ctx) => FinanceCashAdvisor.Shows(FinanceOutlook.Following(db, db.FinanceItemSet), ctx, model.Scenario)
+      - type: HtmlBox
+        htmlContent: (model, db, ctx) => FinanceOutlook.HelpsHtml(FinanceOutlook.Following(db, db.FinanceItemSet), ctx, model.Scenario)
+        stylesheet: (model, db, ctx) => FinanceOutlook.Stylesheet
+        visible: (model, db, ctx) => FinanceOutlook.HasHelps(FinanceOutlook.Following(db, db.FinanceItemSet), ctx, model.Scenario) && !FinanceCashAdvisor.Shows(db, ctx, model.Scenario)
+      - type: NotificationBox
+        content: (model, db, ctx) => FinanceOutlook.AtRiskOverdueText(db, ctx, model.Scenario)
+        notificationBoxType: Warning
+        visible: (model, db, ctx) => FinanceOutlook.HasAtRiskOverdue(db, ctx, model.Scenario)
+      - type: Box
+        visible: (model, db, ctx) => FinanceChanges.Shows(db, ctx, model.Scenario)
+        direction: Horizontal
+        surface: Info
+        radius: Md
+        padding:
+          vertical: Sm
+          horizontal: Md
+        gap: Md
+        align: Center
+        wrap: true
+        elements:
+          - type: Text
+            content: (model, db, ctx) => FinanceChanges.Text(db, ctx)
+          - type: Button
+            action: OpenPage
+            page: FinanceOutlook
+            style: Link
+            label:
+              text: Changed items
+
+            parameters:
+              Group: CHANGED
+          - type: Button
+            action: ExecuteCommand
+            command: FinanceOutlookSeen
+            label:
+              text: Got it
+
+            visible: (model, db, ctx) => Access.Can(ctx, db, Permission.ReportsView)
+      - type: Box
+        visible: (model, db, ctx) => FinanceOutlook.HasMissing(db, ctx, model.Scenario)
+        surface: Surface
+        border: true
+        radius: Lg
+        padding:
+          vertical: Sm
+          horizontal: Md
+        gap: Xs
+        elements:
+          - type: Text
+            style: Important
+            content:
+              text: What is missing for the answer to hold
+
+          - type: Box
+            visible: (model, db, ctx) => FinanceOutlook.MissingBalance(db, ctx, model.Scenario)
+            direction: Horizontal
+            gap: Md
+            align: Center
+            wrap: true
+            elements:
+              - type: Text
+                content: (model, db, ctx) => FinanceOutlook.MissingBalanceText(db, ctx, model.Scenario)
+              - type: Button
+                action: ExecuteCommand
+                command: CashBalanceOpen
+                icon: Create
+                label:
+                  text: Enter account balance
+
+                visible: (model, db, ctx) => Access.Can(ctx, db, Permission.ReportsView) && Access.CanWrite(ctx, db) && CashBalances.FirstAccount(db, ctx) != null
+                parameters:
+                  Return: /app/finance-outlook
+              - type: Button
+                action: OpenPage
+                style: Link
+                page: Settings
+                label: (model, db, ctx) => App.Translations.CashBalanceSettingsLink
+                visible: (model, db, ctx) => CashBalances.NoAccountText(db, ctx) != ""
+          - type: Box
+            visible: (model, db, ctx) => FinanceOutlook.MissingForecast(db, ctx, model.Scenario)
+            direction: Horizontal
+            gap: Md
+            align: Center
+            wrap: true
+            elements:
+              - type: Text
+                content: (model, db, ctx) => App.Translations.MsgOutMissingForecast
+              - type: Button
+                action: ExecuteCommand
+                command: FinanceRecompute
+                completion: Stay
+                label:
+                  text: Recompute
+
+                visible: (model, db, ctx) => Access.Can(ctx, db, Permission.ReportsView)
+      - type: Box
+        visible: (model, db, ctx) => FinanceOutlook.HasOldOrders(db, ctx, model.Scenario)
+        surface: Surface
+        border: true
+        radius: Lg
+        padding:
+          vertical: Sm
+          horizontal: Md
+        direction: Horizontal
+        gap: Md
+        align: Center
+        wrap: true
+        elements:
+          - type: Text
+            content: (model, db, ctx) => FinanceOutlook.OldOrdersText(db, ctx, model.Scenario)
+          - type: Button
+            action: OpenPage
+            page: FinanceOutlook
+            style: Link
+            label:
+              text: Show the orders
+
+            parameters:
+              Orders: old
+              Scenario: (model, db, ctx) => model.Scenario
+      - type: DataGrid
+        visible: (model, db, ctx) => model.Orders == "old" && FinanceOutlook.HasOldOrders(db, ctx, model.Scenario)
+        entity: SalesOrder
+        pageSize: 50
+        dataSource: (model, db, ctx) => FinanceOutlook.OldOrders(db, ctx, model.Scenario).OrderBy(o => o.ConfirmedDate)
+        displayMode: Compact
+        columns:
+          - type: Entity
+            name: Order
+            label:
+              text: Order
+
+            value: (salesOrder, model, db, ctx) => salesOrder
+            display: (salesOrder, model, db, ctx) => salesOrder.Number
+            detailPage: Sales Order detail
+          - type: Text
+            name: Customer
+            label:
+              text: Customer
+
+            value: '(salesOrder, model, db, ctx) => salesOrder.Sale != null && salesOrder.Sale.Customer != null ? salesOrder.Sale.Customer.Company.Name : ""'
+            sortable: false
+          - type: Text
+            name: Confirmed
+            label:
+              text: Confirmed
+
+            value: (salesOrder, model, db, ctx) => Fin.Date(salesOrder.ConfirmedDate)
+            customSort: (salesOrder, model, db, ctx) => salesOrder.ConfirmedDate
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+          visibleLastColumns: 1
+
+  - type: PageView
+    visible: (model, db, ctx) => FinanceOutlook.Shown(db, ctx, model.Scenario)
+    elements:
+      - type: TabContainer
+        tabs:
+          - label:
+              text: Outlook
+
+            elements:
+              - type: Stack
+                gap: Md
+                elements:
+                  - type: SectionHeader
+                    title: (model, db, ctx) => FinanceOutlook.TableTitle(model.View)
+                    description: (model, db, ctx) => FinanceOutlook.TableDescription(model.Mode)
+                    actions:
+                      - type: Button
+                        action: OpenPage
+                        page: FinanceOutlook
+                        visible: (model, db, ctx) => FinanceOutlook.IsCautious(model.Mode)
+                        label:
+                          text: Realistic
+
+                        parameters:
+                          View: (model, db, ctx) => model.View
+                          Chart: (model, db, ctx) => model.Chart
+                          Scenario: (model, db, ctx) => model.Scenario
+                      - type: Button
+                        action: OpenPage
+                        page: FinanceOutlook
+                        visible: (model, db, ctx) => !FinanceOutlook.IsCautious(model.Mode)
+                        label:
+                          text: Cautious
+
+                        parameters:
+                          Mode: cautious
+                          View: (model, db, ctx) => model.View
+                          Chart: (model, db, ctx) => model.Chart
+                          Scenario: (model, db, ctx) => model.Scenario
+                      - type: Button
+                        action: OpenPage
+                        page: FinanceCloseMonth
+                        openTarget: Modal
+                        label: (model, db, ctx) => FinanceOutlook.CloseMonthLabel(db, ctx)
+                        visible: (model, db, ctx) => FinanceOutlook.OpenPreviousMonth(db, ctx) != null && Access.Can(ctx, db, Permission.TenantManage) && Access.Can(ctx, db, Permission.ReportsView) && FinanceOutlook.CanCloseMonth(db, ctx)
+                      - type: Button
+                        action: OpenPage
+                        page: FinanceOutlook
+                        visible: (model, db, ctx) => !FinanceOutlook.Weeks(model.View)
+                        label:
+                          text: By week
+
+                        parameters:
+                          View: weeks
+                          Mode: (model, db, ctx) => model.Mode
+                          Scenario: (model, db, ctx) => model.Scenario
+                      - type: Button
+                        action: OpenPage
+                        page: FinanceOutlook
+                        visible: (model, db, ctx) => FinanceOutlook.Weeks(model.View)
+                        label:
+                          text: By month
+
+                        parameters:
+                          Mode: (model, db, ctx) => model.Mode
+                          Scenario: (model, db, ctx) => model.Scenario
+                      - type: Button
+                        action: OpenPage
+                        page: FinanceOutlook
+                        visible: (model, db, ctx) => !model.Chart
+                        label:
+                          text: Balance graph
+
+                        parameters:
+                          Chart: true
+                          View: (model, db, ctx) => model.View
+                          Mode: (model, db, ctx) => model.Mode
+                          Scenario: (model, db, ctx) => model.Scenario
+                  - type: HtmlBox
+                    htmlContent: (model, db, ctx) => FinanceOutlook.TableHtml(FinanceOutlook.Following(db, db.FinanceItemSet), ctx, model.Scenario, model.View, model.Mode)
+                    stylesheet: '(model, db, ctx) => FinanceOutlook.TableStylesheet + (FinanceOutlook.Weeks(model.View) ? FinanceUi.OutlookWeeksStylesheet : "")'
+                  - type: Text
+                    content: (model, db, ctx) => FinanceOutlook.WeeksLowestText(db, ctx, model.Scenario)
+                    visible: (model, db, ctx) => FinanceOutlook.Weeks(model.View)
+                  - type: Box
+                    visible: (model, db, ctx) => model.Chart
+                    surface: Surface
+                    border: true
+                    radius: Lg
+                    padding:
+                      all: Lg
+                    elements:
+                      - type: LineGraph
+                        title: (model, db, ctx) => FinanceOutlook.ChartTitle(db, ctx)
+                        typeCustomSettings:
+                          labelsSource: (model, _, db, ctx) => FinanceOutlook.ChartLabels().Select((label, i) => new LineGraph.Label(label, i))
+                          series:
+                            - seriesTitle:
+                                text: Realistic
+
+                              lineColor: '#8b2252'
+                              seriesSource: (model, _, db, ctx) => FinanceCharts.Points(FinanceCharts.NonEmpty(FinanceOutlook.ChartEnds(db, ctx, model.Scenario, false)), (i, v) => new LineGraph.Point(i, v))
+                            - seriesTitle:
+                                text: Cautious
+
+                              lineColor: '#d97706'
+                              seriesSource: (model, _, db, ctx) => FinanceCharts.Points(FinanceCharts.NonEmpty(FinanceOutlook.ChartEnds(db, ctx, model.Scenario, true)), (i, v) => new LineGraph.Point(i, v))
+                            - seriesTitle:
+                                text: Minimum (salaries and contributions)
+
+                              lineColor: '#dc2626'
+                              seriesSource: (model, _, db, ctx) => FinanceCharts.Points(FinanceCharts.NonEmpty(FinanceOutlook.ChartMinimum(db, ctx, model.Scenario)), (i, v) => new LineGraph.Point(i, v))
+                  - type: Box
+                    visible: (model, db, ctx) => FinanceOutlook.HasProbable(db, ctx, model.Scenario)
+                    direction: Horizontal
+                    gap: Sm
+                    align: Center
+                    wrap: true
+                    elements:
+                      - type: Text
+                        content: (model, db, ctx) => FinanceOutlook.ProbableText(db, ctx, model.Scenario)
+                      - type: Button
+                        action: OpenPage
+                        page: FinanceOutlook
+                        style: Link
+                        label: (model, db, ctx) => FinanceOutlook.ShowLabel
+                        parameters:
+                          Group: PIPELINE
+                          Scenario: (model, db, ctx) => model.Scenario
+                  - type: Box
+                    visible: (model, db, ctx) => FinanceOutlook.HasDebtors(db, ctx, model.Scenario)
+                    direction: Horizontal
+                    gap: Sm
+                    align: Center
+                    wrap: true
+                    elements:
+                      - type: Text
+                        content:
+                          text: 'Who owes:'
+
+                      - type: Button
+                        action: OpenPage
+                        page: Finance Receivables
+                        style: Link
+                        label: (model, db, ctx) => FinanceOutlook.OwedText(db, ctx, model.Scenario, true)
+                        visible: (model, db, ctx) => FinanceOutlook.HasOwed(db, ctx, model.Scenario, true)
+                        parameters:
+                          Due: overdue
+                      - type: Button
+                        action: OpenPage
+                        page: Finance Receivables
+                        style: Link
+                        label: (model, db, ctx) => FinanceOutlook.OwedText(db, ctx, model.Scenario, false)
+                        visible: (model, db, ctx) => FinanceOutlook.HasOwed(db, ctx, model.Scenario, false)
+                        parameters:
+                          Due: soon
+                  - type: Box
+                    visible: (model, db, ctx) => !FinanceOutlook.Filtered(model.Month, model.Group) && FinanceOutlook.HasLongOverdue(db, ctx, model.Scenario)
+                    direction: Horizontal
+                    gap: Sm
+                    align: Center
+                    wrap: true
+                    elements:
+                      - type: Text
+                        content: (model, db, ctx) => FinanceOutlook.LongOverdueText(db, ctx, model.Scenario)
+                      - type: Button
+                        action: OpenPage
+                        page: FinanceOutlook
+                        style: Link
+                        label: (model, db, ctx) => FinanceOutlook.LongOverdueShowLabel
+                        parameters:
+                          Group: LONG_OVERDUE
+                          Scenario: (model, db, ctx) => model.Scenario
+                  - type: SectionHeader
+                    title: (model, db, ctx) => FinanceOutlook.GridTitle(db, ctx, model.Month, model.Group)
+                    actions:
+                      - type: Button
+                        action: ExecuteCommand
+                        command: FinanceOutlookSeen
+                        style: Link
+                        label:
+                          text: Watch changes from now
+
+                        visible: (model, db, ctx) => FinanceChanges.Offers(db, ctx, model.Scenario) && Access.Can(ctx, db, Permission.ReportsView)
+                      - type: Button
+                        action: ExecuteCommand
+                        command: FinanceOutlookRefresh
+                        label:
+                          text: Refresh numbers
+
+                        visible: (model, db, ctx) => Access.Can(ctx, db, Permission.ReportsView) && Access.CanWrite(ctx, db) && FinanceOutlook.CanAddItem(db, ctx)
+                        parameters:
+                          Month: (model, db, ctx) => model.Month
+                          Group: (model, db, ctx) => model.Group
+                      - type: Button
+                        action: OpenPage
+                        page: FinanceOutlook
+                        style: Link
+                        visible: (model, db, ctx) => FinanceOutlook.Filtered(model.Month, model.Group)
+                        label:
+                          text: All items
+
+                        parameters:
+                          Scenario: (model, db, ctx) => model.Scenario
+
+                  - type: DataGrid
+                    visible: (model, db, ctx) => FinanceOutlook.ShowsBank(db, ctx, model.Scenario, model.Month)
+                    entity: BankMovement
+                    pageSize: 50
+                    dataSource: (model, db, ctx) => FinanceOutlook.BankRows(db, ctx, model.Scenario, model.Month, model.Group).OrderBy(m => m.Date).ThenBy(m => m.Amount)
+                    columns:
+                      - type: Text
+                        name: BankDate
+                        label:
+                          text: Date
+
+                        value: (bankMovement, model, db, ctx) => Fin.Date(bankMovement.Date)
+                        customSort: (bankMovement, model, db, ctx) => bankMovement.Date
+                      - type: Text
+                        name: BankCounterparty
+                        label:
+                          text: Counterparty
+
+                        value: '(bankMovement, model, db, ctx) => bankMovement.Company != null ? bankMovement.Company.Name : bankMovement.CounterpartyName'
+                      - type: Text
+                        name: BankMessage
+                        label:
+                          text: Message
+
+                        value: (bankMovement, model, db, ctx) => bankMovement.Message
+                      - type: Text
+                        name: BankClass
+                        label:
+                          text: Class
+
+                        value: (bankMovement, model, db, ctx) => FinanceBank.ClassName(bankMovement.Class)
+                        sortable: false
+                      - type: Text
+                        name: BankDocument
+                        label:
+                          text: Document
+
+                        value: '(bankMovement, model, db, ctx) => bankMovement.OutgoingInvoice != null ? bankMovement.OutgoingInvoice.Number : bankMovement.IncomingInvoice != null ? bankMovement.IncomingInvoice.Number : ""'
+                      - type: Decimal
+                        name: BankAmount
+                        label:
+                          text: Amount
+
+                        value: (bankMovement, model, db, ctx) => bankMovement.AmountBase
+                        display: (bankMovement, model, db, ctx) => Fin.N0(bankMovement.AmountBase)
+                        summaryType: Sum
+                        summaryDisplay: (value) => Fin.N0(Math.Round(value))
+                      - type: Action
+                        name: BankActions
+                        actions:
+                          - actionType: OpenPage
+                            page: FinanceBankSetClass
+                            openTarget: Modal
+                            label:
+                              text: Correct the class
+
+                            visible: (bankMovement, model, db, ctx) => Access.Can(ctx, db, Permission.ReportsView) && Access.CanWrite(ctx, db)
+                            parameters:
+                              Movement: (bankMovement, model, db, ctx) => bankMovement
+                    responsive:
+                      mode: OverflowToPanel
+                      visibleFirstColumns: 2
+                      visibleLastColumns: 1
+                  - type: DataGrid
+                    visible: (model, db, ctx) => FinanceOutlook.ShowsEntries(db, ctx, model.Scenario, model.Month, model.Group)
+                    entity: FinanceEntry
+                    pageSize: 50
+                    dataSource: (model, db, ctx) => FinanceOutlook.GridRows(db, ctx, model.Scenario, model.Month, model.Group).OrderBy(e => e.CashDate).ThenBy(e => e.Name)
+                    columns:
+                      - type: Text
+                        name: ExpectedDate
+                        label:
+                          text: Expected
+
+                        value: (financeEntry, model, db, ctx) => FinanceOutlook.ExpectedText(financeEntry.Id, FinanceOutlook.ItemStates(db, ctx, model.Scenario), financeEntry.Kind == FinanceEntryKind.REVENUE, financeEntry.Scenario == null && financeEntry.PlanItem == null, financeEntry.Paid, financeEntry.ManualMonth, financeEntry.ExpectedDate, financeEntry.CashDate)
+                        customSort: (financeEntry, model, db, ctx) => financeEntry.CashDate
+
+                      - type: RichText
+                        name: Item
+                        label:
+                          text: Item
+
+                        value: (financeEntry, model, db, ctx) => FinanceLinks.ItemCell(financeEntry.Name, financeEntry.Id, (Guid?)financeEntry.OutgoingInvoice.Id, (Guid?)financeEntry.IncomingInvoice.Id, (Guid?)financeEntry.SalesOrder.Id, (Guid?)financeEntry.Subscription.Id, (Guid?)financeEntry.PlanItem.Id)
+                        customSort: (financeEntry, model, db, ctx) => financeEntry.Name
+                      - type: Text
+                        name: Due
+                        label:
+                          text: Due
+
+                        value: (financeEntry, model, db, ctx) => FinanceOutlook.DueText(financeEntry.Scenario == null, financeEntry.Paid, financeEntry.CashDate, financeEntry.OutgoingInvoice != null || financeEntry.IncomingInvoice != null)
+                        sortable: false
+                      - type: Text
+                        name: Company
+                        label:
+                          text: Company
+
+                        value: '(financeEntry, model, db, ctx) => financeEntry.Company != null ? financeEntry.Company.Name : ""'
+                      - type: Text
+                        name: CashGroup
+                        label:
+                          text: Group
+
+                        value: '(financeEntry, model, db, ctx) => financeEntry.CashGroup != null ? financeEntry.CashGroup.Name : ""'
+                      - type: Text
+                        name: Layer
+                        label:
+                          text: Certainty
+
+                        value: '(financeEntry, model, db, ctx) => FinanceOutlook.CertaintyText(financeEntry.Id, FinanceOutlook.ItemStates(db, ctx, model.Scenario), financeEntry.CashGroup != null ? financeEntry.CashGroup.Code : "", financeEntry.Layer != null ? financeEntry.Layer.Code : "")'
+                        sortable: false
+                      - type: Decimal
+                        name: Amount
+                        label:
+                          text: Amount with VAT
+
+                        value: '(financeEntry, model, db, ctx) => financeEntry.Scenario != null && financeEntry.Uncertain && financeEntry.Kind == FinanceEntryKind.REVENUE ? 0m : (financeEntry.Kind == FinanceEntryKind.REVENUE || financeEntry.Kind == FinanceEntryKind.CASH_OTHER ? 1m : -1m) * (financeEntry.ManualAmount != null ? financeEntry.ManualAmount.Value : financeEntry.AmountBase + financeEntry.VatBase)'
+                        display: '(financeEntry, model, db, ctx) => financeEntry.Scenario != null && financeEntry.Uncertain && financeEntry.Kind == FinanceEntryKind.REVENUE ? "(" + Fin.N0((financeEntry.Kind == FinanceEntryKind.REVENUE || financeEntry.Kind == FinanceEntryKind.CASH_OTHER ? 1m : -1m) * (financeEntry.ManualAmount != null ? financeEntry.ManualAmount.Value : financeEntry.AmountBase + financeEntry.VatBase)) + ")" : Fin.N0((financeEntry.Kind == FinanceEntryKind.REVENUE || financeEntry.Kind == FinanceEntryKind.CASH_OTHER ? 1m : -1m) * (financeEntry.ManualAmount != null ? financeEntry.ManualAmount.Value : financeEntry.AmountBase + financeEntry.VatBase))'
+                        summaryType: Sum
+                        summaryDisplay: (value) => Fin.N0(Math.Round(value))
+                      - type: Text
+                        name: Left
+                        label:
+                          text: Left
+
+                        value: '(financeEntry, model, db, ctx) => financeEntry.PlanItem != null && financeEntry.PlanItem.Intention && (financeEntry.Scenario == null || (financeEntry.Scenario.Type == FinanceScenarioType.REALISTIC && financeEntry.Scenario.Plan != null && financeEntry.Scenario.Plan.Status == FinancePlanStatus.ROLLING)) ? FinanceOutlook.LeftText(FinanceOutlook.Lefts(db, ctx), financeEntry.Month) : ""'
+                        sortable: false
+                      - type: Editor
+                        name: ManualAmount
+                        label:
+                          text: Changed amount
+
+                        property: ManualAmount
+                        editable: (financeEntry, model, db, ctx) => !financeEntry.Paid && ((financeEntry.Scenario == null && financeEntry.Source == FinanceSource.RECURRING) || (financeEntry.Scenario != null && financeEntry.Layer != FinanceLayer.PROBABLE && financeEntry.Scenario.Type == FinanceScenarioType.REALISTIC && financeEntry.Scenario.Plan != null && financeEntry.Scenario.Plan.Status == FinancePlanStatus.ROLLING)) && FinanceOutlook.CanAddItem(db, ctx)
+                        display: '(financeEntry, model, db, ctx) => financeEntry.ManualAmount != null ? Fin.N0(financeEntry.ManualAmount.Value) : ""'
+                      - type: Editor
+                        name: ManualMonth
+                        label:
+                          text: Month
+
+                        property: ManualMonth
+                        editable: (financeEntry, model, db, ctx) => financeEntry.Scenario != null && !financeEntry.Paid && financeEntry.Layer != FinanceLayer.PROBABLE && financeEntry.Scenario.Type == FinanceScenarioType.REALISTIC && financeEntry.Scenario.Plan != null && financeEntry.Scenario.Plan.Status == FinancePlanStatus.ROLLING && financeEntry.Kind == FinanceEntryKind.REVENUE && FinanceOutlook.CanAddItem(db, ctx)
+                      - type: Editor
+                        name: Uncertain
+                        label:
+                          text: Uncertain
+
+                        property: Uncertain
+                        editable: (financeEntry, model, db, ctx) => financeEntry.Scenario != null && !financeEntry.Paid && financeEntry.Layer != FinanceLayer.PROBABLE && financeEntry.Scenario.Type == FinanceScenarioType.REALISTIC && financeEntry.Scenario.Plan != null && financeEntry.Scenario.Plan.Status == FinancePlanStatus.ROLLING && financeEntry.Kind == FinanceEntryKind.REVENUE && FinanceOutlook.CanAddItem(db, ctx)
+                      - type: Editor
+                        name: Note
+                        label:
+                          text: Note
+
+                        property: Note
+                        editable: (financeEntry, model, db, ctx) => !financeEntry.Paid && ((financeEntry.Scenario == null && financeEntry.Source == FinanceSource.RECURRING) || (financeEntry.Scenario != null && financeEntry.Layer != FinanceLayer.PROBABLE && financeEntry.Scenario.Type == FinanceScenarioType.REALISTIC && financeEntry.Scenario.Plan != null && financeEntry.Scenario.Plan.Status == FinancePlanStatus.ROLLING)) && FinanceOutlook.CanAddItem(db, ctx)
+                      - type: Text
+                        name: Changed
+                        label:
+                          text: Changed
+
+                        value: '(financeEntry, model, db, ctx) => financeEntry.ManualAt != null ? Fin.Date(financeEntry.ManualAt.Value) + (financeEntry.ManualBy != null ? ", " + financeEntry.ManualBy.Name : "") : ""'
+                        customSort: (financeEntry, model, db, ctx) => financeEntry.ManualAt
+                      - type: Action
+                        name: Actions
+                        actions:
+                          - actionType: ExecuteCommand
+                            command: FinanceEntryRevert
+                            label:
+                              text: Revert
+
+                            visible: (financeEntry, model, db, ctx) => (financeEntry.ManualAmount != null || financeEntry.ManualMonth != null || financeEntry.Uncertain || (financeEntry.Note != null && financeEntry.Note != "")) && !financeEntry.Paid && ((financeEntry.Scenario == null && financeEntry.Source == FinanceSource.RECURRING) || (financeEntry.Scenario != null && financeEntry.Layer != FinanceLayer.PROBABLE && financeEntry.Scenario.Type == FinanceScenarioType.REALISTIC && financeEntry.Scenario.Plan != null && financeEntry.Scenario.Plan.Status == FinancePlanStatus.ROLLING)) && Access.Can(ctx, db, Permission.ReportsView) && Access.CanWrite(ctx, db) && FinanceOutlook.CanAddItem(db, ctx)
+                            parameters:
+                              Entry: (financeEntry, model, db, ctx) => financeEntry
+                              Month: (financeEntry, model, db, ctx) => model.Month
+                              Group: (financeEntry, model, db, ctx) => model.Group
+                          - actionType: OpenPage
+                            page: FinanceItemFromMonth
+                            openTarget: Modal
+                            label:
+                              text: From this month
+
+                            visible: (financeEntry, model, db, ctx) => financeEntry.PlanItem != null && financeEntry.PlanItem.Scenario == null && !financeEntry.PlanItem.Generated && !financeEntry.PlanItem.Intention && (financeEntry.PlanItem.Method == FinanceMethod.MONTHLY || financeEntry.PlanItem.Method == FinanceMethod.HIRE) && !(financeEntry.PlanItem.Person != null && (financeEntry.PlanItem.Method == FinanceMethod.HIRE || financeEntry.PlanItem.Note.StartsWith(People.SalaryNote))) && (financeEntry.Scenario == null || (financeEntry.Scenario.Type == FinanceScenarioType.REALISTIC && financeEntry.Scenario.Plan != null && financeEntry.Scenario.Plan.Status == FinancePlanStatus.ROLLING)) && Access.Can(ctx, db, Permission.ReportsView) && Access.CanWrite(ctx, db) && FinanceOutlook.CanAddItem(db, ctx)
+                            parameters:
+                              Item: (financeEntry, model, db, ctx) => financeEntry.PlanItem
+                              From: (financeEntry, model, db, ctx) => financeEntry.Month
+                    responsive:
+                      mode: OverflowToPanel
+                      visibleFirstColumns: 2
+                      visibleLastColumns: 1
+          - label:
+              text: Planned items
+
+            elements:
+              - type: Stack
+                gap: Md
+                elements:
+                  - type: Box
+                    direction: Horizontal
+                    gap: Sm
+                    wrap: true
+                    align: Center
+                    elements:
+                      - type: Button
+                        action: ExecuteCommand
+                        command: FinanceSuggestRegularSuppliers
+                        completion: Stay
+                        label:
+                          text: Suggest regular suppliers
+
+                        visible: (model, db, ctx) => Access.Can(ctx, db, Permission.ReportsView) && Access.CanWrite(ctx, db)
+                      - type: Field
+                        property: Ended
+                  - type: Text
+                    content:
+                      text: All planned recurring and one-off items of the company (salaries, rent, contractors, planned revenue). No automatic run-rate formulas are added behind your back.
+
+                  - type: DataGrid
+                    dataSource: (model, db, ctx) => FinanceItems.Planned(db, ctx, model.Ended).AsQueryable()
+                    entity: FinanceItem
+                    pageSize: 100
+                    displayMode: Compact
+                    clientEvaluation: true
+                    columns:
+                      - type: Entity
+                        name: Name
+                        label:
+                          text: Name
+
+                        value: (financeItem, model, db, ctx) => financeItem
+                        display: (financeItem, model, db, ctx) => financeItem.Name
+                        detailPage: Finance Item detail
+                      - type: Text
+                        name: Kind
+                        label:
+                          text: Kind
+
+                        value: '(financeItem, model, db, ctx) => financeItem.Kind != null ? financeItem.Kind.Name : ""'
+                      - type: Editor
+                        name: CostCategory
+                        label:
+                          text: Cost category
+
+                        property: CostCategory
+                        editable: (financeItem, model, db, ctx) => FinanceItems.CanEditMeta(db, ctx, financeItem)
+                        options: (financeItem, db, ctx) => CostsUi.Categories(db.CostCategorySet, db, ctx).Where(c => !c.Archived || c == financeItem.CostCategory)
+                      - type: Text
+                        name: Method
+                        label:
+                          text: Method
+
+                        value: '(financeItem, model, db, ctx) => financeItem.Method != null ? financeItem.Method.Name : ""'
+                      - type: Editor
+                        name: Amount
+                        label:
+                          text: Amount
+
+                        property: Amount
+                        editable: (financeItem, model, db, ctx) => FinanceItems.CanEditAmount(db, ctx, financeItem)
+                        display: (financeItem, model, db, ctx) => FinanceItems.AmountText(db, financeItem)
+                      - type: Decimal
+                        name: AYear
+                        label:
+                          text: A year
+
+                        value: (financeItem, model, db, ctx) => FinanceItems.AYear(db, financeItem)
+                        display: (financeItem, model, db, ctx) => Fin.N0(FinanceItems.AYear(db, financeItem))
+                        summaryType: Sum
+                        summaryDisplay: (value) => string.Format(App.Translations.MsgItemNetYear, Fin.N0(value))
+                      - type: Text
+                        name: From
+                        label:
+                          text: From
+
+                        value: (financeItem, model, db, ctx) => Fin.Date(financeItem.ValidFrom)
+                        customSort: (financeItem, model, db, ctx) => financeItem.ValidFrom
+                      - type: Editor
+                        name: To
+                        label:
+                          text: To
+
+                        property: ValidTo
+                        editable: (financeItem, model, db, ctx) => FinanceItems.CanEditValidTo(db, ctx, financeItem)
+                      - type: Text
+                        name: Frequency
+                        label:
+                          text: Frequency
+
+                        value: (financeItem, model, db, ctx) => FinanceItems.FrequencyText(financeItem)
+                    responsive:
+                      mode: OverflowToPanel
+                      visibleFirstColumns: 2
+                      visibleLastColumns: 2
+          - label:
+              text: Bank and balances
+
+            elements:
+              - type: Stack
+                gap: Md
+                elements:
+                  - type: Box
+                    direction: Horizontal
+                    gap: Sm
+                    wrap: true
+                    align: Center
+                    elements:
+                      - type: Button
+                        action: ExecuteCommand
+                        style: Primary
+                        command: CashBalanceOpen
+                        icon: Create
+                        label:
+                          text: Enter account balance
+
+                        visible: (model, db, ctx) => Access.Can(ctx, db, Permission.ReportsView) && Access.CanWrite(ctx, db) && CashBalances.FirstAccount(db, ctx) != null
+                        parameters:
+                          Return: /app/finance-outlook
+                      - type: Button
+                        action: OpenPage
+                        page: FinanceBankSetClass
+                        openTarget: Modal
+                        label:
+                          text: Correct the class
+
+                        visible: (model, db, ctx) => Access.Can(ctx, db, Permission.ReportsView)
+                  - type: PageView
+                    visible: (model, db, ctx) => CashBalances.NoAccountText(db, ctx) != ""
+                    elements:
+                      - type: Text
+                        content: (model, db, ctx) => CashBalances.NoAccountText(db, ctx)
+                      - type: Button
+                        action: OpenPage
+                        style: Link
+                        page: Settings
+                        label: (model, db, ctx) => App.Translations.CashBalanceSettingsLink
+                  - type: PageView
+                    entity: FinanceView
+                    value: (model, db, ctx) => FinanceQuery.View(db, ctx)
+                    visible: (model, db, ctx) => FinanceQuery.CanSee(db, ctx)
+                    elements:
+                      - type: HtmlBox
+                        htmlContent: (financeView, db, ctx) => FinanceBalance.Html(db, Fin.Current(db, ctx), FinanceQuery.MonthsOf(financeView), true)
+                        stylesheet: (financeView, db, ctx) => FinanceBreakdown.Stylesheet
+                  - type: PageView
+                    entity: FinanceView
+                    value: (model, db, ctx) => FinanceQuery.View(db, ctx)
+                    visible: (model, db, ctx) => FinanceQuery.CanSee(db, ctx)
+                    elements:
+                      - type: Stack
+                        elements:
+                          - type: Text
+                            content: (financeView, db, ctx) => FinanceBank.CheckNote(db, ctx, financeView)
+                            visible: (financeView, db, ctx) => FinanceBank.CheckOf(db, ctx, financeView) != null
+                          - type: NotificationBox
+                            content: (financeView, db, ctx) => App.Translations.FinBkNoData
+                            notificationBoxType: Warning
+                            visible: (financeView, db, ctx) => FinanceBank.NoMovements(db, ctx, financeView)
+                          - type: PageView
+                            visible: (financeView, db, ctx) => FinanceBank.HasMovements(db, ctx, financeView)
+                            elements:
+                              - type: SectionHeader
+                                title: (financeView, db, ctx) => App.Translations.FinBkTitle
+                              - type: HtmlBox
+                                htmlContent: (financeView, db, ctx) => FinanceBank.CheckOperatingHtml(db, ctx, financeView)
+                                stylesheet: (financeView, db, ctx) => FinanceBank.Stylesheet
+                              - type: Text
+                                content: (financeView, db, ctx) => App.Translations.FinBkDiffNote
+                              - type: SectionHeader
+                                title: (financeView, db, ctx) => App.Translations.FinBkApart
+                              - type: HtmlBox
+                                htmlContent: (financeView, db, ctx) => FinanceBank.CheckApartHtml(db, ctx, financeView)
+                                stylesheet: (financeView, db, ctx) => FinanceBank.Stylesheet
+                              - type: PageView
+                                visible: (financeView, db, ctx) => FinanceBank.HasWithoutDocument(db, ctx, financeView)
+                                elements:
+                                  - type: SectionHeader
+                                    title: (financeView, db, ctx) => App.Translations.FinBkWithoutDoc
+                                  - type: HtmlBox
+                                    htmlContent: (financeView, db, ctx) => FinanceBank.CheckWithoutDocumentHtml(db, ctx, financeView)
+                                    stylesheet: (financeView, db, ctx) => FinanceBank.Stylesheet
+                  - type: SectionHeader
+                    title:
+                      text: Bank balances
+
+                  - type: DataGrid
+                    displayMode: Compact
+                    dataSource: (model, db, ctx) => CashBalances.AllOf(db.CashBalanceSet, db, ctx)
+                    entity: CashBalance
+                    pageSize: 50
+                    clientEvaluation: true
+                    responsive:
+                      mode: OverflowToPanel
+                      visibleFirstColumns: 2
+                    columns:
+                      - type: Entity
+                        name: Date
+                        label:
+                          text: Date
+
+                        value: (cashBalance, model, db, ctx) => cashBalance
+                        display: (cashBalance, model, db, ctx) => Fin.Date(cashBalance.Date)
+                        customSort: (cashBalance, model, db, ctx) => cashBalance.Date
+                        detailPage: Cash Balance detail
+                        openTarget: Modal
+                      - type: Text
+                        name: Account
+                        label:
+                          text: Account
+
+                        value: (cashBalance, model, db, ctx) => CashBalances.AccountText(db, ctx, cashBalance)
+                        sortable: false
+                      - type: Decimal
+                        name: Amount
+                        label:
+                          text: Amount
+
+                        value: (cashBalance, model, db, ctx) => cashBalance.Amount
+                        display: '(cashBalance, model, db, ctx) => CashBalances.BalanceText(cashBalance.Amount, cashBalance.Currency != null ? cashBalance.Currency.Code : "")'
+                      - type: Text
+                        name: UnexplainedDifference
+                        label:
+                          text: Difference against the expected balance
+
+                        value: (cashBalance, model, db, ctx) => CashBalances.DifferenceText(db, ctx, cashBalance)
+                        sortable: false
+accessCondition: (model, db, ctx) => FinanceQuery.CanSee(db, ctx)

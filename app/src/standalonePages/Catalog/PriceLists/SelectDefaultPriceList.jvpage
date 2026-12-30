@@ -1,0 +1,26 @@
+command: SelectDefaultPriceList
+accessCondition: (model, db, ctx) => Scope.CanChange(db, ctx, model.ItemPriceList, model.ServicePriceList)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleSelectDefaultPriceList
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: Stack
+        elements:
+          - type: NotificationBox
+            content:
+              text: This action will delete current default price lists and replace it with new one!
+
+            notificationBoxType: Warning
+          - type: Field
+            property: ItemPriceList
+            options: (model, db, ctx) => Scope.Of(db, ctx, db.CustomerItemPriceListSet).Where(l => !l.IsDefault)
+            visible: (model, db, ctx) => model.IsItem
+          - type: Field
+            property: ServicePriceList
+            options: (model, db, ctx) => Scope.Of(db, ctx, db.CustomerServicePriceListSet).Where(l => !l.IsDefault)
+            visible: (model, db, ctx) => model.IsService

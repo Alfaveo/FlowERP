@@ -1,0 +1,95 @@
+id: 2b9081af-e46c-48b9-8021-72e20c61802c
+displayName:
+  text: Customer Item Price List
+
+displayNamePlural:
+  text: Customer Item Price Lists
+
+display: (item) => item.Name
+inherits:
+  - TimeStamp
+  - Originated
+  - CustomerPriceList
+  - ITenantOwned
+references:
+  - type: Codebook
+    id: 313482dc-dbee-401e-9c93-e981cfcffb21
+    name: Status
+    codebook: PriceListStatus
+    defaultCodebookEntry: DRAFT
+    defaultLabel:
+      text: Status
+
+  - type: Codebook
+    id: 6a3c4d7a-cfa2-4e85-ae1b-4190e74f945f
+    name: Type
+    codebook: PriceListType
+    defaultCodebookEntry: ITEM_FIXED
+    defaultLabel:
+      text: Type
+
+  - type: DirectNullable
+    id: 6e7b979d-ba6b-47c0-a8d3-96eb6ccd0cdc
+    name: OriginPriceList
+    entity: CustomerItemPriceList
+    options: (customerItemPriceList, db, ctx) => Scope.Of(db, ctx, db.CustomerItemPriceListSet)
+    defaultLabel:
+      text: Origin Price List
+
+  - type: EntityAggregation
+    id: e78f8aae-df3b-43ba-954b-4021857d6399
+    name: Customers
+    entity: Customer
+    defaultLabel:
+      text: Customers
+
+    complementary: ItemPriceList
+  - type: EntityComposition
+    id: 7611c0a8-b94e-48d8-8457-fb91e02b9b9c
+    name: Items
+    entity: CustomerItemPriceListItem
+    defaultLabel:
+      text: Items
+
+    complementary: PriceList
+workflow:
+  stateReference: Status
+  states:
+    - state: ACTIVE
+      onEnter: (customerItemPriceList, db, ctx, previousState) => StateHistory.Record(db, ctx, customerItemPriceList, previousState?.Code, PriceListStatus.ACTIVE.Code)
+    - state: DRAFT
+      onEnter: (customerItemPriceList, db, ctx, previousState) => StateHistory.Record(db, ctx, customerItemPriceList, previousState?.Code, PriceListStatus.DRAFT.Code)
+    - state: ARCHIVED
+      onEnter: (customerItemPriceList, db, ctx, previousState) => StateHistory.Record(db, ctx, customerItemPriceList, previousState?.Code, PriceListStatus.ARCHIVED.Code)
+  transitions:
+
+    - originalState: DRAFT
+      destinationState: ACTIVE
+      applicable: (priceList, db, ctx) => Scope.CanChange(db, ctx, priceList)
+    - originalState: DRAFT
+      destinationState: ARCHIVED
+      applicable: (priceList, db, ctx) => Scope.CanChange(db, ctx, priceList)
+      onTransition: |-
+        (customerPriceList, db, ctx) =>
+        {
+            foreach (var customer in db.CustomerSet.Where(c => c.ItemPriceList == customerPriceList))
+            {
+                customer.ItemPriceList = null;
+            }
+        }
+    - originalState: ACTIVE
+      destinationState: ARCHIVED
+      applicable: (priceList, db, ctx) => Scope.CanChange(db, ctx, priceList)
+      onTransition: |-
+        (customerPriceList, db, ctx) =>
+        {
+            foreach (var customer in db.CustomerSet.Where(c => c.ItemPriceList == customerPriceList))
+            {
+                customer.ItemPriceList = null;
+            }
+        }
+createCondition: (priceList, db, ctx) => Scope.CanSave(db, ctx, priceList) && Compositions.AddsOnly(db, priceList, priceList.Items, "PriceList", price => PriceListLines.MayAddItemPrice(db, ctx, priceList, price)) && Origins.KeepsNew(priceList, ctx)
+updateCondition: (priceList, db, ctx) => Scope.CanSave(db, ctx, priceList) && Compositions.AddsOnly(db, priceList, priceList.Items, "PriceList", price => PriceListLines.MayAddItemPrice(db, ctx, priceList, price)) && Origins.KeepsStored(db, priceList)
+deleteCondition: (priceList, db, ctx) => Scope.CanDelete(db, ctx, priceList)
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

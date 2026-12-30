@@ -1,0 +1,56 @@
+entity: TenantIntegration
+entityPage: Detail
+address: tenant-integration-detail
+elements:
+  - type: PageHeader
+    title:
+      text: Tenant Integration
+
+    endActions:
+      - type: Button
+        action: OpenPage
+        page: SetIntegrationApiKey
+        openTarget: Modal
+        label: (tenantIntegration, db, ctx) => App.Translations.CommandTitleSetIntegrationApiKey
+        icon: Lock
+        visible: (tenantIntegration, db, ctx) => TenancyUi.CanManage(db, ctx, tenantIntegration.Tenant) || TenancyUi.IsCurrent(db, ctx, tenantIntegration.Tenant) && Access.Can(ctx, db, Permission.IntegrationsManage) && Access.Can(ctx, db, Permission.SecretsView)
+        parameters:
+          Integration: (tenantIntegration, db, ctx) => tenantIntegration
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Tenant
+                  enabled: false
+                - type: Field
+                  property: Partner
+                  validators:
+                    - message:
+                        text: An integration stays in its company.
+
+                      severity: Error
+                      when: (tenantIntegration, db, ctx) => TenancyAdmin.KeepsTenant(db, tenantIntegration)
+                - type: Field
+                  property: Url
+                  validators:
+                    - message:
+                        text: The address names a host that is not allowed (only the partners set for the instance and the hosts its administrator allows).
+
+                      severity: Error
+                      when: (tenantIntegration, db, ctx) => OutboundUrls.Allowed(tenantIntegration.Url, tenantIntegration.Tenant, db) || OutboundUrls.Unchanged(db, tenantIntegration)
+                - type: Field
+                  property: Note
+
+              - - type: Text
+                  content: '(tenantIntegration, db, ctx) => !string.IsNullOrEmpty(tenantIntegration.ApiKey) ? App.Translations.MsgTenancyIntegrationKeySet : App.Translations.MsgTenancyIntegrationKeyNotSet'
+                - type: Field
+                  property: RemoteTenantCode
+                - type: Field
+                  property: Enabled
+accessCondition: (tenantIntegration, db, ctx) => TenancyUi.CanManage(db, ctx, tenantIntegration.Tenant)

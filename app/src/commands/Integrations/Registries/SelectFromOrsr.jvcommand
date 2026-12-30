@@ -1,0 +1,19 @@
+title:
+  text: Select from ORSR
+
+code: |-
+  (model, db, ctx) =>
+  {
+      var temporaryCompany = model.Entity;
+
+      OrsfUtils.SelectByIco(db, temporaryCompany.IdentificationNumber, temporaryCompany.Company);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: TemporaryCompany
+      defaultLabel:
+        text: Entity
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Entity)

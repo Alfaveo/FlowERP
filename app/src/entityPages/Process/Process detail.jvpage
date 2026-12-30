@@ -1,0 +1,270 @@
+entity: Process
+entityPage: Detail
+address: process-detail
+elements:
+  - type: PageHeader
+    title: (process, db, ctx) => PageTitles.Of(process.Name, "Process", "Process")
+    endActions:
+      - type: Button
+        action: ExecuteCommand
+        command: CheckProcesses
+        label:
+          text: Check the processes
+
+        visible: (process, db, ctx) => Access.Can(ctx, db, Permission.TenantManage)
+        completion: Stay
+      - type: Button
+        action: OpenPage
+        page: SetProcessFeatures
+        openTarget: Modal
+        label:
+          text: Change features
+
+        icon: Create
+        parameters:
+          Process: (process, db, ctx) => process
+        visible: (process, db, ctx) => Access.Can(ctx, db, Permission.TenantManage)
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Process list
+        label:
+          text: List
+
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Code
+                - type: Field
+                  property: Kind
+                - type: Field
+                  property: Archived
+                - type: Field
+                  property: Description
+              - - type: Field
+                  property: Name
+                - type: Field
+                  property: Invoicing
+                - type: Stack
+                  gap: Xs
+                  elements:
+                    - type: Text
+                      content: (process, db, ctx) => ProcessFeaturesUi.Title(process)
+                    - type: Text
+                      content: (process, db, ctx) => "✓ " + ProcessFeaturesUi.OnText(process)
+                      style: Important
+                      visible: (process, db, ctx) => ProcessFeaturesUi.OnText(process) != ""
+                    - type: Text
+                      content: (process, db, ctx) => ProcessFeaturesUi.OffText(process)
+                      style: Quoted
+                      visible: (process, db, ctx) => ProcessFeaturesUi.OffText(process) != ""
+      - type: TabContainer
+        tabs:
+          - label:
+              text: Phases
+
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: Process Phase create
+                    openTarget: Modal
+                    label:
+                      text: Add a phase
+
+                    icon: Create
+                    parameters:
+                      Process: (process, db, ctx) => process
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (process, db, ctx) => db.ProcessPhaseSet.Where(p => p.Process == process).OrderBy(p => p.Order)
+                        entity: ProcessPhase
+                        pageSize: 50
+                        columns:
+                          - type: Entity
+                            name: Label
+                            label:
+                              text: Label
+
+                            value: (processPhase, model, db, ctx) => processPhase
+                            display: (processPhase, model, db, ctx) => processPhase.Label
+                            detailPage: Process Phase detail
+                            openTarget: Modal
+                          - type: Tags
+                            name: State
+                            label:
+                              text: State
+
+                            tags:
+                              - label: (processPhase, model, db, ctx) => processPhase.Status.Name
+                                color: (processPhase, model, db, ctx) => StatusTone.Of(processPhase.Status.Code)
+                            customSort: (processPhase, model, db, ctx) => processPhase.Status.Name
+                          - type: Text
+                            name: Action
+                            label:
+                              text: Action
+
+                            value: (processPhase, model, db, ctx) => processPhase.Action.Name
+                          - type: Editor
+                            name: ActionLabel
+                            label:
+                              text: Action label
+
+                            property: ActionLabel
+                            editable: (processPhase, process, db, ctx) => Scope.CanChangeLine(db, ctx, process, Permission.TenantManage)
+                          - type: Editor
+                            name: OrderOfThePhase
+                            label:
+                              text: Order of the phase
+
+                            property: Order
+                            editable: (processPhase, process, db, ctx) => Scope.CanChangeLine(db, ctx, process, Permission.TenantManage)
+                          - type: Action
+                            name: Actions
+                            actions:
+                              - actionType: EntityDelete
+                                enabled: true
+                                label:
+                                  text: Delete
+
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        clientEvaluation: true
+          - label:
+              text: Templates
+
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: Default Activity create
+                    openTarget: Modal
+                    label:
+                      text: New template
+
+                    icon: Create
+                    parameters:
+                      Process: (process, db, ctx) => process
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (process, db, ctx) => db.DefaultActivitySet.Where(t => t.Process == process)
+                        entity: DefaultActivity
+                        pageSize: 50
+                        columns:
+                          - type: Entity
+                            name: Name
+                            label:
+                              text: Name
+
+                            value: (defaultActivity, model, db, ctx) => defaultActivity
+                            display: (defaultActivity, model, db, ctx) => defaultActivity.Name
+                            detailPage: Default Activity detail
+                          - type: Text
+                            name: Trigger
+                            label:
+                              text: Trigger
+
+                            value: (defaultActivity, model, db, ctx) => defaultActivity.TriggerEvent
+                          - type: Text
+                            name: Step
+                            label:
+                              text: Step
+
+                            value: (defaultActivity, model, db, ctx) => defaultActivity.StepOperation.Name
+                          - type: Text
+                            name: Owner
+                            label:
+                              text: Owner
+
+                            value: (defaultActivity, model, db, ctx) => defaultActivity.OwnerRule.Name
+                          - type: Text
+                            name: Archived
+                            label:
+                              text: Archived
+
+                            value: '(defaultActivity, model, db, ctx) => defaultActivity.Archived ? "✓" : ""'
+                        filtersView:
+                          elements:
+                            - type: Stack
+          - label:
+              text: Rules
+
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (process, db, ctx) => Scope.ActivityRules(db, ctx, db.ActivityRuleSet).Where(r => r.Template.Process == process)
+                        entity: ActivityRule
+                        pageSize: 50
+                        columns:
+                          - type: Entity
+                            name: Template
+                            label:
+                              text: Template
+
+                            value: (activityRule, model, db, ctx) => activityRule
+                            display: (activityRule, model, db, ctx) => activityRule.Template.Name
+                            detailPage: Activity Rule detail
+                            openTarget: Modal
+                          - type: Text
+                            name: Outcome
+                            label:
+                              text: Outcome
+
+                            value: (activityRule, model, db, ctx) => activityRule.Outcome.Name
+                          - type: Text
+                            name: MoveTo
+                            label:
+                              text: Move to
+
+                            value: (activityRule, model, db, ctx) => activityRule.MoveTo
+                          - type: Text
+                            name: Action
+                            label:
+                              text: Action
+
+                            value: (activityRule, model, db, ctx) => activityRule.Action.Name
+                          - type: Text
+                            name: NextTemplate
+                            label:
+                              text: Next template
+
+                            value: '(activityRule, model, db, ctx) => activityRule.NextTemplate != null ? activityRule.NextTemplate.Name : ""'
+                          - type: Action
+                            name: Actions
+                            actions:
+                              - actionType: EntityDelete
+                                enabled: true
+                                label:
+                                  text: Delete
+
+                        filtersView:
+                          elements:
+                            - type: Stack
+accessCondition: (process, db, ctx) => Scope.CanView(db, ctx, process)

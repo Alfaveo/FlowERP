@@ -1,0 +1,45 @@
+
+
+title:
+  text: Save the configuration
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      return ConfigScreen.Save(db, ctx, model.Yaml, model.Description);
+  }
+model:
+  attributes:
+    - type: String
+      name: Description
+      stringKind: Multiline
+      defaultLabel:
+        text: Describe the change
+
+    - type: String
+      name: Transcript
+      stringKind: Multiline
+      defaultLabel:
+        text: Transcript or notes of a meeting
+
+    - type: Bool
+      name: Reload
+      defaultLabel:
+        text: Load the current configuration again
+
+    - type: String
+      name: Yaml
+      stringKind: Multiline
+      defaultLabel:
+        text: Configuration (yaml)
+
+  references:
+    - type: DirectNullable
+      name: RevertTo
+      entity: TenantConfigVersion
+      options: (model, db, ctx) => ConfigVersions.Visible(db, ctx)
+      defaultLabel:
+        text: Revert to version
+
+executeCondition: (model, db, ctx) => ConfigTools.CanUse(db, ctx)

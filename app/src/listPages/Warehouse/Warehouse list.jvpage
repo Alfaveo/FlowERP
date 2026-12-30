@@ -1,0 +1,76 @@
+address: warehouse-list
+accessCondition: (model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse)
+elements:
+  - type: PageHeader
+    title:
+      text: Warehouses
+
+    endActions:
+
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Stock Receipt list
+        label:
+          text: Stock receipts
+
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Stock Issue list
+        label:
+          text: Stock issues
+
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Stock Transfer list
+        label:
+          text: Stock transfers
+
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Queue Reservation list
+        label:
+          text: Reservations
+
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: Warehouse create
+        label:
+          text: Warehouse
+
+        icon: Create
+  - type: DataGrid
+    dataSource: (_, db, ctx) => Scope.Of(db, ctx, db.WarehouseSet)
+    entity: Warehouse
+    pageSize: 50
+    columns:
+      - type: Entity
+        name: Warehouse
+        label:
+          text: Warehouse
+
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.Name
+        detailPage: Warehouse detail
+      - type: Text
+        name: Address
+        label:
+          text: Address
+
+        value: (warehouse, model, db, ctx) => warehouse.Address
+      - type: Action
+        name: Actions
+        actions:
+          - actionType: EntityDelete
+            label:
+              text: Delete
+
+    filtersView:
+      elements:
+        - type: Stack
+    pageModel: true
+    fullPage: true

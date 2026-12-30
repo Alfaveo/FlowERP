@@ -1,0 +1,79 @@
+
+entity: FinanceView
+elements:
+  - type: Box
+    direction: Horizontal
+    wrap: true
+    gap: Md
+    align: Center
+    elements:
+      - type: Text
+        style: Important
+        content:
+          text: Overview
+
+        visible: (view, db, ctx) => view.Name == "Finance" && TenantModules.MenuShows(db, ctx, TenantModules.Finance) && FinanceQuery.CanSee(db, ctx)
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Finance
+        label:
+          text: Overview
+
+        visible: (view, db, ctx) => view.Name != "Finance" && TenantModules.MenuShows(db, ctx, TenantModules.Finance) && FinanceQuery.CanSee(db, ctx)
+      - type: Text
+        style: Important
+        content:
+          text: Cash flow
+
+        visible: (view, db, ctx) => view.Name == "FinanceOutlook" && TenantModules.MenuShows(db, ctx, TenantModules.Finance) && FinanceQuery.CanSee(db, ctx)
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: FinanceOutlook
+        label:
+          text: Cash flow
+
+        visible: (view, db, ctx) => view.Name != "FinanceOutlook" && TenantModules.MenuShows(db, ctx, TenantModules.Finance) && FinanceQuery.CanSee(db, ctx)
+      - type: Text
+        style: Important
+        content:
+          text: Result
+
+        visible: (view, db, ctx) => (view.Name == "MonthlyResult" || view.Name == "Cost Suppliers To Classify list") && TenantModules.MenuShows(db, ctx, TenantModules.Finance) && FinanceQuery.CanSee(db, ctx)
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: MonthlyResult
+        label:
+          text: Result
+
+        visible: (view, db, ctx) => view.Name != "MonthlyResult" && view.Name != "Cost Suppliers To Classify list" && TenantModules.MenuShows(db, ctx, TenantModules.Finance) && FinanceQuery.CanSee(db, ctx)
+      - type: Text
+        style: Important
+        content:
+          text: Receivables and payables
+
+        visible: (view, db, ctx) => view.Name == "Finance Receivables" && TenantModules.MenuShows(db, ctx, TenantModules.Finance) && FinanceQuery.CanSee(db, ctx)
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Finance Receivables
+        label:
+          text: Receivables and payables
+
+        visible: (view, db, ctx) => view.Name != "Finance Receivables" && TenantModules.MenuShows(db, ctx, TenantModules.Finance) && FinanceQuery.CanSee(db, ctx)
+      - type: Text
+        style: Important
+        content:
+          text: Group
+
+        visible: (view, db, ctx) => view.Name == "Finance Group" && TenantModules.MenuShows(db, ctx, TenantModules.Finance) && FinanceQuery.CanSee(db, ctx) && FinanceGroup.CanView(db, ctx)
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Finance Group
+        label:
+          text: Group
+
+        visible: (view, db, ctx) => view.Name != "Finance Group" && TenantModules.MenuShows(db, ctx, TenantModules.Finance) && FinanceQuery.CanSee(db, ctx) && FinanceGroup.CanView(db, ctx)

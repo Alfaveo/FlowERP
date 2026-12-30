@@ -1,0 +1,58 @@
+title:
+  text: Change modules
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var tenant = model.Tenant ?? TenantContext.Current(db, ctx);
+      if (!TenancyUi.Can(db, ctx, tenant, Permission.TenantManage))
+          throw new BusinessException(App.Translations.MsgTenancyOnlyAdminModules);
+      TenantModules.Set(db, tenant, new System.Collections.Generic.Dictionary<string, bool>
+      {
+          [TenantModules.Goods] = model.Goods, [TenantModules.Services] = model.Services, [TenantModules.Warehouse] = model.Warehouse,
+          [TenantModules.Purchase] = model.Purchase, [TenantModules.Production] = model.Production, [TenantModules.Finance] = model.Finance,
+      }, TenancyUi.IsDeveloper(ctx));
+      return new CommandResult(true, string.Format(App.Translations.MsgTenancyModulesSet, tenant.Code, string.Join(", ", TenantModules.All.Select(m => string.Format(TenantModules.Has(tenant, m) ? App.Translations.MsgTenancyModuleOn : App.Translations.MsgTenancyModuleOff, m)))));
+  }
+model:
+  attributes:
+    - type: Bool
+      name: Goods
+      defaultLabel:
+        text: Goods
+
+    - type: Bool
+      name: Services
+      defaultLabel:
+        text: Services
+
+    - type: Bool
+      name: Warehouse
+      defaultLabel:
+        text: Warehouse
+
+    - type: Bool
+      name: Purchase
+      defaultLabel:
+        text: Purchase
+
+    - type: Bool
+      name: Production
+      defaultLabel:
+        text: Production
+
+    - type: Bool
+      name: Finance
+      defaultLabel:
+        text: Finance
+
+  references:
+    - type: DirectNullable
+      name: Tenant
+      entity: Tenant
+      defaultLabel:
+        text: Tenant
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage)

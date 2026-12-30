@@ -1,0 +1,31 @@
+entity: Attachment
+entityPage: Detail
+address: attachment-detail
+elements:
+  - type: PageHeader
+    title:
+      text: Attachment
+
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Attachment list
+        label:
+          text: List
+
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: Stack
+            elements:
+              - type: Field
+                property: Name
+              - type: Field
+                property: Document
+accessCondition: (attachment, db, ctx) => Scope.CanView(db, ctx, attachment)
+modalWindowSize: Small

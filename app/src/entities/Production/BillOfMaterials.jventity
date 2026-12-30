@@ -1,0 +1,68 @@
+id: 052216bd-263e-44c7-a797-d6b73c172c4b
+displayName:
+  text: Bill Of Materials
+
+displayNamePlural:
+  text: Bill Of Materials
+
+display: (item) => item.Name
+inherits:
+  - ITenantOwned
+  - TimeStamp
+attributes:
+  - type: String
+    id: 68bcd629-48eb-4717-b51e-bf8627b02bf2
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: Decimal
+    id: b0d9a1f4-ca5f-4dfd-b6d2-c7021cc73b60
+    name: ProductionDurationHours
+    defaultLabel:
+      text: Production Duration Hours
+
+  - type: Decimal
+    id: 4fc7d2a6-aa9e-444b-8f1e-b54109c59ee7
+    name: ProductionDurationDays
+    defaultLabel:
+      text: Production Duration Days
+
+references:
+  - type: EntityComposition
+    id: c8789f4d-a57f-412b-b4d9-116cb36a9558
+    name: Inputs
+    entity: BillOfMaterialsInput
+    defaultLabel:
+      text: Inputs
+
+    complementary: BillOfMaterials
+  - type: EntityComposition
+    id: 16020086-e183-4fb9-91bb-16036bc2e7ed
+    name: Outputs
+    entity: BillOfMaterialsOutput
+    defaultLabel:
+      text: Outputs
+
+    complementary: BillOfMaterials
+  - type: EntityComposition
+    id: 4201603d-a35d-4d7a-8a9f-d2dc80130d16
+    name: ProductionRequestItems
+    entity: ProductionOrderItem
+    defaultLabel:
+      text: Production Request Items
+
+    complementary: BillOfMaterials
+  - type: Codebook
+    id: 845a2caa-86c1-42b6-8266-e859a33f2272
+    name: ReviewStatus
+    codebook: ReviewStatus
+    defaultCodebookEntry: IS_UNKNOWN
+    defaultLabel:
+      text: Review Status
+
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)
+createCondition: (billOfMaterials, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Production) && Scope.CanSave(db, ctx, billOfMaterials) && Compositions.AddsOnly(db, billOfMaterials, billOfMaterials.Inputs, "BillOfMaterials", input => StockRows.MayAddBillOfMaterialsInput(db, ctx, billOfMaterials, input)) && Compositions.AddsOnly(db, billOfMaterials, billOfMaterials.Outputs, "BillOfMaterials", output => StockRows.MayAddBillOfMaterialsOutput(db, ctx, billOfMaterials, output)) && Compositions.AddsNone(db, billOfMaterials, billOfMaterials.ProductionRequestItems, "BillOfMaterials")
+updateCondition: (billOfMaterials, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Production) && Scope.CanSave(db, ctx, billOfMaterials) && Compositions.AddsOnly(db, billOfMaterials, billOfMaterials.Inputs, "BillOfMaterials", input => StockRows.MayAddBillOfMaterialsInput(db, ctx, billOfMaterials, input)) && Compositions.AddsOnly(db, billOfMaterials, billOfMaterials.Outputs, "BillOfMaterials", output => StockRows.MayAddBillOfMaterialsOutput(db, ctx, billOfMaterials, output)) && Compositions.AddsNone(db, billOfMaterials, billOfMaterials.ProductionRequestItems, "BillOfMaterials")
+deleteCondition: (billOfMaterials, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Production) && Scope.CanDelete(db, ctx, billOfMaterials)

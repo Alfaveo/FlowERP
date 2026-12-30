@@ -1,0 +1,26 @@
+command: AddCaseCost
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => Scope.Belongs(db, ctx, model.Sale)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleAddCaseCost
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    gap: Md
+    elements:
+      - type: Field
+        property: Name
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Date
+          - - type: Field
+              property: Quantity
+              value: (model, db, ctx) => 1
+          - - type: Field
+              property: UnitCost
+      - type: Field
+        property: Note

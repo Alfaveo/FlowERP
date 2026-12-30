@@ -1,0 +1,19 @@
+title:
+  text: Add Services To Offer
+
+code: (model, db, ctx) => AddItemsToDocumentHelper.AddServices(db, model.Parent, model.Selection.Query())
+model:
+  references:
+    - type: EntityManyToMany
+      name: Selection
+      entity: Service
+      defaultLabel:
+        text: Selection
+
+    - type: Direct
+      name: Parent
+      entity: SalesOffer
+      defaultLabel:
+        text: Parent
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Selection, model.Parent)

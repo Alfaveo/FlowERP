@@ -1,0 +1,50 @@
+displayName: Bank Settings
+displayNamePlural: Bank Settings
+attributes:
+  - type: String
+    id: bc6474e6-f0b6-4e55-9f3b-57dd889853e6
+    name: BankName
+    defaultLabel:
+      text: Bank Name
+
+  - type: String
+    id: d9b10ce8-4e73-4b06-9197-f21dd393aec1
+    name: BankCode
+    defaultLabel:
+      text: Bank Code
+
+  - type: String
+    id: 9ad2d282-c28e-498e-91e4-73a3d82d5b8f
+    name: BIC
+    defaultLabel:
+      text: BIC
+
+  - type: String
+    id: de84dbe4-14c6-47aa-ad09-16b10473e931
+    name: AccountHolder
+    defaultLabel:
+      text: Account Holder
+
+  - type: String
+    id: 0485637b-ff45-4e91-a74b-e35c76b866fe
+    name: AccountPrefix
+    defaultLabel:
+      text: Account Prefix
+
+  - type: String
+    id: d903242e-a972-4159-8299-fc6bc36eae8a
+    name: IBAN
+    defaultLabel:
+      text: IBAN
+
+  - type: String
+    id: 5decfafd-3236-40b3-8d8a-be614aba2797
+    name: BankCurrency
+    defaultLabel:
+      text: Bank Currency
+
+  - type: String
+    id: cb86ff72-4975-48ef-8876-a2234f0d5711
+    name: AccountNumber
+    defaultLabel:
+      text: Account Number

@@ -1,0 +1,11 @@
+commandApis:
+  - type: CommandPOST
+    name: V1SalesOrderComplete
+    endpointName: v1-sales-order-complete
+    command: V1SalesOrderComplete
+    authentication: Custom
+    allowedUsers:
+      - API
+    customAuthentication: Partner token
+    modelMapping: MapBodyText
+    modelMappingAttribute: Data

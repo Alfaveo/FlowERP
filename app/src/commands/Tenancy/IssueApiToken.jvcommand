@@ -1,0 +1,28 @@
+title:
+  text: Issue API token
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      if (!TenancyUi.Can(db, ctx, model.Tenant, Permission.IntegrationsManage))
+          throw new BusinessException(App.Translations.MsgTenancyOnlyAdminIssuesTokens);
+      var token = ApiAuth.Issue(db, model.Tenant, ApiTokenType.PARTNER, model.Name);
+
+      return new CommandResult(true, string.Format(App.Translations.MsgTenancyTokenIssued, model.Tenant.Code, token));
+  }
+model:
+  attributes:
+    - type: String
+      name: Name
+      defaultLabel:
+        text: Name
+
+  references:
+    - type: Direct
+      name: Tenant
+      entity: Tenant
+      defaultLabel:
+        text: Tenant
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.IntegrationsManage)

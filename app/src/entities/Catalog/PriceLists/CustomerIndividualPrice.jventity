@@ -1,0 +1,89 @@
+id: d7bbf6a5-b804-4dd0-bf98-105c3cf53a67
+displayName:
+  text: Customer Individual Price
+
+displayNamePlural:
+  text: Customer Individual Prices
+
+display: |-
+  (item) => item.Service != null ? item.Service.Name : item.Item != null ? item.Item.Name : ""
+inherits:
+  - TimeStamp
+  - Originated
+  - ITenantOwned
+attributes:
+  - id: d9a77bb2-9b7b-4fca-970c-962ce6605dc0
+    type: Decimal
+    name: Price
+    nullable: true
+    defaultLabel:
+      text: Fixed price (excl. VAT)
+
+  - id: da132897-5a84-47ea-be4f-15cffd83de24
+    type: Decimal
+    name: DiscountPercent
+    nullable: true
+    defaultLabel:
+      text: Discount (%)
+
+  - id: a77d3ea3-cdfa-423e-a3fe-8e13f1217bd2
+    type: DateTime
+    name: ValidFrom
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Valid from
+
+  - id: 0cfd5498-0de7-4d91-8a6f-97c6f109283e
+    type: DateTime
+    name: ValidTo
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Valid to
+
+  - id: 854e4d2e-fdfd-4245-b8d0-eae007d3e20e
+    type: String
+    name: Note
+    defaultLabel:
+      text: Note
+
+references:
+  - id: 6af0d5b8-c5ab-4239-b1c4-0d0e27349b84
+    type: Direct
+    name: Customer
+    entity: Customer
+    defaultLabel:
+      text: Customer
+
+  - id: ff3e3f22-0193-4a9a-b7a3-d20f05b4b7df
+    type: DirectNullable
+    name: Service
+    entity: Service
+    options: (price, db, ctx) => ServiceArchive.Offered(Scope.Of(db, ctx, db.ServiceSet))
+    defaultLabel:
+      text: Service
+
+  - id: bae66cef-6061-4631-9b5f-d267643aff1f
+    type: DirectNullable
+    name: Item
+    entity: Item
+    options: (price, db, ctx) => Scope.Of(db, ctx, db.ItemSet)
+    defaultLabel:
+      text: Goods
+
+  - id: 25752b36-a6a4-4249-ba9a-f468745f8f7c
+    type: Direct
+    name: Currency
+    entity: Currency
+    defaultLabel:
+      text: Currency
+
+indexes:
+  - members: [Customer, Service]
+  - members: [Customer, Item]
+createCondition: (price, db, ctx) => Scope.CanSave(db, ctx, price) && PriceListRules.ValidIndividualPrice(db, ctx, price) && Origins.KeepsNew(price, ctx)
+updateCondition: (price, db, ctx) => Scope.CanSave(db, ctx, price) && Scope.KeepsLinks(db, price, "Customer") && PriceListRules.ValidIndividualPrice(db, ctx, price) && Origins.KeepsStored(db, price)
+deleteCondition: (price, db, ctx) => Scope.CanDelete(db, ctx, price)
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

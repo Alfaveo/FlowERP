@@ -1,0 +1,28 @@
+title:
+  text: Download
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return InvoiceLinks.Result(db, model.Invoice, model.Token, model.Kind);
+  }
+model:
+  attributes:
+    - type: String
+      name: Token
+      defaultLabel:
+        text: Token
+
+    - type: String
+      name: Kind
+      defaultLabel:
+        text: Kind
+
+  references:
+    - type: Direct
+      name: Invoice
+      entity: OutgoingInvoice
+      defaultLabel:
+        text: Invoice

@@ -1,0 +1,123 @@
+entity: TenantMembership
+entityPage: Detail
+address: tenant-membership-detail
+elements:
+  - type: PageHeader
+    title:
+      text: Tenant Membership
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Tenant
+                  enabled: false
+                - type: Field
+                  property: User
+                  enabled: false
+                  validators:
+                    - message:
+                        text: A membership stays with its person; for another person deactivate it and add a member.
+
+                      severity: Error
+                      when: (tenantMembership, db, ctx) => TenancyAdmin.KeepsUser(db, tenantMembership)
+                    - message:
+                        text: The person already has a membership in this company.
+
+                      severity: Error
+                      when: (tenantMembership, db, ctx) => TenancyAdmin.IsOnlyMembership(db, tenantMembership)
+                    - message:
+                        text: A membership stays in its company.
+
+                      severity: Error
+                      when: (tenantMembership, db, ctx) => TenancyAdmin.KeepsTenant(db, tenantMembership)
+              - - type: Field
+                  property: Role
+                  options: (tenantMembership, db, ctx) => TenancyUi.GrantableRoles(db, ctx, tenantMembership.Tenant)
+                  validators:
+                    - message:
+                        text: The roles Owner and Admin are given and changed only by who administers the company (Owner only by an owner) or the developer.
+
+                      severity: Error
+                      when: (tenantMembership, db, ctx) => TenancyUi.CanSaveMembership(db, ctx, tenantMembership)
+                    - message:
+                        text: The company must have an active owner. First add a second owner, then demote or deactivate this one.
+
+                      severity: Error
+                      when: (tenantMembership, db, ctx) => TenancyAdmin.KeepsAnOwner(db, tenantMembership, false)
+                - type: Field
+                  property: Active
+                  validators:
+                    - message:
+                        text: The company must have an active owner. First add a second owner, then demote or deactivate this one.
+
+                      severity: Error
+                      when: (tenantMembership, db, ctx) => TenancyAdmin.KeepsAnOwner(db, tenantMembership, false)
+      - type: TabContainer
+        tabs:
+          - label:
+              text: Area roles
+
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: Tenant Membership Role create
+                    openTarget: Modal
+                    label:
+                      text: Add area
+
+                    icon: Create
+                    parameters:
+                      Membership: (tenantMembership, db, ctx) => tenantMembership
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (tenantMembership, db, ctx) => db.TenantMembershipRoleSet.Where(r => r.Membership == tenantMembership)
+                        entity: TenantMembershipRole
+                        pageSize: 50
+                        clientEvaluation: true
+                        columns:
+                          - type: Text
+                            name: Area
+                            label:
+                              text: Area
+
+                            value: '(tenantMembershipRole, model, db, ctx) => tenantMembershipRole.Area != null ? tenantMembershipRole.Area.Name : ""'
+                          - type: Editor
+                            name: ReadOnly
+                            label:
+                              text: Read only
+
+                            property: ReadOnly
+                            editable: (tenantMembershipRole, model, db, ctx) => TenancyAdmin.CanAdministerRolesOf(db, ctx, tenantMembershipRole.Membership.Tenant)
+                          - type: Text
+                            name: Permissions
+                            label:
+                              text: Permissions
+
+                            value: (tenantMembershipRole, model, db, ctx) => Access.DescribeArea(tenantMembershipRole.Area, tenantMembershipRole.ReadOnly)
+                            sortable: false
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        batchActions:
+                          - actionType: EntityDelete
+                            label:
+                              text: Remove area
+
+accessCondition: (tenantMembership, db, ctx) => TenancyUi.CanManage(db, ctx, tenantMembership.Tenant)

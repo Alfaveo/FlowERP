@@ -1,0 +1,57 @@
+id: c720b793-f51f-4a39-8342-9f1856d9a5e5
+displayName:
+  text: Purpose
+
+displayNamePlural:
+  text: Purposes
+
+display: (item) => item.Name
+
+inherits:
+  - ITenantOwned
+  - TimeStamp
+  - Originated
+attributes:
+  - id: c51cf405-663c-4ec4-8d21-e5e12ad7df4e
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - id: 75ad9d3b-01e3-4b82-a9e2-8ad628699fd5
+    type: String
+    name: Code
+    defaultLabel:
+      text: Code
+
+  - id: 626689d1-2a35-4814-bb0e-4ab86b3ee130
+    type: Bool
+    name: Active
+    default: true
+    defaultLabel:
+      text: Active
+
+references:
+  - id: 67090787-7aa1-47d9-ada4-eaf8e16e62bb
+    type: Codebook
+    name: Kind
+    codebook: PurposeKind
+    defaultCodebookEntry: OTHER
+    defaultLabel:
+      text: Kind
+
+  - id: 8b0a2243-49f8-452f-9e29-65d190d41777
+    type: DirectNullable
+    name: Parent
+    entity: Purpose
+    options: (purpose, db, ctx) => Scope.Of(db, ctx, db.PurposeSet)
+    defaultLabel:
+      text: Parent purpose
+
+indexes:
+  - members: [Tenant, Code]
+createCondition: (purpose, db, ctx) => Scope.CanSave(db, ctx, purpose, Permission.TenantManage) && CostPurposes.ValidParent(db, purpose) && !string.IsNullOrWhiteSpace(purpose.Code) && CostPurposes.CodeFree(db, ctx, purpose) && Origins.KeepsNew(purpose, ctx)
+updateCondition: (purpose, db, ctx) => Scope.CanSave(db, ctx, purpose, Permission.TenantManage) && CostPurposes.ValidParent(db, purpose) && !string.IsNullOrWhiteSpace(purpose.Code) && CostPurposes.CodeFree(db, ctx, purpose) && Origins.KeepsStored(db, purpose)
+deleteCondition: (purpose, db, ctx) => Scope.CanDelete(db, ctx, purpose, Permission.TenantManage) && CostPurposes.Unused(db, purpose)
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

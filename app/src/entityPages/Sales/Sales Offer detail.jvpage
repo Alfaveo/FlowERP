@@ -1,0 +1,413 @@
+entity: SalesOffer
+entityPage: Detail
+address: sales-offer-detail
+elements:
+  - type: PageHeader
+    title: (salesOffer, db, ctx) => PageTitles.Doc(salesOffer.Number, "Sales Offer", "Sales Offer")
+    toolbar:
+      type: WorkflowToolbar
+    endActions:
+      - type: Button
+        action: ExecuteCommand
+        command: ResendOfferToCustomer
+        label:
+          text: Send Again
+
+        icon: Redo
+        visible: (salesOffer, db, ctx) => salesOffer.Status == SalesOfferStatus.SENT && Access.Can(ctx, db, Permission.OfferSend)
+        parameters:
+          Entity: (salesOffer, db, ctx) => salesOffer
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Sale detail
+        entity: (salesOffer, db, ctx) => salesOffer.Sale
+        label:
+          text: Business Case
+
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Number
+                - type: Field
+                  property: InvoiceOnCompletion
+                - type: Field
+                  property: Intro
+              - - type: Field
+                  property: ValidUntil
+                - type: Field
+                  property: Name
+      - type: TabContainer
+        tabs:
+          - label:
+              text: Offer Items
+
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+
+                  - type: Button
+                    action: OpenUrl
+                    url: (salesOffer, db, ctx) => PublicLinks.OfferUrl(db, salesOffer, false)
+                    openTarget: NewTab
+                    visible: (salesOffer, db, ctx) => salesOffer.Status != SalesOfferStatus.EXPIRED && salesOffer.Status != SalesOfferStatus.CANCELLED
+                    label:
+                      text: Offer Public Page
+
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (offer, db, ctx) => db.SalesOfferItemSet.Where(i => i.Offer == offer)
+                        entity: SalesOfferItem
+                        pageSize: 50
+                        columns:
+                          - type: Entity
+                            name: Name
+                            label:
+                              text: Name
+
+                            value: (salesOfferItem, model, db, ctx) => salesOfferItem
+                            display: (salesOfferItem, model, db, ctx) => salesOfferItem.Name
+                            detailPage: Sales Offer Item detail
+                            openTarget: Modal
+                          - type: Text
+                            name: Code
+                            label:
+                              text: Code
+
+                            value: (salesOfferItem, model, db, ctx) => salesOfferItem.Item.Code
+
+                          - type: Editor
+                            name: Quantity
+                            label:
+                              text: Quantity
+
+                            property: Quantity
+                            editable: (offerItem, offer, db, ctx) => CaseLines.CanEditOfferLines(db, ctx, offer.Id)
+                            display: (offerItem, model, db, ctx) => CaseLines.QuantityText(offerItem.Quantity, offerItem.UnitOfMeasure.Symbol)
+                          - type: Editor
+                            name: UnitPrice
+                            label:
+                              text: Unit Price
+
+                            property: UnitPrice
+                            editable: (offerItem, offer, db, ctx) => CaseLines.CanEditOfferLines(db, ctx, offer.Id)
+                            display: (offerItem, model, db, ctx) => Currencies.Format(offerItem.UnitPrice, offerItem.Offer.Sale.Currency.Symbol)
+                          - type: Decimal
+                            name: Total
+                            label:
+                              text: Total
+
+                            value: (salesOfferItem, model, db, ctx) => salesOfferItem.UnitPrice * salesOfferItem.Quantity * (100 - salesOfferItem.DiscountPercent) / 100
+                            display: (offerItem, model, db, ctx) => Currencies.Format(offerItem.UnitPrice * offerItem.Quantity * (100 - offerItem.DiscountPercent) / 100, offerItem.Offer.Sale.Currency.Symbol)
+                            summaryType: Sum
+                            summaryDisplay: (value) => Currencies.Format(value)
+                          - type: Entity
+                            name: Service
+                            label:
+                              text: Service
+
+                            value: (salesOfferItem, model, db, ctx) => salesOfferItem.Service
+                            display: (salesOfferItem, model, db, ctx) => salesOfferItem.Service.Name
+                            detailPage: Service detail
+                          - type: Entity
+                            name: Item
+                            label:
+                              text: Item
+
+                            value: (salesOfferItem, model, db, ctx) => salesOfferItem.Item
+                            display: (salesOfferItem, model, db, ctx) => salesOfferItem.Item.Name
+                            detailPage: Item detail
+                          - type: Text
+                            name: Production
+                            label:
+                              text: Production
+
+                            value: (salesOfferItem, model, db, ctx) => salesOfferItem.AtpQuote
+                          - type: Editor
+                            name: Discount_
+                            label:
+                              text: Discount %
+
+                            property: DiscountPercent
+                            editable: (offerItem, offer, db, ctx) => CaseLines.CanEditOfferLines(db, ctx, offer.Id)
+                          - type: Action
+                            name: Actions
+                            actions:
+                              - actionType: ExecuteCommand
+                                parameters:
+                                  Entity: (row, model, db, ctx) => row
+                                enabled: (salesOfferItem, model, db, ctx) => salesOfferItem.Item != null
+                                visible: (salesOfferItem, model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Production) && Access.CanWrite(ctx, db)
+                                command: AskProductionOfferLine
+                                label:
+                                  text: Ask production
+
+                                icon: Industry
+                        highlights:
+                          - name:
+                              text: Without Product
+
+                            shading: Danger
+                            when: (offerItem, model, db, ctx) => offerItem.Item == null && offerItem.Service == null
+                        filtersView:
+                          elements:
+                            - type: Stack
+          - label:
+              text: Available Items
+
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (salesOffer, db, ctx) => Scope.Of(db, ctx, db.ItemSet).Where(i => !salesOffer.Items.Select(ei => ei.Item).Contains(i))
+                        entity: Item
+                        pageSize: 50
+                        columns:
+                          - type: Text
+                            name: Name
+                            label:
+                              text: Name
+
+                            value: (item, model, db, ctx) => item.Name
+                          - type: HtmlText
+                            name: Photo
+                            label:
+                              text: Photo
+
+                            value: " (item, model, db, ctx) =>  item.Photo != null ? $\"<img src='{App.Urls.Documents.Generate(item.Photo)}' style='width:100px;height:100px;object-fit:cover;'/>\" : \"\""
+                            sortable: false
+                          - type: Text
+                            name: EAN
+                            label:
+                              text: EAN
+
+                            value: (item, model, db, ctx) => item.EAN
+                          - type: RichText
+                            name: Description
+                            label:
+                              text: Description
+
+                            value: (item, model, db, ctx) => item.Description
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        batchActions:
+                          - actionType: ExecuteCommand
+                            parameters:
+                              Selection: (selection, model, db, ctx) => selection
+                              Parent: (selection, model, db, ctx) => model
+                            command: AddItemsToOffer
+                            label:
+                              text: Add Items To Offer
+
+                            visible: (model, db, ctx) => Access.CanWrite(ctx, db)
+          - label:
+              text: Services
+
+            visible: (salesOffer, db, ctx) => Scope.Of(db, ctx, db.ServiceSet).Any()
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (salesOffer, db, ctx) => ServiceArchive.Offered(Scope.Of(db, ctx, db.ServiceSet)).Where(s => !salesOffer.Items.Select(i => i.Service).Contains(s))
+                        entity: Service
+                        pageSize: 50
+                        columns:
+                          - type: Entity
+                            name: Name
+                            label:
+                              text: Name
+
+                            value: (service, model, db, ctx) => service
+                            display: (item, model, db, ctx) => item.Name
+                            detailPage: Service detail
+                          - type: Text
+                            name: Type
+                            label:
+                              text: Type
+
+                            value: (service, model, db, ctx) => service.Type.Name
+                          - type: Text
+                            name: Description
+                            label:
+                              text: Description
+
+                            value: (service, model, db, ctx) => service.Description
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        batchActions:
+                          - actionType: ExecuteCommand
+                            parameters:
+                              Selection: (selection, model, db, ctx) => selection
+                              Parent: (selection, model, db, ctx) => model
+                            command: AddServicesToOffer
+                            label:
+                              text: Add Services To Offer
+
+                            visible: (model, db, ctx) => Access.CanWrite(ctx, db)
+          - label:
+              text: Document Preview
+
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DocumentViewer
+                        documentAttribute: Document
+          - label:
+              text: Communication
+
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (offer, db, ctx) => Scope.Communications(db, ctx, db.CommunicationSet).Where(c => c.SalesOffer == offer)
+                        entity: Communication
+                        pageSize: 50
+                        columns:
+                          - type: Text
+                            name: DateCreated
+                            label:
+                              text: Date Created
+
+                            value: (communication, model, db, ctx) => communication.DateCreated.ToShortDateString()+ " " + communication.DateCreated.ToShortTimeString()
+                            customSort: (communication, model, db, ctx) => communication.DateCreated
+                          - type: Entity
+                            name: EmailSubject
+                            label:
+                              text: Email Subject
+
+                            value: (communication, model, db, ctx) => communication
+                            display: (item, model, db, ctx) => item.EmailSubject
+                            detailPage: Communication detail
+                          - type: Text
+                            name: CommunicationDirection
+                            label:
+                              text: Communication Direction
+
+                            value: (communication, model, db, ctx) => communication.CommunicationDirection.Name
+                        filtersView:
+                          elements:
+                            - type: Stack
+          - label:
+              text: Activities
+
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: Activity create
+                    openTarget: Modal
+                    label:
+                      text: Activity
+
+                    icon: Create
+                    parameters:
+                      SalesOffer: (salesOffer, db, ctx) => salesOffer
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (salesOffer, db, ctx) => ActivityKinds.Listed(db, ctx, Scope.Of(db, ctx, db.ActivitySet)).Where(a => a.SalesOffer == salesOffer)
+                        entity: Activity
+                        pageSize: 50
+
+                        clientEvaluation: true
+                        defaultSortColumn: Created
+                        defaultSortDirection: Desc
+                        columns:
+                          - type: Text
+                            name: Created
+                            label:
+                              text: Created
+
+                            value: (activity, model, db, ctx) => activity.DateCreated.ToString("d. M. yyyy HH:mm")
+                            customSort: (activity, model, db, ctx) => activity.DateCreated
+                          - type: Entity
+                            name: Activity
+                            label:
+                              text: Activity
+
+                            value: (activity, model, db, ctx) => activity
+                            display: (activity, model, db, ctx) => ActivityTexts.Name(activity)
+                            customSort: (activity, model, db, ctx) => activity.Name
+                            detailPage: Activity detail
+                          - type: Tags
+                            name: Status
+                            label:
+                              text: Status
+
+                            tags:
+                              - label: '(activity, model, db, ctx) => activity.Status.Name + (activity.Outcome == null || activity.Outcome == ActivityOutcome.NONE || activity.Outcome == ActivityOutcome.DONE || activity.Outcome == ActivityOutcome.DISMISSED ? "" : " (" + activity.Outcome.Name + ")")'
+                                color: (activity, model, db, ctx) => StatusTone.Of(activity.Status.Code)
+                            customSort: '(activity, model, db, ctx) => activity.Status.Name + (activity.Outcome == null || activity.Outcome == ActivityOutcome.NONE || activity.Outcome == ActivityOutcome.DONE || activity.Outcome == ActivityOutcome.DISMISSED ? "" : " (" + activity.Outcome.Name + ")")'
+                          - type: Text
+                            name: Due
+                            label:
+                              text: Due
+
+                            value: '(activity, model, db, ctx) => activity.DueDate == null ? "" : activity.DueDate.Value.ToShortDateString()'
+                            customSort: (activity, model, db, ctx) => activity.DueDate
+                          - type: Text
+                            name: Owner
+                            label:
+                              text: Owner
+
+                            value: '(activity, model, db, ctx) => activity.Team == "" ? "" : App.Translations.ValueTeam + " " + activity.Team'
+                          - type: Text
+                            name: Visibility
+                            label:
+                              text: Visibility
+
+                            value: (activity, model, db, ctx) => activity.Visibility.Name
+                          - type: Action
+                            name: Actions
+                            actions:
+                              - actionType: ExecuteCommand
+                                parameters:
+                                  Entity: (row, model, db, ctx) => row
+                                enabled: (activity, model, db, ctx) => activity.Status == ActivityState.NEW
+                                visible: (activity, model, db, ctx) => !(activity.Template != null && activity.Template.StepOperation == StepOperation.PROCESS_ACTION && activity.Template.Action == ProcessAction.PAY) && Access.CanWrite(ctx, db) && ActivityKinds.MayHandle(db, ctx, activity) && (activity.Template == null || activity.Template.StepOperation == null || activity.Template.StepOperation == StepOperation.NONE || !activity.Template.Confirm || activity.Status != ActivityState.NEW || activity.RunAt != null || (activity.ErrorMessage != null && activity.ErrorMessage != "") || activity.ActivitySummary == null || activity.ActivitySummary.Trim() == "" || Access.Can(ctx, db, Permission.ApiStepConfirm))
+                                command: ActivityDone
+                                label:
+                                  text: Done
+
+                                icon: CheckCircle
+                              - actionType: OpenPage
+                                page: Activity detail
+                                entity: (row, model, db, ctx) => row
+                                enabled: '(activity, model, db, ctx) => activity.Status == ActivityState.NEW && activity.RunAt == null && (activity.ErrorMessage == null || activity.ErrorMessage == "") && activity.ActivitySummary != null && activity.ActivitySummary.Trim() != ""'
+                                visible: (activity, model, db, ctx) => activity.Template != null && activity.Template.StepOperation == StepOperation.PROCESS_ACTION && activity.Template.Action == ProcessAction.PAY
+                                label: (model, db, ctx) => App.Translations.ActivityOpenStep
+                                icon: CheckCircle
+                        filtersView:
+                          elements:
+                            - type: Stack
+accessCondition: (salesOffer, db, ctx) => Scope.CanView(db, ctx, salesOffer)

@@ -1,0 +1,68 @@
+entity: Purpose
+entityPage: Detail
+address: purpose-detail
+
+elements:
+  - type: PageHeader
+    title: (purpose, db, ctx) => PageTitles.Of(purpose.Name, "Purpose", "Purpose")
+    endActions:
+      - type: Button
+        action: EntityDelete
+        style: Link
+        page: PurposesAndCategories
+        label:
+          text: Delete
+
+        confirmationQuestion: '(purpose, db, ctx) => string.Format(App.Translations.PurposeDeleteQuestion, purpose.Name)'
+        visible: (purpose, db, ctx) => Scope.CanDelete(db, ctx, purpose, Permission.TenantManage) && CostPurposes.Unused(db, purpose)
+
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: NotificationBox
+    content:
+      text: The purpose is in use (a cost, an income, a case, a category or a sub-purpose names it), so it cannot be deleted. To stop using it, deactivate it.
+
+    notificationBoxType: Info
+    visible: (purpose, db, ctx) => PurposesUi.InUse(db, purpose)
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Name
+                  validators:
+                    - message:
+                        text: Name the purpose.
+
+                      severity: Error
+                      when: (purpose, db, ctx) => !string.IsNullOrWhiteSpace(purpose.Name)
+                - type: Field
+                  property: Code
+                  validators:
+                    - message:
+                        text: Give the purpose a code (its id in the configuration of the company).
+
+                      severity: Error
+                      when: (purpose, db, ctx) => !string.IsNullOrWhiteSpace(purpose.Code)
+                    - message:
+                        text: Another purpose of the company already has this code.
+
+                      severity: Error
+                      when: (purpose, db, ctx) => CostPurposes.CodeFree(db, ctx, purpose)
+                - type: Field
+                  property: Kind
+              - - type: Field
+                  property: Parent
+                  options: (purpose, db, ctx) => Scope.Of(db, ctx, PurposesUi.Parents(db.PurposeSet, purpose))
+                  validators:
+                    - message:
+                        text: A parent is an internal product without a parent of its own, never the purpose itself; a purpose with sub-purposes stays a top-level internal product.
+
+                      severity: Error
+                      when: (purpose, db, ctx) => CostPurposes.ValidParent(db, purpose)
+                - type: Field
+                  property: Active
+accessCondition: (purpose, db, ctx) => PurposesUi.CanSee(db, ctx) && Scope.CanView(db, ctx, purpose)

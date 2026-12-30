@@ -1,0 +1,265 @@
+@namespace AppTemplates.Sales_Business_Case_Order
+@model System.Object
+
+@{
+    var model = Model as OrderDocumentModel;
+    var order = model.order;
+    var settings = TenantSettings.Of(model.db, model.order);
+    var publicLink = PublicLinks.OrderUrl(order);
+
+    var amounts = InvoiceDocument.ForOrderAmounts(model.db, order);
+}
+
+<style>
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        line-height: 1.6;
+        color: #333333;
+        margin: 0;
+        padding: 0;
+    }
+    .container {
+        width: 100%;
+        max-width: 750px;
+        margin: 20px auto;
+        border-radius: 10px;
+        overflow: hidden;
+        border: 1px solid #e4e4e4;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+    .header {
+        background: linear-gradient(135deg, #0f2044 0%, #1a3a6e 100%);
+        padding: 32px 36px;
+        color: #ffffff;
+    }
+    .header h1 {
+        margin: 0 0 4px;
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: 0.3px;
+    }
+    .header p {
+        margin: 0;
+        font-size: 13px;
+        opacity: 0.65;
+    }
+    .content {
+        padding: 32px 36px;
+        background: #ffffff;
+    }
+    .intro {
+        font-size: 14px;
+        color: #444;
+        margin-bottom: 20px;
+        line-height: 1.8;
+    }
+    .intro strong {
+        color: #0f2044;
+    }
+    .attachments-note {
+        font-size: 13px;
+        color: #555;
+        background: #fffbf0;
+        border: 1px solid #f0d080;
+        border-radius: 8px;
+        padding: 12px 16px;
+        margin-bottom: 28px;
+    }
+    .attachments-note span {
+        font-weight: 600;
+        color: #7a5c00;
+    }
+    .status-link {
+        display: inline-block;
+        margin-bottom: 32px;
+        background: #0f2044;
+        color: #ffffff;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 11px 22px;
+        border-radius: 6px;
+        letter-spacing: 0.3px;
+    }
+    .status-link:hover {
+        background: #1a3a6e;
+    }
+    .section-title {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #aaa;
+        margin: 0 0 12px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #eee;
+    }
+    .items-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        margin-bottom: 32px;
+    }
+    .items-table th {
+        text-align: left;
+        padding: 10px 12px;
+        border-bottom: 2px solid #e8e8e8;
+        color: #888;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        white-space: nowrap;
+    }
+    .items-table td {
+        padding: 12px;
+        border-bottom: 1px solid #f0f0f0;
+        color: #333;
+        vertical-align: top;
+    }
+    .items-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+    .items-table tfoot td {
+        padding: 14px 12px;
+        border-top: 2px solid #e8e8e8;
+        font-size: 15px;
+        font-weight: 700;
+        color: #0f2044;
+    }
+    .text-right {
+        text-align: right;
+    }
+    .parties {
+        display: flex;
+        gap: 16px;
+        margin-bottom: 32px;
+    }
+    .party-block {
+        flex: 1;
+        border: 1px solid #e8e8e8;
+        border-radius: 8px;
+        padding: 16px 18px;
+        font-size: 12px;
+    }
+    .party-label {
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #aaa;
+        margin-bottom: 8px;
+    }
+    .party-name {
+        font-size: 14px;
+        font-weight: 700;
+        color: #0f2044;
+        margin-bottom: 6px;
+    }
+    .party-detail {
+        color: #666;
+        line-height: 1.9;
+    }
+    .footer {
+        background: #f8f8f8;
+        border-top: 1px solid #eeeeee;
+        padding: 20px 36px;
+        font-size: 11px;
+        color: #aaa;
+        text-align: center;
+        line-height: 2;
+    }
+</style>
+
+<div class="container">
+    <div class="header">
+        <h1>@App.Translations.OrderDocConfirmedTitle</h1>
+        <p>@App.Translations.OrderDocConfirmedLead</p>
+    </div>
+
+    <div class="content">
+        <p class="intro">
+            @App.Translations.OrderDocGreeting<br /><br />
+            @OrderDocuments.Sentence(App.Translations.OrderDocConfirmedIntro, "strong", order.Number, OrderDocuments.Date(order.DateCreated), order.RequiredDate.HasValue ? OrderDocuments.Date(order.RequiredDate.Value) : App.Translations.OrderDocNotSet)
+        </p>
+
+        <div class="attachments-note">
+            @OrderDocuments.Sentence(App.Translations.OrderDocAttachments, "span", App.Translations.OrderDocAttachmentInvoice, App.Translations.OrderDocAttachmentDeliveryNote)
+        </div>
+
+        @if (publicLink != "")
+        {
+            <a href='@publicLink' target='_blank' class="status-link">@App.Translations.OrderDocTrack &rarr;</a>
+        }
+
+        <div class="section-title">@App.Translations.OrderDocOrderedItems</div>
+        <table class="items-table">
+            <thead>
+                <tr>
+                    <th>@App.Translations.OrderDocProduct</th>
+                    <th style="width: 110px;">@App.Translations.OrderDocCode</th>
+                    <th class="text-right" style="width: 70px;">@App.Translations.OrderDocCount</th>
+                    <th class="text-right" style="width: 130px;">@App.Translations.OrderDocPriceNet</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in order.Items)
+                {
+                    <tr>
+                        <td>@item.Name</td>
+                        <td style="color:#888;font-family:'Consolas','Courier New',monospace;font-size:12px;">@(item.Item?.Code)</td>
+                        <td class="text-right">@item.Quantity</td>
+                        <td class="text-right">@(amounts.Lines.First(l => l.ItemId == item.Id).Net.ToString("N2")) @order.Sale.Currency.Symbol</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="3" class="text-right" style="font-size:13px;font-weight:400;color:#888;padding:10px 12px;">@App.Translations.OrderDocTaxBase</td>
+                    <td class="text-right">@(amounts.TotalWithoutVat.ToString("N2")) @order.Sale.Currency.Symbol</td>
+                </tr>
+                @foreach (var vat in amounts.VatGroups)
+                {
+                    <tr>
+                        <td colspan="3" class="text-right" style="font-size:13px;font-weight:400;color:#888;padding:10px 12px;">@string.Format(App.Translations.OrderDocVat, vat.Rate.ToString("0.##"))</td>
+                        <td class="text-right">@(vat.Vat.ToString("N2")) @order.Sale.Currency.Symbol</td>
+                    </tr>
+                }
+                <tr>
+                    <td colspan="3" class="text-right">@App.Translations.OrderDocTotalToPay</td>
+                    <td class="text-right">@(amounts.TotalWithVat.ToString("N2")) @order.Sale.Currency.Symbol</td>
+                </tr>
+            </tfoot>
+        </table>
+        <div class="section-title">@App.Translations.OrderDocAddresses</div>
+        <div class="parties">
+            <div class="party-block">
+                <div class="party-label">@App.Translations.OrderDocBillingAddress</div>
+                <div class="party-name">@order.Sale.Customer.Company.Name</div>
+                <div class="party-detail">
+                    @order.Sale.Customer.Company.BillingCity<br />
+                    @order.Sale.Customer.Company.BillingStreet<br />
+                    @order.Sale.Customer.Company.BillingPostalCode<br />
+                    @Countries.EnglishName(order.Sale.Customer.Company.BillingCountry)
+                </div>
+            </div>
+            <div class="party-block">
+                <div class="party-label">@App.Translations.OrderDocShippingAddress</div>
+                <div class="party-name">@order.Sale.Customer.Company.Name</div>
+                <div class="party-detail">
+                    @order.Sale.Customer.Company.ShippingCity<br />
+                    @order.Sale.Customer.Company.ShippingStreet<br />
+                    @order.Sale.Customer.Company.ShippingPostalCode<br />
+                    @Countries.EnglishName(order.Sale.Customer.Company.ShippingCountry)
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        @settings.Name &bull;
+        @settings.Street, @settings.City &bull;
+        @App.Translations.OrderDocCompanyId: @settings.IdentificationNumber<br />
+        @settings.Email &bull; @App.Translations.OrderDocNoReply
+    </div>
+</div>

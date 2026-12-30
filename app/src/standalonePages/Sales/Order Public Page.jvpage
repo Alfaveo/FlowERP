@@ -1,0 +1,34 @@
+model:
+  attributes:
+    - type: String
+      name: Token
+      defaultLabel:
+        text: Token
+
+  references:
+    - type: Direct
+      name: Order
+      entity: SalesOrder
+      defaultLabel:
+        text: Order
+
+address: standalone/order-public-page
+elements:
+  - type: PageHeader
+  - type: Stack
+    visible: (model, db, ctx) => PublicLinks.CanOpenOrder(model.Order, model.Token)
+    elements:
+      - type: HtmlBox
+        htmlContent: (model, db, ctx) => PublicLinks.OrderPageHtml(db, model.Order, model.Token)
+  - type: NotificationBox
+    title:
+      text: This order link is not valid or has expired
+
+    content:
+      text: Please ask your contact person for a new link.
+
+    notificationBoxType: Error
+    visible: (model, db, ctx) => !PublicLinks.CanOpenOrder(model.Order, model.Token)
+accessCondition: (model, db, ctx) => PublicLinks.CanOpenOrder(model.Order, model.Token)
+publicAddress: order
+publicAccessTechnicalUser: Public

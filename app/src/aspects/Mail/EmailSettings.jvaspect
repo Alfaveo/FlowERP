@@ -1,0 +1,103 @@
+displayName: EmailSettings
+displayNamePlural: EmailSettings
+attributes:
+  - type: String
+    id: e0c476ab-0001-449c-899b-b605567ebd6e
+    name: ImapLogin
+    defaultLabel:
+      text: IMAP Login
+
+  - type: String
+    id: 1f101c20-cba6-4483-b931-46c3160eafa8
+    name: ImapPassword
+    defaultLabel:
+      text: IMAP Password
+
+  - type: String
+    id: 54d8ef11-2503-4014-ae13-73df80e861f6
+    name: ImapEmail
+    defaultLabel:
+      text: IMAP Email
+
+  - type: Long
+    id: 2f07ecee-2149-4b65-8fde-247f913ceae2
+    name: ImapPort
+    defaultLabel:
+      text: IMAP Port
+
+    default: (appUser, db, ctx) => 993
+  - type: String
+    id: 49cd983d-3fe9-4a43-b3bc-6d89772f371c
+    name: ImapServer
+    defaultLabel:
+      text: IMAP Server
+
+  - type: String
+    id: 34b40f78-add0-4d94-bf36-389a057a5e2d
+    name: O365TenantId
+    defaultLabel:
+      text: O365 Tenant ID
+
+  - type: String
+    id: 544713ad-f29b-4d94-b0e8-2aee1b60a779
+    name: O365ClientId
+    defaultLabel:
+      text: O365 Client ID
+
+  - type: String
+    id: 8f808d57-7080-4e0a-88bc-930f5a6439e8
+    name: O365ClientSecret
+    defaultLabel:
+      text: O365 Client Secret
+
+  - type: String
+    id: f2a7d364-cf49-485d-b97b-a95e8e5eac09
+    name: O365Email
+    defaultLabel:
+      text: O365 Email
+
+  - type: String
+    id: 8afd50d1-e99b-4f81-81b8-fc5893ce8c90
+    name: ImapSentFolder
+    defaultLabel:
+      text: Sent folder (IMAP)
+
+  - type: String
+    id: 4a1e2f91-6c3b-4d7a-8e50-1f9a2b3c4d01
+    name: SmtpServer
+    defaultLabel:
+      text: SMTP Server
+
+  - type: Long
+    id: 4a1e2f91-6c3b-4d7a-8e50-1f9a2b3c4d02
+    name: SmtpPort
+    defaultLabel:
+      text: SMTP Port
+
+    default: (appUser, db, ctx) => 587
+  - type: String
+    id: 4a1e2f91-6c3b-4d7a-8e50-1f9a2b3c4d03
+    name: SmtpLogin
+    defaultLabel:
+      text: SMTP Login
+
+  - type: String
+    id: 4a1e2f91-6c3b-4d7a-8e50-1f9a2b3c4d04
+    name: SmtpPassword
+    defaultLabel:
+      text: SMTP Password
+
+  - type: String
+    id: 4a1e2f91-6c3b-4d7a-8e50-1f9a2b3c4d05
+    name: SmtpEmail
+    defaultLabel:
+      text: SMTP Email
+
+references:
+  - type: Codebook
+    id: cb78cbcf-e8a9-45c8-9e2e-9aeb52ec0dda
+    name: ConnectionType
+    codebook: ConnectionType
+    defaultCodebookEntry: IMAP
+    defaultLabel:
+      text: Connection Type

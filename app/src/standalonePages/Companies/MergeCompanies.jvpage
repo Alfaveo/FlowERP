@@ -1,0 +1,24 @@
+command: MergeCompanies
+accessCondition: (model, db, ctx) => model.Company != null && Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Company, model.Target)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleMergeCompanies
+    endActions:
+      - type: Button
+        action: Submit
+        style: Danger
+        confirmationQuestion: (model, db, ctx) => string.Format(App.Translations.CompanyMergeQuestion, model.Company?.Name)
+  - type: Stack
+    elements:
+      - type: NotificationBox
+        notificationBoxType: Warning
+        content: (model, db, ctx) => string.Format(App.Translations.CompanyMergeExplained, model.Company?.Name)
+      - type: Field
+        property: Target
+        options: (model, db, ctx) => Scope.Of(db, ctx, db.CompanySet).Where(c => model.Company == null || c.Id != model.Company.Id)
+        validators:
+          - message:
+              text: Can't be empty
+
+            severity: Error
+            when: (mergeCompanies, db, ctx) => mergeCompanies.Target != null

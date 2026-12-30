@@ -1,0 +1,65 @@
+id: d5e306f6-48bd-4082-a8d2-56e54c5ba80c
+displayName:
+  text: Contact
+
+displayNamePlural:
+  text: Contacts
+
+display: (item) => item.Name
+inherits:
+  - IContact
+references:
+  - type: Direct
+    id: 1bad25a5-d1dc-4d5c-99a0-235395538f77
+    name: Company
+    entity: Company
+    defaultLabel:
+      text: Company
+
+  - type: Codebook
+    id: 31cc5234-f2fe-46a1-9460-775c9e750a93
+    name: Status
+    codebook: ContactPersonStatus
+    defaultCodebookEntry: ACTIVE
+    defaultLabel:
+      text: Status
+
+  - type: CodebookManyToMany
+    id: dc2d8238-19c9-4f30-87a5-12e2e877276c
+    name: ReceivesCommunicationFor
+    codebook: BusinessDocumentType
+    defaultLabel:
+      text: Receives Communication For
+
+  - type: EntityAggregation
+    id: 5675559c-e5a1-47d3-a48b-11a249a41cb3
+    name: Communications
+    entity: Communication
+    defaultLabel:
+      text: Communications
+
+    complementary: Contact
+  - type: CodebookManyToMany
+    id: 910071f1-c6e8-481c-8be7-1c4412324363
+    name: Roles
+    codebook: ContactRole
+    defaultLabel:
+      text: Roles
+
+workflow:
+  stateReference: Status
+  states:
+    - state: DISABLED
+      onEnter: (contact, db, ctx, previousState) => StateHistory.Record(db, ctx, contact, previousState?.Code, ContactPersonStatus.DISABLED.Code)
+    - state: ACTIVE
+      onEnter: (contact, db, ctx, previousState) => StateHistory.Record(db, ctx, contact, previousState?.Code, ContactPersonStatus.ACTIVE.Code)
+  transitions:
+    - originalState: ACTIVE
+      destinationState: DISABLED
+    - originalState: DISABLED
+      destinationState: ACTIVE
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)
+createCondition: (contact, db, ctx) => Scope.Belongs(db, ctx, contact.Company) && Scope.MayWrite(db, ctx, contact)
+updateCondition: (contact, db, ctx) => Scope.Belongs(db, ctx, contact.Company) && Scope.MayWrite(db, ctx, contact) && Scope.KeepsLinks(db, contact, "Company")
+deleteCondition: (contact, db, ctx) => Scope.Belongs(db, ctx, contact.Company) && Scope.MayWrite(db, ctx, contact)

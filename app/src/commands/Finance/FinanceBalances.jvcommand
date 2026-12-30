@@ -1,0 +1,13 @@
+title:
+  text: Account balances
+
+resultType: Any
+
+mode: AsyncRead
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return DataResult.CommandJson(FinanceTools.Balances(db, ctx), message: "Account balances");
+  }
+executeCondition: (model, db, ctx) => FinanceQuery.CanSee(db, ctx) && Fin.Current(db, ctx) != null

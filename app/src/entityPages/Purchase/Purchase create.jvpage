@@ -1,0 +1,24 @@
+entity: Purchase
+entityPage: Create
+address: purchase-create
+elements:
+  - type: PageHeader
+    title:
+      text: Purchase
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Purchase detail
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Supplier
+                  options: (purchase, db, ctx) => CompanyActivity.Suppliers(db, ctx, purchase.Supplier)
+              - - type: Field
+                  property: Currency

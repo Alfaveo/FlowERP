@@ -1,0 +1,99 @@
+id: 36c5c7e8-2ed1-420c-a835-38a0eaa26165
+displayName:
+  text: Incoming Invoice Item
+
+displayNamePlural:
+  text: Incoming Invoice Items
+
+display: (item) => item.Name
+inherits:
+  - IBusinessDocumentItem
+  - IInvoiceItem
+attributes:
+  - type: String
+    id: 567e6e85-69ec-4459-8450-0c09ab8c4fdb
+    name: ClassificationNote
+    defaultLabel:
+      text: Classification Note
+
+references:
+  - type: Direct
+    id: 05c6aca6-02e8-44f1-861f-1c8313105737
+    name: Invoice
+    entity: IncomingInvoice
+    defaultLabel:
+      text: Invoice
+
+  - type: DirectNullable
+    id: c3099ae1-6f56-4dcd-a096-01873fde84bf
+    name: OrderItem
+    entity: PurchaseOrderItem
+    defaultLabel:
+      text: Order Item
+
+  - type: DirectNullable
+    id: d5f62c56-0a8d-46ee-9e89-480b0768df43
+    name: DeliveryNoteItem
+    entity: PurchaseDeliveryNoteItem
+    defaultLabel:
+      text: Delivery Note Item
+
+  - type: Codebook
+    id: f32702e1-07ed-459e-89b1-7ac67bde3445
+    name: TaxType
+    codebook: TaxType
+    defaultCodebookEntry: STANDARD_RATE_21
+    defaultLabel:
+      text: Tax Type
+
+  - type: DirectNullable
+    id: 048d394d-3538-4570-a386-8b035c239444
+    name: CostCategory
+    entity: CostCategory
+    defaultLabel:
+      text: Cost Category
+
+  - type: DirectNullable
+    id: fba4f3a3-5981-4c01-bbef-364107250b39
+    name: Account
+    entity: FaktAppAccount
+    defaultLabel:
+      text: Account
+
+  - type: DirectNullable
+    id: e24b7b4b-8383-42f1-836d-0dc80dad3dfb
+    name: Sale
+    entity: Sale
+    options: (incomingInvoiceItem, db, ctx) => Scope.Of(db, ctx, db.SaleSet)
+    defaultLabel:
+      text: Sale
+
+  - type: Codebook
+    id: 7ab621d8-e20f-4ed7-bd6d-2408f605f69a
+    name: Classification
+    codebook: CostClassification
+    defaultCodebookEntry: NONE
+    defaultLabel:
+      text: Cost Classification
+
+  - id: 1ca7676b-625e-4cab-ba0f-b438e4e2d812
+    type: DirectNullable
+    name: Purpose
+    entity: Purpose
+    options: (incomingInvoiceItem, db, ctx) => Scope.Of(db, ctx, db.PurposeSet)
+    defaultLabel:
+      text: Purpose
+
+  - id: 2759db5f-2afa-471e-84c1-c76356d7e436
+    type: EntityComposition
+    name: PurposeShares
+    entity: CostPurposeShare
+    complementary: Item
+    defaultLabel:
+      text: Split by purpose
+
+createCondition: (incomingInvoiceItem, db, ctx) => Scope.CanChangeLine(db, ctx, incomingInvoiceItem.Invoice) && Scope.KeepsReferences(db, incomingInvoiceItem, incomingInvoiceItem.Invoice.Tenant) && Scope.KeepsLinks(db, incomingInvoiceItem, "OrderItem", "DeliveryNoteItem", "Purpose") && (incomingInvoiceItem.Classification == null || incomingInvoiceItem.Classification == CostClassification.NONE) && CostRules.MayCreateClassified(db, ctx, incomingInvoiceItem) && Compositions.AddsNone(db, incomingInvoiceItem, incomingInvoiceItem.PurposeShares, "Item")
+updateCondition: (incomingInvoiceItem, db, ctx) => Scope.CanChangeLine(db, ctx, incomingInvoiceItem.Invoice) && Scope.KeepsReferences(db, incomingInvoiceItem, incomingInvoiceItem.Invoice.Tenant) && Scope.KeepsLinks(db, incomingInvoiceItem, "Invoice", "OrderItem", "DeliveryNoteItem", "Purpose", "Classification") && CostRules.MayChangeClassification(db, ctx, incomingInvoiceItem) && Compositions.AddsNone(db, incomingInvoiceItem, incomingInvoiceItem.PurposeShares, "Item")
+deleteCondition: (incomingInvoiceItem, db, ctx) => Scope.CanChangeLine(db, ctx, incomingInvoiceItem.Invoice) && incomingInvoiceItem.Invoice.Status == IncomingInvoiceStatus.NEW
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

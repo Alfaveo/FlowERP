@@ -1,0 +1,60 @@
+id: 64c5e641-1552-4680-9c58-c0f94abdb90f
+displayName:
+  text: Person Contract
+
+displayNamePlural:
+  text: Person Contracts
+
+display: (item) => item.Name
+inherits:
+  - ITenantOwned
+  - TimeStamp
+attributes:
+  - type: String
+    id: d1b31666-ecd5-43cb-b901-ebbb2a03eb31
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: DateTime
+    id: 18b8bbb9-e4eb-4eb0-8024-e5252ccb0401
+    name: Signed
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Signed
+
+  - type: DateTime
+    id: 808a24c7-c0a5-4086-ade5-1ec20ba6e956
+    name: ValidFrom
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Valid from
+
+  - type: DateTime
+    id: d662d0a1-00e4-4d2e-a6a8-68a0d44b7ec7
+    name: ValidTo
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Valid to
+
+  - type: Document
+    id: 7de768cb-0895-4bb1-9da4-86f5c55da589
+    name: Document
+    defaultLabel:
+      text: Document
+
+references:
+  - type: Direct
+    id: c90e8b18-17c9-44c3-8807-e28eefbce8c1
+    name: Person
+    entity: Person
+    options: (personContract, db, ctx) => Scope.Of(db, ctx, db.PersonSet)
+    defaultLabel:
+      text: Person
+
+createCondition: (personContract, db, ctx) => People.CanView(db, ctx) && Scope.CanSave(db, ctx, personContract)
+updateCondition: (personContract, db, ctx) => People.CanView(db, ctx) && Scope.CanSave(db, ctx, personContract)
+deleteCondition: (personContract, db, ctx) => People.CanView(db, ctx) && Scope.CanDelete(db, ctx, personContract)

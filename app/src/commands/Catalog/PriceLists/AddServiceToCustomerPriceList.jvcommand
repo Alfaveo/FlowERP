@@ -1,0 +1,36 @@
+title:
+  text: Add Service To Customer Price List
+
+code: |-
+  (model, db, ctx) =>
+  {
+      model.CustomerServicePriceList.Items.Add(new CustomerServicePriceListItem
+      {
+          Name = model.Service.Name,
+          Service = model.Service,
+          Price = model.Price,
+          PriceList = model.CustomerServicePriceList
+      });
+  }
+model:
+  attributes:
+    - type: Decimal
+      name: Price
+      defaultLabel:
+        text: Price
+
+  references:
+    - type: Direct
+      name: Service
+      entity: Service
+      options: (model, db, ctx) => ServiceArchive.Offered(Scope.Of(db, ctx, db.ServiceSet))
+      defaultLabel:
+        text: Service
+
+    - type: Direct
+      name: CustomerServicePriceList
+      entity: CustomerServicePriceList
+      defaultLabel:
+        text: Customer Service Price List
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Service, model.CustomerServicePriceList) && Scope.CanChange(db, ctx, model.CustomerServicePriceList)

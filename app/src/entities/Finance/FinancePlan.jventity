@@ -1,0 +1,58 @@
+id: 7822f003-0b76-420b-9218-3b0b13d1f5aa
+displayName:
+  text: Finance Plan
+
+displayNamePlural:
+  text: Finance Plans
+
+display: (item) => item.Name
+inherits:
+  - TimeStamp
+  - ITenantOwned
+attributes:
+  - type: String
+    id: 9470c087-c567-44d5-8f49-8c397f0aa4f3
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: DateTime
+    id: 6abb0ee7-8767-4abb-9ced-f7a618e34e44
+    name: ValidFrom
+    dateTimeKind: DateOnly
+    defaultLabel:
+      text: First month
+
+  - type: Long
+    id: ad771495-2111-4541-abc4-96d29ab14c71
+    name: Months
+    defaultLabel:
+      text: Months
+
+  - type: String
+    id: eae7f2e3-d928-4cb1-8cad-f252a732faf6
+    name: Note
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Note
+
+references:
+  - type: Codebook
+    id: ea501435-6a26-45fa-8456-4c6afe27af4a
+    name: Status
+    codebook: FinancePlanStatus
+    defaultCodebookEntry: DRAFT
+    defaultLabel:
+      text: Status
+
+  - type: EntityComposition
+    id: 3acf019f-46e7-4692-820c-4721f976a10b
+    name: Scenarios
+    entity: FinanceScenario
+    defaultLabel:
+      text: Scenarios
+
+    complementary: Plan
+createCondition: (financePlan, db, ctx) => FinanceQuery.CanSee(db, ctx) && Scope.CanSave(db, ctx, financePlan) && Compositions.AddsOnly(db, financePlan, financePlan.Scenarios, "Plan", scenario => CompositionRules.MayAddScenario(db, ctx, financePlan, scenario))
+updateCondition: (financePlan, db, ctx) => FinanceQuery.CanSee(db, ctx) && Scope.CanSave(db, ctx, financePlan) && Compositions.AddsOnly(db, financePlan, financePlan.Scenarios, "Plan", scenario => CompositionRules.MayAddScenario(db, ctx, financePlan, scenario))
+deleteCondition: (financePlan, db, ctx) => FinanceQuery.CanSee(db, ctx) && Scope.CanDelete(db, ctx, financePlan)

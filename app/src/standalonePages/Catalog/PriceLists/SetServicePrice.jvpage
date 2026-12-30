@@ -1,0 +1,20 @@
+command: SetServicePrice
+accessCondition: (model, db, ctx) => model.Customer != null && Scope.Belongs(db, ctx, model.Customer, model.Service)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleSetServicePrice
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: Stack
+        elements:
+          - type: Field
+            property: Service
+            options: (model, db, ctx) => Scope.Of(db, ctx, db.ServiceSet)
+          - type: Field
+            property: Price
+          - type: Field
+            property: DiscountPercent

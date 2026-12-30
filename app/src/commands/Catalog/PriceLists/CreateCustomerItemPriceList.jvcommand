@@ -1,0 +1,351 @@
+title:
+  text: New customer item price list
+
+resultType: RedirectResult
+code: (model, db, ctx) => CustomerPriceListCreate.Items(db, ctx, model)
+model:
+  attributes:
+    - type: String
+      name: PriceListName
+      defaultLabel:
+        text: Price List Name
+
+    - type: Decimal
+      name: Item1Price
+      defaultLabel:
+        text: Item 1 Price
+
+    - type: Decimal
+      name: Item2Price
+      defaultLabel:
+        text: Item 2 Price
+
+    - type: Decimal
+      name: Item3Price
+      defaultLabel:
+        text: Item 3 Price
+
+    - type: Decimal
+      name: Item4Price
+      defaultLabel:
+        text: Item 4 Price
+
+    - type: Decimal
+      name: Item5Price
+      defaultLabel:
+        text: Item 5 Price
+
+    - type: Decimal
+      name: Item6Price
+      defaultLabel:
+        text: Item 6 Price
+
+    - type: Decimal
+      name: Item7Price
+      defaultLabel:
+        text: Item 7 Price
+
+    - type: Decimal
+      name: Item8Price
+      defaultLabel:
+        text: Item 8 Price
+
+    - type: Decimal
+      name: Item10Price
+      defaultLabel:
+        text: Item 10 Price
+
+    - type: Decimal
+      name: Item9Price
+      defaultLabel:
+        text: Item 9 Price
+
+    - type: DateTime
+      name: ValidFrom
+      dateTimeKind: DateOnly
+      defaultLabel:
+        text: Valid From
+
+    - type: DateTime
+      name: ValidTo
+      dateTimeKind: DateOnly
+      defaultLabel:
+        text: Valid To
+
+    - type: Bool
+      name: IsDefault
+      defaultLabel:
+        text: Is Default
+
+    - type: Decimal
+      name: DiscountPercent
+      defaultLabel:
+        text: Discount Percent
+
+    - type: Bool
+      name: CreateAllItemsWithoutPrice
+      defaultLabel:
+        text: Create All Items Without Price
+
+    - type: Decimal
+      name: Item1DiscountPercent
+      defaultLabel:
+        text: Item 1 Discount Percent
+
+    - type: Decimal
+      name: Item2DiscountPercent
+      defaultLabel:
+        text: Item 2 Discount Percent
+
+    - type: Decimal
+      name: Item3DiscountPercent
+      defaultLabel:
+        text: Item 3 Discount Percent
+
+    - type: Decimal
+      name: Item4DiscountPercent
+      defaultLabel:
+        text: Item 4 Discount Percent
+
+    - type: Decimal
+      name: Item5DiscountPercent
+      defaultLabel:
+        text: Item 5 Discount Percent
+
+    - type: Decimal
+      name: Item6DiscountPercent
+      defaultLabel:
+        text: Item 6 Discount Percent
+
+    - type: Decimal
+      name: Item7DiscountPercent
+      defaultLabel:
+        text: Item 7 Discount Percent
+
+    - type: Decimal
+      name: Item8DiscountPercent
+      defaultLabel:
+        text: Item 8 Discount Percent
+
+    - type: Decimal
+      name: Item9DiscountPercent
+      defaultLabel:
+        text: Item 9 Discount Percent
+
+    - type: Decimal
+      name: Item10DiscountPercent
+      defaultLabel:
+        text: Item 10 Discount Percent
+
+    - type: Decimal
+      name: Item1DiscountAmount
+      defaultLabel:
+        text: Item 1 Discount Amount
+
+    - type: Decimal
+      name: Item2DiscountAmount
+      defaultLabel:
+        text: Item 2 Discount Amount
+
+    - type: Decimal
+      name: Item3DiscountAmount
+      defaultLabel:
+        text: Item 3 Discount Amount
+
+    - type: Decimal
+      name: Item4DiscountAmount
+      defaultLabel:
+        text: Item 4 Discount Amount
+
+    - type: Decimal
+      name: Item5DiscountAmount
+      defaultLabel:
+        text: Item 5 Discount Amount
+
+    - type: Decimal
+      name: Item6DiscountAmount
+      defaultLabel:
+        text: Item 6 Discount Amount
+
+    - type: Decimal
+      name: Item8DiscountAmount
+      defaultLabel:
+        text: Item 8 Discount Amount
+
+    - type: Decimal
+      name: Item9DiscountAmount
+      defaultLabel:
+        text: Item 9 Discount Amount
+
+    - type: Decimal
+      name: Item10DiscountAmount
+      defaultLabel:
+        text: Item 10 Discount Amount
+
+    - type: Decimal
+      name: Item7DiscountAmount
+      defaultLabel:
+        text: Item 7 Discount Amount
+
+    - type: Bool
+      name: UseDiscountForAllItems
+      defaultLabel:
+        text: Use Discount For All Items
+
+    - type: Bool
+      name: RedirectToCompany
+      defaultLabel:
+        text: Redirect To Company
+
+    - type: Bool
+      name: SetValidityPeriod
+      defaultLabel:
+        text: Set Validity Period
+
+  references:
+    - type: Codebook
+      name: PriceListType
+      codebook: PriceListType
+      defaultCodebookEntry: ITEM_FIXED
+      defaultLabel:
+        text: Price List Type
+
+    - type: DirectNullable
+      name: Item1
+      entity: Item
+      defaultLabel:
+        text: Item 1
+
+    - type: DirectNullable
+      name: Item2
+      entity: Item
+      defaultLabel:
+        text: Item 2
+
+    - type: DirectNullable
+      name: Item3
+      entity: Item
+      defaultLabel:
+        text: Item 3
+
+    - type: DirectNullable
+      name: Item4
+      entity: Item
+      defaultLabel:
+        text: Item 4
+
+    - type: DirectNullable
+      name: Item5
+      entity: Item
+      defaultLabel:
+        text: Item 5
+
+    - type: DirectNullable
+      name: Item6
+      entity: Item
+      defaultLabel:
+        text: Item 6
+
+    - type: DirectNullable
+      name: Item7
+      entity: Item
+      defaultLabel:
+        text: Item 7
+
+    - type: DirectNullable
+      name: Item8
+      entity: Item
+      defaultLabel:
+        text: Item 8
+
+    - type: DirectNullable
+      name: Item9
+      entity: Item
+      defaultLabel:
+        text: Item 9
+
+    - type: DirectNullable
+      name: Item10
+      entity: Item
+      defaultLabel:
+        text: Item 10
+
+    - type: DirectNullable
+      name: OriginPriceList
+      entity: CustomerItemPriceList
+      defaultLabel:
+        text: Origin Price List
+
+    - type: EntityManyToMany
+      name: Customers
+      entity: Customer
+      defaultLabel:
+        text: Customers
+
+    - type: DirectNullable
+      name: OriginItem1
+      entity: CustomerItemPriceListItem
+      defaultLabel:
+        text: Origin Item 1
+
+    - type: DirectNullable
+      name: OriginItem2
+      entity: CustomerItemPriceListItem
+      defaultLabel:
+        text: Origin Item 2
+
+    - type: DirectNullable
+      name: OriginItem3
+      entity: CustomerItemPriceListItem
+      defaultLabel:
+        text: Origin Item 3
+
+    - type: DirectNullable
+      name: OriginItem4
+      entity: CustomerItemPriceListItem
+      defaultLabel:
+        text: Origin Item 4
+
+    - type: DirectNullable
+      name: OriginItem5
+      entity: CustomerItemPriceListItem
+      defaultLabel:
+        text: Origin Item 5
+
+    - type: DirectNullable
+      name: OriginItem6
+      entity: CustomerItemPriceListItem
+      defaultLabel:
+        text: Origin Item 6
+
+    - type: DirectNullable
+      name: OriginItem7
+      entity: CustomerItemPriceListItem
+      defaultLabel:
+        text: Origin Item 7
+
+    - type: DirectNullable
+      name: OriginItem8
+      entity: CustomerItemPriceListItem
+      defaultLabel:
+        text: Origin Item 8
+
+    - type: DirectNullable
+      name: OriginItem9
+      entity: CustomerItemPriceListItem
+      defaultLabel:
+        text: Origin Item 9
+
+    - type: DirectNullable
+      name: OriginItem10
+      entity: CustomerItemPriceListItem
+      defaultLabel:
+        text: Origin Item 10
+
+    - type: DirectNullable
+      name: CustomerToRedirect
+      entity: Customer
+      defaultLabel:
+        text: Customer To Redirect
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Item1, model.Item2, model.Item3, model.Item4, model.Item5, model.Item6, model.Item7, model.Item8, model.Item9, model.Item10, model.OriginPriceList, model.Customers, model.OriginItem1, model.OriginItem2, model.OriginItem3, model.OriginItem4, model.OriginItem5, model.OriginItem6, model.OriginItem7, model.OriginItem8, model.OriginItem9, model.OriginItem10, model.CustomerToRedirect)

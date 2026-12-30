@@ -1,0 +1,116 @@
+description: >-
+  The billing of the current tenant beyond the invoices: the subscriptions of the business cases (a recurring line billed
+  on its own day), the credit notes of the issued invoices with their lines. Read only; a credit note, cancelling a
+  draft, changing or removing a line of a draft, billing a subscription's overflow and fixing a subscription's start go
+  through the commands.
+available: (db, ctx) => AiTools.CanRead(db, ctx)
+data:
+  - entity: SalesSubscription
+    description: The subscriptions (a recurring line of a business case, billed from its billing start)
+    read: true
+    list: true
+
+    update: (s, db, ctx) => AiTools.CanSaveSubscription(db, ctx, s)
+    src: (db, ctx) => Scope.Of(db, ctx, db.SalesSubscriptionSet)
+    detailPage: Sales Subscription detail
+    members:
+      - Name
+      - Sale
+      - Customer
+      - member: Service
+        editable: true
+      - Item
+      - Description
+      - Quantity
+      - UnitOfMeasure
+      - UnitPrice
+      - ListPrice
+      - PriceSource
+      - DiscountPercent
+      - member: TaxType
+        editable: true
+      - BillingFrequency
+      - member: ValidFrom
+        editable: true
+      - member: ValidTo
+        editable: true
+      - BillingStart
+      - member: LastBilling
+        editable: true
+      - member: NextBilling
+        editable: true
+      - member: LastDayOfMonth
+        editable: |-
+          (s, db, ctx) => s.Service != null && s.Service.BillingFrequency == BillingFrequency.MONTHLY
+      - member: IncludedQuantity
+        editable: true
+      - member: OverflowService
+        editable: true
+      - member: InvoiceText
+        editable: true
+      - DateCreated
+  - entity: CreditNote
+    description: The credit notes of the issued invoices
+    read: true
+    list: true
+    src: (db, ctx) => Scope.Of(db, ctx, db.CreditNoteSet)
+    detailPage: Credit Note detail
+    members:
+      - Number
+      - Name
+      - Invoice
+      - IssueDate
+      - TaxPointDate
+      - Reason
+      - TotalWithoutVat
+      - TotalWithVat
+      - Currency
+      - IssuedLanguage
+      - Document
+  - entity: CreditNoteItem
+    description: The lines of the credit notes
+    list: true
+    src: (db, ctx) => AiAreaTools.CreditNoteItems(db, ctx, db.CreditNoteItemSet)
+    members:
+      - CreditNote
+      - InvoiceItem
+      - Name
+      - Quantity
+      - UnitOfMeasure
+      - UnitPrice
+      - TaxType
+commands:
+  - command: CreateCreditNote
+    description: Creates the credit note of an issued invoice with a reason
+    available: (db, ctx) => AiTools.Can(db, ctx, Permission.InvoiceIssue)
+  - command: CancelDraftInvoice
+    description: Cancels a draft invoice (DRAFT); an issued invoice is refused
+    available: (db, ctx) => AiTools.Can(db, ctx, Permission.InvoiceCancel)
+  - command: EditInvoiceLine
+    description: Changes a line of a draft invoice (name, description, quantity, unit, price, discount)
+    available: (db, ctx) => AiTools.Can(db, ctx, Permission.InvoiceDraftEdit)
+  - command: RemoveInvoiceLine
+    description: Removes a line of a draft invoice
+    available: (db, ctx) => AiTools.Can(db, ctx, Permission.InvoiceDraftEdit)
+  - command: BillSubscriptionOverflow
+    description: Bills the quantity a subscription used over its included quantity in a period
+    available: (db, ctx) => AiTools.Can(db, ctx, Permission.InvoiceIssue)
+  - command: SalesSubscriptionFixStart
+    description: Sets the start (valid from) of a subscription, which moves its billing (needs the right to see reports)
+    available: (db, ctx) => AiTools.Can(db, ctx, Permission.ReportsView)
+  - command: SalesSubscriptionSetNextBilling
+    description: Sets the day of a subscription's next invoice; the daily run bills it that day and keeps the day's number for the following periods
+    available: (db, ctx) => AiTools.Can(db, ctx, Permission.InvoiceIssue)
+
+  - command: EditSubscription
+    description: Changes the terms of an active subscription (name, description, quantity, price, discount) from its next invoice on
+    available: (db, ctx) => AiTools.CanEdit(db, ctx)
+  - command: ChangeSubscription
+    description: Changes an active subscription from a date (the old one ends the day before, a new one with the new terms starts)
+    available: (db, ctx) => AiTools.CanEdit(db, ctx)
+  - command: EndSubscription
+    description: Ends an active subscription on its last day
+    available: (db, ctx) => AiTools.CanEdit(db, ctx)
+  - command: DeleteCaseSubscription
+    description: Deletes a subscription entered by mistake (its lines on draft invoices and orders go too); one on an issued invoice is refused
+    available: (db, ctx) => AiTools.CanEdit(db, ctx)

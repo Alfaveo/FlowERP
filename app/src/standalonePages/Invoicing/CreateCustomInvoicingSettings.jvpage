@@ -1,0 +1,44 @@
+command: CreateCustomInvoicingSettings
+accessCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) && (model.Company != null || model.Sale != null) && Scope.Belongs(db, ctx, model.Company, model.Sale)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleCreateCustomInvoicingSettings
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: StandardDeliveryTimeDays
+              value: '(model, db, ctx) => InvoicingSettingsQuery.GetApplicableInvoicingSettings(db, Scope.Own(db, ctx, model.Sale), Scope.Own(db, ctx, model.Company)) == null ? 14 : InvoicingSettingsQuery.GetApplicableInvoicingSettings(db, Scope.Own(db, ctx, model.Sale), Scope.Own(db, ctx, model.Company)).StandardDeliveryTimeDays'
+              validators:
+                - message:
+                    text: Can't be less or equal to zero
+
+                  severity: Error
+                  when: (createCompanyInvoicingSettings, db, ctx) => createCompanyInvoicingSettings.StandardDeliveryTimeDays > 0
+            - type: Field
+              property: StandardLeadTimesDays
+              value: '(model, db, ctx) => InvoicingSettingsQuery.GetApplicableInvoicingSettings(db, Scope.Own(db, ctx, model.Sale), Scope.Own(db, ctx, model.Company)) == null ? 14 : InvoicingSettingsQuery.GetApplicableInvoicingSettings(db, Scope.Own(db, ctx, model.Sale), Scope.Own(db, ctx, model.Company)).StandardLeadTimesDays'
+              validators:
+                - message:
+                    text: Can't be less or equal to zero
+
+                  severity: Error
+                  when: (createCompanyInvoicingSettings, db, ctx) => createCompanyInvoicingSettings.StandardLeadTimesDays > 0
+            - type: Field
+              property: StandardRequiredDays
+              value: '(model, db, ctx) => InvoicingSettingsQuery.GetApplicableInvoicingSettings(db, Scope.Own(db, ctx, model.Sale), Scope.Own(db, ctx, model.Company)) == null ? 14 : InvoicingSettingsQuery.GetApplicableInvoicingSettings(db, Scope.Own(db, ctx, model.Sale), Scope.Own(db, ctx, model.Company)).StandardRequiredDays'
+              validators:
+                - message:
+                    text: Can't be less or equal to zero
+
+                  severity: Error
+                  when: (createCompanyInvoicingSettings, db, ctx) => createCompanyInvoicingSettings.StandardRequiredDays > 0
+          - - type: Field
+              property: InvoiceNote
+            - type: Field
+              property: PayVat

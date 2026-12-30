@@ -1,0 +1,65 @@
+displayName: Company Settings
+displayNamePlural: Company Settings
+attributes:
+  - type: String
+    id: d0142c06-843c-48b0-9c17-4f1028ebcb08
+    name: City
+    defaultLabel:
+      text: City
+
+  - type: String
+    id: e4f930bb-319b-47c6-83c9-c7f2c30f18b2
+    name: Email
+    defaultLabel:
+      text: Email
+
+  - type: String
+    id: c5901992-3927-4a1b-a1c7-4729d8ee8fe7
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: String
+    id: 8c67d13c-452d-4a90-b8c3-59067571a3e8
+    name: PostalCode
+    defaultLabel:
+      text: Postal Code
+
+  - type: String
+    id: b2923c92-5c14-430d-84ec-67c084414ab8
+    name: Street
+    defaultLabel:
+      text: Street
+
+  - type: String
+    id: 4b6f4102-8218-42db-99b6-4e11cda037a8
+    name: IdentificationNumber
+    defaultLabel:
+      text: Identification Number
+
+  - type: String
+    id: e363494a-029b-408b-8dc9-9747019eedf1
+    name: VATIdentificationNumber
+    defaultLabel:
+      text: VAT Identification Number
+
+  - type: User
+    id: a6d39f8f-6605-4192-8f31-bf3b6ac93858
+    name: User
+    defaultLabel:
+      text: User
+
+  - type: String
+    id: dee5eda1-e17d-46d4-9519-2f6230d2ac86
+    name: PhoneNumber
+    defaultLabel:
+      text: Phone Number
+
+references:
+  - type: Codebook
+    id: fd4e7687-d80a-442a-977d-fdbb3dc21930
+    name: Country
+    codebook: Country
+    defaultCodebookEntry: UNKNOWN
+    defaultLabel:
+      text: Country

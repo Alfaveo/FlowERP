@@ -1,0 +1,77 @@
+id: bb7217f6-b9b8-4f00-ae8d-c530836a0338
+displayName:
+  text: Queue Reservation Item
+
+displayNamePlural:
+  text: Queue Reservation Items
+
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 7f290979-003b-47c9-b365-17bdb77d5949
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: Decimal
+    id: d08f020a-276f-4529-87e4-ffacac7750d3
+    name: Quantity
+    defaultLabel:
+      text: Quantity
+
+references:
+  - type: Direct
+    id: c6803fc5-9e66-4a68-a387-a78c2252e4f0
+    name: Reservation
+    entity: QueueReservation
+    defaultLabel:
+      text: Reservation
+
+  - type: Codebook
+    id: 1522ef41-df20-4d2e-9ad2-d736095f2b22
+    name: Status
+    codebook: QueueReservationItemStatus
+    defaultCodebookEntry: NEW
+    defaultLabel:
+      text: Status
+
+  - type: Direct
+    id: 7a8dcbb4-ad0c-47e6-87a7-16a8425c0955
+    name: StockIssueItem
+    entity: StockIssueItem
+    defaultLabel:
+      text: Stock Issue Item
+
+  - type: Direct
+    id: 6bed29d5-6ab4-45ff-9ef7-a54c08455101
+    name: Item
+    entity: Item
+    defaultLabel:
+      text: Item
+
+  - type: EntityManyToMany
+    id: 4b464b99-773a-4ee9-aee5-107cce561116
+    name: Suppliers
+    entity: Supplier
+    defaultLabel:
+      text: Suppliers
+
+  - type: DirectNullable
+    id: 9289fe9d-014c-4263-9c2b-436e2147c8bf
+    name: ProductionOrderItem
+    entity: ProductionOrderItem
+    defaultLabel:
+      text: Production Order Item
+
+  - type: DirectNullable
+    id: 6ff2ed63-320b-402f-bc57-476039801e1b
+    name: PurchaseOrderItem
+    entity: PurchaseOrderItem
+    defaultLabel:
+      text: Purchase Order Item
+
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)
+createCondition: (queueReservationItem, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse)
+updateCondition: (queueReservationItem, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse)
+deleteCondition: (queueReservationItem, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse)

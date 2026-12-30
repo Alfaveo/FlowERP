@@ -1,0 +1,13 @@
+entity: PurchaseOfferItem
+entityPage: Detail
+address: purchaseofferitem-detail
+elements:
+  - type: PageHeader
+    title:
+      text: Purchase Offer Item
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+accessCondition: (purchaseOfferItem, db, ctx) => Scope.CanView(db, ctx, purchaseOfferItem.PurchaseOffer)

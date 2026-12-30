@@ -1,0 +1,26 @@
+id: 0584d0e7-ad9b-4af9-81be-840ebb4f3cc3
+displayName: Language
+displayNamePlural: Languages
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: da734551-976c-474d-9f18-4af502c084f7
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: b3d35c88-1e49-4fcd-a973-0e17ad230af9
+    code: CZ
+    Name:
+      text: Czech
+
+  - id: cfb17131-1119-45f0-a8c7-cf7204d79d07
+    code: EN
+    Name:
+      text: English
+
+  - id: f366196c-2d96-4a0c-90ae-74cf1ff6a67c
+    code: DE
+    Name:
+      text: German

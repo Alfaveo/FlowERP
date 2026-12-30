@@ -1,0 +1,26 @@
+title:
+  text: Correct the class of a bank movement
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      Access.Require(ctx, db, Permission.ReportsView);
+      return new CommandResult(true, FinanceBank.SetClass(db, ctx, model.Movement, model.Class));
+  }
+model:
+  attributes:
+    - type: String
+      name: Class
+      defaultLabel:
+        text: 'Class: REVENUE, CONTRACTOR, SALARY, OTHER, INTERNAL, FX, OWN, VAT, TAX, OWNER (empty = automatic)'
+
+  references:
+    - type: DirectNullable
+      name: Movement
+      entity: BankMovement
+      defaultLabel:
+        text: Bank movement
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.ReportsView) && Scope.Belongs(db, ctx, model.Movement)

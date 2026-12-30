@@ -1,0 +1,42 @@
+entity: TenantMembershipRole
+entityPage: Create
+address: tenant-membership-role-create
+elements:
+  - type: PageHeader
+    title:
+      text: Add area role
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: Stack
+            elements:
+              - type: Field
+                property: Membership
+                options: (model, db, ctx) => TenancyAdmin.RoleMemberships(db.TenantMembershipSet, db, ctx)
+                enabled: false
+              - type: Field
+                property: Area
+                validators:
+                  - message:
+                      text: Only an owner or admin of the company can assign area roles.
+
+                    severity: Error
+                    when: (tenantMembershipRole, db, ctx) => TenancyAdmin.CanGiveRole(db, ctx, tenantMembershipRole)
+                  - message:
+                      text: This area is already assigned to the member.
+
+                    severity: Error
+                    when: (tenantMembershipRole, db, ctx) => TenancyAdmin.IsOnlyArea(db, tenantMembershipRole)
+              - type: Field
+                property: ReadOnly
+                tooltip:
+                  text: When checked, the user can only view this area and cannot change or approve records.
+
+accessCondition: |-
+  (tenantMembershipRole, db, ctx) => (tenantMembershipRole.Membership == null && TenancyUi.IsDeveloper(ctx)) || (tenantMembershipRole.Membership != null && TenancyAdmin.CanAdministerRolesOf(db, ctx, tenantMembershipRole.Membership.Tenant))

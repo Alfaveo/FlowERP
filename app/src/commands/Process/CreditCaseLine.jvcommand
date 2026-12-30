@@ -1,0 +1,25 @@
+title:
+  text: Credit the line
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return new CommandResult(true, CaseLines.Credit(db, ctx, model.Line, model.Reason));
+  }
+model:
+  attributes:
+    - type: String
+      name: Reason
+      defaultLabel:
+        text: Reason
+
+  references:
+    - type: Direct
+      name: Line
+      entity: SalesOrderItem
+      defaultLabel:
+        text: Line
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.InvoiceIssue) && Scope.Belongs(db, ctx, model.Line)

@@ -1,0 +1,25 @@
+command: ExportInstance
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleExportInstance
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Tenant
+              options: (model, db, ctx) => TenancyUi.Tenants(db.TenantSet, db, ctx)
+            - type: Field
+              property: Partners
+            - type: Field
+              property: Shared
+            - type: Field
+              property: From
+          - - type: Field
+              property: Business
+            - type: Field
+              property: To

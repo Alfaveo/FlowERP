@@ -1,0 +1,18 @@
+title:
+  text: On Purchase Created
+
+code: |-
+  (model, db, ctx) =>
+  {
+      var purchase = model.Entity;
+
+      NumberSeriesService.Assign(db, purchase);
+      App.Log.Info("[Process] new purchase " + purchase.RunningNumber + ": " + ProcessEvents.OnPurchaseCreated(db, purchase));
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Purchase
+      defaultLabel:
+        text: Entity

@@ -1,0 +1,31 @@
+title:
+  text: Dismiss
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return new CommandResult(true, ActivityTriage.DismissMany(db, ctx, model.Selection, model.DismissReason, model.Reason));
+  }
+model:
+  attributes:
+    - type: String
+      name: Reason
+      defaultLabel:
+        text: Reason
+
+  references:
+    - type: EntityManyToMany
+      name: Selection
+      entity: Activity
+      defaultLabel:
+        text: Tasks
+
+    - type: Codebook
+      name: DismissReason
+      codebook: DismissReason
+      defaultLabel:
+        text: Why
+
+executeCondition: (model, db, ctx) => model.Selection.All(a => Scope.CanView(db, ctx, a) && Scope.MayWriteIn(db, ctx, a)) && ActivityTriage.MayRun(db, ctx, model.Selection, false)

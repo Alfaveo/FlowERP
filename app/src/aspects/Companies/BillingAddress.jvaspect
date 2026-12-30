@@ -1,0 +1,29 @@
+displayName: Billing Address
+displayNamePlural: Billing Addresses
+attributes:
+  - type: String
+    id: f5d3a344-c7d0-403b-87cb-a69175a433ec
+    name: BillingCity
+    defaultLabel:
+      text: Billing City
+
+  - type: String
+    id: 06d00320-bf75-4aa5-b245-99e863ebe88a
+    name: BillingStreet
+    defaultLabel:
+      text: Billing Street
+
+  - type: String
+    id: 720fd04a-6a02-47a2-8b03-44e689f132f4
+    name: BillingPostalCode
+    defaultLabel:
+      text: Billing Postal Code
+
+references:
+  - type: Codebook
+    id: 5674fe3e-e54c-45fe-8fe5-bc362db58cc9
+    name: BillingCountry
+    codebook: Country
+    defaultCodebookEntry: UNKNOWN
+    defaultLabel:
+      text: Billing Country

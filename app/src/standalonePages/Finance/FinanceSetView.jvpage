@@ -1,0 +1,24 @@
+command: FinanceSetView
+accessCondition: (model, db, ctx) => FinanceQuery.CanSee(db, ctx)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleFinanceSetView
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Period
+              value: (model, db, ctx) => FinanceQuery.SavedPeriod(db, ctx)
+          - - type: Field
+              property: ValidFrom
+              visible: (model, db, ctx) => model.Period == FinancePeriod.CUSTOM
+              value: (model, db, ctx) => FinanceQuery.SavedFrom(db, ctx)
+            - type: Field
+              property: ValidTo
+              visible: (model, db, ctx) => model.Period == FinancePeriod.CUSTOM
+              value: (model, db, ctx) => FinanceQuery.SavedTo(db, ctx)

@@ -1,0 +1,21 @@
+id: ad019b05-ef71-4463-a982-a81d99dc57ca
+displayName: Contact Person Status
+displayNamePlural: Contact Person Statuses
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 89da2b6e-26a7-4bfa-9646-156366c56e6e
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: 05bd434b-c6a1-4162-b6a9-09bbbe066dc5
+    code: ACTIVE
+    Name:
+      text: Active
+
+  - id: 45448a8b-90c2-4991-ab9f-404358e660d2
+    code: DISABLED
+    Name:
+      text: Disabled

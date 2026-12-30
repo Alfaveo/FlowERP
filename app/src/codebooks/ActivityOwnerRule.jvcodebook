@@ -1,0 +1,26 @@
+id: 385d4cb5-dd70-4aef-83a3-f2daf1f44c95
+displayName: Activity Owner Rule
+displayNamePlural: Activity Owner Rules
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: f339348b-79a1-4a57-9ca1-e821d9cd9067
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: b1e8abe3-62e7-4d34-9f85-6fb006944228
+    code: OWNER_OF_SALE
+    Name:
+      text: Owner of the business case
+
+  - id: 299fac90-1231-4986-b47d-856f2b69529a
+    code: FINANCE
+    Name:
+      text: Finance team
+
+  - id: 36b24473-7248-4744-9fe7-7458df7110ee
+    code: SALES
+    Name:
+      text: Sales team

@@ -1,0 +1,34 @@
+command: ImportBOMs
+accessCondition: (model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Production) && Access.Can(ctx, db, Permission.DataImport)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleImportBOMs
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: Stack
+        elements:
+          - type: NotificationBox
+            content:
+              text: |-
+                Xlsx file processor is able to create bills of materials and create item articles within the app.
+
+                For each line of the table, a value needs to be provided, and the columns must be named exactly as follows (the descriptions in parentheses are explanations only and must NOT be included in the column names):
+
+                1. Output (required for every line. If a BOM has multiple inputs, the Output value is repeated on every line so it is assigned to the correct BOM. This value is used on documents, when requesting items from suppliers, as the article name, and for matching items within storage and documents.)
+                2. Output Description (optional - description, explanation, or practical name for the article.)
+                3. Output Weight (must contain the weight and unit of measure, e.g. kg or g. This weight is used on delivery notes.)
+                4. Input (name of the input article within the BOM - should match the Output name where applicable.)
+                5. Input Description (optional - description, explanation, or practical name for the article.)
+                6. Input Qty (quantity of the input article in this line that goes into one BOM.)
+
+                Each row represents one material that goes into a BOM, including its quantity, along with the BOM output, its weight, and optional descriptions.
+
+                If you wish to create only an item article within the app, leave the Output, Output Description, and Output Weight values empty. The row will be processed without BOM assignment, and the item article will be created.
+
+            notificationBoxType: Info
+          - type: Field
+            property: File

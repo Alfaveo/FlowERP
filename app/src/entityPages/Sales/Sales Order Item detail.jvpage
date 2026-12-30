@@ -1,0 +1,191 @@
+entity: SalesOrderItem
+entityPage: Detail
+address: sales-orderitem-detail
+modalWindowSize: Large
+elements:
+  - type: PageHeader
+    title:
+      text: Sales Order Item
+
+    endActions:
+      - type: Button
+        action: ExecuteCommand
+        command: AskProductionOrderLine
+        openTarget: Modal
+        label:
+          text: Ask production
+
+        icon: Industry
+        visible: (salesOrderItem, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Production) && salesOrderItem.Item != null && Access.CanWrite(ctx, db)
+        parameters:
+          Entity: (salesOrderItem, db, ctx) => salesOrderItem
+      - type: Button
+        action: ExecuteCommand
+        command: DeleteCaseLine
+        label:
+          text: Delete
+
+        confirmationQuestion:
+          text: Delete the line?
+
+        visible: (salesOrderItem, db, ctx) => CaseLines.CanDelete(salesOrderItem) && Access.CanWrite(ctx, db)
+        parameters:
+          Line: (salesOrderItem, db, ctx) => salesOrderItem
+      - type: Button
+        action: OpenPage
+        page: CreditCaseLine
+        openTarget: Modal
+        label:
+          text: Credit note
+
+        icon: Create
+        visible: (salesOrderItem, db, ctx) => salesOrderItem.OutgoingInvoiceItem != null && salesOrderItem.OutgoingInvoiceItem.Invoice.Status != OutgoingInvoiceStatus.DRAFT && salesOrderItem.OutgoingInvoiceItem.Invoice.Status != OutgoingInvoiceStatus.CANCELLED && Access.Can(ctx, db, Permission.InvoiceIssue)
+        parameters:
+          Line: (salesOrderItem, db, ctx) => salesOrderItem
+      - type: Button
+        action: OpenPage
+        page: InvoiceCaseLine
+        openTarget: Modal
+        label:
+          text: Invoice (all or part)
+
+        icon: Create
+        visible: (salesOrderItem, db, ctx) => CaseLines.OffersInvoice(db, salesOrderItem) && Access.Can(ctx, db, Permission.InvoiceDraftEdit)
+        parameters:
+          Line: (salesOrderItem, db, ctx) => salesOrderItem
+      - type: Button
+        action: OpenPage
+        page: EditCaseLine
+        openTarget: Modal
+        label:
+          text: Edit
+
+        icon: Create
+        visible: (salesOrderItem, db, ctx) => CaseLines.CanEdit(salesOrderItem) && Access.CanWrite(ctx, db)
+        parameters:
+          Line: (salesOrderItem, db, ctx) => salesOrderItem
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        gap: Md
+        elements:
+
+          - type: ColumnLayout
+            columns:
+              - - type: Box
+                  surface: Surface
+                  border: true
+                  radius: Md
+                  padding: Sm
+                  elements:
+                    - type: Statistic
+                      label:
+                        text: Recurrence
+
+                      value: 0
+                      display: (salesOrderItem, db, ctx) => CaseLines.Recurrence(db, Scope.Intact(db, ctx, salesOrderItem))
+              - - type: Box
+                  surface: Surface
+                  border: true
+                  radius: Md
+                  padding: Sm
+                  elements:
+                    - type: Statistic
+                      label:
+                        text: Total
+
+                      value: (salesOrderItem, db, ctx) => CaseLines.Net(salesOrderItem)
+                      display: (salesOrderItem, db, ctx) => ProcessUi.LineTotal(Scope.Intact(db, ctx, salesOrderItem))
+              - - type: Box
+                  surface: Surface
+                  border: true
+                  radius: Md
+                  padding: Sm
+                  elements:
+                    - type: Statistic
+                      label:
+                        text: Invoicing
+
+                      value: 0
+                      display: (salesOrderItem, db, ctx) => CaseLines.InvoiceState(db, Scope.Intact(db, ctx, salesOrderItem))
+              - - type: Box
+                  surface: Surface
+                  border: true
+                  radius: Md
+                  padding: Sm
+                  elements:
+                    - type: Statistic
+                      label:
+                        text: Business case
+
+                      value: 0
+                      display: (salesOrderItem, db, ctx) => ProcessUi.LineCase(Scope.Intact(db, ctx, salesOrderItem))
+                      caption: (salesOrderItem, db, ctx) => ProcessUi.LineSource(db, Scope.Intact(db, ctx, salesOrderItem))
+          - type: NotificationBox
+            notificationBoxType: Info
+            content: (salesOrderItem, db, ctx) => CaseLines.WhyNotEdit(Scope.Intact(db, ctx, salesOrderItem))
+            visible: (salesOrderItem, db, ctx) => CaseLines.WhyNotEdit(salesOrderItem) != null
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Service
+                  options: (model, db, ctx) => Scope.Of(db, ctx, db.ServiceSet)
+                  enabled: false
+              - - type: Field
+                  property: Name
+                  enabled: false
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Quantity
+                  enabled: false
+              - - type: Field
+                  property: UnitOfMeasure
+                  enabled: false
+              - - type: Field
+                  property: UnitPrice
+                  enabled: false
+              - - type: Field
+                  property: DiscountPercent
+                  enabled: false
+          - type: Field
+            property: Description
+            height: 140px
+            enabled: false
+
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: NextBilling
+                  enabled: (salesOrderItem, db, ctx) => salesOrderItem.OutgoingInvoiceItem == null
+              - - ~
+          - type: ColumnLayout
+            visible: (salesOrderItem, db, ctx) => salesOrderItem.Item != null
+            columns:
+              - - type: Field
+                  property: AtpPromiseDate
+                  enabled: false
+                - type: Field
+                  property: AtpBottleneck
+                  enabled: false
+              - - type: Field
+                  property: AtpQuote
+                  enabled: false
+                - type: Field
+                  property: AtpQuotedAt
+                  enabled: false
+      - type: PageView
+        entity: SalesOrderItem
+        visible: (salesOrderItem, db, ctx) => salesOrderItem.Item != null
+        elements:
+          - type: Stack
+            elements:
+              - type: NotificationBox
+                title: '(salesOrderItem, db, ctx) => string.Format(App.Translations.OrderLineAvailableItems, ItemStock.Available(db, ctx, Scope.Own(db, ctx, salesOrderItem.Item)))'
+                notificationBoxType: Info
+
+                visible: (salesOrderItem, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse)
+accessCondition: (salesOrderItem, db, ctx) => Scope.CanView(db, ctx, salesOrderItem.Order)

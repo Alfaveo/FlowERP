@@ -1,0 +1,82 @@
+entity: StockTransferItem
+entityPage: Detail
+address: stock-transfer-item-detail
+elements:
+  - type: PageHeader
+    title:
+      text: Stock Transfer Item
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Name
+              - - type: Field
+                  property: Quantity
+      - type: Stack
+        elements:
+          - type: Stack
+            elements:
+              - type: DataGrid
+                label:
+                  text: Item Allocations
+
+                dataSource: (stockTransferItem, db, ctx) => db.StockTransferItemAllocationSet.Where(a => a.StockTransferItem == stockTransferItem)
+                entity: StockTransferItemAllocation
+                pageSize: 50
+                columns:
+                  - type: Text
+                    name: Name
+                    label:
+                      text: Name
+
+                    value: (stockTransferItemAllocation, model, db, ctx) => stockTransferItemAllocation.Name
+                  - type: Decimal
+                    name: Quantity
+                    label:
+                      text: Quantity
+
+                    value: (stockTransferItemAllocation, model, db, ctx) => stockTransferItemAllocation.Quantity
+                  - type: Entity
+                    name: SourceWarehouse
+                    label:
+                      text: Source Warehouse
+
+                    value: (stockTransferItemAllocation, model, db, ctx) => stockTransferItemAllocation.StockTransferItem.StockTransfer.SourceWarehouse
+                    display: (stockTransferItemAllocation, model, db, ctx) => stockTransferItemAllocation.StockTransferItem.StockTransfer.SourceWarehouse.Name
+                    detailPage: Warehouse detail
+                  - type: Entity
+                    name: DestinationWarehouse
+                    label:
+                      text: Destination Warehouse
+
+                    value: (stockTransferItemAllocation, model, db, ctx) => stockTransferItemAllocation.StockTransferItem.StockTransfer.DestinationWarehouse
+                    display: (stockTransferItemAllocation, model, db, ctx) => stockTransferItemAllocation.StockTransferItem.StockTransfer.DestinationWarehouse.Name
+                    detailPage: Warehouse detail
+                  - type: Entity
+                    name: SourceItem
+                    label:
+                      text: Source Item
+
+                    value: (stockTransferItemAllocation, model, db, ctx) => stockTransferItemAllocation.InventoryItem
+                    display: (stockTransferItemAllocation, model, db, ctx) => stockTransferItemAllocation.InventoryItem.Name
+                    detailPage: Inventory Item detail
+                  - type: Entity
+                    name: ResultItem
+                    label:
+                      text: Result Item
+
+                    value: (stockTransferItemAllocation, model, db, ctx) => stockTransferItemAllocation.StockTransferItem.ResultInventoryItem
+                    display: (stockTransferItemAllocation, model, db, ctx) => stockTransferItemAllocation.StockTransferItem.ResultInventoryItem.Name
+                    detailPage: Inventory Item detail
+                filtersView:
+                  elements:
+                    - type: Stack
+accessCondition: (stockTransferItem, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Scope.CanView(db, ctx, stockTransferItem.Item)

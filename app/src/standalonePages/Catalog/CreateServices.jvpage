@@ -1,0 +1,118 @@
+command: CreateServices
+address: page/servicescustomcreate
+modalWindowSize: Large
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleCreateServices
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    gap: Sm
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Service1Name
+              validators:
+                - message:
+                    text: Can't be empty
+
+                  severity: Error
+                  when: (createServices, db, ctx) => !String.IsNullOrEmpty(createServices.Service1Name)
+          - - type: Field
+              property: Service1Type
+          - - type: Field
+              property: Service1BillingFrequency
+              visible: (model, db, ctx) => model.Service1Type == ServiceType.SUBSCRIPTION
+      - type: ColumnLayout
+        visible: (model, db, ctx) => model.Service1Name != "" || model.Service2Name != ""
+        columns:
+          - - type: Field
+              property: Service2Name
+          - - type: Field
+              property: Service2Type
+          - - type: Field
+              property: Service2BillingFrequency
+              visible: (model, db, ctx) => model.Service2Type == ServiceType.SUBSCRIPTION
+      - type: ColumnLayout
+        visible: (model, db, ctx) => model.Service2Name != "" || model.Service3Name != ""
+        columns:
+          - - type: Field
+              property: Service3Name
+          - - type: Field
+              property: Service3Type
+          - - type: Field
+              property: Service3BillingFrequency
+              visible: (model, db, ctx) => model.Service3Type == ServiceType.SUBSCRIPTION
+      - type: ColumnLayout
+        visible: (model, db, ctx) => model.Service3Name != "" || model.Service4Name != ""
+        columns:
+          - - type: Field
+              property: Service4Name
+          - - type: Field
+              property: Service4Type
+          - - type: Field
+              property: Service4BillingFrequency
+              visible: (model, db, ctx) => model.Service4Type == ServiceType.SUBSCRIPTION
+      - type: ColumnLayout
+        visible: (model, db, ctx) => model.Service4Name != "" || model.Service5Name != ""
+        columns:
+          - - type: Field
+              property: Service5Name
+          - - type: Field
+              property: Service5Type
+          - - type: Field
+              property: Service5BillingFrequency
+              visible: (model, db, ctx) => model.Service5Type == ServiceType.SUBSCRIPTION
+      - type: ColumnLayout
+        visible: (model, db, ctx) => model.Service5Name != "" || model.Service6Name != ""
+        columns:
+          - - type: Field
+              property: Service6Name
+          - - type: Field
+              property: Service6Type
+          - - type: Field
+              property: Service6BillingFrequency
+              visible: (model, db, ctx) => model.Service6Type == ServiceType.SUBSCRIPTION
+      - type: ColumnLayout
+        visible: (model, db, ctx) => model.Service6Name != "" || model.Service7Name != ""
+        columns:
+          - - type: Field
+              property: Service7Name
+          - - type: Field
+              property: Service7Type
+          - - type: Field
+              property: Service7BillingFrequency
+              visible: (model, db, ctx) => model.Service7Type == ServiceType.SUBSCRIPTION
+      - type: ColumnLayout
+        visible: (model, db, ctx) => model.Service7Name != "" || model.Service8Name != ""
+        columns:
+          - - type: Field
+              property: Service8Name
+          - - type: Field
+              property: Service8Type
+          - - type: Field
+              property: Service8BillingFrequency
+              visible: (model, db, ctx) => model.Service8Type == ServiceType.SUBSCRIPTION
+      - type: ColumnLayout
+        visible: (model, db, ctx) => model.Service8Name != "" || model.Service9Name != ""
+        columns:
+          - - type: Field
+              property: Service9Name
+          - - type: Field
+              property: Service9Type
+          - - type: Field
+              property: Service9BillingFrequency
+              visible: (model, db, ctx) => model.Service9Type == ServiceType.SUBSCRIPTION
+      - type: ColumnLayout
+        visible: (model, db, ctx) => model.Service9Name != "" || model.Service10Name != ""
+        columns:
+          - - type: Field
+              property: Service10Name
+          - - type: Field
+              property: Service10Type
+          - - type: Field
+              property: Service10BillingFrequency
+              visible: (model, db, ctx) => model.Service10Type == ServiceType.SUBSCRIPTION

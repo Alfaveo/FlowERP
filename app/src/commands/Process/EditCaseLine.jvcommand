@@ -1,0 +1,51 @@
+title:
+  text: Edit the line
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var line = Scope.Own(db, ctx, model.Line) ?? throw new BusinessException(App.Translations.MsgTenancyRecordNotOwn);
+      App.Log.Info("[Process] " + CaseLines.Edit(db, line, model.Name, model.Description, model.Quantity, model.UnitPrice, model.DiscountPercent, model.Unit));
+  }
+model:
+  attributes:
+    - type: String
+      name: Name
+      defaultLabel:
+        text: Name
+
+    - type: String
+      name: Description
+      defaultLabel:
+        text: Description
+
+    - type: Decimal
+      name: Quantity
+      defaultLabel:
+        text: Quantity
+
+    - type: Decimal
+      name: UnitPrice
+      defaultLabel:
+        text: Unit price
+
+    - type: Decimal
+      name: DiscountPercent
+      defaultLabel:
+        text: Discount %
+
+  references:
+    - type: Direct
+      name: Line
+      entity: SalesOrderItem
+      defaultLabel:
+        text: Line
+
+    - type: DirectNullable
+      name: Unit
+      entity: UnitOfMeasure
+      defaultLabel:
+        text: Unit
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Line)

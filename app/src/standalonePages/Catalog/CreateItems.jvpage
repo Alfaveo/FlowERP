@@ -1,0 +1,192 @@
+command: CreateItems
+address: page/itemscustomcreate
+modalWindowSize: Large
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleCreateItems
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    gap: Sm
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Item1Name
+          - - type: Field
+              property: Item1Code
+              validators:
+                - message:
+                    text: This code already exists!
+
+                  severity: Error
+                  when: (item, db, ctx) => string.IsNullOrEmpty(item.Item1Code) || !Scope.Of(db, ctx, db.ItemSet).Any(i => i.Code.ToLower() == item.Item1Code.ToLower())
+                  applicable: (model, db, ctx) => !string.IsNullOrEmpty(model.Item1Code)
+          - - type: Field
+              property: Item1EAN
+          - - type: Field
+              property: Item1Photo
+      - type: ColumnLayout
+        visible: (model, db, ctx) => model.Item1Name != "" || model.Item2Name != ""
+        columns:
+          - - type: Field
+              property: Item2Name
+          - - type: Field
+              property: Item2Code
+              validators:
+                - message:
+                    text: This code already exists!
+
+                  severity: Error
+                  when: (item, db, ctx) => string.IsNullOrEmpty(item.Item2Code) || !Scope.Of(db, ctx, db.ItemSet).Any(i => i.Code.ToLower() == item.Item2Code.ToLower())
+                  applicable: (model, db, ctx) => (model.Item1Name != "" || model.Item2Name != "") && !string.IsNullOrEmpty(model.Item2Code)
+          - - type: Field
+              property: Item2EAN
+          - - type: Field
+              property: Item2Photo
+      - type: ColumnLayout
+        visible: (model, db, ctx) => model.Item2Name != "" || model.Item3Name != ""
+        columns:
+          - - type: Field
+              property: Item3Name
+          - - type: Field
+              property: Item3Code
+              validators:
+                - message:
+                    text: This code already exists!
+
+                  severity: Error
+                  when: (item, db, ctx) => string.IsNullOrEmpty(item.Item3Code) || !Scope.Of(db, ctx, db.ItemSet).Any(i => i.Code.ToLower() == item.Item3Code.ToLower())
+                  applicable: (model, db, ctx) => (model.Item2Name != "" || model.Item3Name != "") && !string.IsNullOrEmpty(model.Item3Code)
+          - - type: Field
+              property: Item3EAN
+          - - type: Field
+              property: Item3Photo
+      - type: ColumnLayout
+        visible: (model, db, ctx) => model.Item3Name != "" || model.Item4Name != ""
+        columns:
+          - - type: Field
+              property: Item4Name
+          - - type: Field
+              property: Item4Code
+              validators:
+                - message:
+                    text: This code already exists!
+
+                  severity: Error
+                  when: (item, db, ctx) => string.IsNullOrEmpty(item.Item4Code) || !Scope.Of(db, ctx, db.ItemSet).Any(i => i.Code.ToLower() == item.Item4Code.ToLower())
+                  applicable: (model, db, ctx) => (model.Item3Name != "" || model.Item4Name != "") && !string.IsNullOrEmpty(model.Item4Code)
+          - - type: Field
+              property: Item4EAN
+          - - type: Field
+              property: Item4Photo
+      - type: ColumnLayout
+        visible: (model, db, ctx) => model.Item4Name != "" || model.Item5Name != ""
+        columns:
+          - - type: Field
+              property: Item5Name
+          - - type: Field
+              property: Item5Code
+              validators:
+                - message:
+                    text: This code already exists!
+
+                  severity: Error
+                  when: (item, db, ctx) => string.IsNullOrEmpty(item.Item5Code) || !Scope.Of(db, ctx, db.ItemSet).Any(i => i.Code.ToLower() == item.Item5Code.ToLower())
+                  applicable: (model, db, ctx) => (model.Item4Name != "" || model.Item5Name != "") && !string.IsNullOrEmpty(model.Item5Code)
+          - - type: Field
+              property: Item5EAN
+          - - type: Field
+              property: Item5Photo
+      - type: ColumnLayout
+        visible: (model, db, ctx) => model.Item5Name != "" || model.Item6Name != ""
+        columns:
+          - - type: Field
+              property: Item6Name
+          - - type: Field
+              property: Item6Code
+              validators:
+                - message:
+                    text: This code already exists!
+
+                  severity: Error
+                  when: (item, db, ctx) => string.IsNullOrEmpty(item.Item6Code) || !Scope.Of(db, ctx, db.ItemSet).Any(i => i.Code.ToLower() == item.Item6Code.ToLower())
+                  applicable: (model, db, ctx) => (model.Item5Name != "" || model.Item6Name != "") && !string.IsNullOrEmpty(model.Item6Code)
+          - - type: Field
+              property: Item6EAN
+          - - type: Field
+              property: Item6Photo
+      - type: ColumnLayout
+        visible: (model, db, ctx) => model.Item6Name != "" || model.Item7Name != ""
+        columns:
+          - - type: Field
+              property: Item7Name
+          - - type: Field
+              property: Item7Code
+              validators:
+                - message:
+                    text: This code already exists!
+
+                  severity: Error
+                  when: (item, db, ctx) => string.IsNullOrEmpty(item.Item7Code) || !Scope.Of(db, ctx, db.ItemSet).Any(i => i.Code.ToLower() == item.Item7Code.ToLower())
+                  applicable: (model, db, ctx) => (model.Item6Name != "" || model.Item7Name != "") && !string.IsNullOrEmpty(model.Item7Code)
+          - - type: Field
+              property: Item7EAN
+          - - type: Field
+              property: Item7Photo
+      - type: ColumnLayout
+        visible: (model, db, ctx) => model.Item7Name != "" || model.Item8Name != ""
+        columns:
+          - - type: Field
+              property: Item8Name
+          - - type: Field
+              property: Item8Code
+              validators:
+                - message:
+                    text: This code already exists!
+
+                  severity: Error
+                  when: (item, db, ctx) => string.IsNullOrEmpty(item.Item8Code) || !Scope.Of(db, ctx, db.ItemSet).Any(i => i.Code.ToLower() == item.Item8Code.ToLower())
+                  applicable: (model, db, ctx) => (model.Item7Name != "" || model.Item8Name != "") && !string.IsNullOrEmpty(model.Item8Code)
+          - - type: Field
+              property: Item8EAN
+          - - type: Field
+              property: Item8Photo
+      - type: ColumnLayout
+        visible: (model, db, ctx) => model.Item8Name != "" || model.Item9Name != ""
+        columns:
+          - - type: Field
+              property: Item9Name
+          - - type: Field
+              property: Item9Code
+              validators:
+                - message:
+                    text: This code already exists!
+
+                  severity: Error
+                  when: (item, db, ctx) => string.IsNullOrEmpty(item.Item9Code) || !Scope.Of(db, ctx, db.ItemSet).Any(i => i.Code.ToLower() == item.Item9Code.ToLower())
+                  applicable: (model, db, ctx) => (model.Item8Name != "" || model.Item9Name != "") && !string.IsNullOrEmpty(model.Item9Code)
+          - - type: Field
+              property: Item9EAN
+          - - type: Field
+              property: Item9Photo
+      - type: ColumnLayout
+        visible: (model, db, ctx) => model.Item9Name != "" || model.Item10Name != ""
+        columns:
+          - - type: Field
+              property: Item10Name
+          - - type: Field
+              property: Item10Code
+              validators:
+                - message:
+                    text: This code already exists!
+
+                  severity: Error
+                  when: (item, db, ctx) => string.IsNullOrEmpty(item.Item10Code) || !Scope.Of(db, ctx, db.ItemSet).Any(i => i.Code.ToLower() == item.Item10Code.ToLower())
+                  applicable: (model, db, ctx) => (model.Item9Name != "" || model.Item10Name != "") && !string.IsNullOrEmpty(model.Item10Code)
+          - - type: Field
+              property: Item10EAN
+          - - type: Field
+              property: Item10Photo

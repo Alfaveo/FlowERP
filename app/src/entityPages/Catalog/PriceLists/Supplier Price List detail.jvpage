@@ -1,0 +1,122 @@
+entity: SupplierPriceList
+entityPage: Detail
+address: supplier-price-list-detail
+elements:
+  - type: PageHeader
+    title: (supplierPriceList, db, ctx) => PageTitles.Of(supplierPriceList.Name, "Supplier Price List", "Supplier Price List")
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: Stack
+      - type: PageView
+        entity: SupplierPriceList
+        elements:
+          - type: SectionHeader
+            actions:
+              - type: Button
+                action: OpenPage
+                style: Primary
+                page: AddItemToSupplierPriceList
+                openTarget: Modal
+                label:
+                  text: Add Item To Price List
+
+                visible: (supplierPriceList, db, ctx) => Scope.CanChange(db, ctx, supplierPriceList) && Access.CanWrite(ctx, db)
+                parameters:
+                  SupplierPriceList: (supplierPriceList, db, ctx) => supplierPriceList
+          - type: ColumnLayout
+            columns:
+              - - type: DataGrid
+                  pageSize: 100
+                  label:
+                    text: Price List Items
+
+                  dataSource: (supplierPriceList, db, ctx) => db.SupplierPriceListItemSet.Where(i => i.PriceList == supplierPriceList)
+                  entity: SupplierPriceListItem
+                  columns:
+                    - type: Entity
+                      name: Name
+                      label:
+                        text: Name
+
+                      value: (supplierPriceListItem, model, db, ctx) => supplierPriceListItem
+                      display: (supplierPriceListItem, model, db, ctx) => supplierPriceListItem.Item.Name
+                      detailPage: Supplier Price List Item detail
+                      openTarget: Modal
+                    - type: Editor
+                      name: Price
+                      label:
+                        text: Price
+
+                      property: Price
+                      editable: (supplierPriceListItem, priceList, db, ctx) => PriceListLines.CanEditSupplierPrices(db, ctx, priceList.Id)
+                    - type: Entity
+                      name: Item
+                      label:
+                        text: Item
+
+                      value: (supplierPriceListItem, model, db, ctx) => supplierPriceListItem.Item
+                      display: (supplierPriceListItem, model, db, ctx) => supplierPriceListItem.Item.Name
+                      detailPage: Item detail
+                  filtersView:
+                    elements:
+                      - type: Stack
+              - - type: DataGrid
+                  pageSize: 100
+                  label:
+                    text: Available Items
+
+                  dataSource: (supplierPriceList, db, ctx) => Scope.Of(db, ctx, db.ItemSet).Where(i => !supplierPriceList.Items.Select(i => i.Item).Contains(i))
+                  entity: Item
+                  columns:
+                    - type: Entity
+                      name: Name
+                      label:
+                        text: Name
+
+                      value: (item, model, db, ctx) => item
+                      display: (item, model, db, ctx) => item.Name
+                      detailPage: Item detail
+                    - type: RichText
+                      name: Description
+                      label:
+                        text: Description
+
+                      value: (item, model, db, ctx) => item.Description
+                    - type: Decimal
+                      name: Weight
+                      label:
+                        text: Weight
+
+                      value: (item, model, db, ctx) => item.Weight
+                    - type: Text
+                      name: WeightUnit
+                      label:
+                        text: Weight Unit
+
+                      value: (item, model, db, ctx) => item.WeightUnit.Name
+                    - type: Text
+                      name: UnitOfMeasure
+                      label:
+                        text: Unit Of Measure
+
+                      value: (item, model, db, ctx) => item.UnitOfMeasure.Name
+                  filtersView:
+                    elements:
+                      - type: Stack
+                  batchActions:
+                    - actionType: ExecuteCommand
+                      parameters:
+                        Selection: (selection, model, db, ctx) => selection
+                        Parent: (selection, model, db, ctx) => model
+                      command: AddItemsToSupplierPriceList
+                      label:
+                        text: Add Items To Supplier Price List
+
+                      visible: (model, db, ctx) => Access.CanWrite(ctx, db)
+accessCondition: (supplierPriceList, db, ctx) => Scope.CanView(db, ctx, supplierPriceList)

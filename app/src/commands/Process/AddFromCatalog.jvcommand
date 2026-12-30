@@ -1,0 +1,30 @@
+title:
+  text: Add from the price list
+
+code: |-
+  (model, db, ctx) =>
+  {
+      CaseCatalog.Add(db, model.Sale, model.PriceListItem, model.Quantity);
+  }
+model:
+  attributes:
+    - type: Decimal
+      name: Quantity
+      nullable: true
+      defaultLabel:
+        text: Quantity
+
+  references:
+    - type: Direct
+      name: Sale
+      entity: Sale
+      defaultLabel:
+        text: Business case
+
+    - type: Direct
+      name: PriceListItem
+      entity: PriceListItem
+      defaultLabel:
+        text: Price list row
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && model.Sale != null && model.PriceListItem != null && Scope.Belongs(db, ctx, model.Sale, model.PriceListItem)

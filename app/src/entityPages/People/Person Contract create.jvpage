@@ -1,0 +1,33 @@
+entity: PersonContract
+entityPage: Create
+address: personcontract-create
+elements:
+  - type: PageHeader
+    title:
+      text: Person Contract
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Person Contract detail
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Name
+                - type: Field
+                  property: ValidFrom
+                - type: Field
+                  property: Document
+              - - type: Field
+                  property: Signed
+                - type: Field
+                  property: ValidTo
+                - type: Field
+                  property: Person
+                  options: (model, db, ctx) => Scope.Of(db, ctx, db.PersonSet)
+                  enabled: false

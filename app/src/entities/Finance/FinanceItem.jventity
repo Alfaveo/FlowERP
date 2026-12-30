@@ -1,0 +1,272 @@
+id: fd2c0f37-fbf0-4c40-9531-c78c95110707
+displayName:
+  text: Finance Item
+
+displayNamePlural:
+  text: Finance Items
+
+display: (item) => item.Name
+inherits:
+  - ITenantOwned
+  - TimeStamp
+  - Originated
+attributes:
+  - type: String
+    id: afed3523-18f0-4963-abe0-cda33f364c21
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: Bool
+    id: 2575a9d2-266f-4b52-b5d8-4e7265bcc414
+    name: Generated
+    defaultLabel:
+      text: Generated
+
+  - type: Decimal
+    id: 114eceb4-dd6d-4855-84f4-5b3574d4c439
+    name: Amount
+    defaultLabel:
+      text: Amount
+
+  - type: DateTime
+    id: 7bc9ceef-ccb2-49da-8313-a3767868d484
+    name: ValidFrom
+    dateTimeKind: DateOnly
+    defaultLabel:
+      text: Valid From
+
+  - type: DateTime
+    id: bf2725fe-58ca-4aa7-bd74-32c6c5b9001f
+    name: ValidTo
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Valid To
+
+  - type: Long
+    id: cdb7509d-fbb0-4212-ae26-f295128481ff
+    name: PayDay
+    defaultLabel:
+      text: Pay Day
+
+  - type: Long
+    id: 42c30499-466a-42cb-8bc6-281c28fbf480
+    name: PaymentLagDays
+    defaultLabel:
+      text: Payment Lag Days
+
+  - type: Decimal
+    id: 93931251-a3ca-4a96-9bee-03be9d9d4da9
+    name: VatPercent
+    defaultLabel:
+      text: VAT %
+
+  - type: Decimal
+    id: 6e8d783b-e4f6-4de8-9bdf-4a2af4dbc6cf
+    name: Percent
+    defaultLabel:
+      text: Percent
+
+  - type: Decimal
+    id: f6e4c789-27af-4015-b166-0c67a162fcda
+    name: GrossSalary
+    defaultLabel:
+      text: Gross Salary
+
+  - type: Decimal
+    id: ceefbce2-7a59-467a-aa4d-5a6a2cac5cc0
+    name: ContributionPercent
+    defaultLabel:
+      text: Contribution Percent
+
+  - type: Decimal
+    id: 02fc84ab-7dfe-4c12-9a1e-adff05a3b6e4
+    name: BillableHours
+    defaultLabel:
+      text: Billable Hours
+
+  - type: Decimal
+    id: 87c60a57-03a6-4584-b264-eb4749cadc0b
+    name: HourlyRate
+    defaultLabel:
+      text: Hourly Rate
+
+  - type: Decimal
+    id: 92f94ed4-1156-4f61-bf2c-ba8e8673c531
+    name: UtilizationPercent
+    defaultLabel:
+      text: Utilization Percent
+
+  - type: Long
+    id: b0e54886-1eb6-45a3-88ff-4fb66d41d7df
+    name: RampUpMonths
+    defaultLabel:
+      text: Ramp Up Months
+
+  - type: Decimal
+    id: a51f5efe-d4d4-4cd1-a038-8be890dd4fff
+    name: OneOffCost
+    defaultLabel:
+      text: One Off Cost
+
+  - type: Decimal
+    id: 5ff34e23-dac0-4b97-bae3-15094712d755
+    name: CostPerLead
+    defaultLabel:
+      text: Cost Per Lead
+
+  - type: Decimal
+    id: 7ded2bf0-3b4c-431f-bc6a-ea81600403c3
+    name: ConversionPercent
+    defaultLabel:
+      text: Conversion Percent
+
+  - type: Decimal
+    id: 45025d25-0aec-4bf8-8189-e16e2cabb6e6
+    name: CustomerMonthly
+    defaultLabel:
+      text: Customer Monthly
+
+  - type: Decimal
+    id: f0a971bb-a589-4392-b8d0-0833432f6716
+    name: CustomerOneOff
+    defaultLabel:
+      text: Customer One Off
+
+  - type: Long
+    id: b5e1a734-056a-449c-a7f1-92cd1651368a
+    name: LagMonths
+    defaultLabel:
+      text: Lag Months
+
+  - type: Decimal
+    id: fb94d2c5-aad0-4e0b-801a-5ca139a07687
+    name: ChurnPercent
+    defaultLabel:
+      text: Churn Percent
+
+  - type: String
+    id: 81fd1703-ce67-4812-913a-fe02fd322de3
+    name: Note
+    defaultLabel:
+      text: Note
+
+  - type: Bool
+    id: 62ea24ef-3bf6-4adf-8afd-83db8bacfa92
+    name: NoContributions
+    defaultLabel:
+      text: No contributions (DPP)
+
+  - type: Bool
+    id: db53500e-f508-47c2-a71d-fb3c0514ff25
+    name: EstimateOnly
+    defaultLabel:
+      text: Estimate only
+
+  - id: 4310371d-ab1e-4cdf-bf05-eed380b13ef7
+    type: Bool
+    name: Intention
+    defaultLabel:
+      text: Intention without an amount
+
+references:
+  - type: DirectNullable
+    id: 90ace02a-990d-4202-9659-89eafa1aa3b7
+    name: Scenario
+    entity: FinanceScenario
+    options: (financeItem, db, ctx) => Scope.Of(db, ctx, db.FinanceScenarioSet)
+    defaultLabel:
+      text: Finance Scenario
+
+  - type: Codebook
+    id: f963f5f0-e1a3-454f-85bd-1218194c3d0a
+    name: Kind
+    codebook: FinanceEntryKind
+    defaultCodebookEntry: COST
+    defaultLabel:
+      text: Kind
+
+  - type: Codebook
+    id: db568742-a440-45d1-9d99-7d117ba99fbb
+    name: Method
+    codebook: FinanceMethod
+    defaultCodebookEntry: MONTHLY
+    defaultLabel:
+      text: Method
+
+  - type: DirectNullable
+    id: d267035c-1afa-4855-b7d4-1087057d10e9
+    name: CostCategory
+    entity: CostCategory
+    options: (financeItem, db, ctx) => Scope.Of(db, ctx, db.CostCategorySet)
+    defaultLabel:
+      text: Cost Category
+
+  - type: DirectNullable
+    id: 2948b3d5-e65d-40ba-810e-5282e09baf12
+    name: Company
+    entity: Company
+    options: (financeItem, db, ctx) => Scope.Of(db, ctx, db.CompanySet)
+    defaultLabel:
+      text: Company
+
+  - type: DirectNullable
+    id: b4403904-b15b-4cc6-a874-e3974424f444
+    name: Sale
+    entity: Sale
+    options: (financeItem, db, ctx) => Scope.Of(db, ctx, db.SaleSet)
+    defaultLabel:
+      text: Sale
+
+  - type: DirectNullable
+    id: be1ab350-46fe-4686-a8ad-26507752ff47
+    name: Currency
+    entity: Currency
+    defaultLabel:
+      text: Currency
+
+  - type: Codebook
+    id: 63445fa9-22f7-48cd-aca8-090cae5d0640
+    name: Frequency
+    codebook: BillingFrequency
+    defaultCodebookEntry: MONTHLY
+    defaultLabel:
+      text: Frequency
+
+  - type: DirectNullable
+    id: 4e3085f9-ee80-42c3-9bf9-8279ca445568
+    name: Person
+    entity: Person
+    defaultLabel:
+      text: Person
+
+  - id: f8ea97f4-0bf3-49d4-8106-bb45db697fdf
+    type: DirectNullable
+    name: Previous
+    entity: FinanceItem
+    options: (financeItem, db, ctx) => Scope.Of(db, ctx, db.FinanceItemSet)
+    defaultLabel:
+      text: Previous item
+
+  - id: a7ee7f36-8924-4e7e-89a3-1e00606f96dc
+    type: DirectNullable
+    name: Purpose
+    entity: Purpose
+    options: (financeItem, db, ctx) => Scope.Of(db, ctx, db.PurposeSet)
+    defaultLabel:
+      text: Purpose
+
+createCondition: (financeItem, db, ctx) => FinanceQuery.CanSee(db, ctx) && Scope.CanSave(db, ctx, financeItem) && !financeItem.Generated && Origins.KeepsNew(financeItem, ctx)
+
+updateCondition: (financeItem, db, ctx) => FinanceQuery.CanSee(db, ctx) && Scope.CanSave(db, ctx, financeItem) && !financeItem.Generated && !FinanceItems.Locked(db, financeItem) && FinanceItems.KeepsPast(db, financeItem) && Origins.KeepsStored(db, financeItem)
+deleteCondition: (financeItem, db, ctx) => FinanceQuery.CanSee(db, ctx) && Scope.CanDelete(db, ctx, financeItem) && !financeItem.Generated && !FinanceItems.Locked(db, financeItem)
+businessEvents:
+
+  - command: OnFinanceItemForecast
+    triggers:
+      - type: EntityCreated
+      - type: EntityUpdated
+    executionMode: Inline
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity

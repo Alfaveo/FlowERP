@@ -1,0 +1,96 @@
+id: 91fc1549-c870-435a-8e24-dfb4f2ecd896
+displayName: Cash Group
+displayNamePlural: Cash Groups
+display: (item) => item.Name
+attributes:
+  - id: 4555066d-7183-4427-a459-7414b1bb3e4f
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - id: 609f1996-49f1-4618-b1c9-7da611e8e630
+    type: Long
+    name: Position
+    defaultLabel:
+      text: Position
+
+entries:
+  - id: 32c893c1-4f74-4f26-a39b-0ffdebc5bbab
+    code: ISSUED_INVOICES
+    Name:
+      text: Issued invoices
+
+    Position: '10'
+  - id: c628dd09-84a6-4d1f-ad56-28cf20f18e84
+    code: INVOICE_DRAFTS
+    Name:
+      text: Invoice drafts
+
+    Position: '20'
+  - id: 0781a5bb-6156-4543-b380-027f2eba1eb8
+    code: ORDERS
+    Name:
+      text: Confirmed orders
+
+    Position: '30'
+  - id: aa050c4c-3145-446c-8eb3-ccd492ba32d2
+    code: SUBSCRIPTIONS
+    Name:
+      text: Subscriptions
+
+    Position: '40'
+  - id: 7b4e06ee-6c54-40fe-b34f-a0754d4a71bc
+    code: PIPELINE
+    Name:
+      text: Offers and new business
+
+    Position: '50'
+  - id: 75737c7c-fde8-4fb1-8227-0b1e13b4553f
+    code: SUPPLIER_INVOICES
+    Name:
+      text: Supplier invoices
+
+    Position: '60'
+  - id: 197312f7-96c5-455a-a7fd-fa28f5eeaef8
+    code: SALARIES
+    Name:
+      text: Salaries and contributions
+
+    Position: '70'
+  - id: 7f80cf00-dca4-4b61-a90b-b914d737bee9
+    code: CONTRACTORS
+    Name:
+      text: Contractors
+
+    Position: '80'
+  - id: a3f416cc-a0ad-4bf1-a8e4-9af7f72d2c1c
+    code: RECURRING
+    Name:
+      text: Recurring items
+
+    Position: '90'
+  - id: 00d587b8-1f81-4020-8dd6-93f855a4813b
+    code: RUNNING_COSTS
+    Name:
+      text: Running costs
+
+    Position: '100'
+  - id: 12682fdb-0812-4c4e-ac18-94156c3dd0fb
+    code: ONE_OFF
+    Name:
+      text: One-off items
+
+    Position: '110'
+  - id: 8d3f645c-4521-4f08-a83b-a8b64ad30e96
+    code: VAT
+    Name:
+      text: VAT
+
+    Position: '120'
+  - id: ec05262c-00e8-4593-a2c8-f41171fbaeac
+    code: OTHER
+    Name:
+      text: Other
+
+    Position: '130'

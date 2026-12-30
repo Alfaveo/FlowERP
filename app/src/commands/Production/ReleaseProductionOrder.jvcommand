@@ -1,0 +1,20 @@
+title:
+  text: Release to production
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      Access.Require(ctx, db, Permission.ProductionPlan);
+
+      return new CommandResult(true, MesProduction.Release(db, ctx, model.Entity));
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: ProductionOrder
+      defaultLabel:
+        text: Production order
+
+executeCondition: (model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Production) && Access.Can(ctx, db, Permission.ProductionPlan) && (model.Entity == null || MesProduction.CanRelease(model.Entity)) && Scope.Belongs(db, ctx, model.Entity)

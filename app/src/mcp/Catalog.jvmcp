@@ -1,0 +1,291 @@
+description: >-
+  The catalog and the price lists of the current tenant: items (goods), services, unified price lists (PriceList,
+  PriceListItem), customer price list links (CustomerPriceListLink), individual customer prices (CustomerIndividualPrice),
+  and legacy customer price lists. Every record belongs to one tenant.
+available: (db, ctx) => AiTools.CanRead(db, ctx)
+data:
+  - entity: Item
+    description: The items (goods) of the catalog
+    read: true
+    list: true
+    create: (item, db, ctx) => AiTools.CanChange(db, ctx, item)
+    update: (item, db, ctx) => AiTools.CanChange(db, ctx, item)
+
+    delete: (item, db, ctx) => AiTools.CanChange(db, ctx, item)
+    src: (db, ctx) => Scope.Of(db, ctx, db.ItemSet)
+    detailPage: Item detail
+    members:
+      - member: Name
+        editable: true
+      - member: Code
+        editable: true
+      - member: EAN
+        editable: true
+      - Description
+      - member: UnitOfMeasure
+        editable: true
+      - member: TaxType
+        editable: true
+      - member: Weight
+        editable: true
+      - member: WeightUnit
+        editable: true
+      - member: BillingFrequency
+        editable: true
+      - ReviewStatus
+  - entity: Service
+    description: The services of the catalog (one-off or recurring)
+    read: true
+    list: true
+    create: (service, db, ctx) => AiTools.CanChange(db, ctx, service)
+    update: (service, db, ctx) => AiTools.CanChange(db, ctx, service)
+
+    delete: (service, db, ctx) => AiTools.CanChange(db, ctx, service) && ServiceArchive.CanDelete(db, ctx, service)
+    src: (db, ctx) => Scope.Of(db, ctx, db.ServiceSet)
+    detailPage: Service detail
+    members:
+      - member: Name
+        editable: true
+      - member: Code
+        editable: true
+      - member: Description
+        editable: true
+      - member: Type
+        editable: true
+      - member: UnitOfMeasure
+        editable: true
+      - member: TaxType
+        editable: true
+      - member: BillingFrequency
+        editable: true
+      - member: Delivery
+        editable: true
+
+      - member: MonthlyInvoicing
+        editable: |-
+          (service, db, ctx) => ServiceMonthlyInvoicing.CanSwitch(db, ctx)
+
+      - member: Archived
+        editable: true
+
+      - member: ValidFrom
+        editable: true
+      - member: ValidTo
+        editable: true
+      - ReviewStatus
+      - DateCreated
+  - entity: PriceList
+    description: Unified price lists for services, subscriptions and goods (unique Code per tenant, Currency, Priority, optional validity and Archived)
+    read: true
+    list: true
+    create: (priceList, db, ctx) => AiTools.CanChange(db, ctx, priceList)
+    update: (priceList, db, ctx) => AiTools.CanChange(db, ctx, priceList)
+    delete: (priceList, db, ctx) => AiTools.CanChange(db, ctx, priceList) && !db.CustomerPriceListLinkSet.Any(l => l.PriceList == priceList)
+    src: (db, ctx) => Scope.Of(db, ctx, db.PriceListSet)
+    detailPage: Price List detail
+    members:
+      - member: Code
+        editable: true
+      - member: Name
+        editable: true
+      - member: Currency
+        editable: true
+      - member: Priority
+        editable: true
+      - member: Archived
+        editable: true
+      - member: ValidFrom
+        editable: true
+      - member: ValidTo
+        editable: true
+      - DerivedFrom
+      - DateCreated
+      - DateModified
+  - entity: PriceListItem
+    description: Lines of unified price lists (strictly one of Service or Item, Price excl. VAT, optional MinQuantity)
+    read: true
+    list: true
+    create: (line, db, ctx) => AiTools.CanChange(db, ctx, line)
+    update: (line, db, ctx) => AiTools.CanChange(db, ctx, line)
+    delete: (line, db, ctx) => AiTools.CanChange(db, ctx, line)
+    src: (db, ctx) => Scope.UnifiedPriceListItems(db, ctx, db.PriceListItemSet)
+    detailPage: Price List Item detail
+    members:
+      - member: PriceList
+        editable: |-
+          (line, db, ctx) => !db.PriceListItemSet.Any(p => p.Id == line.Id) && AiTools.CanChange(db, ctx, line)
+      - member: Service
+        editable: true
+      - member: Item
+        editable: true
+      - member: Name
+        editable: true
+      - member: Price
+        editable: true
+      - member: MinQuantity
+        editable: true
+  - entity: CustomerPriceListLink
+    description: Assignments linking customers to unified price lists (M:N)
+    read: true
+    list: true
+    create: (link, db, ctx) => AiTools.CanEdit(db, ctx) && PriceListRules.CanSaveLink(db, ctx, link)
+    delete: (link, db, ctx) => AiTools.CanEdit(db, ctx) && link.Customer != null && Scope.Belongs(db, ctx, link.Customer)
+    src: (db, ctx) => Scope.CustomerPriceListLinks(db, ctx, db.CustomerPriceListLinkSet)
+    display: (link) => "Customer price list link"
+    members:
+      - member: Customer
+        editable: |-
+          (link, db, ctx) => !db.CustomerPriceListLinkSet.Any(x => x.Id == link.Id) && AiTools.CanEdit(db, ctx)
+      - member: PriceList
+        editable: |-
+          (link, db, ctx) => !db.CustomerPriceListLinkSet.Any(x => x.Id == link.Id) && AiTools.CanEdit(db, ctx)
+  - entity: CustomerIndividualPrice
+    description: Priority-1 individual customer prices or percentage discounts directly on a customer card
+    read: true
+    list: true
+    create: (price, db, ctx) => AiTools.CanChange(db, ctx, price)
+    update: (price, db, ctx) => AiTools.CanChange(db, ctx, price)
+    delete: (price, db, ctx) => AiTools.CanChange(db, ctx, price)
+    src: (db, ctx) => Scope.Of(db, ctx, db.CustomerIndividualPriceSet)
+    detailPage: Customer Individual Price detail
+    display: (price) => "Individual price"
+    members:
+      - member: Customer
+        editable: |-
+          (price, db, ctx) => !db.CustomerIndividualPriceSet.Any(x => x.Id == price.Id) && AiTools.CanChange(db, ctx, price)
+      - member: Service
+        editable: true
+      - member: Item
+        editable: true
+      - member: Currency
+        editable: true
+      - member: Price
+        editable: true
+      - member: DiscountPercent
+        editable: true
+      - member: ValidFrom
+        editable: true
+      - member: ValidTo
+        editable: true
+      - member: Note
+        editable: true
+      - DateCreated
+      - DateModified
+  - entity: CustomerItemPriceList
+    description: Legacy item price lists (IsDefault is the tenant's default for its currency)
+    read: true
+    list: true
+    update: (priceList, db, ctx) => AiTools.CanChange(db, ctx, priceList)
+    src: (db, ctx) => Scope.Of(db, ctx, db.CustomerItemPriceListSet)
+    detailPage: Customer Item Price List detail
+    members:
+      - member: Name
+        editable: true
+      - IsDefault
+
+      - member: Status
+        editable: true
+      - Type
+      - member: DiscountPercent
+        editable: true
+      - member: ValidFrom
+        editable: true
+      - member: ValidTo
+        editable: true
+  - entity: CustomerItemPriceListItem
+    description: The prices of the items in the legacy item price lists
+    read: true
+    list: true
+    create: (price, db, ctx) => AiTools.CanChange(db, ctx, price)
+    update: (price, db, ctx) => AiTools.CanChange(db, ctx, price)
+    delete: (price, db, ctx) => AiTools.CanChange(db, ctx, price)
+    src: (db, ctx) => Scope.PriceListItems(db, ctx, db.CustomerItemPriceListItemSet)
+    detailPage: Customer Item Price List Item detail
+    members:
+
+      - member: PriceList
+        editable: |-
+          (price, db, ctx) => !db.CustomerItemPriceListItemSet.Any(p => p.Id == price.Id) && AiTools.CanChange(db, ctx, price)
+      - member: Item
+        editable: true
+      - member: Name
+        editable: true
+      - member: Price
+        editable: true
+      - member: DiscountPercent
+        editable: true
+      - member: DiscountAmount
+        editable: true
+  - entity: CustomerServicePriceList
+    description: Legacy service price lists (IsDefault is the tenant's default for its currency)
+    read: true
+    list: true
+    update: (priceList, db, ctx) => AiTools.CanChange(db, ctx, priceList)
+    src: (db, ctx) => Scope.Of(db, ctx, db.CustomerServicePriceListSet)
+    detailPage: Customer Service Price List detail
+    members:
+      - member: Name
+        editable: true
+      - IsDefault
+      - Currency
+      - member: Status
+        editable: true
+      - Type
+      - member: DiscountPercent
+        editable: true
+      - member: ValidFrom
+        editable: true
+      - member: ValidTo
+        editable: true
+  - entity: CustomerServicePriceListItem
+    description: The prices of the services in the legacy service price lists
+    read: true
+    list: true
+    create: (price, db, ctx) => AiTools.CanChange(db, ctx, price)
+    update: (price, db, ctx) => AiTools.CanChange(db, ctx, price)
+    delete: (price, db, ctx) => AiTools.CanChange(db, ctx, price)
+    src: (db, ctx) => Scope.ServicePriceListItems(db, ctx, db.CustomerServicePriceListItemSet)
+    detailPage: Customer Service Price List Item detail
+    members:
+
+      - member: PriceList
+        editable: |-
+          (price, db, ctx) => !db.CustomerServicePriceListItemSet.Any(p => p.Id == price.Id) && AiTools.CanChange(db, ctx, price)
+      - member: Service
+        editable: true
+      - member: Name
+        editable: true
+      - member: Price
+        editable: true
+      - member: DiscountPercent
+        editable: true
+      - member: DiscountAmount
+        editable: true
+commands:
+  - command: CreateServices
+    description: Creates up to 10 services in the catalog
+    available: (db, ctx) => AiTools.CanEdit(db, ctx)
+  - command: DerivePriceList
+    description: Creates a new standalone unified price list derived from an existing one with an optional +/- % price modifier
+    available: (db, ctx) => AiTools.CanEdit(db, ctx)
+  - command: AddPriceListItem
+    description: Adds a service or item line with price (and optional MinQuantity) to a unified price list
+    available: (db, ctx) => AiTools.CanEdit(db, ctx)
+  - command: AddCustomerIndividualPrice
+    description: Adds a priority-1 individual fixed price or % discount directly on a customer card
+    available: (db, ctx) => AiTools.CanEdit(db, ctx)
+  - command: AssignPriceListsToCustomer
+    description: Assigns one or more unified price lists to a customer
+    available: (db, ctx) => AiTools.CanEdit(db, ctx)
+  - command: AssignCustomersToPriceList
+    description: Assigns one or more customers to a unified price list
+    available: (db, ctx) => AiTools.CanEdit(db, ctx)
+  - command: SetServicePrice
+    description: Sets the price of a service for a customer or default price list
+    available: (db, ctx) => AiTools.CanEdit(db, ctx)
+  - command: SelectDefaultPriceList
+    description: Sets which item or service price list is the default one for its currency
+    available: (db, ctx) => AiTools.CanEdit(db, ctx)
+  - command: CreateCustomerServicePriceList
+    description: Creates a legacy customer service price list with custom prices
+    available: (db, ctx) => AiTools.CanEdit(db, ctx)

@@ -1,0 +1,79 @@
+id: 0fdb671a-e63b-4f81-9c50-aa2e4ea6a5a8
+displayName:
+  text: Supplier
+
+displayNamePlural:
+  text: Suppliers
+
+display: (item) => item.Company.Name
+attributes:
+  - type: Decimal
+    id: 81802cff-d5e3-4822-97cf-add3b2b60728
+    name: DefaultDiscountPercent
+    defaultLabel:
+      text: Default Discount Percent
+
+  - type: Decimal
+    id: 18eaae4c-9046-4605-9033-e40d3a8eeacd
+    name: MinimumOrderAmount
+    defaultLabel:
+      text: Minimum Order Amount
+
+  - type: Long
+    id: a9084b4c-0587-4f94-a73b-080489368c1c
+    name: StandardDueDays
+    defaultLabel:
+      text: Standard Due Days
+
+    default: (supplier, db, ctx) => 14
+  - type: Long
+    id: 732a516d-4302-4bcb-95fc-bc41e79b6b31
+    name: StandardLeadTimeDays
+    defaultLabel:
+      text: Standard Lead Time Days
+
+references:
+  - type: Direct
+    id: 1cd67359-b8a5-4b78-9776-42b7ab891026
+    name: Company
+    entity: Company
+    defaultLabel:
+      text: Company
+
+  - type: Codebook
+    id: b6dc9269-6de3-47de-9d1c-5081f186a23f
+    name: PerformanceRating
+    codebook: PerformanceRating
+    defaultCodebookEntry: UNKNOWN
+    defaultLabel:
+      text: Performance Rating
+
+  - type: EntityAggregation
+    id: af617aa7-4bfa-436c-8738-082f576aa300
+    name: Communications
+    entity: Communication
+    defaultLabel:
+      text: Communications
+
+    complementary: Supplier
+  - type: Direct
+    id: 0380e64c-4b56-4c51-a3c1-3a3eb4321bd4
+    name: Currency
+    entity: Currency
+    defaultLabel:
+      text: Currency
+
+businessEvents:
+  - command: OnSupplierCreated
+    triggers:
+      - type: EntityCreated
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)
+createCondition: |-
+  (supplier, db, ctx) => Scope.Belongs(db, ctx, supplier.Company) && Scope.MayWrite(db, ctx, supplier) && Scope.KeepsReferences(db, supplier, supplier.Company != null ? supplier.Company.Tenant : TenantContext.Current(db, ctx))
+
+updateCondition: |-
+  (supplier, db, ctx) => Scope.Belongs(db, ctx, supplier.Company) && Scope.MayWrite(db, ctx, supplier) && Scope.KeepsReferences(db, supplier, supplier.Company != null ? supplier.Company.Tenant : TenantContext.Current(db, ctx)) && Scope.KeepsLinks(db, supplier, "Company")
+deleteCondition: (supplier, db, ctx) => Scope.Belongs(db, ctx, supplier.Company) && Scope.MayWrite(db, ctx, supplier)

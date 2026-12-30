@@ -1,0 +1,292 @@
+@namespace AppTemplates.Sales_Business_Case_Delivery_Note
+@model System.Object
+
+@{
+    var model = Model as DeliveryNoteDocumentModel;
+    var settings = TenantSettings.Of(model.db, model.deliveryNote);
+    var deliveryNote = model.deliveryNote;
+}
+<style>
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        line-height: 1.6;
+        color: #333333;
+        margin: 0;
+        padding: 0;
+    }
+    .container {
+        width: 100%;
+        max-width: 750px;
+        margin: 20px auto;
+        border-radius: 10px;
+        overflow: hidden;
+        border: 1px solid #e4e4e4;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+    .header {
+        background: linear-gradient(135deg, #0f2044 0%, #1a3a6e 100%);
+        padding: 32px 36px;
+        color: #ffffff;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+    }
+    .header h1 {
+        margin: 0 0 4px;
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: 0.3px;
+    }
+    .header p {
+        margin: 0;
+        font-size: 13px;
+        opacity: 0.65;
+    }
+    .header-meta {
+        text-align: right;
+        font-size: 12px;
+        opacity: 0.75;
+        line-height: 2;
+    }
+    .content {
+        padding: 32px 36px;
+        background: #ffffff;
+    }
+    .section-title {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #aaa;
+        margin: 0 0 12px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #eee;
+    }
+    .parties {
+        display: flex;
+        gap: 16px;
+        margin-bottom: 32px;
+    }
+    .party-block {
+        flex: 1;
+        border: 1px solid #e8e8e8;
+        border-radius: 8px;
+        padding: 16px 18px;
+        font-size: 12px;
+    }
+    .party-label {
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #aaa;
+        margin-bottom: 8px;
+    }
+    .party-name {
+        font-size: 14px;
+        font-weight: 700;
+        color: #0f2044;
+        margin-bottom: 6px;
+    }
+    .party-detail {
+        color: #666;
+        line-height: 1.9;
+    }
+    .ref-block {
+        background: #f8f9fb;
+        border-radius: 8px;
+        padding: 16px 18px;
+        font-size: 12px;
+        margin-bottom: 32px;
+        display: flex;
+        gap: 32px;
+    }
+    .ref-item .label {
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #aaa;
+        margin-bottom: 4px;
+    }
+    .ref-item .value {
+        font-size: 13px;
+        font-weight: 600;
+        color: #0f2044;
+    }
+    .items-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        margin-bottom: 32px;
+    }
+    .items-table th {
+        text-align: left;
+        padding: 10px 12px;
+        border-bottom: 2px solid #e8e8e8;
+        color: #888;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        white-space: nowrap;
+    }
+    .items-table td {
+        padding: 12px;
+        border-bottom: 1px solid #f0f0f0;
+        color: #333;
+        vertical-align: top;
+    }
+    .items-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+    .text-right {
+        text-align: right;
+    }
+    .signature-block {
+        display: flex;
+        gap: 16px;
+        margin-top: 48px;
+    }
+    .signature-box {
+        flex: 1;
+        border-top: 1px solid #ccc;
+        padding-top: 8px;
+        font-size: 11px;
+        color: #aaa;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+    }
+    .footer {
+        background: #f8f8f8;
+        border-top: 1px solid #eeeeee;
+        padding: 20px 36px;
+        font-size: 11px;
+        color: #aaa;
+        text-align: center;
+        line-height: 2;
+    }
+</style>
+
+<div class="container">
+    <div class="header">
+        <div>
+            <h1>@string.Format(App.Translations.DeliveryNoteDocTitle, deliveryNote.Number)</h1>
+            <p>@settings.Name</p>
+        </div>
+        <div class="header-meta">
+            @string.Format(App.Translations.DeliveryNoteDocIssued, OrderDocuments.Date(deliveryNote.DateCreated))
+        </div>
+    </div>
+
+    <div class="content">
+
+        <div class="section-title">@App.Translations.DeliveryNoteDocParties</div>
+        <div class="parties">
+            <div class="party-block">
+                <div class="party-label">@App.Translations.DeliveryNoteDocSender</div>
+                <div class="party-name">@settings.Name</div>
+                <div class="party-detail">
+                    @App.Translations.OrderDocCompanyId: @settings.IdentificationNumber<br />
+                    @App.Translations.OrderDocVatId: @settings.VATIdentificationNumber<br />
+                    @settings.Street, @settings.City @settings.PostalCode<br />
+                    @settings.Email
+                </div>
+            </div>
+            <div class="party-block">
+                <div class="party-label">@App.Translations.DeliveryNoteDocRecipient</div>
+                <div class="party-name">@deliveryNote.Sale.Customer.Company.Name</div>
+                <div class="party-detail">
+                    @App.Translations.OrderDocCompanyId: @deliveryNote.Sale?.Customer?.Company?.IdentificationNumber<br />
+                    @deliveryNote.Sale?.Customer?.Company?.ShippingCity<br />
+                    @deliveryNote.Sale?.Customer?.Company?.ShippingStreet<br />
+                    @deliveryNote.Sale?.Customer?.Company?.ShippingPostalCode<br />
+                    @Countries.EnglishName(deliveryNote.Sale?.Customer?.Company?.ShippingCountry)
+                </div>
+            </div>
+        </div>
+
+        <div class="section-title">@App.Translations.DeliveryNoteDocReference</div>
+        <div class="ref-block">
+            <div class="ref-item">
+                <div class="label">@App.Translations.DeliveryNoteDocNumber</div>
+                <div class="value">@deliveryNote.Number</div>
+            </div>
+            <div class="ref-item">
+                <div class="label">@App.Translations.OrderDocOrderNumber</div>
+                <div class="value">@deliveryNote.StockIssue?.Order?.Number</div>
+            </div>
+            <div class="ref-item">
+                <div class="label">@App.Translations.DeliveryNoteDocInvoiceNumber</div>
+                <div class="value">@(deliveryNote.Invoices.First(i => i.Status != OutgoingInvoiceStatus.CANCELLED).Number)</div>
+            </div>
+        </div>
+
+<div class="section-title">@App.Translations.DeliveryNoteDocItems</div>
+<table class="items-table">
+    <thead>
+        <tr>
+            <th>@App.Translations.DeliveryNoteDocItem</th>
+            <th style="width:110px;">@App.Translations.OrderDocCode</th>
+            <th class="text-right" style="width:70px;">@App.Translations.DeliveryNoteDocQuantity</th>
+            <th style="width:50px;">@App.Translations.DeliveryNoteDocUnit</th>
+            <th class="text-right" style="width:80px;">@App.Translations.DeliveryNoteDocWeight</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in deliveryNote.Items)
+        {
+            <tr>
+                <td>@item.Name</td>
+                <td style="color:#888;font-family:'Consolas','Courier New',monospace;font-size:12px;">@item.Item.Code</td>
+                <td class="text-right">@item.Quantity</td>
+                <td>@item.Item.UnitOfMeasure.Symbol</td>
+                <td class="text-right">
+                    @if (item.Item.Weight == 0)
+                    {
+                        <text>-</text>
+                    }
+                    @if (item.Item.Weight != 0)
+                    {
+                        <text>@(item.Item.Weight.ToString("N2")) kg</text>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="4" style="text-align:right;padding:12px;font-size:12px;color:#888;border-top:2px solid #e8e8e8;">@App.Translations.DeliveryNoteDocTotalWeight</td>
+            <td class="text-right" style="padding:12px;font-weight:700;color:#0f2044;border-top:2px solid #e8e8e8;">
+                @{
+                    var totalWeight = deliveryNote.Items.Where(i => i.Item.Weight != 0).Sum(i => i.Item.Weight * i.Quantity);
+                }
+                @if (totalWeight == 0)
+                {
+                    <text>-</text>
+                }
+                @if (totalWeight != 0)
+                {
+                    <text>@(totalWeight.ToString("N2")) kg</text>
+                }
+            </td>
+        </tr>
+    </tfoot>
+</table>
+
+        <div class="signature-block">
+            <div class="signature-box">@App.Translations.DeliveryNoteDocHandedOver</div>
+            <div class="signature-box">@App.Translations.DeliveryNoteDocReceived</div>
+            <div class="signature-box">@App.Translations.DeliveryNoteDocReceivedOn</div>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        @settings.Name &bull;
+        @settings.Street, @settings.City &bull;
+        @App.Translations.OrderDocCompanyId: @settings.IdentificationNumber &bull;
+        @App.Translations.OrderDocVatId: @settings.VATIdentificationNumber<br />
+        @settings.Email
+    </div>
+</div>

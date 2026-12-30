@@ -1,0 +1,58 @@
+title:
+  text: Add a line to the draft
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var item = CaseInvoices.AddItem(db, model.Invoice, model.Service, model.Name, model.Quantity, model.UnitPrice, model.DiscountPercent, model.Unit, model.Description);
+      App.Log.Info($"[Invoicing] line {item.Name} on the draft");
+  }
+model:
+  attributes:
+    - type: String
+      name: Name
+      defaultLabel:
+        text: Name
+
+    - type: String
+      name: Description
+      defaultLabel:
+        text: Description
+
+    - type: Decimal
+      name: Quantity
+      defaultLabel:
+        text: Quantity
+
+    - type: Decimal
+      name: UnitPrice
+      defaultLabel:
+        text: Unit price
+
+    - type: Decimal
+      name: DiscountPercent
+      defaultLabel:
+        text: Discount %
+
+  references:
+    - type: Direct
+      name: Invoice
+      entity: OutgoingInvoice
+      defaultLabel:
+        text: Invoice
+
+    - type: DirectNullable
+      name: Service
+      entity: Service
+      options: (model, db, ctx) => ServiceArchive.Offered(Scope.Of(db, ctx, db.ServiceSet))
+      defaultLabel:
+        text: Service
+
+    - type: DirectNullable
+      name: Unit
+      entity: UnitOfMeasure
+      defaultLabel:
+        text: Unit
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.InvoiceDraftEdit) && Scope.Belongs(db, ctx, model.Invoice, model.Service)

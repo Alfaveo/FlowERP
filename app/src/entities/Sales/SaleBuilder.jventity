@@ -1,0 +1,61 @@
+id: c4ff2aa6-34cf-4621-8517-e7947508e242
+displayName:
+  text: Sale Builder
+
+displayNamePlural:
+  text: Sale Builders
+
+inherits:
+  - ITenantOwned
+attributes:
+  - type: Bool
+    id: a2d95e37-86a3-46fb-88ca-f4c1c26350c0
+    name: AddItems
+    defaultLabel:
+      text: Add Items
+
+    default: (saleBuilder, db, ctx) => true
+  - type: Bool
+    id: 28fd6899-aa9a-4f65-b85b-73fc30eee2f1
+    name: AddServices
+    defaultLabel:
+      text: Add Services
+
+references:
+  - type: DirectNullable
+    id: 08465c1e-52b9-4ad6-8ef7-df43fd2d4b33
+    name: Customer
+    entity: Customer
+    options: (saleBuilder, db, ctx) => CompanyActivity.Customers(db, ctx, saleBuilder.Customer)
+    defaultLabel:
+      text: Customer
+
+  - type: Codebook
+    id: c3efcfec-49c6-432f-9590-05904b743631
+    name: DocumentType
+    codebook: BusinessDocumentType
+    defaultCodebookEntry: ORDER
+    defaultLabel:
+      text: Document Type
+
+  - type: DirectNullable
+    id: 61e027b0-7642-4623-9c4e-e00b35fc248e
+    name: Currency
+    entity: Currency
+    defaultLabel:
+      text: Currency
+
+  - type: EntityComposition
+    id: a7dda4b6-04d2-4102-ac3f-82b59eaab80b
+    name: Items
+    entity: SaleBuilderItem
+    defaultLabel:
+      text: Items
+
+    complementary: SaleBuilder
+
+createCondition: (saleBuilder, db, ctx) => Compositions.AddsNone(db, saleBuilder, saleBuilder.Items, "SaleBuilder")
+updateCondition: (saleBuilder, db, ctx) => Scope.CanSave(db, ctx, saleBuilder) && Compositions.AddsNone(db, saleBuilder, saleBuilder.Items, "SaleBuilder")
+deleteCondition: (saleBuilder, db, ctx) => Scope.CanDelete(db, ctx, saleBuilder)
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

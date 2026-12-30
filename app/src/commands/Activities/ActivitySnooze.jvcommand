@@ -1,0 +1,27 @@
+title:
+  text: Snooze
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return new CommandResult(true, ActivityTriage.Snooze(db, ctx, model.Selection, model.Until));
+  }
+model:
+  attributes:
+    - type: DateTime
+      name: Until
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Until
+
+  references:
+    - type: EntityManyToMany
+      name: Selection
+      entity: Activity
+      defaultLabel:
+        text: Tasks
+
+executeCondition: (model, db, ctx) => model.Selection.All(a => Scope.CanView(db, ctx, a) && Scope.MayWriteIn(db, ctx, a)) && ActivityTriage.MayRun(db, ctx, model.Selection, true)

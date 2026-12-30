@@ -1,0 +1,31 @@
+id: dc9fedc3-0ac4-4fce-96fd-92598b7e608f
+displayName: Delivery Note Status
+displayNamePlural: Delivery Note Statuses
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: a59a043f-7026-404c-aba0-2447c002da44
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: 180c865d-b9e3-4690-9f34-c8e5a8d1e7e7
+    code: NEW
+    Name:
+      text: New
+
+  - id: 72e0941e-c579-4712-b063-f43c4038042d
+    code: DELIVERED
+    Name:
+      text: Delivered
+
+  - id: fc6f0be5-636b-4289-9115-ddbeeafd5681
+    code: IN_TRANSIT
+    Name:
+      text: In Transit
+
+  - id: f9c540f4-fa22-4570-8874-6a96484e8c8c
+    code: CANCELLED
+    Name:
+      text: Cancelled

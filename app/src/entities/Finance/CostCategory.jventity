@@ -1,0 +1,69 @@
+id: a60f9eab-230f-4ab9-aaf2-567383f511d6
+displayName:
+  text: Cost Category
+
+displayNamePlural:
+  text: Cost Categories
+
+display: (item) => item.Name
+inherits:
+  - ITenantOwned
+  - TimeStamp
+attributes:
+  - type: String
+    id: 902cdc49-618d-4ccb-8e17-52e39bd1bdd4
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: Bool
+    id: 6e82254b-a7b9-44f5-aaf9-907ce03c72da
+    name: Variable
+    defaultLabel:
+      text: Variable
+
+  - type: String
+    id: 421478eb-3a0d-44b4-9299-d389a9c4a69d
+    name: Code
+    defaultLabel:
+      text: Code
+
+  - type: String
+    id: e0cd1100-46b4-4430-a88a-bc380895d8a7
+    name: Description
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Description
+
+  - type: Bool
+    id: 47719a3c-2b41-48a0-87b1-b4a26cff2f27
+    name: Archived
+    defaultLabel:
+      text: Archived
+
+  - id: faebdf60-6733-4a90-9fcc-7612c5516dac
+    type: Bool
+    name: Recurring
+    default: false
+    defaultLabel:
+      text: Recurring
+
+references:
+  - type: EntityManyToMany
+    id: 5abb70c7-9b36-45e7-b532-a8542c5f8ceb
+    name: Accounts
+    entity: FaktAppAccount
+    defaultLabel:
+      text: Accounts
+
+  - id: cb035eaa-8c12-40ab-9130-e2f4ad034472
+    type: DirectNullable
+    name: DefaultPurpose
+    entity: Purpose
+    options: (costCategory, db, ctx) => Scope.Of(db, ctx, db.PurposeSet)
+    defaultLabel:
+      text: Default purpose
+
+createCondition: (costCategory, db, ctx) => Scope.CanSave(db, ctx, costCategory, Permission.TenantManage) && Scope.Belongs(db, ctx, costCategory.Accounts)
+updateCondition: (costCategory, db, ctx) => Scope.CanSave(db, ctx, costCategory, Permission.TenantManage) && Scope.Belongs(db, ctx, costCategory.Accounts)
+deleteCondition: (costCategory, db, ctx) => Scope.CanDelete(db, ctx, costCategory, Permission.TenantManage)

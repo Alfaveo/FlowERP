@@ -1,0 +1,46 @@
+entity: PriceListItem
+entityPage: Detail
+address: price-list-item-detail
+elements:
+  - type: PageHeader
+    title: (line, db, ctx) => App.Translations.UnifiedPriceListItemDetailTitle
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        gap: Sm
+        elements:
+          - type: Text
+            style: Quoted
+            content: (line, db, ctx) => PriceListLines.CatalogSummary(line)
+            visible: (line, db, ctx) => PriceListLines.CatalogSummary(line) != ""
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Service
+                  label:
+                    text: Catalog item (service / subscription)
+
+                  options: (line, db, ctx) => ServiceArchive.Offered(Scope.Of(db, ctx, db.ServiceSet))
+                  visible: (line, db, ctx) => line.Service != null
+                - type: Field
+                  property: Item
+                  label:
+                    text: Catalog item (goods)
+
+                  options: (line, db, ctx) => Scope.Of(db, ctx, db.ItemSet)
+                  visible: (line, db, ctx) => line.Item != null
+                - type: Field
+                  property: Name
+                  label:
+                    text: Display name on price list (optional)
+
+              - - type: Field
+                  property: Price
+                - type: Field
+                  property: MinQuantity
+accessCondition: (line, db, ctx) => line.PriceList != null && Scope.CanView(db, ctx, line.PriceList)
+modalWindowSize: Medium

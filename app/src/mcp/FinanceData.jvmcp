@@ -1,0 +1,256 @@
+description: >-
+  The finance records of the current tenant behind the finance screens, read only: the payments of the invoices, the
+  bank movements and the entered cash balances, the finance entries (actual and planned money by month) and the plan
+  items, the cost categories, purposes and cost rules, the costs of the orders. Money needs the right to see reports,
+  costs the right to see costs; without the right to see HR no row tells anyone's pay (no salary item or entry, no
+  salary or owner's bank movement). Classifying a bank movement or a cost line and entering a cash balance go through
+  the commands; the finance answers (outlook, result, margins, dues) are the finance tools.
+available: (db, ctx) => AiTools.CanRead(db, ctx)
+data:
+  - entity: InvoicePayment
+    description: The payments of the issued and received invoices (a cancelled payment has its cancel date and reason)
+    read: true
+    list: true
+    available: (db, ctx) => AiAreaTools.Reports(db, ctx)
+    src: (db, ctx) => AiAreaTools.If(AiAreaTools.Reports(db, ctx), db, ctx, db.InvoicePaymentSet)
+    detailPage: Invoice Payment detail
+
+    display: (payment) => "Payment " + payment.Date.ToString("yyyy-MM-dd")
+    members:
+      - Date
+      - Amount
+      - Currency
+      - OutgoingInvoice
+      - IncomingInvoice
+      - Source
+      - Note
+      - CancelledAt
+      - CancelReason
+  - entity: BankMovement
+    description: >-
+      The movements on the company's bank accounts with their class (REVENUE, CONTRACTOR, OTHER, ...) and the invoice
+      they pay
+    read: true
+    list: true
+    available: (db, ctx) => AiAreaTools.Reports(db, ctx)
+    src: (db, ctx) => AiAreaTools.BankMovements(db, ctx, db.BankMovementSet)
+    members:
+      - Date
+      - Name
+      - Account
+      - Amount
+      - AmountBase
+      - Currency
+      - CounterpartyAccount
+      - CounterpartyName
+      - Message
+      - Class
+      - Period
+      - Company
+      - OutgoingInvoice
+      - IncomingInvoice
+  - entity: CashBalance
+    description: The balances of the bank accounts entered by hand on a date
+    read: true
+    list: true
+    available: (db, ctx) => AiAreaTools.Reports(db, ctx)
+    src: (db, ctx) => AiAreaTools.If(AiAreaTools.Reports(db, ctx), db, ctx, db.CashBalanceSet)
+    detailPage: Cash Balance detail
+    members:
+      - Date
+      - Name
+      - Amount
+      - Currency
+      - Account
+      - BankAccount
+      - Note
+  - entity: FinanceEntry
+    description: >-
+      The finance entries: the money of a month by kind (REVENUE, COST, VAT, ...) and source (an invoice, an order, a
+      subscription, a plan item), actual when paid, otherwise expected
+    read: true
+    list: true
+    available: (db, ctx) => AiAreaTools.Reports(db, ctx)
+    src: (db, ctx) => AiAreaTools.FinanceEntries(db, ctx, db.FinanceEntrySet)
+    detailPage: Finance Entry detail
+    members:
+      - Name
+      - Month
+      - Kind
+      - Source
+      - Amount
+      - AmountBase
+      - VatBase
+      - Currency
+      - Paid
+      - CashDate
+      - ExpectedDate
+      - Uncertain
+      - Note
+      - Company
+      - Sale
+      - Service
+      - CostCategory
+      - Purpose
+      - PlanItem
+      - OutgoingInvoice
+      - IncomingInvoice
+      - Subscription
+      - SalesOrder
+  - entity: FinanceItem
+    description: The plan items of the outlook (a recurring or one-off revenue or cost by its method)
+    read: true
+    list: true
+
+    update: (item, db, ctx) => AiTools.Can(db, ctx, Permission.ReportsView) && AiTools.CanChange(db, ctx, item) && !item.Generated && !FinanceItems.Locked(db, item) && ((item.Person == null && item.Method != FinanceMethod.HIRE) || People.CanView(db, ctx))
+    delete: (item, db, ctx) => AiTools.Can(db, ctx, Permission.ReportsView) && Scope.CanDelete(db, ctx, item) && !item.Generated && !FinanceItems.Locked(db, item) && ((item.Person == null && item.Method != FinanceMethod.HIRE) || People.CanView(db, ctx))
+    available: (db, ctx) => AiAreaTools.Reports(db, ctx)
+    src: (db, ctx) => AiAreaTools.FinanceItems(db, ctx, db.FinanceItemSet)
+    detailPage: Finance Item detail
+    members:
+      - member: Name
+        editable: true
+      - Kind
+      - Method
+      - member: Amount
+        editable: true
+      - Currency
+      - Frequency
+      - member: ValidFrom
+        editable: true
+      - member: ValidTo
+        editable: true
+      - member: PayDay
+        editable: true
+      - PaymentLagDays
+      - VatPercent
+      - Percent
+      - CostCategory
+      - Purpose
+      - Company
+      - Sale
+      - EstimateOnly
+      - Intention
+      - Generated
+      - Note
+
+      - member: Person
+        visible: (item, db, ctx) => People.CanView(db, ctx)
+      - member: GrossSalary
+        visible: (item, db, ctx) => People.CanView(db, ctx)
+      - member: HourlyRate
+        visible: (item, db, ctx) => People.CanView(db, ctx)
+      - member: ContributionPercent
+        visible: (item, db, ctx) => People.CanView(db, ctx)
+      - member: NoContributions
+        visible: (item, db, ctx) => People.CanView(db, ctx)
+  - entity: CostCategory
+    description: The cost categories of the supplier invoice lines
+    read: true
+    list: true
+    available: (db, ctx) => AiAreaTools.Costs(db, ctx)
+    create: (cat, db, ctx) => AiTools.Can(db, ctx, Permission.TenantManage)
+    update: (cat, db, ctx) => AiTools.Can(db, ctx, Permission.TenantManage)
+    src: (db, ctx) => AiAreaTools.If(AiAreaTools.Costs(db, ctx), db, ctx, db.CostCategorySet)
+    detailPage: Cost Category detail
+    members:
+      - member: Name
+        editable: true
+      - member: Code
+        editable: true
+      - member: Description
+        editable: true
+      - member: Variable
+        editable: true
+      - member: Recurring
+        editable: true
+      - member: Archived
+        editable: true
+      - member: DefaultPurpose
+        editable: true
+  - entity: FaktAppAccount
+    description: Accounting accounts mapped from FaktApp to cost categories
+    read: true
+    list: true
+    available: (db, ctx) => AiAreaTools.Costs(db, ctx)
+    create: (acc, db, ctx) => AiTools.Can(db, ctx, Permission.TenantManage)
+    update: (acc, db, ctx) => AiTools.Can(db, ctx, Permission.TenantManage)
+    delete: (acc, db, ctx) => AiTools.Can(db, ctx, Permission.TenantManage)
+    src: (db, ctx) => AiAreaTools.If(AiAreaTools.Costs(db, ctx), db, ctx, db.FaktAppAccountSet)
+    detailPage: FaktApp Account detail
+    members:
+      - member: Code
+        editable: true
+      - member: Name
+        editable: true
+      - member: Archived
+        editable: true
+  - entity: Purpose
+    description: The purposes of the costs (an internal product, a project, ...) and their parents
+    read: true
+    list: true
+    available: (db, ctx) => AiAreaTools.Costs(db, ctx)
+    create: (purpose, db, ctx) => AiTools.Can(db, ctx, Permission.TenantManage)
+    update: (purpose, db, ctx) => AiTools.Can(db, ctx, Permission.TenantManage)
+    src: (db, ctx) => AiAreaTools.If(AiAreaTools.Costs(db, ctx), db, ctx, db.PurposeSet)
+    detailPage: Purpose detail
+    members:
+      - member: Name
+        editable: true
+      - member: Code
+        editable: true
+      - member: Kind
+        editable: true
+      - member: Parent
+        editable: true
+      - member: Active
+        editable: true
+  - entity: CostRule
+    description: The learned rules that classify a supplier's invoice lines into a cost category (managed via CostClassifySupplier / CostConfirmSuggestions)
+    read: true
+    list: true
+    available: (db, ctx) => AiAreaTools.Costs(db, ctx)
+    src: (db, ctx) => AiAreaTools.If(AiAreaTools.Costs(db, ctx), db, ctx, db.CostRuleSet)
+    members:
+      - Text
+      - Supplier
+      - Category
+      - Active
+      - ConfirmedCount
+  - entity: SalesOrderCost
+    description: The costs of the customers' orders (the basis of an order's margin)
+    read: true
+    list: true
+    available: (db, ctx) => AiAreaTools.Costs(db, ctx)
+    src: (db, ctx) => AiAreaTools.If(AiAreaTools.Costs(db, ctx), db, ctx, db.SalesOrderCostSet)
+    members:
+      - Order
+      - Name
+      - Quantity
+      - UnitCost
+      - Date
+      - Note
+      - IncomingInvoice
+      - CostCategory
+commands:
+  - command: FinanceBankSetClass
+    description: Sets the class of a bank movement by hand (REVENUE, CONTRACTOR, SALARY, OTHER, ...)
+    available: (db, ctx) => AiTools.Can(db, ctx, Permission.ReportsView)
+  - command: CashBalanceEnter
+    description: Enters the balance of a bank account on a date
+    available: (db, ctx) => AiTools.Can(db, ctx, Permission.ReportsView)
+  - command: ConfirmCostLine
+    description: Confirms the cost category of a supplier invoice line
+    available: (db, ctx) => AiTools.Can(db, ctx, Permission.CostsView)
+  - command: CostLineSetPurpose
+    description: Sets the purpose of a supplier invoice line, or splits it between up to three cases or purposes by share
+    available: (db, ctx) => AiTools.Can(db, ctx, Permission.CostsView)
+  - command: CostClassifySupplier
+    description: Classifies unclassified lines of a supplier into a cost category and optional purpose
+    available: (db, ctx) => AiTools.Can(db, ctx, Permission.CostsView)
+  - command: CostConfirmSuggestions
+    description: Confirms AI cost classification suggestions on selected supplier invoice lines
+    available: (db, ctx) => AiTools.Can(db, ctx, Permission.CostsView)
+  - command: FinanceCloseMonth
+    description: Closes a finished month in Finance
+    available: (db, ctx) => AiTools.Can(db, ctx, Permission.TenantManage) && AiTools.Can(db, ctx, Permission.ReportsView)

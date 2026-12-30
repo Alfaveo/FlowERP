@@ -1,0 +1,310 @@
+id: 86bc60c0-472f-48e4-99b3-4fcb4402ca42
+displayName:
+  text: Sales Order
+
+displayNamePlural:
+  text: Sales Orders
+
+display: (item) => item.Number
+inherits:
+  - TimeStamp
+  - Originated
+  - IBusinessDocument
+  - IOrder
+  - ITenantOwned
+attributes:
+  - type: Bool
+    id: ddc160d3-f021-43c3-ade2-c928f01ff0e1
+    name: IsRecurring
+    defaultLabel:
+      text: Is Recurring
+
+  - type: DateTime
+    id: cb851ad5-27ab-4aa2-8706-aee194a78142
+    name: NextGenerationDate
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Next Generation Date
+
+  - type: Bool
+    id: 193b71f0-60d8-4473-ba55-448ab8fe8379
+    name: InvoiceOnCompletion
+    defaultLabel:
+      text: Invoice On Completion
+
+  - type: String
+    id: 2dbdd4ff-530e-459b-a48b-8fe0f5123a01
+    name: CustomerOrderNumber
+    defaultLabel:
+      text: Customer Order Number
+
+  - id: cc4989f4-38cc-4aef-81c9-0f1438c06dc5
+    type: DateTime
+    name: ConfirmedDate
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Confirmed on
+
+references:
+  - type: DirectNullable
+    id: 8b5c1b65-3764-44cc-b699-ab41d1c10a8b
+    name: Sale
+    entity: Sale
+    defaultLabel:
+      text: Sale
+
+  - type: EntityComposition
+    id: 64b81fa1-cf6b-4361-ac43-00e49aed7926
+    name: Items
+    entity: SalesOrderItem
+    implements:
+      - IBusinessDocument.DocumentItems
+    defaultLabel:
+      text: Items
+
+    complementary: Order
+  - type: EntityComposition
+    id: 689016c4-85f0-4af2-8b4d-6c44c222eb0e
+    name: StockIssues
+    entity: StockIssue
+    defaultLabel:
+      text: Stock Issues
+
+    complementary: Order
+  - type: DirectNullable
+    id: bae99504-0055-45a9-ac21-2c3ab9b28883
+    name: Offer
+    entity: SalesOffer
+    defaultLabel:
+      text: Offer
+
+  - type: Codebook
+    id: ad2a73ec-baa1-49be-b6d3-1229840b2e35
+    name: Status
+    codebook: SalesOrderStatus
+    defaultCodebookEntry: NEW
+    defaultLabel:
+      text: Status
+
+  - type: DirectNullable
+    id: 042818e1-3235-4a54-91dd-c737cf57e5bc
+    name: OriginOrder
+    entity: SalesOrder
+    defaultLabel:
+      text: Origin Order
+
+  - type: Codebook
+    id: c07c61f4-ea4a-44e2-afaa-a4ebf8f26c36
+    name: BillingFrequency
+    codebook: BillingFrequency
+    defaultCodebookEntry: UNKNOWN
+    defaultLabel:
+      text: Billing Frequency
+
+  - type: Codebook
+    id: aef17354-31f2-4a8e-91a5-c2181d84ed6b
+    name: InvoicingMode
+    codebook: InvoicingMode
+    defaultCodebookEntry: PER_DELIVERY
+    defaultLabel:
+      text: Invoicing Mode
+
+  - type: EntityAggregation
+    id: 3eb1984f-9f21-4c34-bb93-2a187b3c78e4
+    name: Communications
+    entity: Communication
+    defaultLabel:
+      text: Communications
+
+    complementary: SalesOrder
+  - type: DirectNullable
+    id: 15ee0be7-aa48-42b1-a85b-8cc5ef760e84
+    name: Currency
+    entity: Currency
+    defaultLabel:
+      text: Currency
+
+  - type: DirectNullable
+    id: 8e1aac54-4f52-40dd-b235-f894e937f0ba
+    name: OutgoingInvoice
+    entity: OutgoingInvoice
+    defaultLabel:
+      text: Outgoing Invoice
+
+  - type: EntityComposition
+    id: d4be3aff-e5af-4588-bceb-6e0fd4559dcb
+    name: Costs
+    entity: SalesOrderCost
+    defaultLabel:
+      text: Costs
+
+    complementary: Order
+createCondition: (salesOrder, db, ctx) => Scope.CanSave(db, ctx, salesOrder) && Scope.KeepsLinks(db, salesOrder, "Offer", "OriginOrder", "OutgoingInvoice") && Compositions.AddsOnly(db, salesOrder, salesOrder.StockIssues, "Order", issue => StockRows.MayAddStockIssue(db, ctx, salesOrder, issue)) && Compositions.AddsOnly(db, salesOrder, salesOrder.Items, "Order", line => CompositionRules.MayAddSalesOrderLine(db, ctx, salesOrder, line)) && Compositions.AddsOnly(db, salesOrder, salesOrder.Costs, "Order", cost => CompositionRules.MayAddOrderCost(db, ctx, salesOrder, cost)) && Origins.KeepsNew(salesOrder, ctx)
+updateCondition: (salesOrder, db, ctx) => Scope.CanSave(db, ctx, salesOrder) && Scope.KeepsLinks(db, salesOrder, "Sale", "Offer", "OriginOrder", "OutgoingInvoice") && Compositions.AddsOnly(db, salesOrder, salesOrder.StockIssues, "Order", issue => StockRows.MayAddStockIssue(db, ctx, salesOrder, issue)) && Compositions.AddsOnly(db, salesOrder, salesOrder.Items, "Order", line => CompositionRules.MayAddSalesOrderLine(db, ctx, salesOrder, line)) && Compositions.AddsOnly(db, salesOrder, salesOrder.Costs, "Order", cost => CompositionRules.MayAddOrderCost(db, ctx, salesOrder, cost)) && Origins.KeepsStored(db, salesOrder)
+deleteCondition: (salesOrder, db, ctx) => Scope.CanDelete(db, ctx, salesOrder) && CaseLines.CanDelete(db, salesOrder)
+workflow:
+  stateReference: Status
+  states:
+
+    - state: CONFIRMED
+      onEnter: |-
+        (salesOrder, db, ctx, previousState) =>
+        {
+            GoodsSales.RequireForOrder(salesOrder, false);
+            FinanceForecast.StampConfirmed(salesOrder, previousState == null);
+            ServiceManagementService.GenerateSubscriptionsFromOrder(db, salesOrder);
+            InventoryManagementService.ReserveIssue(db, salesOrder);
+            StateHistory.Record(db, ctx, salesOrder, previousState?.Code, SalesOrderStatus.CONFIRMED.Code);
+        }
+    - state: AWAITING_STOCK
+      onEnter: |-
+        (salesOrder, db, ctx, previousState) =>
+        {
+            GoodsSales.RequireForOrder(salesOrder, true);
+            FinanceForecast.StampConfirmed(salesOrder, previousState == null);
+            InventoryManagementService.ReserveIssue(db, salesOrder);
+            StateHistory.Record(db, ctx, salesOrder, previousState?.Code, SalesOrderStatus.AWAITING_STOCK.Code);
+        }
+    - state: CANCELLED
+      onEnter: (salesOrder, db, ctx, previousState) => StateHistory.Record(db, ctx, salesOrder, previousState?.Code, SalesOrderStatus.CANCELLED.Code)
+    - state: NEW
+      onEnter: (salesOrder, db, ctx, previousState) => StateHistory.Record(db, ctx, salesOrder, previousState?.Code, SalesOrderStatus.NEW.Code)
+    - state: DECLINED
+      onEnter: (salesOrder, db, ctx, previousState) => StateHistory.Record(db, ctx, salesOrder, previousState?.Code, SalesOrderStatus.DECLINED.Code)
+    - state: PROCESSED
+      onEnter: |-
+        (salesOrder, db, ctx, previousState) =>
+        {
+            FinanceForecast.StampConfirmed(salesOrder, previousState == null);
+            StateHistory.Record(db, ctx, salesOrder, previousState?.Code, SalesOrderStatus.PROCESSED.Code);
+        }
+  transitions:
+    - originalState: NEW
+      destinationState: CANCELLED
+      conditions:
+        - message:
+            text: Your role in the tenant may cancel orders (Owner, Admin, Sales, Finance).
+
+          severity: Error
+          when: (salesOrder, db, ctx) => Access.Can(ctx, db, Permission.OrderCancel)
+    - originalState: NEW
+      destinationState: DECLINED
+      conditions:
+        - message:
+            text: Your role in the tenant may cancel orders (Owner, Admin, Sales, Finance).
+
+          severity: Error
+          when: (salesOrder, db, ctx) => Access.Can(ctx, db, Permission.OrderCancel)
+    - originalState: CONFIRMED
+      destinationState: CANCELLED
+      conditions:
+        - message:
+            text: Your role in the tenant may cancel orders (Owner, Admin, Sales, Finance).
+
+          severity: Error
+          when: (salesOrder, db, ctx) => Access.Can(ctx, db, Permission.OrderCancel)
+    - originalState: CONFIRMED
+      destinationState: DECLINED
+      conditions:
+        - message:
+            text: Your role in the tenant may cancel orders (Owner, Admin, Sales, Finance).
+
+          severity: Error
+          when: (salesOrder, db, ctx) => Access.Can(ctx, db, Permission.OrderCancel)
+    - originalState: PROCESSED
+      destinationState: CANCELLED
+      conditions:
+        - message:
+            text: Your role in the tenant may cancel orders (Owner, Admin, Sales, Finance).
+
+          severity: Error
+          when: (salesOrder, db, ctx) => Access.Can(ctx, db, Permission.OrderCancel)
+    - originalState: PROCESSED
+      destinationState: DECLINED
+      conditions:
+        - message:
+            text: Your role in the tenant may cancel orders (Owner, Admin, Sales, Finance).
+
+          severity: Error
+          when: (salesOrder, db, ctx) => Access.Can(ctx, db, Permission.OrderCancel)
+    - originalState: AWAITING_STOCK
+      destinationState: PROCESSED
+    - originalState: AWAITING_STOCK
+      destinationState: DECLINED
+      conditions:
+        - message:
+            text: Your role in the tenant may cancel orders (Owner, Admin, Sales, Finance).
+
+          severity: Error
+          when: (salesOrder, db, ctx) => Access.Can(ctx, db, Permission.OrderCancel)
+    - originalState: CONFIRMED
+      destinationState: PROCESSED
+    - originalState: AWAITING_STOCK
+      destinationState: CANCELLED
+      conditions:
+        - message:
+            text: Your role in the tenant may cancel orders (Owner, Admin, Sales, Finance).
+
+          severity: Error
+          when: (salesOrder, db, ctx) => Access.Can(ctx, db, Permission.OrderCancel)
+    - originalState: NEW
+      destinationState: CONFIRMED
+      conditions:
+        - message:
+            text: Your role in the tenant may confirm orders (Owner, Admin, Sales, Finance).
+
+          severity: Error
+          when: (salesOrder, db, ctx) => Access.Can(ctx, db, Permission.OrderConfirm)
+        - message:
+            text: "A company without the module warehouse sells no goods: its documents can hold services only."
+
+          severity: Error
+          when: (salesOrder, db, ctx) => GoodsSales.MayConfirm(salesOrder)
+    - originalState: NEW
+      destinationState: AWAITING_STOCK
+      conditions:
+        - message:
+            text: Your role in the tenant may confirm orders (Owner, Admin, Sales, Finance).
+
+          severity: Error
+          when: (salesOrder, db, ctx) => Access.Can(ctx, db, Permission.OrderConfirm)
+        - message:
+            text: "A company without the module warehouse sells no goods: its documents can hold services only."
+
+          severity: Error
+          when: (salesOrder, db, ctx) => GoodsSales.MayAwaitStock(salesOrder)
+businessEvents:
+  - command: OnSalesOrderStatusChanged
+    triggers:
+      - type: EntityPropertyUpdated
+        property: Status
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+  - command: OnSalesOrderCreated
+    triggers:
+      - type: EntityCreated
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+
+  - command: OnSalesOrderForecast
+    triggers:
+      - type: EntityCreated
+      - type: EntityPropertyUpdated
+        property: Status
+      - type: EntityPropertyUpdated
+        property: RequiredDate
+      - type: EntityPropertyUpdated
+        property: Currency
+      - type: EntityChildAdded
+        property: Items
+      - type: EntityChildRemoved
+        property: Items
+      - type: EntityChildUpdated
+        property: Items
+    executionMode: Inline
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

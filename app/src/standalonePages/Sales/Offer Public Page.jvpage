@@ -1,0 +1,148 @@
+model:
+  attributes:
+    - type: Decimal
+      name: TotalWithVat
+      defaultLabel:
+        text: Total with VAT
+
+    - type: Bool
+      name: WaitForWholeOrder
+      defaultLabel:
+        text: Wait for the whole order
+
+    - type: String
+      name: Note
+      stringKind: RichTextMarkdown
+      defaultLabel:
+        text: Note
+
+    - type: String
+      name: Token
+      defaultLabel:
+        text: Token
+
+    - type: String
+      name: CommentCS
+      stringKind: RichTextMarkdown
+      defaultLabel:
+        text: Comment
+
+    - type: String
+      name: CommentDE
+      stringKind: RichTextMarkdown
+      defaultLabel:
+        text: Comment
+
+    - type: String
+      name: CommentEN
+      stringKind: RichTextMarkdown
+      defaultLabel:
+        text: Comment
+
+  references:
+    - type: Direct
+      name: Offer
+      entity: SalesOffer
+      defaultLabel:
+        text: Offer
+
+address: standalone/offer-public-page
+elements:
+  - type: PageHeader
+    title: '(model, db, ctx) => PublicLinks.CanOpenOffer(db, model.Offer, model.Token) ? $"#{model.Offer.Number}" : "Offer"'
+  - type: ColumnLayout
+    visible: (model, db, ctx) => PublicLinks.CanOpenOffer(db, model.Offer, model.Token)
+    columns:
+      - - type: HtmlBox
+          htmlContent: (model, db, ctx) => PublicLinks.OfferPageHtml(db, model.Offer, model.Token)
+      - - type: Field
+          property: CommentCS
+          visible: (model, db, ctx) => PublicLinks.CanOpenOffer(db, model.Offer, model.Token) && OfferResponse.CanDecide(model.Offer) && OfferResponse.Language(model.Offer) == "cs"
+        - type: Button
+          action: ExecuteCommand
+          style: Primary
+          command: OfferConfirm
+          label: Confirm the offer
+          icon: Paste
+          visible: (model, db, ctx) => PublicLinks.CanOpenOffer(db, model.Offer, model.Token) && OfferResponse.CanDecide(model.Offer) && OfferResponse.Language(model.Offer) == "cs"
+          parameters:
+            Offer: (model, db, ctx) => model.Offer
+            Token: (model, db, ctx) => model.Token
+            Comment: (model, db, ctx) => model.CommentCS
+          invokeMode: ExecuteWithoutValidation
+        - type: Button
+          action: ExecuteCommand
+          command: OfferDecline
+          label: Decline
+          visible: (model, db, ctx) => PublicLinks.CanOpenOffer(db, model.Offer, model.Token) && OfferResponse.CanDecide(model.Offer) && OfferResponse.Language(model.Offer) == "cs"
+          parameters:
+            Offer: (model, db, ctx) => model.Offer
+            Token: (model, db, ctx) => model.Token
+            Comment: (model, db, ctx) => model.CommentCS
+          invokeMode: ExecuteWithoutValidation
+        - type: Field
+          property: CommentDE
+          visible: (model, db, ctx) => PublicLinks.CanOpenOffer(db, model.Offer, model.Token) && OfferResponse.CanDecide(model.Offer) && OfferResponse.Language(model.Offer) == "de"
+        - type: Button
+          action: ExecuteCommand
+          style: Primary
+          command: OfferConfirm
+          label: Confirm the offer
+          icon: Paste
+          visible: (model, db, ctx) => PublicLinks.CanOpenOffer(db, model.Offer, model.Token) && OfferResponse.CanDecide(model.Offer) && OfferResponse.Language(model.Offer) == "de"
+          parameters:
+            Offer: (model, db, ctx) => model.Offer
+            Token: (model, db, ctx) => model.Token
+            Comment: (model, db, ctx) => model.CommentDE
+          invokeMode: ExecuteWithoutValidation
+        - type: Button
+          action: ExecuteCommand
+          command: OfferDecline
+          label: Decline
+          visible: (model, db, ctx) => PublicLinks.CanOpenOffer(db, model.Offer, model.Token) && OfferResponse.CanDecide(model.Offer) && OfferResponse.Language(model.Offer) == "de"
+          parameters:
+            Offer: (model, db, ctx) => model.Offer
+            Token: (model, db, ctx) => model.Token
+            Comment: (model, db, ctx) => model.CommentDE
+          invokeMode: ExecuteWithoutValidation
+        - type: Field
+          property: CommentEN
+          visible: (model, db, ctx) => PublicLinks.CanOpenOffer(db, model.Offer, model.Token) && OfferResponse.CanDecide(model.Offer) && OfferResponse.Language(model.Offer) == "en"
+        - type: Button
+          action: ExecuteCommand
+          style: Primary
+          command: OfferConfirm
+          label: Confirm the offer
+          icon: Paste
+          visible: (model, db, ctx) => PublicLinks.CanOpenOffer(db, model.Offer, model.Token) && OfferResponse.CanDecide(model.Offer) && OfferResponse.Language(model.Offer) == "en"
+          parameters:
+            Offer: (model, db, ctx) => model.Offer
+            Token: (model, db, ctx) => model.Token
+            Comment: (model, db, ctx) => model.CommentEN
+          invokeMode: ExecuteWithoutValidation
+        - type: Button
+          action: ExecuteCommand
+          command: OfferDecline
+          label: Decline
+          visible: (model, db, ctx) => PublicLinks.CanOpenOffer(db, model.Offer, model.Token) && OfferResponse.CanDecide(model.Offer) && OfferResponse.Language(model.Offer) == "en"
+          parameters:
+            Offer: (model, db, ctx) => model.Offer
+            Token: (model, db, ctx) => model.Token
+            Comment: (model, db, ctx) => model.CommentEN
+          invokeMode: ExecuteWithoutValidation
+  - type: Stack
+    visible: |-
+      (model, db, ctx) => PublicLinks.CanOpenOffer(db, model.Offer, model.Token) && TenantModules.OnFor(db, model.Offer.Tenant, TenantModules.Warehouse) && (model.Offer.Items.Any(i => i.Item != null && i.Item.InventoryItems.Sum(inv => inv.QuantityAvailable) < i.Quantity) &&
+          model.Offer.Items.Any(i => i.Item != null && i.Item.InventoryItems.Sum(inv => inv.QuantityAvailable) > 0))
+  - type: NotificationBox
+    title:
+      text: This offer link is not valid or has expired
+
+    content:
+      text: Please ask your contact person for a new link.
+
+    notificationBoxType: Error
+    visible: (model, db, ctx) => !PublicLinks.CanOpenOffer(db, model.Offer, model.Token)
+accessCondition: (model, db, ctx) => PublicLinks.CanOpenOffer(db, model.Offer, model.Token)
+publicAddress: Offer
+publicAccessTechnicalUser: Public

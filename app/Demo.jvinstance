@@ -1,0 +1,39 @@
+id: inst_6byt46ep408rwa1c7x69b01rvf
+port: 8890
+testUsers:
+  - email: demo@example.com
+    name: Demo Owner
+    password: demo
+    claims: [Superadmin]
+features:
+  - feature: EmailOverride
+    enabled: true
+    configuration:
+      - configurationItem: EmailOverride
+        value: sink@localhost
+      - configurationItem: SMTPServer
+        value: 127.0.0.1
+      - configurationItem: SMTPPort
+        value: '2881'
+code: |-
+  (db) =>
+  {
+      var currency = db.CurrencySet.FirstOrDefault(c => c.Code == "EUR")
+          ?? db.CurrencySet.Add(new Currency { Name = "Euro", Symbol = "€", Code = "EUR", IsDefault = true });
+      db.SaveChanges();
+      var tenant = TenantSeed.Found(db, "DEMO", "Example Workshop", Language.EN, currency);
+      NumberSeriesService.EnsureDefaults(db, tenant, "D");
+      tenant.Modules = TenantModules.Format(TenantModules.All);
+      var owner = App.Security.Users.First(u => u.Email == "demo@example.com");
+      db.TenantMembershipSet.Add(new TenantMembership { User = owner, Tenant = tenant, Role = TenantRole.OWNER, Active = true, Name = "" });
+      db.SaveChanges();
+      var company = db.CompanySet.Add(new Company { Name = "Example Bikes", IsCustomer = true, Note = "", Tenant = tenant, TenantCode = "DEMO" });
+      company.Customer = db.CustomerSet.Add(new Customer { Company = company, Currency = currency, SupplierNumber = "" });
+      var hour = db.UnitOfMeasureSet.FirstOrDefault(u => u.Symbol == "h")
+          ?? db.UnitOfMeasureSet.Add(new UnitOfMeasure { Name = "Hour", Symbol = "h", ReviewStatus = ReviewStatus.IS_KNOWN });
+      db.ServiceSet.Add(new Service { Name = "Bike fitting", Description = "", Code = "FIT", CrmId = "", UnitOfMeasure = hour,
+          BillingFrequency = BillingFrequency.MONTHLY, Tenant = tenant, TenantCode = "DEMO" });
+      db.SaleSet.Add(new Sale { Name = "Bike fitting", Customer = company.Customer, Currency = currency, Number = 1, Prefix = "",
+          RunningNumber = "DEMO-0001", DeliveryApp = "", CrmId = "", Tenant = tenant, TenantCode = "DEMO" });
+      db.SaveChanges();
+  }

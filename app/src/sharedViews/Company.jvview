@@ -1,0 +1,203 @@
+entity: Company
+elements:
+
+  - type: Box
+    surface: Surface
+    padding: Md
+    gap: Md
+    elements:
+      - type: Stack
+        direction: Horizontal
+        gap: Xl
+        elements:
+          - type: Stack
+            width: calc(29% - 22px)
+            gap: Xs
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Company
+
+              - type: Field
+                property: Name
+                validators:
+                  - message:
+                      text: Fill in the name of the company.
+
+                    severity: Error
+                    when: (company, db, ctx) => !string.IsNullOrWhiteSpace(company.Name)
+
+              - type: Stack
+                direction: Horizontal
+                gap: Sm
+                elements:
+                  - type: Field
+                    property: IdentificationNumber
+                    width: calc(50% - 4px)
+                  - type: Field
+                    property: VATIdentificationNumber
+                    width: calc(50% - 4px)
+
+              - type: Stack
+                direction: Horizontal
+                gap: Lg
+                elements:
+                  - type: Button
+                    action: ExecuteCommand
+                    style: Link
+                    command: FindNameInAres
+                    label:
+                      text: Find name in ARES
+
+                    enabled: (company, db, ctx) => !String.IsNullOrEmpty(company.Name)
+                    visible: (company, db, ctx) => company.BillingCountry == Country.CZECH_REPUBLIC && db.CompanySet.Any(c => c.Id == company.Id)
+                    parameters:
+                      Entity: (company, db, ctx) => company
+                    invokeMode: Validate
+                  - type: Button
+                    action: ExecuteCommand
+                    style: Link
+                    command: FindICOInAres
+                    label:
+                      text: Find company ID in ARES
+
+                    enabled: (company, db, ctx) => !String.IsNullOrEmpty(company.IdentificationNumber)
+                    visible: (company, db, ctx) => company.BillingCountry == Country.CZECH_REPUBLIC && db.CompanySet.Any(c => c.Id == company.Id)
+                    parameters:
+                      Entity: (company, db, ctx) => company
+                    invokeMode: Validate
+                  - type: Button
+                    action: ExecuteCommand
+                    style: Link
+                    command: FindNameInOrsr
+                    label:
+                      text: Find name in ORSR
+
+                    enabled: (company, db, ctx) => !String.IsNullOrEmpty(company.Name)
+                    visible: (company, db, ctx) => company.BillingCountry == Country.SLOVAKIA && db.CompanySet.Any(c => c.Id == company.Id)
+                    parameters:
+                      Entity: (company, db, ctx) => company
+                    invokeMode: Validate
+                  - type: Button
+                    action: ExecuteCommand
+                    style: Link
+                    command: FindICOInOrsr
+                    label:
+                      text: Find company ID in ORSR
+
+                    enabled: (company, db, ctx) => !String.IsNullOrEmpty(company.IdentificationNumber)
+                    visible: (company, db, ctx) => company.BillingCountry == Country.SLOVAKIA && db.CompanySet.Any(c => c.Id == company.Id)
+                    parameters:
+                      Entity: (company, db, ctx) => company
+                    invokeMode: Validate
+          - type: Stack
+            width: calc(29% - 21px)
+            gap: Xs
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Contact
+
+              - type: Field
+                property: Email
+
+              - type: Stack
+                direction: Horizontal
+                gap: Sm
+                elements:
+                  - type: Field
+                    property: Phone
+                    width: calc(50% - 4px)
+                  - type: Field
+                    property: Language
+                    width: calc(50% - 4px)
+          - type: Stack
+            width: calc(42% - 21px)
+            gap: Xs
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Billing address
+
+              - type: Field
+                property: BillingStreet
+                label:
+                  text: Street
+
+              - type: Stack
+                direction: Horizontal
+                gap: Sm
+                elements:
+                  - type: Field
+                    property: BillingPostalCode
+                    width: 84px
+                    label:
+                      text: Postal code
+
+                  - type: Field
+                    property: BillingCity
+                    width: calc(45% - 50px)
+                    label:
+                      text: City
+
+                  - type: Field
+                    property: BillingCountry
+                    width: calc(55% - 50px)
+                    label:
+                      text: Country
+
+      - type: DataGrid
+        label:
+          text: Companies found
+
+        visible: (company, db, ctx) => db.TemporaryCompanySet.Any(tc => tc.Company == company)
+        dataSource: (company, db, ctx) => db.TemporaryCompanySet.Where(tc => tc.Company == company)
+        entity: TemporaryCompany
+        pageSize: 50
+        displayMode: Compact
+        columns:
+          - type: Text
+            name: Name
+            label:
+              text: Name
+
+            value: (temporaryCompany, model, db, ctx) => temporaryCompany.Name
+          - type: Text
+            name: IdentificationNumber
+            label:
+              text: Identification Number
+
+            value: (temporaryCompany, model, db, ctx) => temporaryCompany.IdentificationNumber
+          - type: Text
+            name: VATIdentificationNumber
+            label:
+              text: VAT Identification Number
+
+            value: (temporaryCompany, model, db, ctx) => temporaryCompany.VATIdentificationNumber
+          - type: Action
+            name: Actions
+            actions:
+              - actionType: ExecuteCommand
+                parameters:
+                  Entity: (row, model, db, ctx) => row
+                enabled: (temporaryCompany, model, db, ctx) => !String.IsNullOrEmpty(temporaryCompany.IdentificationNumber)
+                visible: (temporaryCompany, model, db, ctx) => temporaryCompany.BillingCountry == Country.CZECH_REPUBLIC
+                command: SelectFromAres
+                label:
+                  text: Select from ARES
+
+              - actionType: ExecuteCommand
+                parameters:
+                  Entity: (row, model, db, ctx) => row
+                enabled: (temporaryCompany, model, db, ctx) => !String.IsNullOrEmpty(temporaryCompany.IdentificationNumber)
+                visible: (temporaryCompany, model, db, ctx) => temporaryCompany.BillingCountry == Country.SLOVAKIA
+                command: SelectFromOrsr
+                label:
+                  text: Select from ORSR
+
+        filtersView:
+          elements:
+            - type: Stack
+      - type: Field
+        property: Note
+        height: 4.5em

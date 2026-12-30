@@ -1,0 +1,18 @@
+title:
+  text: 'DEV Customer price lists to their tenant: apply'
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return PriceListTenants.Apply(db, model.ConfirmChanges);
+  }
+model:
+  attributes:
+    - type: Long
+      name: ConfirmChanges
+      defaultLabel:
+        text: Number of changes the dry run reports
+
+executeCondition: (model, db, ctx) => TenancyUi.IsDeveloper(ctx)

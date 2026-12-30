@@ -1,0 +1,109 @@
+id: 7e8c15b2-54f9-4097-8e3d-9c6b2f83d012
+displayName:
+  text: Finance Estimate Row
+
+displayNamePlural:
+  text: Finance Estimate Rows
+
+display: (item) => item.ItemName
+inherits:
+  - ITenantOwned
+  - TimeStamp
+attributes:
+  - type: String
+    id: 1c4f23a5-9d3e-4f8b-b2c3-4d5e6f7a8b01
+    name: RowKey
+    defaultLabel:
+      text: Row key
+
+  - type: Bool
+    id: 1c4f23a5-9d3e-4f8b-b2c3-4d5e6f7a8b02
+    name: Revenue
+    defaultLabel:
+      text: Revenue
+
+  - type: String
+    id: 1c4f23a5-9d3e-4f8b-b2c3-4d5e6f7a8b03
+    name: GroupName
+    defaultLabel:
+      text: Group
+
+  - type: String
+    id: 1c4f23a5-9d3e-4f8b-b2c3-4d5e6f7a8b04
+    name: ItemName
+    defaultLabel:
+      text: Item
+
+  - type: String
+    id: 1c4f23a5-9d3e-4f8b-b2c3-4d5e6f7a8b05
+    name: SortOrder
+    defaultLabel:
+      text: Sort order
+
+  - type: String
+    id: 1c4f23a5-9d3e-4f8b-b2c3-4d5e6f7a8b06
+    name: SyncStamp
+    defaultLabel:
+      text: Sync stamp
+
+  - type: DateTime
+    id: 1c4f23a5-9d3e-4f8b-b2c3-4d5e6f7a8b07
+    name: Month1Date
+    dateTimeKind: DateOnly
+    defaultLabel:
+      text: Month 1 date
+
+  - type: Decimal
+    id: 1c4f23a5-9d3e-4f8b-b2c3-4d5e6f7a8b08
+    name: Month1
+    defaultLabel:
+      text: Month 1
+
+  - type: Decimal
+    id: 1c4f23a5-9d3e-4f8b-b2c3-4d5e6f7a8b09
+    name: Month1Base
+    defaultLabel:
+      text: Month 1 base
+
+  - type: DateTime
+    id: 1c4f23a5-9d3e-4f8b-b2c3-4d5e6f7a8b10
+    name: Month2Date
+    dateTimeKind: DateOnly
+    defaultLabel:
+      text: Month 2 date
+
+  - type: Decimal
+    id: 1c4f23a5-9d3e-4f8b-b2c3-4d5e6f7a8b11
+    name: Month2
+    defaultLabel:
+      text: Month 2
+
+  - type: Decimal
+    id: 1c4f23a5-9d3e-4f8b-b2c3-4d5e6f7a8b12
+    name: Month2Base
+    defaultLabel:
+      text: Month 2 base
+
+  - type: DateTime
+    id: 1c4f23a5-9d3e-4f8b-b2c3-4d5e6f7a8b13
+    name: Month3Date
+    dateTimeKind: DateOnly
+    defaultLabel:
+      text: Month 3 date
+
+  - type: Decimal
+    id: 1c4f23a5-9d3e-4f8b-b2c3-4d5e6f7a8b14
+    name: Month3
+    defaultLabel:
+      text: Month 3
+
+  - type: Decimal
+    id: 1c4f23a5-9d3e-4f8b-b2c3-4d5e6f7a8b15
+    name: Month3Base
+    defaultLabel:
+      text: Month 3 base
+
+createCondition: (row, db, ctx) => false
+
+updateCondition: (row, db, ctx) => false
+deleteCondition: (row, db, ctx) => false

@@ -1,0 +1,274 @@
+command: CreateStockTransfer
+address: page/transfercustomcreate
+accessCondition: (model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleCreateStockTransfer
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: WarehouseFrom
+              options: (model, db, ctx) => Scope.Of(db, ctx, db.WarehouseSet).Where(w => w.InventoryItems.Any())
+            - type: Field
+              property: InventoryItem1
+              options: |-
+                (model, db, ctx) => Scope.InventoryItems(db, ctx, db.InventoryItemSet).Where(i => i.Warehouse == model.WarehouseFrom).Where(i => i != model.InventoryItem2
+                                                                                && i != model.InventoryItem3
+                                                                                && i != model.InventoryItem4
+                                                                                && i != model.InventoryItem5
+                                                                                && i != model.InventoryItem6
+                                                                                && i != model.InventoryItem7
+                                                                                && i != model.InventoryItem8
+                                                                                && i != model.InventoryItem9
+                                                                                && i != model.InventoryItem10
+                                                                                && i.Status == InventoryItemStatus.STOCKED
+                                                                            )
+            - type: Field
+              property: InventoryItem2
+              visible: (model, db, ctx) => model.InventoryItem1 != null || model.InventoryItem2 != null
+              options: |-
+                (model, db, ctx) => Scope.InventoryItems(db, ctx, db.InventoryItemSet).Where(i => i.Warehouse == model.WarehouseFrom).Where(i => i != model.InventoryItem1
+                                                                                && i != model.InventoryItem3
+                                                                                && i != model.InventoryItem4
+                                                                                && i != model.InventoryItem5
+                                                                                && i != model.InventoryItem6
+                                                                                && i != model.InventoryItem7
+                                                                                && i != model.InventoryItem8
+                                                                                && i != model.InventoryItem9
+                                                                                && i != model.InventoryItem10
+                                                                                && i.Status == InventoryItemStatus.STOCKED
+                                                                            )
+            - type: Field
+              property: InventoryItem3
+              visible: (model, db, ctx) => model.InventoryItem2 != null || model.InventoryItem3 != null
+              options: |-
+                (model, db, ctx) => Scope.InventoryItems(db, ctx, db.InventoryItemSet).Where(i => i.Warehouse == model.WarehouseFrom).Where(i => i != model.InventoryItem2
+                                                                                && i != model.InventoryItem1
+                                                                                && i != model.InventoryItem4
+                                                                                && i != model.InventoryItem5
+                                                                                && i != model.InventoryItem6
+                                                                                && i != model.InventoryItem7
+                                                                                && i != model.InventoryItem8
+                                                                                && i != model.InventoryItem9
+                                                                                && i != model.InventoryItem10
+                                                                                && i.Status == InventoryItemStatus.STOCKED
+                                                                            )
+            - type: Field
+              property: InventoryItem4
+              visible: (model, db, ctx) => model.InventoryItem3 != null || model.InventoryItem4 != null
+              options: |-
+                (model, db, ctx) => Scope.InventoryItems(db, ctx, db.InventoryItemSet).Where(i => i.Warehouse == model.WarehouseFrom).Where(i => i != model.InventoryItem2
+                                                                                && i != model.InventoryItem3
+                                                                                && i != model.InventoryItem1
+                                                                                && i != model.InventoryItem5
+                                                                                && i != model.InventoryItem6
+                                                                                && i != model.InventoryItem7
+                                                                                && i != model.InventoryItem8
+                                                                                && i != model.InventoryItem9
+                                                                                && i != model.InventoryItem10
+                                                                                && i.Status == InventoryItemStatus.STOCKED
+                                                                            )
+            - type: Field
+              property: InventoryItem5
+              visible: (model, db, ctx) => model.InventoryItem4 != null || model.InventoryItem5 != null
+              options: |-
+                (model, db, ctx) => Scope.InventoryItems(db, ctx, db.InventoryItemSet).Where(i => i.Warehouse == model.WarehouseFrom).Where(i => i != model.InventoryItem2
+                                                                                && i != model.InventoryItem3
+                                                                                && i != model.InventoryItem4
+                                                                                && i != model.InventoryItem1
+                                                                                && i != model.InventoryItem6
+                                                                                && i != model.InventoryItem7
+                                                                                && i != model.InventoryItem8
+                                                                                && i != model.InventoryItem9
+                                                                                && i != model.InventoryItem10
+                                                                                && i.Status == InventoryItemStatus.STOCKED
+                                                                            )
+            - type: Field
+              property: InventoryItem6
+              visible: (model, db, ctx) => model.InventoryItem5 != null || model.InventoryItem6 != null
+              options: |-
+                (model, db, ctx) => Scope.InventoryItems(db, ctx, db.InventoryItemSet).Where(i => i.Warehouse == model.WarehouseFrom).Where(i => i != model.InventoryItem2
+                                                                                && i != model.InventoryItem3
+                                                                                && i != model.InventoryItem4
+                                                                                && i != model.InventoryItem5
+                                                                                && i != model.InventoryItem1
+                                                                                && i != model.InventoryItem7
+                                                                                && i != model.InventoryItem8
+                                                                                && i != model.InventoryItem9
+                                                                                && i != model.InventoryItem10
+                                                                                && i.Status == InventoryItemStatus.STOCKED
+                                                                            )
+            - type: Field
+              property: InventoryItem7
+              visible: (model, db, ctx) => model.InventoryItem6 != null || model.InventoryItem7 != null
+              options: |-
+                (model, db, ctx) => Scope.InventoryItems(db, ctx, db.InventoryItemSet).Where(i => i.Warehouse == model.WarehouseFrom).Where(i => i != model.InventoryItem2
+                                                                                && i != model.InventoryItem3
+                                                                                && i != model.InventoryItem4
+                                                                                && i != model.InventoryItem5
+                                                                                && i != model.InventoryItem6
+                                                                                && i != model.InventoryItem1
+                                                                                && i != model.InventoryItem8
+                                                                                && i != model.InventoryItem9
+                                                                                && i != model.InventoryItem10
+                                                                                && i.Status == InventoryItemStatus.STOCKED
+                                                                            )
+            - type: Field
+              property: InventoryItem8
+              visible: (model, db, ctx) => model.InventoryItem7 != null || model.InventoryItem8 != null
+              options: |-
+                (model, db, ctx) => Scope.InventoryItems(db, ctx, db.InventoryItemSet).Where(i => i.Warehouse == model.WarehouseFrom).Where(i => i != model.InventoryItem2
+                                                                                && i != model.InventoryItem3
+                                                                                && i != model.InventoryItem4
+                                                                                && i != model.InventoryItem5
+                                                                                && i != model.InventoryItem6
+                                                                                && i != model.InventoryItem7
+                                                                                && i != model.InventoryItem1
+                                                                                && i != model.InventoryItem9
+                                                                                && i != model.InventoryItem10
+                                                                                && i.Status == InventoryItemStatus.STOCKED
+                                                                            )
+            - type: Field
+              property: InventoryItem9
+              visible: (model, db, ctx) => model.InventoryItem8 != null || model.InventoryItem9 != null
+              options: |-
+                (model, db, ctx) => Scope.InventoryItems(db, ctx, db.InventoryItemSet).Where(i => i.Warehouse == model.WarehouseFrom).Where(i => i != model.InventoryItem2
+                                                                                && i != model.InventoryItem3
+                                                                                && i != model.InventoryItem4
+                                                                                && i != model.InventoryItem5
+                                                                                && i != model.InventoryItem6
+                                                                                && i != model.InventoryItem7
+                                                                                && i != model.InventoryItem8
+                                                                                && i != model.InventoryItem1
+                                                                                && i != model.InventoryItem10
+                                                                                && i.Status == InventoryItemStatus.STOCKED
+                                                                            )
+            - type: Field
+              property: InventoryItem10
+              visible: (model, db, ctx) => model.InventoryItem9 != null || model.InventoryItem10 != null
+              options: |-
+                (model, db, ctx) => Scope.InventoryItems(db, ctx, db.InventoryItemSet).Where(i => i.Warehouse == model.WarehouseFrom).Where(i => i != model.InventoryItem2
+                                                                                && i != model.InventoryItem3
+                                                                                && i != model.InventoryItem4
+                                                                                && i != model.InventoryItem5
+                                                                                && i != model.InventoryItem6
+                                                                                && i != model.InventoryItem7
+                                                                                && i != model.InventoryItem8
+                                                                                && i != model.InventoryItem9
+                                                                                && i != model.InventoryItem1
+                                                                                && i.Status == InventoryItemStatus.STOCKED
+                                                                            )
+          - - type: Field
+              property: WarehouseTo
+              options: (model, db, ctx) => Scope.Of(db, ctx, db.WarehouseSet)
+              validators:
+                - message:
+                    text: Selected warehouses must be different
+
+                  severity: Error
+                  when: (model, db, ctx) => model.WarehouseFrom != model.WarehouseTo
+            - type: Field
+              property: Item1Quantity
+              validators:
+                - message:
+                    text: Insufficient stock
+
+                  severity: Error
+                  when: (model, db, ctx) => !model.WarehouseFrom.InventoryItems.Any(i => i == model.InventoryItem1 && i.QuantityAvailable < model.Item1Quantity)
+                  applicable: (model, db, ctx) => model.InventoryItem1 != null
+            - type: Field
+              property: Item2Quantity
+              visible: (model, db, ctx) => model.InventoryItem1 != null || model.InventoryItem2 != null
+              validators:
+                - message:
+                    text: Insufficient stock
+
+                  severity: Error
+                  when: (model, db, ctx) => !model.WarehouseFrom.InventoryItems.Any(i => i == model.InventoryItem2 && i.QuantityAvailable < model.Item2Quantity)
+                  applicable: (model, db, ctx) => model.InventoryItem2 != null
+            - type: Field
+              property: Item3Quantity
+              visible: (model, db, ctx) => model.InventoryItem2 != null || model.InventoryItem3 != null
+              validators:
+                - message:
+                    text: Insufficient stock
+
+                  severity: Error
+                  when: (model, db, ctx) => !model.WarehouseFrom.InventoryItems.Any(i => i == model.InventoryItem3 && i.QuantityAvailable < model.Item3Quantity)
+                  applicable: (model, db, ctx) => model.InventoryItem3 != null
+            - type: Field
+              property: Item4Quantity
+              visible: (model, db, ctx) => model.InventoryItem3 != null || model.InventoryItem4 != null
+              validators:
+                - message:
+                    text: Insufficient stock
+
+                  severity: Error
+                  when: (model, db, ctx) => !model.WarehouseFrom.InventoryItems.Any(i => i == model.InventoryItem4 && i.QuantityAvailable < model.Item4Quantity)
+                  applicable: (model, db, ctx) => model.InventoryItem4 != null
+            - type: Field
+              property: Item5Quantity
+              visible: (model, db, ctx) => model.InventoryItem4 != null || model.InventoryItem5 != null
+              validators:
+                - message:
+                    text: Insufficient stock
+
+                  severity: Error
+                  when: (model, db, ctx) => !model.WarehouseFrom.InventoryItems.Any(i => i == model.InventoryItem5 && i.QuantityAvailable < model.Item5Quantity)
+                  applicable: (model, db, ctx) => model.InventoryItem5 != null
+            - type: Field
+              property: Item6Quantity
+              visible: (model, db, ctx) => model.InventoryItem6 != null || model.InventoryItem7 != null
+              validators:
+                - message:
+                    text: Insufficient stock
+
+                  severity: Error
+                  when: (model, db, ctx) => !model.WarehouseFrom.InventoryItems.Any(i => i == model.InventoryItem6 && i.QuantityAvailable < model.Item6Quantity)
+                  applicable: (model, db, ctx) => model.InventoryItem6 != null
+            - type: Field
+              property: Item7Quantity
+              visible: (model, db, ctx) => model.InventoryItem6 != null || model.InventoryItem7 != null
+              validators:
+                - message:
+                    text: Insufficient stock
+
+                  severity: Error
+                  when: (model, db, ctx) => !model.WarehouseFrom.InventoryItems.Any(i => i == model.InventoryItem7 && i.QuantityAvailable < model.Item7Quantity)
+                  applicable: (model, db, ctx) => model.InventoryItem7 != null
+            - type: Field
+              property: Item8Quantity
+              visible: (model, db, ctx) => model.InventoryItem7 != null || model.InventoryItem8 != null
+              validators:
+                - message:
+                    text: Insufficient stock
+
+                  severity: Error
+                  when: (model, db, ctx) => !model.WarehouseFrom.InventoryItems.Any(i => i == model.InventoryItem8 && i.QuantityAvailable < model.Item8Quantity)
+                  applicable: (model, db, ctx) => model.InventoryItem8 != null
+            - type: Field
+              property: Item9Quantity
+              visible: (model, db, ctx) => model.InventoryItem8 != null || model.InventoryItem9 != null
+              validators:
+                - message:
+                    text: Insufficient stock
+
+                  severity: Error
+                  when: (model, db, ctx) => !model.WarehouseFrom.InventoryItems.Any(i => i == model.InventoryItem9 && i.QuantityAvailable < model.Item9Quantity)
+                  applicable: (model, db, ctx) => model.InventoryItem9 != null
+            - type: Field
+              property: Item10Quantity
+              visible: (model, db, ctx) => model.InventoryItem9 != null || model.InventoryItem10 != null
+              validators:
+                - message:
+                    text: Insufficient stock
+
+                  severity: Error
+                  when: (model, db, ctx) => !model.WarehouseFrom.InventoryItems.Any(i => i == model.InventoryItem10 && i.QuantityAvailable < model.Item10Quantity)
+                  applicable: (model, db, ctx) => model.InventoryItem10 != null

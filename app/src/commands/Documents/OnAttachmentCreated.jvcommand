@@ -1,0 +1,21 @@
+title:
+  text: On Attachment Created
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var attachment = model.Entity;
+      if (attachment == null || !string.IsNullOrEmpty(attachment.Name) || attachment.Document == null || !attachment.Document.HasAnyRevision())
+          return;
+      attachment.Name = attachment.Document.GetLatestRevision()!.FileName ?? "";
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Attachment
+      defaultLabel:
+        text: Attachment
+
+executeCondition: (model, db, ctx) => Scope.CanView(db, ctx, model.Entity)

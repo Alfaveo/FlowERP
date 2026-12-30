@@ -1,0 +1,100 @@
+address: billofmaterials-list
+accessCondition: (model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Production)
+elements:
+  - type: PageHeader
+    title:
+      text: Bill Of Materials
+
+    endActions:
+      - type: Button
+        action: OpenPage
+        page: ImportBOMs
+        openTarget: Modal
+        label:
+          text: Import bills of materials
+
+        visible: (model, db, ctx) => Access.Can(ctx, db, Permission.DataImport)
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: Bill Of Materials create
+        label:
+          text: Bill Of Materials
+
+        icon: Create
+  - type: DataGrid
+    dataSource: (_, db, ctx) => Scope.Of(db, ctx, db.BillOfMaterialsSet)
+    entity: BillOfMaterials
+    pageSize: 50
+    columns:
+      - type: Entity
+        name: BillOfMaterials
+        label:
+          text: Bill Of Materials
+
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.Name
+        detailPage: Bill Of Materials detail
+      - type: RichText
+        name: Inputs
+        label:
+          text: Inputs
+
+        value: |-
+          (billOfMaterials, model, db, ctx) => string.Join("\n", billOfMaterials.Inputs
+              .Where(i => i.Item != null)
+              .Select(i => "- **" + i.Item.Name + "** - " + i.Item.Description + ", **" + i.Quantity.ToString() + "x**"))
+        sortable: false
+      - type: RichText
+        name: Output
+        label:
+          text: Output
+
+        value: |-
+          (billOfMaterials, model, db, ctx) => string.Join("\n", billOfMaterials.Outputs
+              .Where(o => o.Item != null)
+              .Select(o => "- **" + o.Item.Name + "** - " + o.Item.Description + ", **" + o.Item.Weight + " " + o.Item.WeightUnit.Symbol + "**"))
+        sortable: false
+      - type: Text
+        name: DateCreated
+        label:
+          text: Date Created
+
+        value: (billOfMaterials, model, db, ctx) => billOfMaterials.DateCreated.ToShortDateString()+ " " + billOfMaterials.DateCreated.ToShortTimeString()
+        customSort: (billOfMaterials, model, db, ctx) => billOfMaterials.DateCreated
+      - type: Action
+        name: Actions
+        actions:
+          - actionType: ExecuteCommand
+            parameters:
+              Selection: (row, model, db, ctx) => new[] { row }
+            command: ApproveBOM
+            label:
+              text: Approve BOM
+
+            visible: (row, model, db, ctx) => Access.CanWrite(ctx, db)
+    highlights:
+      - name:
+          text: Needs Approval
+
+        shading: Danger
+        when: (billOfMaterials, model, db, ctx) => billOfMaterials.ReviewStatus == ReviewStatus.IS_UNKNOWN
+      - name:
+          text: Approved
+
+        shading: Success
+        when: (billOfMaterials, model, db, ctx) => billOfMaterials.ReviewStatus == ReviewStatus.IS_KNOWN
+    filtersView:
+      elements:
+        - type: Stack
+    batchActions:
+      - actionType: ExecuteCommand
+        parameters:
+          Selection: (selection, model, db, ctx) => selection
+        command: ApproveBOM
+        label:
+          text: Approve BOM
+
+        visible: (model, db, ctx) => Access.CanWrite(ctx, db)
+    pageModel: true
+    fullPage: true

@@ -1,0 +1,12 @@
+title:
+  text: Load supplier invoices from FaktApp
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      Access.Require(ctx, db, Permission.CostsView);
+      return new CommandResult(true, FaktAppIncoming.LoadFromFaktApp(db, InvoicingUi.Current(db, ctx)));
+  }
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.CostsView)

@@ -1,0 +1,25 @@
+title:
+  text: Set the trust level
+
+resultType: Any
+
+code: |-
+  (model, db, ctx) =>
+  {
+      return new CommandResult(true, TrustLevels.Set(db, ctx, model.Action, model.Level));
+  }
+model:
+  references:
+    - type: Codebook
+      name: Action
+      codebook: AiAction
+      defaultLabel:
+        text: Action
+
+    - type: Codebook
+      name: Level
+      codebook: TrustLevel
+      defaultLabel:
+        text: Trust level
+
+executeCondition: (model, db, ctx) => TrustLevels.CanChange(db, ctx)

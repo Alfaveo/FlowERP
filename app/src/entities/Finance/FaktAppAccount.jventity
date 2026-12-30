@@ -1,0 +1,33 @@
+id: b628c6e2-f5cd-44b9-90e8-b183e7f5d7c4
+displayName:
+  text: FaktApp Account
+
+displayNamePlural:
+  text: FaktApp Accounts
+
+display: (item) => item.Name
+inherits:
+  - ITenantOwned
+  - TimeStamp
+attributes:
+  - type: String
+    id: 857f6226-36bd-443f-8ef5-aab5478cd2c0
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: Bool
+    id: c9d39e8b-aafe-40b2-ac5f-cfc710b9664a
+    name: Archived
+    defaultLabel:
+      text: Archived
+
+  - type: String
+    id: 37bea30e-fa42-4a81-808a-24bd0f495325
+    name: Code
+    defaultLabel:
+      text: Code
+
+createCondition: (faktAppAccount, db, ctx) => Scope.CanSave(db, ctx, faktAppAccount, Permission.TenantManage)
+updateCondition: (faktAppAccount, db, ctx) => Scope.CanSave(db, ctx, faktAppAccount, Permission.TenantManage)
+deleteCondition: (faktAppAccount, db, ctx) => Scope.CanDelete(db, ctx, faktAppAccount, Permission.TenantManage)

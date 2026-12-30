@@ -1,0 +1,16 @@
+title:
+  text: On order changed (cash outlook)
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      FinanceForecast.OnOrderChanged(db, model.Entity);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: SalesOrder
+      defaultLabel:
+        text: Order

@@ -1,0 +1,25 @@
+title:
+  text: Sales overview
+
+resultType: Any
+mode: AsyncRead
+model:
+  attributes:
+    - type: Long
+      name: Days
+      nullable: true
+      defaultLabel:
+        text: Period (30 or 90 days)
+
+    - type: String
+      name: Customer
+      nullable: true
+      defaultLabel:
+        text: Customer company ID for order details
+
+executeCondition: (model, db, ctx) => SalesOverview.CanSee(db, ctx)
+code: |-
+  (model, db, ctx) =>
+  {
+      return DataResult.CommandJson(SalesOverview.Page(db, ctx, model.Days ?? 30).Summary(model.Customer), message: "Sales overview");
+  }

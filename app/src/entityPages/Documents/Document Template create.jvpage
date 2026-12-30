@@ -1,0 +1,45 @@
+entity: DocumentTemplate
+entityPage: Create
+address: document-template-create
+elements:
+  - type: PageHeader
+    title:
+      text: Document Template
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Document Template detail
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: DocType
+                - type: Field
+                  property: Title
+                - type: Field
+                  property: Header
+                - type: Field
+                  property: EmailBody
+                - type: Field
+                  property: Tenant
+                  options: (model, db, ctx) => TenancyUi.Tenants(db.TenantSet, db, ctx)
+                  validators:
+                    - message:
+                        text: Only an owner or admin of the company changes its templates.
+
+                      severity: Error
+                      when: (documentTemplate, db, ctx) => TenancyAdmin.CanSaveTemplate(db, ctx, documentTemplate)
+              - - type: Field
+                  property: Language
+                - type: Field
+                  property: EmailSubject
+                - type: Field
+                  property: Footer
+                - type: Field
+                  property: Labels
+accessCondition: (documentTemplate, db, ctx) => TenancyAdmin.CanChangeTemplateOf(db, ctx, documentTemplate.Tenant ?? TenancyUi.CurrentTenant(db, ctx))

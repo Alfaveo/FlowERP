@@ -1,0 +1,30 @@
+command: SetTenantModules
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleSetTenantModules
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Goods
+              value: (model, db, ctx) => TenantModules.Has(TenancyUi.AskedOrCurrent(db, ctx, model.Tenant, Permission.TenantManage), TenantModules.Goods)
+            - type: Field
+              property: Warehouse
+              value: (model, db, ctx) => TenantModules.Has(TenancyUi.AskedOrCurrent(db, ctx, model.Tenant, Permission.TenantManage), TenantModules.Warehouse)
+            - type: Field
+              property: Production
+              value: (model, db, ctx) => TenantModules.Has(TenancyUi.AskedOrCurrent(db, ctx, model.Tenant, Permission.TenantManage), TenantModules.Production)
+          - - type: Field
+              property: Services
+              value: (model, db, ctx) => TenantModules.Has(TenancyUi.AskedOrCurrent(db, ctx, model.Tenant, Permission.TenantManage), TenantModules.Services)
+            - type: Field
+              property: Purchase
+              value: (model, db, ctx) => TenantModules.Has(TenancyUi.AskedOrCurrent(db, ctx, model.Tenant, Permission.TenantManage), TenantModules.Purchase)
+            - type: Field
+              property: Finance
+              value: (model, db, ctx) => TenantModules.Has(TenancyUi.AskedOrCurrent(db, ctx, model.Tenant, Permission.TenantManage), TenantModules.Finance)

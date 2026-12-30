@@ -1,0 +1,21 @@
+title:
+  text: Remove Discount
+
+code: |-
+  (model, db, ctx) =>
+  {
+      var customerPriceListItem = model.Entity;
+
+      customerPriceListItem.DiscountAmount = 0;
+      customerPriceListItem.DiscountPercent = 0;
+      customerPriceListItem.Price = customerPriceListItem.PriceList.OriginPriceList.Items.FirstOrDefault(i => i.Item == customerPriceListItem.Item)!.Price;
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: CustomerItemPriceListItem
+      defaultLabel:
+        text: Entity
+
+executeCondition: (model, db, ctx) => Scope.CanChange(db, ctx, model.Entity) && Scope.MayWrite(db, ctx, model.Entity)

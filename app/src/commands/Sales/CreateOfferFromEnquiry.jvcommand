@@ -1,0 +1,19 @@
+title:
+  text: Create Offer From Enquiry
+
+code: |-
+  (model, db, ctx) =>
+  {
+      var salesEnquiry = model.Entity;
+
+      salesEnquiry.Status = EnquiryStatus.PROCESSED;
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: SalesEnquiry
+      defaultLabel:
+        text: Entity
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Entity)

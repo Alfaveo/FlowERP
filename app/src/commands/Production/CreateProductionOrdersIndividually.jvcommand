@@ -1,0 +1,19 @@
+title:
+  text: Create Production Orders Individually
+
+code: |-
+  (model, db, ctx) =>
+  {
+      var queueReservationItems = QueueHandler.OwnSelection(db, ctx, model.Selection.Query());
+
+      QueueHandler.ReserveQueueItemsForProductionIndividually(db, queueReservationItems);
+  }
+model:
+  references:
+    - type: EntityManyToMany
+      name: Selection
+      entity: QueueReservationItem
+      defaultLabel:
+        text: Selection
+
+executeCondition: (model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Production) && Access.Can(ctx, db, Permission.ProductionPlan)

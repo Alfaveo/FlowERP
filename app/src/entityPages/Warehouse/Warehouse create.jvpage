@@ -1,0 +1,23 @@
+entity: Warehouse
+entityPage: Create
+address: warehouse-create
+elements:
+  - type: PageHeader
+    title:
+      text: Warehouse
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Warehouse detail
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: Stack
+            elements:
+              - type: Field
+                property: Name
+              - type: Field
+                property: Address

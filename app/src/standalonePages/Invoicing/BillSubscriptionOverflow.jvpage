@@ -1,0 +1,17 @@
+command: BillSubscriptionOverflow
+accessCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.InvoiceIssue) && Scope.Belongs(db, ctx, model.Subscription)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleBillSubscriptionOverflow
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Used
+          - - type: Field
+              property: PeriodStart

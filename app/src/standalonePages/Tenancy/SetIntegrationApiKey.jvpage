@@ -1,0 +1,20 @@
+command: SetIntegrationApiKey
+
+accessCondition: (model, db, ctx) => model.Integration != null && (TenancyUi.CanManage(db, ctx, model.Integration.Tenant) || TenancyUi.IsCurrent(db, ctx, model.Integration.Tenant) && Access.Can(ctx, db, Permission.IntegrationsManage) && Access.Can(ctx, db, Permission.SecretsView))
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleSetIntegrationApiKey
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+
+      - type: Field
+        property: Integration
+        enabled: false
+        options: (model, db, ctx) => TenancyUi.KeyIntegrations(db.TenantIntegrationSet, db, ctx)
+      - type: Field
+        property: NewApiKey
+modalWindowSize: Small

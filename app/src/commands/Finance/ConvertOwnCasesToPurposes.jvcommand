@@ -1,0 +1,13 @@
+title:
+  text: Convert own business cases to purposes
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      Access.Require(ctx, db, Permission.TenantManage);
+      var tenant = TenantContext.RequireCurrent(db, ctx);
+      return new CommandResult(true, OwnCasePurposes.Text(OwnCasePurposes.Convert(db, tenant)));
+  }
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Access.Can(ctx, db, Permission.TenantManage) && TenantContext.Current(db, ctx) != null

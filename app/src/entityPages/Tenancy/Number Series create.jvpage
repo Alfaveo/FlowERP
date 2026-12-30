@@ -1,0 +1,47 @@
+entity: NumberSeries
+entityPage: Create
+address: number-series-create
+elements:
+  - type: PageHeader
+    title:
+      text: Number Series
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Number Series detail
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Tenant
+                  options: (model, db, ctx) => TenancyUi.Tenants(db.TenantSet, db, ctx)
+                  validators:
+                    - message:
+                        text: Only an owner or admin of the company adds its number series.
+
+                      severity: Error
+                      when: (numberSeries, db, ctx) => TenancyUi.CanManage(db, ctx, numberSeries.Tenant)
+                - type: Field
+                  property: DocumentType
+                  validators:
+                    - message:
+                        text: The company has a number series of this document type already.
+
+                      severity: Error
+                      when: (numberSeries, db, ctx) => NumberSeriesService.IsOnlyOfItsType(db, numberSeries)
+                - type: Field
+                  property: Prefix
+              - - type: Field
+                  property: Pattern
+                - type: Field
+                  property: Counter
+                - type: Field
+                  property: YearReset
+                - type: Field
+                  property: LastYear
+accessCondition: (numberSeries, db, ctx) => TenancyUi.CanManage(db, ctx, numberSeries.Tenant ?? TenancyUi.CurrentTenant(db, ctx))

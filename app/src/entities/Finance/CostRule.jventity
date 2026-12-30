@@ -1,0 +1,56 @@
+id: 5a66f59a-8b33-4562-aeb5-c104ebe9a225
+displayName:
+  text: Cost Rule
+
+displayNamePlural:
+  text: Cost Rules
+
+display: (item) => item.Text
+
+inherits:
+  - ITenantOwned
+  - TimeStamp
+attributes:
+  - id: b7d1dc6e-3d58-42be-b4e2-ec6fc38305ee
+    type: String
+    name: Text
+    defaultLabel:
+      text: Text of the line (normalised)
+
+  - id: 39b48f29-413c-4934-a747-2e082c7228b7
+    type: Long
+    name: ConfirmedCount
+    default: 0
+    defaultLabel:
+      text: Confirmed in a row
+
+  - id: ce7dddb3-2d74-4833-8a35-d8ebc0f6c64d
+    type: Bool
+    name: Active
+    default: true
+    defaultLabel:
+      text: Active
+
+references:
+
+  - id: 58033565-cdf7-4114-8346-bf997ce469f8
+    type: DirectNullable
+    name: Supplier
+    entity: Supplier
+    defaultLabel:
+      text: Supplier
+
+  - id: c2397e40-ebd7-4985-ba13-3827e670066c
+    type: DirectNullable
+    name: Category
+    entity: CostCategory
+    defaultLabel:
+      text: Category
+
+indexes:
+  - members: [Tenant, Supplier, Text]
+createCondition: false
+updateCondition: false
+deleteCondition: false
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

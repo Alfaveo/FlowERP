@@ -1,0 +1,31 @@
+entity: Customer
+entityPage: Create
+address: customer-create
+elements:
+  - type: PageHeader
+    title:
+      text: Customer
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Customer detail
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Currency
+                - type: Field
+                  property: ItemPriceList
+                  options: (customer, db, ctx) => Scope.Of(db, ctx, db.CustomerItemPriceListSet)
+                  value: (customer, db, ctx) => Scope.Of(db, ctx, db.CustomerItemPriceListSet).FirstOrDefault(l => l.IsDefault)!
+              - - type: Field
+                  property: MaximumOutstandingAllowed
+                - type: Field
+                  property: ServicePriceList
+                  options: (customer, db, ctx) => Scope.Of(db, ctx, db.CustomerServicePriceListSet)
+                  value: (customer, db, ctx) => Scope.Of(db, ctx, db.CustomerServicePriceListSet).FirstOrDefault(l => l.IsDefault)!

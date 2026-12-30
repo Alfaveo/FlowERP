@@ -1,0 +1,42 @@
+command: UpdateCompanySettings
+accessCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) && model.Settings != null && Scope.Belongs(db, ctx, model.Settings)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleUpdateCompanySettings
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Name
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Settings, r => r.Name)
+            - type: Field
+              property: Email
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Settings, r => r.Email)
+            - type: Field
+              property: IdentificationNumber
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Settings, r => r.IdentificationNumber)
+            - type: Field
+              property: VATIdentificationNumber
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Settings, r => r.VATIdentificationNumber)
+          - - type: Field
+              property: City
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Settings, r => r.City)
+            - type: Field
+              property: Street
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Settings, r => r.Street)
+            - type: Field
+              property: PostalCode
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Settings, r => r.PostalCode)
+            - type: Field
+              property: Country
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Settings, r => r.Country)
+            - type: Field
+              property: BirthdayNotifications
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Settings, r => r.BirthdayNotifications)
+              tooltip:
+                text: Send an e-mail at 8:00 the day before a teammate's birthday to the other active people in People with an account e-mail (without age), and a birthday wish to the teammate on the day.

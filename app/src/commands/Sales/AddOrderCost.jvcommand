@@ -1,0 +1,50 @@
+title:
+  text: Book a cost
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      Access.Require(ctx, db, Permission.CostsView);
+      var cost = OrderMargin.AddCost(db, model.Order, model.Name, model.Quantity, model.UnitCost, model.Date, model.Note);
+
+      return new CommandResult(true, string.Format(App.Translations.MsgOrderCostBooked, cost.Name));
+  }
+model:
+  attributes:
+    - type: String
+      name: Name
+      defaultLabel:
+        text: What was done or bought
+
+    - type: Decimal
+      name: Quantity
+      defaultLabel:
+        text: Quantity (hours)
+
+    - type: Decimal
+      name: UnitCost
+      defaultLabel:
+        text: Unit cost
+
+    - type: DateTime
+      name: Date
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Date
+
+    - type: String
+      name: Note
+      defaultLabel:
+        text: Note
+
+  references:
+    - type: Direct
+      name: Order
+      entity: SalesOrder
+      defaultLabel:
+        text: Order
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.CostsView) && Scope.Belongs(db, ctx, model.Order)

@@ -1,0 +1,29 @@
+title:
+  text: v1 Customer Service Price List Create
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      TenantContext.Bind(db, ctx);
+      App.Log.Debug("v1 customer service price list create request", model.Data);
+
+      try
+      {
+          var response = V1ApiHandler.CustomerServicePriceListCreateHandler(db, model.Data);
+          App.Log.Debug("v1 customer service price list create response", response);
+
+          return DataResult.CommandJson(response, message: "Success");
+      }
+      catch (Exception ex)
+      {
+          App.Log.Debug("v1 customer service price list create stacktrace", ex.ToString());
+          throw;
+      }
+  }
+model:
+  attributes:
+    - type: String
+      name: Data
+      defaultLabel:
+        text: Data

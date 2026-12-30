@@ -1,0 +1,18 @@
+title:
+  text: Invoice all lines
+
+code: |-
+  (model, db, ctx) =>
+  {
+      var invoice = CaseLines.InvoiceAll(db, model.Sale);
+      App.Log.Info($"[Process] {model.Sale.RunningNumber}: every line on draft {invoice.Id}");
+  }
+model:
+  references:
+    - type: Direct
+      name: Sale
+      entity: Sale
+      defaultLabel:
+        text: Business case
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.InvoiceDraftEdit) && Scope.Belongs(db, ctx, model.Sale)

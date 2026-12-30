@@ -1,0 +1,31 @@
+id: 97d3a360-5452-4c4e-b290-4f36d997c9b7
+displayName: Enquiry Status
+displayNamePlural: Enquiry Statuses
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 3e2c824d-18d3-4a53-b137-a13243ef3265
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: 0ebfba23-eadf-41b8-a06c-766386aeba3d
+    code: NEW
+    Name:
+      text: New
+
+  - id: b9f471ba-b250-4688-ad87-e926a64b8a13
+    code: CANCELLED
+    Name:
+      text: Cancelled
+
+  - id: 30e59d5b-a6f1-4ff2-b4db-5cbaa6b34f34
+    code: PROCESSED
+    Name:
+      text: Processed
+
+  - id: 75ad5ee6-5b9e-41fe-bad9-4169f6ab15fb
+    code: DECLINED
+    Name:
+      text: Declined

@@ -1,0 +1,135 @@
+@namespace AppTemplates.Documents
+@using static FlowERP.DocumentHtml
+@model DocumentHtmlModel
+
+@{
+    var d = Model.Doc;
+    var logo = InvoiceDocument.ImageUri(d.Logo);
+
+    void Party(string label, InvoiceDocument.Party p)
+    {
+        <div style="flex:1;min-width:220px"><div style="font-size:10px;font-weight:700;color:#6b7280;text-transform:uppercase">@E(label)</div>
+        <div style="font-size:15px;font-weight:700">@E(p.Name)</div>
+        @foreach (var line in p.AddressLines())
+        {
+            <div>@E(line)</div>
+        }
+        @if (p.Ico.Length > 0)
+        {
+            <div>@E(d.L("ico")): @E(p.Ico)</div>
+        }
+        @if (p.Dic.Length > 0)
+        {
+            <div>@E(d.L("dic")): @E(p.Dic)</div>
+        }
+        @if (p.Email.Length > 0)
+        {
+            <div>@E(p.Email)</div>
+        }
+        </div>
+    }
+
+    void Row(string label, string value)
+    {
+        <tr><td style="color:#6b7280;padding:2px 12px 2px 0">@E(label)</td><td style="font-weight:600">@E(value)</td></tr>
+    }
+
+    void Cell(string value, bool bold = false)
+    {
+        <td style="padding:6px;text-align:right;white-space:nowrap@(bold ? ";font-weight:700" : "")">@E(value)</td>
+    }
+
+    void Block(string label, string text)
+    {
+        <div style="margin-top:12px"><div style="font-size:10px;font-weight:700;color:#6b7280;text-transform:uppercase">@E(label)</div><div style="white-space:pre-line">@E(text)</div></div>
+    }
+}
+@if (Model.ForPdf)
+{
+@:<!DOCTYPE html><html><head><meta charset="utf-8"><title>@E(d.Title + " " + d.Number)</title></head><body style="margin:0">
+}
+<div class="jv-offer" style="font-family:Helvetica,Arial,sans-serif;color:#111827;font-size:13px;max-width:820px;margin:0 auto;@(Model.ForPdf ? "padding:24px" : "background:#ffffff;border:1px solid #e8e0d8;border-radius:8px;padding:20px 24px")">
+
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:2px solid #1d4ed8;padding-bottom:10px">
+<div>
+@if (logo != null)
+{
+    <img alt="logo" src="@logo" style="max-height:56px;max-width:180px">
+}
+else
+{
+    <div style="font-size:18px;font-weight:700">@E(d.Seller.Name)</div>
+}
+</div><div style="text-align:right"><div style="font-size:20px;font-weight:700;color:#1d4ed8">@E(d.Title)</div>
+<div style="font-size:14px;font-weight:700">@E(d.L("number")): <span data-offer-number>@E(d.Number)</span></div></div></div>
+
+<div style="display:flex;flex-wrap:wrap;gap:24px;margin:14px 0">
+@{
+    Party(d.L("supplier"), d.Seller);
+    Party(d.L("customer"), d.Buyer);
+}
+</div>
+
+<table style="border-collapse:collapse;font-size:12px;margin-bottom:12px">
+@{
+    Row(d.L("offer_date"), InvoiceDocument.Date(d.IssueDate));
+    if (d.ValidUntil.HasValue) Row(d.L("valid_until"), InvoiceDocument.Date(d.ValidUntil.Value));
+}
+</table>
+@if (d.Header.Length > 0)
+{
+    <p style="white-space:pre-line">@E(d.Header)</p>
+}
+
+<table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:#eef2ff">
+<th style="padding:6px;text-align:left">@E(d.L("item"))</th>
+@foreach (var key in new[] { "quantity", "unit_price", "vat_rate", "net", "vat", "total" })
+{
+    <th style="padding:6px;text-align:right">@E(d.L(key))</th>
+}
+</tr></thead><tbody>
+@foreach (var l in d.Lines)
+{
+    <tr style="border-bottom:1px solid #e5e7eb"><td style="padding:6px">@E(l.Name)</td>
+    @{ Cell(d.Q(l.Quantity) + (l.Unit.Length > 0 ? " " + l.Unit : "")); }
+    @Html.Raw(DocumentPriceCell.Render(new DocumentLineModel(d, l, d.N(l.UnitPrice))))
+    @{
+        Cell(d.VatPayer ? d.Q(l.VatRate) + " %" : "-");
+        Cell(d.N(l.Net));
+        Cell(d.N(l.Vat));
+        Cell(d.N(l.Gross), true);
+    }
+    </tr>
+}
+</tbody></table>
+
+<div style="display:flex;justify-content:flex-end;margin-top:14px"><div style="min-width:300px">
+@if (d.VatPayer)
+{
+    <table style="width:100%;border-collapse:collapse;font-size:12px"><tr style="color:#6b7280"><td>@E(d.L("rate"))</td><td style="text-align:right">@E(d.L("base"))</td><td style="text-align:right">@E(d.L("vat"))</td><td style="text-align:right">@E(d.L("total"))</td></tr>
+    @foreach (var g in d.VatGroups)
+    {
+        <tr><td>@E(d.Q(g.Rate)) %</td><td style="text-align:right">@E(d.N(g.Base))</td><td style="text-align:right">@E(d.N(g.Vat))</td><td style="text-align:right">@E(d.N(g.Total))</td></tr>
+    }
+    </table>
+    <div style="display:flex;justify-content:space-between;padding:6px 8px 0;font-size:12px"><span>@E(d.L("total_net"))</span><span>@E(d.Money(d.TotalWithoutVat))</span></div>
+}
+else
+{
+    <div style="color:#6b7280">@E(d.L("not_vat_payer"))</div>
+}
+<div style="display:flex;justify-content:space-between;background:#eef2ff;padding:8px;margin-top:8px;font-size:15px;font-weight:700"><span>@E(d.L("total_offer"))</span><span style="color:#1d4ed8" data-offer-total>@E(d.Money(d.TotalWithVat))</span></div>
+</div></div>
+
+@{
+    if (d.Note.Length > 0) Block(d.L("note"), d.Note);
+    if (d.Conditions.Length > 0) Block(d.L("conditions"), d.Conditions);
+}
+@if (d.Footer.Length > 0)
+{
+    <div style="border-top:1px solid #e5e7eb;margin-top:12px;padding-top:6px;color:#6b7280;font-size:11px;white-space:pre-line">@E(d.Footer)</div>
+}
+</div>@if (Model.ForPdf)
+{
+@:</body></html>
+}

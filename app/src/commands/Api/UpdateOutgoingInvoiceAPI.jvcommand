@@ -1,0 +1,17 @@
+title:
+  text: Update Outgoing Invoice API
+
+code: |-
+  (model, db, ctx) =>
+  {
+      TenantContext.Bind(db, ctx);
+      App.Log.Debug("invoiceData", model.Data);
+
+      App.Log.Info("[FaktApp] webhook: " + FaktAppCallback.Apply(db, model.Data));
+  }
+model:
+  attributes:
+    - type: String
+      name: Data
+      defaultLabel:
+        text: Data

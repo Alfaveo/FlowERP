@@ -1,0 +1,26 @@
+id: dfd36b6f-a1fc-4398-ad28-8248fd89dc6b
+displayName: Service Type
+displayNamePlural: Service Types
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 733d849c-1627-4cb0-b895-979c80de8ad7
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: 83551ab9-3dde-4998-a23c-beda6a269368
+    code: SERVICE
+    Name:
+      text: Service
+
+  - id: 6a08fcd3-c682-4f33-9873-84abdb4bdfdb
+    code: SUBSCRIPTION
+    Name:
+      text: Subscription
+
+  - id: d2a3b52f-dcea-4a7a-8f65-23d992fb5dc6
+    code: GOODS
+    Name:
+      text: Goods

@@ -1,0 +1,8 @@
+@namespace AppTemplates.Documents
+@using static FlowERP.DocumentHtml
+@model DocumentLineModel
+
+@{
+    var l = Model.Line;
+}
+<td style="padding:6px;text-align:right;white-space:nowrap">@if (l.DiscountPercent >= 100m) {<s style="color:#6b7280">@E(Model.Price)</s><div style="color:#166534;font-size:11px">@E(Model.Doc.L("line_free"))</div>} else if (l.DiscountPercent != 0m) {@E(Model.Price)<div style="color:#6b7280;font-size:11px">@E(Model.Doc.L("discount") + " " + Model.Doc.Q(l.DiscountPercent) + " %")</div>} else {@E(Model.Price)}</td>

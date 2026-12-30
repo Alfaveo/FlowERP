@@ -1,0 +1,71 @@
+id: 1bba1924-1771-418b-a9e9-f6a1e4a0520c
+displayName:
+  text: Finance View
+
+displayNamePlural:
+  text: Finance Views
+
+display: (item) => item.Name
+inherits:
+  - ITenantOwned
+  - TimeStamp
+attributes:
+  - type: String
+    id: a9bf3a14-e6a9-42ed-ac51-e27dc3e79f15
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: User
+    id: c9c45cbc-8f6c-443e-9bc9-0621a348c2b0
+    name: User
+    defaultLabel:
+      text: User
+
+  - type: DateTime
+    id: 5bbc348e-87e0-4c10-9f95-600f959fcf80
+    name: ValidFrom
+    nullable: true
+    defaultLabel:
+      text: Valid From
+
+  - type: DateTime
+    id: fe813f4f-727f-4539-80f5-4fa1a020ccea
+    name: ValidTo
+    nullable: true
+    defaultLabel:
+      text: Valid To
+
+  - id: fb31531c-8c99-4992-b3ed-31a1bc5012e0
+    type: DateTime
+    name: SeenAt
+    nullable: true
+    defaultLabel:
+      text: Last seen
+
+  - id: bd1cd91e-cb4c-433d-a273-d1336706fb86
+    type: Decimal
+    name: SeenEnd
+    nullable: true
+    defaultLabel:
+      text: End of next month when last seen
+
+references:
+  - type: Codebook
+    id: dbcb919d-9cbd-44ad-bce9-38b97b29b21c
+    name: Period
+    codebook: FinancePeriod
+    defaultCodebookEntry: LAST_12M
+    defaultLabel:
+      text: Finance Period
+
+  - type: DirectNullable
+    id: d0cdda01-52e1-4eec-93dd-183779b42c1f
+    name: Scenario
+    entity: FinanceScenario
+    defaultLabel:
+      text: Finance Scenario
+
+createCondition: (financeView, db, ctx) => Scope.CanSave(db, ctx, financeView, Permission.ReportsView)
+updateCondition: (financeView, db, ctx) => Scope.CanSave(db, ctx, financeView, Permission.ReportsView)
+deleteCondition: (financeView, db, ctx) => Scope.CanDelete(db, ctx, financeView, Permission.ReportsView)

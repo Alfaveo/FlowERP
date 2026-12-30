@@ -1,0 +1,17 @@
+title:
+  text: Delete the business case
+
+code: |-
+  (model, db, ctx) =>
+  {
+      App.Log.Info("[Process] " + CaseLines.DeleteCase(db, model.Sale));
+  }
+model:
+  references:
+    - type: Direct
+      name: Sale
+      entity: Sale
+      defaultLabel:
+        text: Business case
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Sale)

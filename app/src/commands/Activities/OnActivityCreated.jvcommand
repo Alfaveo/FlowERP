@@ -1,0 +1,16 @@
+title:
+  text: On activity created
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      ActivityArea.Fill(model.Entity);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Activity
+      defaultLabel:
+        text: Activity

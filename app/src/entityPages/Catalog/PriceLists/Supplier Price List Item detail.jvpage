@@ -1,0 +1,23 @@
+entity: SupplierPriceListItem
+entityPage: Detail
+address: supplier-price-list-item-detail
+elements:
+  - type: PageHeader
+    title:
+      text: Supplier Price List Item
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: Stack
+            elements:
+              - type: Field
+                property: Name
+              - type: Field
+                property: Price
+accessCondition: (supplierPriceListItem, db, ctx) => Scope.CanView(db, ctx, supplierPriceListItem.PriceList)

@@ -1,0 +1,120 @@
+id: 831e1e97-b982-4792-917c-f6d00e9d1f1f
+displayName:
+  text: Credit Note
+
+displayNamePlural:
+  text: Credit Notes
+
+display: (item) => item.Name
+inherits:
+  - ITenantOwned
+  - TimeStamp
+  - Originated
+attributes:
+  - type: String
+    id: b0aa6753-ee88-4f05-a5bf-de541d51216b
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: DateTime
+    id: 9205b8c6-c4cc-450f-a20e-b9bb6c55b79a
+    name: IssueDate
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Issue date
+
+  - type: DateTime
+    id: 3c26c5b3-3124-41aa-a6bd-85c721960821
+    name: TaxPointDate
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Tax point date
+
+  - type: String
+    id: 49b109c3-1338-44df-9851-8527472715fb
+    name: Reason
+    defaultLabel:
+      text: Reason
+
+  - type: Document
+    id: a29d7ab1-9fc5-4602-a046-00ba3c6077e9
+    name: Document
+    defaultLabel:
+      text: PDF
+
+  - type: Document
+    id: a9b5df34-2b07-4ac8-8695-7c0199287c10
+    name: IsdocDocument
+    defaultLabel:
+      text: ISDOC
+
+  - id: aa7a78aa-a8e2-41b2-8e33-85bdf5dc3695
+    type: String
+    name: IssuedLanguage
+    defaultLabel:
+      text: Issued in language
+
+  - type: Decimal
+    id: 352dcbcf-bf28-4144-93d2-640501984438
+    name: TotalWithoutVat
+    defaultLabel:
+      text: Total without VAT
+
+  - type: Decimal
+    id: d4d22e8e-612d-4487-a9c1-babba2e1df54
+    name: TotalWithVat
+    defaultLabel:
+      text: Total with VAT
+
+  - type: String
+    id: 34b8bea2-5c0b-4193-8f69-fadc1df6b696
+    name: Number
+    defaultLabel:
+      text: Number
+
+references:
+  - type: EntityComposition
+    id: c471c767-d2a0-4245-b06c-e0da425dea27
+    name: Items
+    entity: CreditNoteItem
+    defaultLabel:
+      text: Lines
+
+    complementary: CreditNote
+  - type: Direct
+    id: e758c19b-a9cd-4b21-9ac1-6d9f74776e79
+    name: Invoice
+    entity: OutgoingInvoice
+    defaultLabel:
+      text: Outgoing Invoice
+
+  - type: DirectNullable
+    id: a83291ca-d183-4cb9-a538-b7eb60e61fd0
+    name: Currency
+    entity: Currency
+    defaultLabel:
+      text: Currency
+
+createCondition: (creditNote, db, ctx) => Scope.CanSave(db, ctx, creditNote, Permission.InvoiceDraftEdit, Permission.InvoiceIssue, Permission.InvoiceCancel) && Compositions.AddsOnly(db, creditNote, creditNote.Items, "CreditNote", line => CompositionRules.MayAddCreditNoteLine(db, ctx, creditNote, line)) && Origins.KeepsNew(creditNote, ctx)
+updateCondition: (creditNote, db, ctx) => Scope.CanSave(db, ctx, creditNote, Permission.InvoiceDraftEdit, Permission.InvoiceIssue, Permission.InvoiceCancel) && Scope.KeepsLinks(db, creditNote, "Invoice") && Compositions.AddsOnly(db, creditNote, creditNote.Items, "CreditNote", line => CompositionRules.MayAddCreditNoteLine(db, ctx, creditNote, line)) && Origins.KeepsStored(db, creditNote)
+deleteCondition: false
+businessEvents:
+
+  - command: OnCreditNoteFinance
+    triggers:
+      - type: EntityCreated
+      - type: EntityUpdated
+      - type: EntityChildAdded
+        property: Items
+      - type: EntityChildRemoved
+        property: Items
+      - type: EntityChildUpdated
+        property: Items
+    executionMode: Inline
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

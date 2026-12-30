@@ -1,0 +1,33 @@
+title:
+  text: On Order State Changed
+
+code: |-
+  (model, db, ctx) =>
+  {
+      var order = model.Entity;
+
+      SaleOrderEvents.OnStateChanged(db, order);
+      ActivityEngine.OnSalesOrderStatusChanged(db, order);
+
+      if (order.Status == SalesOrderStatus.DECLINED)
+      {
+          var offer = order.Offer;
+          if (offer != null)
+          {
+              offer.Status = SalesOfferStatus.DECLINED;
+
+              var enquiry = offer.Enquiry ?? db.SalesEnquirySet.FirstOrDefault(e => e.Id == offer.Enquiry!.Id);
+              if (enquiry != null && enquiry.Status != EnquiryStatus.DECLINED)
+              {
+                  enquiry.Status = EnquiryStatus.DECLINED;
+              }
+          }
+      }
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: SalesOrder
+      defaultLabel:
+        text: Entity

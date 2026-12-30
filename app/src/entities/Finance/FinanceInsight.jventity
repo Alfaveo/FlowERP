@@ -1,0 +1,70 @@
+id: 254da473-6836-4dbb-9b98-2de95dbca5b1
+displayName:
+  text: Finance Insight
+
+displayNamePlural:
+  text: Finance Insights
+
+display: (item) => item.Name
+inherits:
+  - ITenantOwned
+  - TimeStamp
+attributes:
+  - type: String
+    id: 21624350-3844-4a15-82a2-9c7eb48c7450
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: DateTime
+    id: ebf9bb14-1566-4581-9aa8-11a0c89d9073
+    name: Month
+    dateTimeKind: DateOnly
+    defaultLabel:
+      text: Month
+
+  - type: String
+    id: f5f43790-64cc-472c-9e87-96c8daa79e95
+    name: Title
+    defaultLabel:
+      text: Title
+
+  - type: String
+    id: 29076ac9-ff08-4b97-9db0-2fc19eb9999b
+    name: Text
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Text
+
+  - type: Decimal
+    id: a8ded14a-05a1-4398-b7e5-cc7b2f59c9d4
+    name: Saving
+    defaultLabel:
+      text: Saving
+
+references:
+  - type: DirectNullable
+    id: e15b386b-4867-42fd-a117-71da58d2516d
+    name: CostCategory
+    entity: CostCategory
+    defaultLabel:
+      text: Cost Category
+
+  - type: Codebook
+    id: a71cc9a4-1d4f-4800-806e-77c9a5f48acf
+    name: Status
+    codebook: FinanceInsightStatus
+    defaultCodebookEntry: NEW
+    defaultLabel:
+      text: Finance Insight Status
+
+  - type: DirectNullable
+    id: 95a66a40-27cb-40f1-a919-e0d649add9e7
+    name: Scenario
+    entity: FinanceScenario
+    defaultLabel:
+      text: Finance Scenario
+
+createCondition: (financeInsight, db, ctx) => FinanceQuery.CanSee(db, ctx) && Scope.CanSave(db, ctx, financeInsight)
+updateCondition: (financeInsight, db, ctx) => FinanceQuery.CanSee(db, ctx) && Scope.CanSave(db, ctx, financeInsight)
+deleteCondition: (financeInsight, db, ctx) => FinanceQuery.CanSee(db, ctx) && Scope.CanDelete(db, ctx, financeInsight)

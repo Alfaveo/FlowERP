@@ -1,0 +1,130 @@
+entity: FinanceItem
+entityPage: Create
+address: finance-item-create
+
+accessCondition: (financeItem, db, ctx) => FinanceQuery.CanSee(db, ctx) && Scope.CanSave(db, ctx, financeItem)
+elements:
+  - type: PageHeader
+    title:
+      text: Planned item
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Name
+                - type: Field
+                  property: Kind
+                - type: Field
+                  property: Amount
+                  validators:
+                    - message:
+                        text: The amount is more than 0.
+
+                      severity: Error
+                      when: (financeItem, db, ctx) => financeItem.Amount > 0m || financeItem.Intention
+                      applicable: (financeItem, db, ctx) => financeItem.Method == FinanceMethod.ONE_OFF
+                  visible: (financeItem, db, ctx) => financeItem.Method == FinanceMethod.MONTHLY || financeItem.Method == FinanceMethod.ONE_OFF || financeItem.Method == FinanceMethod.GROWTH || financeItem.Method == FinanceMethod.MARKETING || financeItem.Method == FinanceMethod.COST_SAVING
+                - type: Field
+                  property: Intention
+                  visible: (financeItem, db, ctx) => financeItem.Method == FinanceMethod.ONE_OFF && financeItem.Kind == FinanceEntryKind.COST && financeItem.Amount == 0m
+                - type: Field
+                  property: GrossSalary
+                  visible: (financeItem, db, ctx) => financeItem.Method == FinanceMethod.HIRE
+
+                - type: Field
+                  property: ValidFrom
+                  label: '(financeItem, db, ctx) => financeItem.Method == FinanceMethod.ONE_OFF ? App.Translations.MsgItemDay : App.Translations.MsgItemFrom'
+                  value: (financeItem, db, ctx) => Clock.Today.AddDays(1)
+                  validators:
+                    - message:
+                        text: The day is tomorrow or later.
+
+                      severity: Error
+                      when: (financeItem, db, ctx) => financeItem.ValidFrom.Date > Clock.Today
+                      applicable: (financeItem, db, ctx) => financeItem.Method == FinanceMethod.ONE_OFF
+                - type: Field
+                  property: PayDay
+                  value: (financeItem, db, ctx) => financeItem.ValidFrom.Day
+                  visible: (financeItem, db, ctx) => financeItem.Method != FinanceMethod.HIRE
+                - type: Field
+                  property: Company
+                  options: (model, db, ctx) => Scope.Of(db, ctx, db.CompanySet)
+              - - type: Field
+                  property: Method
+                - type: Field
+                  property: Frequency
+                  visible: (financeItem, db, ctx) => financeItem.Method != FinanceMethod.ONE_OFF && financeItem.Method != FinanceMethod.HIRE
+                - type: Field
+                  property: ValidTo
+                  visible: (financeItem, db, ctx) => financeItem.Method != FinanceMethod.ONE_OFF
+                - type: Field
+                  property: CostCategory
+                  options: (model, db, ctx) => FinanceQuery.Categories(db.CostCategorySet, db, ctx)
+                  visible: (financeItem, db, ctx) => financeItem.Kind != FinanceEntryKind.REVENUE
+                - type: Field
+                  property: Currency
+                  options: (model, db, ctx) => db.CurrencySet
+                - type: Field
+                  property: VatPercent
+                  visible: (financeItem, db, ctx) => financeItem.Method != FinanceMethod.HIRE
+                - type: Field
+                  property: Sale
+                  options: (model, db, ctx) => Scope.Of(db, ctx, db.SaleSet)
+                - type: Field
+                  property: Note
+                - type: Field
+                  property: PaymentLagDays
+                  visible: (financeItem, db, ctx) => financeItem.Method != FinanceMethod.ONE_OFF && financeItem.Method != FinanceMethod.HIRE
+                - type: Field
+                  property: EstimateOnly
+                  visible: (financeItem, db, ctx) => financeItem.Method != FinanceMethod.ONE_OFF && financeItem.Method != FinanceMethod.HIRE
+                - type: Field
+                  property: Percent
+                  visible: (financeItem, db, ctx) => financeItem.Method == FinanceMethod.GROWTH || financeItem.Method == FinanceMethod.PERCENT_OF_REVENUE || financeItem.Method == FinanceMethod.PRICE_CHANGE || financeItem.Method == FinanceMethod.COST_SAVING
+                - type: Field
+                  property: ContributionPercent
+                  visible: (financeItem, db, ctx) => financeItem.Method == FinanceMethod.HIRE
+                - type: Field
+                  property: NoContributions
+                  visible: (financeItem, db, ctx) => financeItem.Method == FinanceMethod.HIRE
+                - type: Field
+                  property: OneOffCost
+                  visible: (financeItem, db, ctx) => financeItem.Method == FinanceMethod.HIRE
+                - type: Field
+                  property: BillableHours
+                  visible: (financeItem, db, ctx) => financeItem.Method == FinanceMethod.HIRE
+                - type: Field
+                  property: HourlyRate
+                  visible: (financeItem, db, ctx) => financeItem.Method == FinanceMethod.HIRE
+                - type: Field
+                  property: UtilizationPercent
+                  visible: (financeItem, db, ctx) => financeItem.Method == FinanceMethod.HIRE
+                - type: Field
+                  property: RampUpMonths
+                  visible: (financeItem, db, ctx) => financeItem.Method == FinanceMethod.HIRE
+                - type: Field
+                  property: CostPerLead
+                  visible: (financeItem, db, ctx) => financeItem.Method == FinanceMethod.MARKETING
+                - type: Field
+                  property: ConversionPercent
+                  visible: (financeItem, db, ctx) => financeItem.Method == FinanceMethod.MARKETING
+                - type: Field
+                  property: CustomerMonthly
+                  visible: (financeItem, db, ctx) => financeItem.Method == FinanceMethod.MARKETING
+                - type: Field
+                  property: CustomerOneOff
+                  visible: (financeItem, db, ctx) => financeItem.Method == FinanceMethod.MARKETING
+                - type: Field
+                  property: LagMonths
+                  visible: (financeItem, db, ctx) => financeItem.Method == FinanceMethod.MARKETING
+                - type: Field
+                  property: ChurnPercent
+                  visible: (financeItem, db, ctx) => financeItem.Method == FinanceMethod.MARKETING

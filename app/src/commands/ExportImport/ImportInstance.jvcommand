@@ -1,0 +1,44 @@
+title:
+  text: Import data (yaml)
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var yaml = model.Yaml;
+      if (string.IsNullOrWhiteSpace(yaml) && model.File != null && model.File.HasAnyRevision())
+          yaml = System.Text.Encoding.UTF8.GetString(model.File.GetLatestRevision()!.Content);
+      var options = new InstanceYaml.Options { DryRun = model.DryRun, Merge = model.Merge, DetachFaktApp = model.DetachFaktApp };
+      var result = InstanceYaml.Import(db, yaml, ctx, options);
+      return new CommandResult(result.Ok, result.Message());
+  }
+model:
+  attributes:
+    - type: Document
+      name: File
+      defaultLabel:
+        text: Yaml file
+
+    - type: String
+      name: Yaml
+      stringKind: RichTextMarkdown
+      defaultLabel:
+        text: or paste the yaml
+
+    - type: Bool
+      name: DryRun
+      defaultLabel:
+        text: Only validate
+
+    - type: Bool
+      name: Merge
+      defaultLabel:
+        text: The tenant has business data already - add what is missing
+
+    - type: Bool
+      name: DetachFaktApp
+      defaultLabel:
+        text: Detach the issued invoices from FaktApp
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.ConfigImport)

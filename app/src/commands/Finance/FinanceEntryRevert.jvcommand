@@ -1,0 +1,30 @@
+title:
+  text: Revert
+
+resultType: RedirectResult
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return FinanceManual.Revert(db, ctx, model.Entry, model.Month, model.Group);
+  }
+model:
+  attributes:
+    - type: String
+      name: Month
+      defaultLabel:
+        text: Month
+
+    - type: String
+      name: Group
+      defaultLabel:
+        text: Group
+
+  references:
+    - type: Direct
+      name: Entry
+      entity: FinanceEntry
+      defaultLabel:
+        text: Finance entry
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.ReportsView) && Access.CanWrite(ctx, db) && Scope.CanView(db, ctx, model.Entry) && FinanceOutlook.CanAddItem(db, ctx) && model.Entry != null && (model.Entry.Scenario != null || model.Entry.Source == FinanceSource.RECURRING) && !model.Entry.Paid

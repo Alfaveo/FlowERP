@@ -1,0 +1,39 @@
+id: c6292537-301b-4fe6-bc79-c2a6eadf6e79
+displayName:
+  text: Supplier Price List
+
+displayNamePlural:
+  text: Supplier Price Lists
+
+display: (item) => item.Name
+inherits:
+  - TimeStamp
+  - ITenantOwned
+attributes:
+  - type: String
+    id: 02fb7b63-c9f5-437c-92a9-5a640a95cfca
+    name: Name
+    defaultLabel:
+      text: Name
+
+references:
+  - type: EntityComposition
+    id: 6a7d47e3-f43f-4fe1-97f1-bef3eeff618a
+    name: Items
+    entity: SupplierPriceListItem
+    defaultLabel:
+      text: Items
+
+    complementary: PriceList
+  - type: Direct
+    id: 143a1d0c-365f-4b29-94a8-f497eaa0ce6c
+    name: Supplier
+    entity: Supplier
+    defaultLabel:
+      text: Supplier
+
+createCondition: (priceList, db, ctx) => Scope.CanSave(db, ctx, priceList) && Compositions.AddsOnly(db, priceList, priceList.Items, "PriceList", price => CompositionRules.MayAddSupplierPrice(db, ctx, priceList, price))
+updateCondition: (priceList, db, ctx) => Scope.CanSave(db, ctx, priceList) && Compositions.AddsOnly(db, priceList, priceList.Items, "PriceList", price => CompositionRules.MayAddSupplierPrice(db, ctx, priceList, price))
+deleteCondition: (priceList, db, ctx) => Scope.CanDelete(db, ctx, priceList)
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

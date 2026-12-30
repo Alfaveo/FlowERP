@@ -1,0 +1,77 @@
+id: 428d661b-4c66-4f62-895e-aa0642c42477
+displayName:
+  text: Customer Service Price List
+
+displayNamePlural:
+  text: Customer Service Price Lists
+
+display: (item) => item.Name
+inherits:
+  - CustomerPriceList
+  - TimeStamp
+  - Originated
+  - ITenantOwned
+references:
+  - type: EntityAggregation
+    id: 0dd0f1f3-0208-47ad-9ea3-0990460dceb4
+    name: Customers
+    entity: Customer
+    defaultLabel:
+      text: Customers
+
+    complementary: ServicePriceList
+  - type: DirectNullable
+    id: fb82c39f-819b-449b-834b-17a76cc01cd1
+    name: OriginPriceList
+    entity: CustomerServicePriceList
+    options: (customerServicePriceList, db, ctx) => Scope.Of(db, ctx, db.CustomerServicePriceListSet)
+    defaultLabel:
+      text: Origin Price List
+
+  - type: Codebook
+    id: 27aba8a5-1812-459c-8c84-4f88909072a8
+    name: Status
+    codebook: PriceListStatus
+    defaultCodebookEntry: DRAFT
+    defaultLabel:
+      text: Status
+
+  - type: Codebook
+    id: 4216f312-eae6-4b7c-9b28-1e9e11a290d7
+    name: Type
+    codebook: PriceListType
+    defaultCodebookEntry: ITEM_FIXED
+    defaultLabel:
+      text: Type
+
+  - type: EntityComposition
+    id: 8ade5387-238e-4fc3-9829-3a8694c920d1
+    name: Items
+    entity: CustomerServicePriceListItem
+    defaultLabel:
+      text: Items
+
+    complementary: PriceList
+  - type: DirectNullable
+    id: ab8c68b6-aa0c-4c93-b6eb-2c556221bb83
+    name: Currency
+    entity: Currency
+    defaultLabel:
+      text: Currency
+
+businessEvents:
+  - command: RepushMakejRatesOfList
+    triggers:
+      - type: EntityChildAdded
+        property: Items
+      - type: EntityChildRemoved
+        property: Items
+      - type: EntityChildUpdated
+        property: Items
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+createCondition: (priceList, db, ctx) => Scope.CanSave(db, ctx, priceList) && Compositions.AddsOnly(db, priceList, priceList.Items, "PriceList", price => PriceListLines.MayAddServicePrice(db, ctx, priceList, price)) && Origins.KeepsNew(priceList, ctx)
+updateCondition: (priceList, db, ctx) => Scope.CanSave(db, ctx, priceList) && Compositions.AddsOnly(db, priceList, priceList.Items, "PriceList", price => PriceListLines.MayAddServicePrice(db, ctx, priceList, price)) && Origins.KeepsStored(db, priceList)
+deleteCondition: (priceList, db, ctx) => Scope.CanDelete(db, ctx, priceList)
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

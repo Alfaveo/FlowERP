@@ -1,0 +1,38 @@
+title:
+  text: Update Email Settings
+
+code: |-
+  (model, db, ctx) =>
+  {
+      Access.Require(ctx, db, Permission.IntegrationsManage);
+
+      var settings = Scope.Own(db, ctx, model.Settings) ?? throw new BusinessException(App.Translations.MsgTenancyRecordNotOwn);
+      settings.ConnectionType = model.ConnectionType;
+      settings.ImapEmail = model.ImapEmail;
+      settings.ImapLogin = model.ImapLogin;
+
+      if (Access.Can(ctx, db, Permission.SecretsView) && !string.IsNullOrEmpty(model.ImapPassword))
+          settings.ImapPassword = model.ImapPassword;
+      settings.ImapPort = model.ImapPort;
+      settings.ImapServer = model.ImapServer;
+
+      settings.ImapSentFolder = (model.ImapSentFolder ?? "").Trim();
+
+      settings.SmtpServer = (model.SmtpServer ?? "").Trim();
+      settings.SmtpPort = model.SmtpPort > 0 ? model.SmtpPort : 587;
+      settings.SmtpLogin = (model.SmtpLogin ?? "").Trim();
+      if (Access.Can(ctx, db, Permission.SecretsView) && !string.IsNullOrEmpty(model.SmtpPassword))
+          settings.SmtpPassword = model.SmtpPassword;
+      settings.SmtpEmail = (model.SmtpEmail ?? "").Trim();
+  }
+model:
+  inherits:
+    - EmailSettings
+  references:
+    - type: Direct
+      name: Settings
+      entity: Settings
+      defaultLabel:
+        text: Settings
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.IntegrationsManage) && Scope.Belongs(db, ctx, model.Settings)

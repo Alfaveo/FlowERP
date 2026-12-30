@@ -1,0 +1,21 @@
+title:
+  text: Split case line
+
+resultType: Any
+model:
+  references:
+    - name: Line
+      type: Direct
+      entity: SalesOrderItem
+  attributes:
+    - name: SplitQuantity
+      type: Decimal
+      defaultLabel:
+        text: Quantity to split off
+
+code: |-
+  (model, db, ctx) =>
+  {
+      return CaseLines.Split(db, ctx, model.Line, model.SplitQuantity);
+  }
+executeCondition: (model, db, ctx) => model.Line != null && CaseLines.CanEditCaseLine(db, ctx, model.Line) && Access.CanWrite(ctx, db)

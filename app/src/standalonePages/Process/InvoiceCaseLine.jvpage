@@ -1,0 +1,19 @@
+command: InvoiceCaseLine
+accessCondition: (model, db, ctx) => model.Line != null && Scope.Belongs(db, ctx, model.Line)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleInvoiceCaseLine
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: Stack
+        elements:
+          - type: Field
+            property: Quantity
+            value: (model, db, ctx) => Scope.Own(db, ctx, model.Line, r => r.Quantity)
+          - type: Field
+            property: Percent
+            value: (model, db, ctx) => 100

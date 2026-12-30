@@ -1,0 +1,329 @@
+id: e1019d35-e5d6-40f6-a48e-25a5c90cfd1d
+displayName:
+  text: Sale
+
+displayNamePlural:
+  text: Sales
+
+display: (item) => item.RunningNumber
+inherits:
+  - BusinessCase
+  - TimeStamp
+  - Originated
+  - ITenantOwned
+attributes:
+  - type: String
+    id: 9c7f13ee-f800-4c63-9379-e6b8e16b32f2
+    name: DeliveryApp
+    defaultLabel:
+      text: Delivery App
+
+  - id: e420b09c-f2ae-4d28-8b8a-41be4b8f83a8
+    type: DateTime
+    name: ArchivedAt
+    nullable: true
+    defaultLabel:
+      text: Archived at
+
+  - id: 05b7d813-1db9-47b6-854e-08aa2d9557eb
+    type: User
+    name: ArchivedBy
+    nullable: true
+    defaultLabel:
+      text: Archived by
+
+  - id: c0aee26a-c25a-4192-b6a3-62f6588ad8c6
+    type: Long
+    name: InvoiceDueDays
+    nullable: true
+    defaultLabel:
+      text: Invoice due days
+
+  - id: 94f60ddf-e78c-4edf-b27b-b505089af64e
+    type: Long
+    name: InvoiceDeliveryDays
+    nullable: true
+    defaultLabel:
+      text: Delivery lead time (days)
+
+  - id: be25cb5f-5b0c-43d9-a456-ee7f6a1633f3
+    type: Long
+    name: InvoiceRequiredDays
+    nullable: true
+    defaultLabel:
+      text: Required date (days)
+
+  - id: 80a7cd06-404b-4bc0-8eb9-534f294b9264
+    type: String
+    name: InvoiceNote
+    default: ""
+    defaultLabel:
+      text: Invoice note
+
+  - id: 8cdc38fe-6cf3-41ed-bd2f-f74997e9097c
+    type: String
+    name: CustomerOrderNumber
+    default: ""
+    defaultLabel:
+      text: Customer order no.
+
+references:
+  - type: EntityAggregation
+    id: 42eaf7fb-3f13-4dec-9e73-1c9a4892ce6b
+    name: Enquiries
+    entity: SalesEnquiry
+    defaultLabel:
+      text: Enquiries
+
+    complementary: Sale
+  - type: EntityAggregation
+    id: b09b910e-10f8-4aae-9646-d216c0874b55
+    name: Orders
+    entity: SalesOrder
+    defaultLabel:
+      text: Orders
+
+    complementary: Sale
+  - type: EntityAggregation
+    id: 5eeb4c66-0a9d-4e5a-b3a8-4fd3401e59f4
+    name: Offers
+    entity: SalesOffer
+    defaultLabel:
+      text: Offers
+
+    complementary: Sale
+  - type: EntityAggregation
+    id: 53523311-b31b-4b38-9c75-002a48970f01
+    name: DeliveryNotes
+    entity: SalesDeliveryNote
+    defaultLabel:
+      text: Delivery Notes
+
+    complementary: Sale
+  - type: Codebook
+    id: 6d6c4c93-68f3-45ac-873e-5e9252e8f9f0
+    name: Status
+    codebook: SaleStatus
+    defaultCodebookEntry: NEW
+    defaultLabel:
+      text: Status
+
+  - type: Direct
+    id: 89364a85-e1e5-48a9-a659-b0871017fb80
+    name: Customer
+    entity: Customer
+    options: (sale, db, ctx) => CompanyActivity.Customers(db, ctx, sale.Customer)
+    defaultLabel:
+      text: Customer
+
+  - type: EntityAggregation
+    id: bb8d48c6-53fc-4e6f-b61a-4f2cc9b942a6
+    name: Purchases
+    entity: Purchase
+    defaultLabel:
+      text: Purchases
+
+    complementary: Sale
+  - type: EntityComposition
+    id: 798e6f21-abda-4791-9691-fc264d9448d7
+    name: Subscriptions
+    entity: SalesSubscription
+    defaultLabel:
+      text: Subscriptions
+
+    complementary: Sale
+  - type: Direct
+    id: 36e05a1f-bb2d-46e1-9a1a-ec25bacff790
+    name: Currency
+    entity: Currency
+    defaultLabel:
+      text: Currency
+
+  - type: EntityComposition
+    id: e3db03e7-3930-4a19-9ea6-5c9e805696db
+    name: SaleInvoiceBridges
+    entity: SaleInvoiceBridge
+    defaultLabel:
+      text: Invoice Links
+
+    complementary: Sale
+  - type: DirectNullable
+    id: 253b4e96-b5d2-4fea-a7dc-bb182c929982
+    name: Process
+    entity: Process
+    defaultLabel:
+      text: Process
+
+  - id: 0828324d-9865-4042-b8a3-f0bfde7c62da
+    type: DirectNullable
+    name: Purpose
+    entity: Purpose
+    options: (sale, db, ctx) => Scope.Of(db, ctx, db.PurposeSet)
+    defaultLabel:
+      text: Purpose
+
+createCondition: (sale, db, ctx) => Scope.CanSave(db, ctx, sale) && SaleArchiveFields.Keep(db, sale) && Compositions.AddsNone(db, sale, sale.Subscriptions, "Sale") && Compositions.AddsNone(db, sale, sale.SaleInvoiceBridges, "Sale") && Origins.KeepsNew(sale, ctx)
+updateCondition: (sale, db, ctx) => Scope.CanSave(db, ctx, sale) && SaleLocks.Keeps(db, sale) && SaleArchiveFields.Keep(db, sale) && Compositions.AddsNone(db, sale, sale.Subscriptions, "Sale") && Compositions.AddsNone(db, sale, sale.SaleInvoiceBridges, "Sale") && Origins.KeepsStored(db, sale)
+deleteCondition: (sale, db, ctx) => Scope.CanDelete(db, ctx, sale)
+workflow:
+  stateReference: Status
+  states:
+    - state: ENQUIRY
+      onEnter: (sale, db, ctx, previousState) => StateHistory.Record(db, ctx, sale, previousState?.Code, SaleStatus.ENQUIRY.Code)
+    - state: NEW
+      onEnter: (sale, db, ctx, previousState) => StateHistory.Record(db, ctx, sale, previousState?.Code, SaleStatus.NEW.Code)
+    - state: OFFER_SENT
+      onEnter: (sale, db, ctx, previousState) => StateHistory.Record(db, ctx, sale, previousState?.Code, SaleStatus.OFFER_SENT.Code)
+    - state: ORDER_READY
+      onEnter: (sale, db, ctx, previousState) => StateHistory.Record(db, ctx, sale, previousState?.Code, SaleStatus.ORDER_READY.Code)
+    - state: IN_TRANSIT
+      onEnter: (sale, db, ctx, previousState) => StateHistory.Record(db, ctx, sale, previousState?.Code, SaleStatus.IN_TRANSIT.Code)
+    - state: INVOICED
+      onEnter: (sale, db, ctx, previousState) => StateHistory.Record(db, ctx, sale, previousState?.Code, SaleStatus.INVOICED.Code)
+    - state: IN_TRANSIT_INVOICED
+      onEnter: (sale, db, ctx, previousState) => StateHistory.Record(db, ctx, sale, previousState?.Code, SaleStatus.IN_TRANSIT_INVOICED.Code)
+    - state: PAID
+      onEnter: (sale, db, ctx, previousState) => StateHistory.Record(db, ctx, sale, previousState?.Code, SaleStatus.PAID.Code)
+    - state: DELIVERED
+      onEnter: (sale, db, ctx, previousState) => StateHistory.Record(db, ctx, sale, previousState?.Code, SaleStatus.DELIVERED.Code)
+    - state: DONE
+      onEnter: (sale, db, ctx, previousState) => StateHistory.Record(db, ctx, sale, previousState?.Code, SaleStatus.DONE.Code)
+    - state: OFFER_DECLINED
+      onEnter: (sale, db, ctx, previousState) => StateHistory.Record(db, ctx, sale, previousState?.Code, SaleStatus.OFFER_DECLINED.Code)
+    - state: PREPARING_ORDER
+      onEnter: (sale, db, ctx, previousState) => StateHistory.Record(db, ctx, sale, previousState?.Code, SaleStatus.PREPARING_ORDER.Code)
+    - state: CANCELED
+      onEnter: (sale, db, ctx, previousState) => StateHistory.Record(db, ctx, sale, previousState?.Code, SaleStatus.CANCELED.Code)
+  transitions:
+    - originalState: NEW
+      destinationState: ENQUIRY
+    - originalState: NEW
+      destinationState: OFFER_SENT
+    - originalState: NEW
+      destinationState: ORDER_READY
+    - originalState: ENQUIRY
+      destinationState: OFFER_SENT
+    - originalState: OFFER_SENT
+      destinationState: ORDER_READY
+    - originalState: ORDER_READY
+      destinationState: IN_TRANSIT
+    - originalState: ORDER_READY
+      destinationState: INVOICED
+    - originalState: ORDER_READY
+      destinationState: IN_TRANSIT_INVOICED
+    - originalState: INVOICED
+      destinationState: PAID
+    - originalState: IN_TRANSIT_INVOICED
+      destinationState: PAID
+    - originalState: IN_TRANSIT
+      destinationState: DELIVERED
+    - originalState: IN_TRANSIT_INVOICED
+      destinationState: DELIVERED
+    - originalState: DELIVERED
+      destinationState: DONE
+    - originalState: PAID
+      destinationState: DONE
+    - originalState: INVOICED
+      destinationState: IN_TRANSIT_INVOICED
+    - originalState: IN_TRANSIT
+      destinationState: IN_TRANSIT_INVOICED
+    - originalState: NEW
+      destinationState: DONE
+    - originalState: OFFER_SENT
+      destinationState: OFFER_DECLINED
+    - originalState: OFFER_DECLINED
+      destinationState: OFFER_SENT
+    - originalState: OFFER_SENT
+      destinationState: PREPARING_ORDER
+
+    - originalState: ENQUIRY
+      destinationState: PREPARING_ORDER
+    - originalState: NEW
+      destinationState: PREPARING_ORDER
+    - originalState: PREPARING_ORDER
+      destinationState: ORDER_READY
+    - originalState: NEW
+      destinationState: CANCELED
+    - originalState: ENQUIRY
+      destinationState: CANCELED
+    - originalState: OFFER_SENT
+      destinationState: CANCELED
+    - originalState: OFFER_DECLINED
+      destinationState: CANCELED
+    - originalState: PREPARING_ORDER
+      destinationState: CANCELED
+    - originalState: ORDER_READY
+      destinationState: CANCELED
+
+    - originalState: INVOICED
+      destinationState: CANCELED
+      applicable: (sale, db, ctx) => sale.SaleInvoiceBridges.All(b => b.OutgoingInvoice == null || b.OutgoingInvoice.Status == OutgoingInvoiceStatus.CANCELLED)
+    - originalState: CANCELED
+      destinationState: NEW
+    - originalState: ORDER_READY
+      destinationState: PAID
+    - originalState: INVOICED
+      destinationState: ORDER_READY
+    - originalState: PAID
+      destinationState: ORDER_READY
+    - originalState: PAID
+      destinationState: INVOICED
+    - originalState: DONE
+      destinationState: ORDER_READY
+    - originalState: ENQUIRY
+      destinationState: ORDER_READY
+    - originalState: NEW
+      destinationState: INVOICED
+    - originalState: OFFER_SENT
+      destinationState: INVOICED
+businessEvents:
+  - command: OnSaleDocumentsChanged
+    triggers:
+      - type: EntityChildAdded
+        property: Enquiries
+      - type: EntityChildAdded
+        property: Orders
+      - type: EntityChildAdded
+        property: Offers
+      - type: EntityChildAdded
+        property: DeliveryNotes
+      - type: EntityChildUpdated
+        property: Enquiries
+      - type: EntityChildUpdated
+        property: Orders
+      - type: EntityChildUpdated
+        property: Offers
+      - type: EntityChildUpdated
+        property: DeliveryNotes
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+  - command: OnSaleCreated
+    triggers:
+      - type: EntityCreated
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+  - command: OnSaleStatusChanged
+    triggers:
+      - type: EntityPropertyUpdated
+        property: Status
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+  - command: SyncSaleCatalogPicks
+    triggers:
+      - type: EntityCreated
+      - type: EntityPropertyUpdated
+        property: Customer
+      - type: EntityPropertyUpdated
+        property: Currency
+    executionMode: Inline
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)
+searchIndexes:
+  - name: Sales
+    entity: Sale
+    detailPage: Sale detail
+    title: |-
+      (sale, db, ctx) => sale.RunningNumber + " " + sale.Name
+    attributes: [RunningNumber, Name, CrmId]

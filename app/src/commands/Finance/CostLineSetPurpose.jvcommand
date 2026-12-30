@@ -1,0 +1,97 @@
+title:
+  text: Purpose of the cost
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      Access.Require(ctx, db, Permission.CostsView);
+
+      if (model.Line == null || !Scope.Belongs(db, ctx, model.Line))
+          throw new BusinessException(App.Translations.MsgFinPurposeForeign);
+      var parts = new[]
+      {
+          new CostPurposes.Part(model.Sale1, model.Purpose1, model.Share1),
+          new CostPurposes.Part(model.Sale2, model.Purpose2, model.Share2),
+          new CostPurposes.Part(model.Sale3, model.Purpose3, model.Share3),
+      };
+
+      return new CommandResult(true, PurposeAssignmentProposal.SetByPerson(db, TenantContext.UserOf(ctx), model.Line, model.Purpose, parts));
+  }
+model:
+  attributes:
+    - type: Decimal
+      name: Share1
+      defaultLabel:
+        text: Share 1 (%)
+
+    - type: Decimal
+      name: Share2
+      defaultLabel:
+        text: Share 2 (%)
+
+    - type: Decimal
+      name: Share3
+      defaultLabel:
+        text: Share 3 (%)
+
+  references:
+    - type: Direct
+      name: Line
+      entity: IncomingInvoiceItem
+
+      options: (model, db, ctx) => Scope.IncomingInvoiceItems(db, ctx, db.IncomingInvoiceItemSet)
+      defaultLabel:
+        text: Line
+
+    - type: DirectNullable
+      name: Purpose
+      entity: Purpose
+      options: (model, db, ctx) => Scope.Of(db, ctx, db.PurposeSet).Where(p => p.Active)
+      defaultLabel:
+        text: Purpose
+
+    - type: DirectNullable
+      name: Sale1
+      entity: Sale
+      options: (model, db, ctx) => Scope.Of(db, ctx, db.SaleSet)
+      defaultLabel:
+        text: Business case 1
+
+    - type: DirectNullable
+      name: Purpose1
+      entity: Purpose
+      options: (model, db, ctx) => Scope.Of(db, ctx, db.PurposeSet).Where(p => p.Active)
+      defaultLabel:
+        text: Purpose 1
+
+    - type: DirectNullable
+      name: Sale2
+      entity: Sale
+      options: (model, db, ctx) => Scope.Of(db, ctx, db.SaleSet)
+      defaultLabel:
+        text: Business case 2
+
+    - type: DirectNullable
+      name: Purpose2
+      entity: Purpose
+      options: (model, db, ctx) => Scope.Of(db, ctx, db.PurposeSet).Where(p => p.Active)
+      defaultLabel:
+        text: Purpose 2
+
+    - type: DirectNullable
+      name: Sale3
+      entity: Sale
+      options: (model, db, ctx) => Scope.Of(db, ctx, db.SaleSet)
+      defaultLabel:
+        text: Business case 3
+
+    - type: DirectNullable
+      name: Purpose3
+      entity: Purpose
+      options: (model, db, ctx) => Scope.Of(db, ctx, db.PurposeSet).Where(p => p.Active)
+      defaultLabel:
+        text: Purpose 3
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Access.Can(ctx, db, Permission.CostsView) && Scope.Belongs(db, ctx, model.Line, model.Purpose, model.Sale1, model.Purpose1, model.Sale2, model.Purpose2, model.Sale3, model.Purpose3)

@@ -1,0 +1,21 @@
+id: c367c0dd-7dd4-4641-bf6c-d30d430a7d48
+displayName: Activity Visibility
+displayNamePlural: Activity Visibilities
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 38095e62-e011-4a11-b191-f2eebca7cdb0
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: c9321d0b-2b4e-4f55-bf43-7e19b80ef2de
+    code: BUSINESS
+    Name:
+      text: Business
+
+  - id: 09c6419d-6d51-47a6-815d-edd3cc2f44aa
+    code: SYSTEM
+    Name:
+      text: System

@@ -1,0 +1,48 @@
+displayName: ISubscription
+displayNamePlural: ISubscriptions
+attributes:
+  - type: DateTime
+    id: 51ba2580-c408-4662-85d4-c60a073ea998
+    name: ValidFrom
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Valid From
+
+  - type: DateTime
+    id: b0b166c4-7ba7-4215-8adb-964debf2c4f1
+    name: ValidTo
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Valid To
+
+  - type: DateTime
+    id: 493031d7-d0be-4138-90fb-b3e6bf23ca3d
+    name: LastBilling
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Last Billing
+
+  - type: DateTime
+    id: 5068ffbc-a603-4364-9f0f-d09d9e646af5
+    name: NextBilling
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Next Billing
+
+  - type: Bool
+    id: 84f71240-5c20-4db5-bf45-c193fa489696
+    name: LastDayOfMonth
+    defaultLabel:
+      text: Last Day Of Month
+
+  - type: DateTime
+    id: 129ba7ab-7ca0-4b32-9beb-e4ce2366506f
+    name: BillingStart
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Billing Start

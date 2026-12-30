@@ -1,0 +1,17 @@
+title:
+  text: Send a partner offer automatically
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      App.Log.Info("AutoSendOffer: " + Mailer.AutoSend(db, Guid.Parse(model.OfferId)));
+  }
+model:
+  attributes:
+    - type: String
+      name: OfferId
+      defaultLabel:
+        text: Offer id
+
+executeCondition: (model, db, ctx) => TenancyUi.IsScheduler(ctx)

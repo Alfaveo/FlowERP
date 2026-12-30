@@ -1,0 +1,34 @@
+title:
+  text: Add Service To Sale Builder
+
+code: |-
+  (model, db, ctx) =>
+  {
+      var serviceSet = model.Selection.Query();
+      var saleBuilder = model.Parent;
+
+      foreach (var service in serviceSet)
+      {
+          saleBuilder.Items.Add(new SaleBuilderItem
+          {
+              Service = service,
+              Name = service.Name,
+              SaleBuilder = saleBuilder,
+          });
+      }
+  }
+model:
+  references:
+    - type: EntityManyToMany
+      name: Selection
+      entity: Service
+      defaultLabel:
+        text: Selection
+
+    - type: Direct
+      name: Parent
+      entity: SaleBuilder
+      defaultLabel:
+        text: Parent
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Selection, model.Parent, SaleBuilderHandler.CustomerOf(model.Parent))

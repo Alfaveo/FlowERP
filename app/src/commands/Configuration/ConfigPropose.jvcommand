@@ -1,0 +1,31 @@
+
+
+title:
+  text: Save the proposal as a task
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      return DataResult.CommandJson(ConfigTools.Propose(db, ctx, model.Yaml, model.BaseFingerprint, model.Summary), message: "Configuration proposal");
+  }
+model:
+  attributes:
+    - type: String
+      name: Yaml
+      stringKind: Multiline
+      defaultLabel:
+        text: Yaml
+
+    - type: String
+      name: BaseFingerprint
+      defaultLabel:
+        text: Fingerprint of the starting version
+
+    - type: String
+      name: Summary
+      stringKind: Multiline
+      defaultLabel:
+        text: Summary
+
+executeCondition: (model, db, ctx) => ConfigTools.CanUse(db, ctx)

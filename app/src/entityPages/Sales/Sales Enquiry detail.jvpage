@@ -1,0 +1,205 @@
+entity: SalesEnquiry
+entityPage: Detail
+address: sales-enquiry-detail
+elements:
+  - type: PageHeader
+    title: (salesEnquiry, db, ctx) => PageTitles.Doc(salesEnquiry.Number, "Sales Enquiry", "Sales Enquiry")
+    endActions:
+      - type: Button
+        action: ExecuteCommand
+        command: CreateOfferFromEnquiry
+        label:
+          text: Create Offer
+
+        visible: (model, db, ctx) => Access.CanWrite(ctx, db)
+        parameters:
+          Entity: (model, db, ctx) => model
+        invokeMode: Validate
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Sale detail
+        entity: (salesEnquiry, db, ctx) => salesEnquiry.Sale
+        label:
+          text: Business Case
+
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Number
+              - - type: Field
+                  property: Note
+      - type: TabContainer
+        tabs:
+          - label:
+              text: Enquiry Items
+
+            icon: BlankFile
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (enquiry, db, ctx) => db.SalesEnquiryItemSet.Where(ei => ei.Enquiry == enquiry)
+                        entity: SalesEnquiryItem
+                        pageSize: 50
+                        columns:
+                          - type: Entity
+                            name: Name
+                            label:
+                              text: Name
+
+                            value: (enquiryItem, model, db, ctx) => enquiryItem
+                            display: (enquiryItem, model, db, ctx) => enquiryItem.Name
+                            detailPage: Sales Enquiry Item detail
+                            openTarget: Modal
+                          - type: Text
+                            name: Code
+                            label:
+                              text: Code
+
+                            value: (salesEnquiryItem, model, db, ctx) => salesEnquiryItem.Item.Code
+                          - type: Editor
+                            name: Quantity
+                            label:
+                              text: Quantity
+
+                            property: Quantity
+                            editable: (enquiryItem, enquiry, db, ctx) => CaseLines.CanEditEnquiryLines(db, ctx, enquiry.Id)
+                            display: (enquiryItem, model, db, ctx) => enquiryItem.Quantity + " " + enquiryItem.UnitOfMeasure.Symbol
+                          - type: Entity
+                            name: Item
+                            label:
+                              text: Item
+
+                            value: (enquiryItem, model, db, ctx) => enquiryItem.Item
+                            display: (enquiryItem, model, db, ctx) => enquiryItem.Item.Name
+                            detailPage: Item detail
+                          - type: Text
+                            name: OfferItems
+                            label:
+                              text: Offer Items
+
+                            value: (salesEnquiryItem, model, db, ctx) => String.Join(", ", salesEnquiryItem.OfferItems.Select(i => i.Name))
+                            sortable: false
+                          - type: Action
+                            name: Actions
+                            actions:
+                              - actionType: EntityDelete
+                                label:
+                                  text: Delete
+
+                        highlights:
+                          - name:
+                              text: Without Product
+
+                            shading: Danger
+                            when: (enquiryItem, model, db, ctx) => enquiryItem.Item == null
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        batchActions:
+                          - actionType: EntityDelete
+                            label:
+                              text: Delete
+
+          - label:
+              text: Available Items
+
+            icon: CheckCircle
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (salesEnquiry, db, ctx) => Scope.Of(db, ctx, db.ItemSet).Where(i => !salesEnquiry.Items.Select(ei => ei.Item).Contains(i))
+                        entity: Item
+                        pageSize: 50
+                        columns:
+                          - type: Text
+                            name: Name
+                            label:
+                              text: Name
+
+                            value: (item, model, db, ctx) => item.Name
+                          - type: HtmlText
+                            name: Photo
+                            label:
+                              text: Photo
+
+                            value: "(item, model, db, ctx) => item.Photo != null ? $\"<img src='{App.Urls.Documents.Generate(item.Photo)}' style='width:100px;height:100px;object-fit:cover;'/>\" : \"\""
+                            sortable: false
+                          - type: Text
+                            name: EAN
+                            label:
+                              text: EAN
+
+                            value: (item, model, db, ctx) => item.EAN
+                          - type: RichText
+                            name: Description
+                            label:
+                              text: Description
+
+                            value: (item, model, db, ctx) => item.Description
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        batchActions:
+                          - actionType: ExecuteCommand
+                            parameters:
+                              Selection: (selection, model, db, ctx) => selection
+                              Parent: (selection, model, db, ctx) => model
+                            command: AddItemsToEnquiry
+                            label:
+                              text: Add Items To Enquiry
+
+                            visible: (model, db, ctx) => Access.CanWrite(ctx, db)
+          - label:
+              text: Document Preview
+
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DocumentViewer
+                        documentAttribute: Document
+          - label:
+              text: Communication
+
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (enquiry, db, ctx) => Scope.Communications(db, ctx, db.CommunicationSet).Where(c => c.SalesEnquiry == enquiry)
+                        entity: Communication
+                        pageSize: 50
+                        columns:
+                          - type: Text
+                            name: DateCreated
+                            label:
+                              text: Date Created
+
+                            value: (communication, model, db, ctx) => communication.DateCreated.ToShortDateString()+ " " + communication.DateCreated.ToShortTimeString()
+                            customSort: (communication, model, db, ctx) => communication.DateCreated
+                          - type: Text
+                            name: CommunicationDirection
+                            label:
+                              text: Communication Direction
+
+                            value: (communication, model, db, ctx) => communication.CommunicationDirection.Name
+                        filtersView:
+                          elements:
+                            - type: Stack
+accessCondition: (salesEnquiry, db, ctx) => Scope.CanView(db, ctx, salesEnquiry)

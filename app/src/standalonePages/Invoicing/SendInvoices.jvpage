@@ -1,0 +1,28 @@
+
+
+command: SendInvoices
+accessCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.InvoiceIssue) && Scope.Belongs(db, ctx, model.Selection)
+elements:
+  - type: PageHeader
+    title:
+      text: Issue and send drafts
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Issue and send
+
+  - type: Stack
+    elements:
+
+      - type: NotificationBox
+        notificationBoxType: Error
+        content: (model, db, ctx) => App.Translations.InvoiceSendForeign
+        visible: (model, db, ctx) => model.Selection != null && Scope.Own(db, ctx, model.Selection) == null
+
+      - type: NotificationBox
+        notificationBoxType: Info
+        content: (model, db, ctx) => StandaloneInvoicing.SendDraftsQuestion(db, ctx, Scope.Own(db, ctx, model.Selection))
+        visible: (model, db, ctx) => model.Selection == null || Scope.Own(db, ctx, model.Selection) != null

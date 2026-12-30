@@ -1,0 +1,205 @@
+id: f01a812a-d675-49a1-9896-166f35287e6b
+displayName: Tax Type
+displayNamePlural: Tax Types
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 77269359-9c8c-42be-add3-5460de3b3db8
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: Decimal
+    id: 07d87877-24a1-427b-892b-340095cec8f9
+    name: VATRate
+    defaultLabel:
+      text: VAT Rate
+
+  - type: String
+    id: d1820a50-e812-4e9c-b0cc-0e0ccaf386e5
+    name: Zugferd
+    defaultLabel:
+      text: Zugferd
+
+  - type: Long
+    id: c61d1015-c8b6-42a4-8b19-e1a566f1707a
+    name: Isdoc
+    defaultLabel:
+      text: ISDOC
+
+  - type: Bool
+    id: b52141c2-8513-4c0f-aefe-a0bba98874c3
+    name: CZ
+    defaultLabel:
+      text: CZ
+
+  - type: Bool
+    id: 77c94172-4050-46e7-8ed7-8f60cfd7ce21
+    name: DE
+    defaultLabel:
+      text: DE
+
+  - type: String
+    id: 60b925b0-1a70-4a8b-92b1-5d3c66ebb567
+    name: AbraFlexiBeeCode
+    defaultLabel:
+      text: ABRA Flexi Code
+
+  - type: Long
+    id: 48cb664a-a157-4301-a4a0-11f48dab3451
+    name: ApiId
+    defaultLabel:
+      text: API ID
+
+  - type: Bool
+    id: b3b26956-6ebf-462f-96d8-ad27796a5d4a
+    name: SK
+    defaultLabel:
+      text: SK
+
+entries:
+  - id: d1cc6796-ae85-4a58-9505-234810a7d471
+    code: EXEMPT_FROM_TAX
+    Name:
+      text: 0 - Exempt from tax
+
+    Zugferd: E
+    Isdoc: '3'
+    CZ: true
+    DE: true
+    AbraFlexiBeeCode: dphOsv
+    ApiId: '8'
+    SK: true
+  - id: 1849910e-5786-4e22-8a83-c7234be9e2f4
+    code: RATE_REDUCED_SK_19
+    Name:
+      text: 19 - Rate reduced
+
+    VATRate: '19'
+    Zugferd: ''
+    CZ: false
+    DE: false
+    AbraFlexiBeeCode: ''
+    ApiId: '2019'
+    SK: true
+  - id: 9e0d66b4-7dbc-4a6a-b5df-d10db63efc21
+    code: SERVICES_OUTSIDE_SCOPE_OF_TAX
+    Name:
+      text: 0 - Services outside scope of tax
+
+    Zugferd: O
+    Isdoc: '6'
+    CZ: true
+    DE: true
+    AbraFlexiBeeCode: dphOsv
+    ApiId: '7'
+    SK: false
+  - id: 81fe8319-e069-4e5e-b878-6dbdf8161511
+    code: SK_RATE_REDUCED_5
+    Name:
+      text: 5 - Rate reduced
+
+    VATRate: '5'
+    Zugferd: ''
+    CZ: false
+    DE: false
+    AbraFlexiBeeCode: ''
+    ApiId: '205'
+    SK: true
+  - id: 33f7a07a-ce2c-40be-baf4-397f1f5a0165
+    code: SK_RATE_STANDARD_23
+    Name:
+      text: 23 - Standard rate
+
+    VATRate: '23'
+    Zugferd: ''
+    CZ: false
+    DE: false
+    AbraFlexiBeeCode: ''
+    ApiId: '2023'
+    SK: true
+  - id: 0a8015a7-79a7-4c9f-998c-2dd94ac387bc
+    code: STANDARD_RATE_19
+    Name:
+      text: 19 - Standard rate
+
+    VATRate: '19'
+    Zugferd: S
+    CZ: false
+    DE: true
+    AbraFlexiBeeCode: dphZakl
+    ApiId: '2'
+    SK: false
+  - id: a66df04e-7c80-41d0-bb28-82564382b3a2
+    code: STANDARD_RATE_21
+    Name:
+      text: 21 - Standard rate
+
+    VATRate: '21'
+    Zugferd: ''
+    Isdoc: '1'
+    CZ: true
+    DE: false
+    AbraFlexiBeeCode: dphZakl
+    ApiId: '1'
+    SK: false
+  - id: d7fb5c42-c25b-445b-815b-bd57ab3353a7
+    code: STANDARD_RATE_REDUCED_12
+    Name:
+      text: 12 - Standard rate reduced
+
+    VATRate: '12'
+    Zugferd: ''
+    Isdoc: '5'
+    CZ: true
+    DE: false
+    AbraFlexiBeeCode: dphSniz
+    ApiId: '3'
+    SK: false
+  - id: 9e62f719-d1a7-445c-910b-38ad2ab94f39
+    code: STANDARD_RATE_REDUCED_7
+    Name:
+      text: 7 - Standard rate reduced
+
+    VATRate: '7'
+    Zugferd: S
+    CZ: false
+    DE: true
+    AbraFlexiBeeCode: dphSniz
+    ApiId: '4'
+    SK: false
+  - id: c8b8ce2c-83ba-4ca2-87af-e95583464eba
+    code: UNKNOWN
+    Name:
+      text: 0 - Unknown
+
+    Zugferd: ''
+    CZ: true
+    DE: true
+    AbraFlexiBeeCode: dphZakl
+    ApiId: '0'
+    SK: true
+  - id: c9da8a03-00a3-4377-a8d3-460a6b37a756
+    code: VAT_REVERSE_CHARGE
+    Name:
+      text: 0 - VAT reverse charge
+
+    Zugferd: AE
+    Isdoc: '4'
+    CZ: true
+    DE: true
+    AbraFlexiBeeCode: dphOsv
+    ApiId: '5'
+    SK: true
+  - id: 1fab6276-0fcc-4d53-b72f-e7b30eec1524
+    code: ZERO_RATE_GOODS
+    Name:
+      text: 0 - Zero rate goods
+
+    Zugferd: Z
+    Isdoc: '2'
+    CZ: true
+    DE: true
+    AbraFlexiBeeCode: dphOsv
+    ApiId: '6'
+    SK: true

@@ -1,0 +1,37 @@
+id: 4a86ca04-8e62-459b-a10b-f0f38cf44704
+displayName:
+  text: Catalog pick
+
+displayNamePlural:
+  text: Catalog picks
+
+display: (item) => item.PriceListItem.Name
+inherits:
+  - TimeStamp
+  - ITenantOwned
+attributes:
+  - id: f59c657c-9801-480d-a57d-fe45d1ab1ac9
+    type: Decimal
+    name: Quantity
+    default: 0
+    defaultLabel:
+      text: Quantity
+
+references:
+  - id: 209dda68-9e0f-4bff-929e-70ce1ef23e6e
+    type: Direct
+    name: Sale
+    entity: Sale
+    defaultLabel:
+      text: Case
+
+  - id: f009762c-160a-45c3-aab0-5245e736a80f
+    type: Direct
+    name: PriceListItem
+    entity: PriceListItem
+    defaultLabel:
+      text: Price list item
+
+createCondition: (pick, db, ctx) => Scope.CanSave(db, ctx, pick) && pick.Quantity >= 0m
+updateCondition: (pick, db, ctx) => Scope.CanSave(db, ctx, pick) && pick.Quantity >= 0m
+deleteCondition: (pick, db, ctx) => Scope.CanDelete(db, ctx, pick)

@@ -1,0 +1,140 @@
+id: fb7798dd-c1b4-474e-a5de-1d411ea38a02
+displayName:
+  text: Finance Scenario
+
+displayNamePlural:
+  text: Finance Scenarios
+
+display: (item) => item.Name
+inherits:
+  - ITenantOwned
+  - TimeStamp
+  - Originated
+attributes:
+  - type: String
+    id: fd14136c-e714-438f-8d96-17eaaf8501bc
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: Decimal
+    id: c989625d-c5f7-4b9f-a1b1-91475e41f2eb
+    name: NewSalesPercent
+    defaultLabel:
+      text: New Sales Percent
+
+  - type: Decimal
+    id: 81601dd0-bd53-403e-bc38-7fa94a4ea838
+    name: PipelineWinPercent
+    defaultLabel:
+      text: Pipeline Win Percent
+
+  - type: Decimal
+    id: 1e68e05a-8f00-463d-a789-4c74271e4a5d
+    name: ChurnPercent
+    defaultLabel:
+      text: Churn Percent
+
+  - type: Long
+    id: 8b24c242-d7da-4ec7-b58e-db143b37c8d6
+    name: PaymentDelayDays
+    defaultLabel:
+      text: Payment Delay Days
+
+  - type: Decimal
+    id: 071920c6-f4d8-47e4-aeed-5896001967e7
+    name: CostPercent
+    defaultLabel:
+      text: Cost Percent
+
+  - type: DateTime
+    id: 534b9cb6-d2d0-4eb4-9fb1-e453269f1084
+    name: ComputedAt
+    nullable: true
+    defaultLabel:
+      text: Computed At
+
+  - type: Decimal
+    id: 0680349a-70a0-4986-9e58-6785a5755585
+    name: Revenue
+    defaultLabel:
+      text: Revenue
+
+  - type: Decimal
+    id: 927311c0-791f-4f09-beff-10e6418d2367
+    name: Cost
+    defaultLabel:
+      text: Cost
+
+  - type: Decimal
+    id: 3e37c093-6cc7-46b2-814f-52bbddf232b4
+    name: Profit
+    defaultLabel:
+      text: Profit
+
+  - type: Decimal
+    id: 99a3a99f-3d75-4558-bc51-491808a8eb8b
+    name: LowestCash
+    defaultLabel:
+      text: Lowest Cash
+
+  - type: DateTime
+    id: c26e4018-096c-47d6-8714-1b08013f7661
+    name: LowestCashMonth
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Lowest Cash Month
+
+  - type: Decimal
+    id: 4e4fe42b-f4e7-4785-898e-02c9f7ad99fe
+    name: EndCash
+    defaultLabel:
+      text: End Cash
+
+  - type: DateTime
+    id: d2980619-a376-426e-8afd-18c8f0a5511c
+    name: BreakEvenMonth
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Break Even Month
+
+  - type: Bool
+    id: ce8d65ba-4209-4c3e-b710-97fcc06a59f8
+    name: Frozen
+    defaultLabel:
+      text: Frozen
+
+  - type: String
+    id: ce3c65c2-033f-47a1-b760-fe245560d8c9
+    name: Summary
+    defaultLabel:
+      text: Summary
+
+references:
+  - type: Direct
+    id: 133efe32-23ed-4ad2-917a-761fb7d5e814
+    name: Plan
+    entity: FinancePlan
+    defaultLabel:
+      text: Plan
+
+  - type: Codebook
+    id: 8023cb78-7d4b-4924-80bc-45aee2652784
+    name: Type
+    codebook: FinanceScenarioType
+    defaultCodebookEntry: REALISTIC
+    defaultLabel:
+      text: Type
+
+  - type: DirectNullable
+    id: 62078ece-0b03-4612-8ae0-1fecdec04c98
+    name: Base
+    entity: FinanceScenario
+    defaultLabel:
+      text: Finance Scenario
+
+createCondition: (financeScenario, db, ctx) => FinanceQuery.CanSee(db, ctx) && Scope.CanSave(db, ctx, financeScenario) && Origins.KeepsNew(financeScenario, ctx)
+updateCondition: (financeScenario, db, ctx) => FinanceQuery.CanSee(db, ctx) && Scope.CanSave(db, ctx, financeScenario) && Origins.KeepsStored(db, financeScenario)
+deleteCondition: (financeScenario, db, ctx) => FinanceQuery.CanSee(db, ctx) && Scope.CanDelete(db, ctx, financeScenario)

@@ -1,0 +1,104 @@
+id: 89465cde-d6a8-4621-bc25-68a57b826497
+displayName:
+  text: Sales Delivery Note
+
+displayNamePlural:
+  text: Sales Delivery Notes
+
+display: (item) => item.Number
+inherits:
+  - TimeStamp
+  - IBusinessDocument
+  - ITenantOwned
+references:
+  - type: DirectNullable
+    id: b17461d4-0af0-4277-9167-68650a423df9
+    name: Sale
+    entity: Sale
+    defaultLabel:
+      text: Sale
+
+  - type: Codebook
+    id: 68f0b9a3-6014-4a3a-b1b5-9fb6d21fba6f
+    name: Status
+    codebook: DeliveryNoteStatus
+    defaultCodebookEntry: NEW
+    defaultLabel:
+      text: Status
+
+  - type: EntityComposition
+    id: fc52664e-b3bc-415b-ba14-1fae34ea1923
+    name: Items
+    entity: SalesDeliveryNoteItem
+    implements:
+      - IBusinessDocument.DocumentItems
+    defaultLabel:
+      text: Items
+
+    complementary: DeliveryNote
+  - type: DirectNullable
+    id: 1fa2be28-c81c-41c1-8eac-df55e6a526a4
+    name: StockIssue
+    entity: StockIssue
+    defaultLabel:
+      text: Stock Issue
+
+  - type: EntityAggregation
+    id: 67393bb8-87c4-456a-943f-ed806508b957
+    name: Invoices
+    entity: OutgoingInvoice
+    defaultLabel:
+      text: Invoices
+
+    complementary: DeliveryNote
+  - type: EntityAggregation
+    id: 68511536-4fb7-4251-8cb2-ac255b4b3be5
+    name: Communications
+    entity: Communication
+    defaultLabel:
+      text: Communications
+
+    complementary: SalesDeliveryNote
+  - type: DirectNullable
+    id: a9bf7064-9dea-4425-8e52-697c85975b4e
+    name: Currency
+    entity: Currency
+    defaultLabel:
+      text: Currency
+
+createCondition: (salesDeliveryNote, db, ctx) => Scope.CanSave(db, ctx, salesDeliveryNote) && Scope.KeepsLinks(db, salesDeliveryNote, "StockIssue") && Compositions.AddsOnly(db, salesDeliveryNote, salesDeliveryNote.Items, "DeliveryNote", line => CompositionRules.MayAddSalesDeliveryLine(db, ctx, salesDeliveryNote, line))
+updateCondition: (salesDeliveryNote, db, ctx) => Scope.CanSave(db, ctx, salesDeliveryNote) && Scope.KeepsLinks(db, salesDeliveryNote, "Sale", "StockIssue") && Compositions.AddsOnly(db, salesDeliveryNote, salesDeliveryNote.Items, "DeliveryNote", line => CompositionRules.MayAddSalesDeliveryLine(db, ctx, salesDeliveryNote, line))
+deleteCondition: (salesDeliveryNote, db, ctx) => Scope.CanDelete(db, ctx, salesDeliveryNote)
+workflow:
+  stateReference: Status
+  states:
+    - state: IN_TRANSIT
+      onEnter: (salesDeliveryNote, db, ctx, previousState) => StateHistory.Record(db, ctx, salesDeliveryNote, previousState?.Code, DeliveryNoteStatus.IN_TRANSIT.Code)
+    - state: NEW
+      onEnter: (salesDeliveryNote, db, ctx, previousState) => StateHistory.Record(db, ctx, salesDeliveryNote, previousState?.Code, DeliveryNoteStatus.NEW.Code)
+    - state: DELIVERED
+      onEnter: (salesDeliveryNote, db, ctx, previousState) => StateHistory.Record(db, ctx, salesDeliveryNote, previousState?.Code, DeliveryNoteStatus.DELIVERED.Code)
+  transitions:
+    - originalState: NEW
+      destinationState: IN_TRANSIT
+
+      onTransition: (salesDeliveryNote, db, ctx) => Mailer.SendOrderDispatched(db, salesDeliveryNote)
+    - originalState: IN_TRANSIT
+      destinationState: DELIVERED
+
+    - originalState: NEW
+      destinationState: DELIVERED
+      conditions:
+        - message:
+            text: A delivery note of a stock issue is delivered after the issue is committed (it is in transit then).
+
+          severity: Error
+          when: (salesDeliveryNote, db, ctx) => salesDeliveryNote.StockIssue == null
+businessEvents:
+  - command: OnSalesDeliveryNoteCreated
+    triggers:
+      - type: EntityCreated
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

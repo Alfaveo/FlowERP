@@ -1,0 +1,79 @@
+description: >-
+  The people of the current tenant (employees and contractors), their contracts, rates and HR meetings. Only for who
+  holds the right to see HR; read only. Turning the monthly rates into the salary items of the finance plan goes through
+  the command.
+
+available: (db, ctx) => AiAreaTools.Hr(db, ctx)
+data:
+  - entity: Person
+    description: The people (an employee or a contractor) with their start and end
+    read: true
+    list: true
+    available: (db, ctx) => AiAreaTools.Hr(db, ctx)
+    src: (db, ctx) => AiAreaTools.If(AiAreaTools.Hr(db, ctx), db, ctx, db.PersonSet)
+    detailPage: Person detail
+    members:
+      - Name
+      - Type
+      - Status
+      - Email
+      - PrivateEmail
+      - Phone
+      - Address
+      - BirthDate
+      - StartDate
+      - EndDate
+      - WeeklyHours
+      - Company
+      - IdentificationNumber
+      - VatIdentificationNumber
+      - PaysVat
+      - Note
+  - entity: PersonContract
+    description: The contracts of the people
+    read: true
+    list: true
+    available: (db, ctx) => AiAreaTools.Hr(db, ctx)
+    src: (db, ctx) => AiAreaTools.If(AiAreaTools.Hr(db, ctx), db, ctx, db.PersonContractSet)
+    detailPage: Person Contract detail
+    members:
+      - Person
+      - Name
+      - Signed
+      - ValidFrom
+      - ValidTo
+      - Document
+  - entity: PersonRate
+    description: The rates of the people (a monthly salary, an hourly rate or a percent) from and to a date
+    read: true
+    list: true
+    available: (db, ctx) => AiAreaTools.Hr(db, ctx)
+    src: (db, ctx) => AiAreaTools.If(AiAreaTools.Hr(db, ctx), db, ctx, db.PersonRateSet)
+    detailPage: Person Rate detail
+    members:
+      - Person
+      - Name
+      - Amount
+      - Currency
+      - Monthly
+      - Percent
+      - NoContributions
+      - ValidFrom
+      - ValidTo
+  - entity: HrMeeting
+    description: The HR meetings with the people (the feedback of the manager and of the person)
+    read: true
+    list: true
+    available: (db, ctx) => AiAreaTools.Hr(db, ctx)
+    src: (db, ctx) => AiAreaTools.If(AiAreaTools.Hr(db, ctx), db, ctx, db.HrMeetingSet)
+    detailPage: HR Meeting detail
+    members:
+      - Person
+      - Name
+      - Date
+      - ManagerFeedback
+      - SelfFeedback
+commands:
+  - command: PeopleSync
+    description: Brings the salary items of the finance plan in line with the monthly rates of the people
+    available: (db, ctx) => AiTools.Can(db, ctx, Permission.HrView)

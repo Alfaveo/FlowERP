@@ -1,0 +1,18 @@
+entity: SalesDeliveryNote
+entityPage: Create
+address: sales-deliverynote-create
+elements:
+  - type: PageHeader
+    title:
+      text: Sales Delivery Note
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Sales Delivery Note detail
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: Stack

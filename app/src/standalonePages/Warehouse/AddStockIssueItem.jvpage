@@ -1,0 +1,18 @@
+command: AddStockIssueItem
+accessCondition: (model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Scope.Belongs(db, ctx, model.Item) && (model.StockIssue == null || Scope.CanChangeLine(db, ctx, model.StockIssue.Order))
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleAddStockIssueItem
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: Stack
+        elements:
+          - type: Field
+            property: Item
+            options: (model, db, ctx) => Scope.Of(db, ctx, db.ItemSet)
+          - type: Field
+            property: Quantity

@@ -1,0 +1,78 @@
+id: 764995b6-c491-4543-a316-a40a455758d0
+displayName:
+  text: Configuration version
+
+displayNamePlural:
+  text: Configuration versions
+
+display: (item) => "v" + item.Number
+
+inherits:
+  - ITenantOwned
+attributes:
+  - id: 2383ad58-9d4b-4d4a-a230-0cd6068a6fc0
+    type: DateTime
+    name: At
+    default: (item, db, ctx) => DateTime.Now
+    defaultLabel:
+      text: When
+
+  - id: 9ca8d650-952f-4450-9190-b16bd92c6683
+    type: Long
+    name: Number
+    defaultLabel:
+      text: Version
+
+  - id: 5cc3775c-2cc1-4962-a4d6-28611860c42d
+    type: String
+    name: Fingerprint
+    defaultLabel:
+      text: Fingerprint
+
+  - id: 1b3262a9-b54c-4134-8387-b050097eef98
+    type: String
+    name: Yaml
+    stringKind: Multiline
+    defaultLabel:
+      text: Yaml
+
+  - id: 4413b980-d602-4fd6-93a4-28da4d609bcf
+    type: User
+    name: User
+    nullable: true
+    defaultLabel:
+      text: Who
+
+  - id: 7f4d87fd-a8ac-495c-90f5-50910b56e821
+    type: String
+    name: Actor
+    defaultLabel:
+      text: Author
+
+  - id: f430efc9-7ca8-46fb-8b97-b8380d2ee32e
+    type: String
+    name: Reason
+    defaultLabel:
+      text: Reason
+
+  - id: 156075ef-2587-4f8e-b8e5-a140a3be6cf8
+    type: String
+    name: Changes
+    stringKind: Multiline
+    defaultLabel:
+      text: What changed
+
+references:
+  - id: 4443c7c0-d6b5-4307-a6d7-e86f36b6b5ae
+    type: Codebook
+    name: Origin
+    codebook: Origin
+    defaultCodebookEntry: NONE
+    defaultLabel:
+      text: Origin
+
+indexes:
+  - members: [Tenant, Number]
+createCondition: false
+updateCondition: false
+deleteCondition: false

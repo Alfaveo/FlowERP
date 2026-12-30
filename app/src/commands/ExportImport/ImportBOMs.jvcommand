@@ -1,0 +1,18 @@
+title:
+  text: Import bills of materials
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      Access.Require(ctx, db, Permission.DataImport);
+      XlsxBoMImporter.Import(db, ctx, model.File);
+  }
+model:
+  attributes:
+    - type: Document
+      name: File
+      defaultLabel:
+        text: File
+
+executeCondition: (model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Production) && Access.Can(ctx, db, Permission.DataImport)

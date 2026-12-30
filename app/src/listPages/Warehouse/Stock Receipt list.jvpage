@@ -1,0 +1,132 @@
+address: stock-receipts-list
+accessCondition: (model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse)
+elements:
+  - type: PageHeader
+    title:
+      text: Stock Receipts
+
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: Stock Receipt create
+        openTarget: Modal
+        label:
+          text: Stock Receipt
+
+        icon: FolderPlus
+  - type: DataGrid
+    dataSource: (_, db, ctx) => Scope.StockReceipts(db, ctx, db.StockReceiptSet)
+    entity: StockReceipt
+    pageSize: 50
+    columns:
+      - type: Entity
+        name: Number
+        label:
+          text: Number
+
+        value: (stockReceipt, model, db, ctx) => stockReceipt
+        display: (item, model, db, ctx) => item.Number
+        detailPage: Stock Receipt detail
+      - type: Entity
+        name: Supplier
+        label:
+          text: Supplier
+
+        value: (stockReceipt, model, db, ctx) => stockReceipt.Supplier
+        display: (stockReceipt, model, db, ctx) => stockReceipt.Supplier.Company.Name
+        detailPage: Supplier detail
+      - type: Text
+        name: DateCreated
+        label:
+          text: Date Created
+
+        value: (stockReceipt, model, db, ctx) => stockReceipt.DateCreated.ToShortDateString()+ " " + stockReceipt.DateCreated.ToShortTimeString()
+        customSort: (stockReceipt, model, db, ctx) => stockReceipt.DateCreated
+      - type: Tags
+        name: Status
+        label:
+          text: Status
+
+        tags:
+          - label: (stockReceipt, model, db, ctx) => stockReceipt.Status.Name
+            color: (stockReceipt, model, db, ctx) => StatusTone.Of(stockReceipt.Status.Code)
+        customSort: (stockReceipt, model, db, ctx) => stockReceipt.Status.Name
+      - type: Entity
+        name: Purchase
+        label:
+          text: Purchase
+
+        value: (stockReceipt, model, db, ctx) => stockReceipt.Purchase
+        display: (stockReceipt, model, db, ctx) => stockReceipt.Purchase.RunningNumber
+        detailPage: Purchase detail
+      - type: Action
+        name: Actions
+        actions:
+          - actionType: ExecuteCommand
+            parameters:
+              Entity: (row, model, db, ctx) => row
+            enabled: (stockReceipt, model, db, ctx) => stockReceipt.Status != WarehouseDocumentStatus.FULFILLED
+            visible: (stockReceipt, model, db, ctx) => Access.CanWrite(ctx, db)
+            command: StockUpReceipt
+            label:
+              text: Stock Up Receipt
+
+          - actionType: EntityDelete
+            label:
+              text: Delete
+
+    filters:
+      - name: Number
+        label:
+          text: Number
+
+        constraint: Contains
+        value: (stockReceipt) => stockReceipt.Number
+      - name: Supplier
+        label:
+          text: Supplier
+
+        value: (stockReceipt) => stockReceipt.Supplier
+      - name: Status
+        label:
+          text: Status
+
+        value: (stockReceipt) => stockReceipt.Status
+      - name: Purchase
+        label:
+          text: Purchase
+
+        value: (stockReceipt) => stockReceipt.Purchase
+      - name: ContainsAnyOf
+        label:
+          text: Contains Any Of
+
+        dataType: EntityCollection
+        constraint: AnyOf
+        entity: Item
+        value: (stockReceipt) => stockReceipt.Items.Select(i => i.Item)
+    filtersView:
+      elements:
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: Number
+            - - type: Field
+                property: Supplier
+                options: (model, db, ctx) => Scope.Suppliers(db, ctx, db.SupplierSet)
+            - - type: Field
+                property: Purchase
+                options: (model, db, ctx) => Scope.Of(db, ctx, db.PurchaseSet)
+            - - type: Field
+                property: Status
+              - type: Field
+                property: ContainsAnyOf
+                options: (model, db, ctx) => Scope.Of(db, ctx, db.ItemSet)
+    batchActions:
+      - actionType: EntityDelete
+        label:
+          text: Delete
+
+    pageModel: true
+    fullPage: true

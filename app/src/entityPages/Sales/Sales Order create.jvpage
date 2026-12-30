@@ -1,0 +1,31 @@
+entity: SalesOrder
+entityPage: Create
+address: sales-order-create
+elements:
+  - type: PageHeader
+    title:
+      text: Sales Order
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Sales Order detail
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - []
+              - - type: Field
+                  property: InvoiceOnCompletion
+                - type: Field
+                  property: BillingFrequency
+                  visible: (salesOrder, db, ctx) => salesOrder.IsRecurring
+                - type: Field
+                  property: NextGenerationDate
+                  visible: (salesOrder, db, ctx) => salesOrder.IsRecurring
+                - type: Field
+                  property: InvoicingMode
+                  visible: (salesOrder, db, ctx) => salesOrder.IsRecurring

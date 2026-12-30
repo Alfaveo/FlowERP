@@ -1,0 +1,18 @@
+title:
+  text: Create Purchase Orders By Supplier
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      QueueHandler.ReserveQueueItemsForPurchase(db, ctx, QueueHandler.OwnSelection(db, ctx, model.Selection.Query()));
+  }
+model:
+  references:
+    - type: EntityManyToMany
+      name: Selection
+      entity: QueueReservationItem
+      defaultLabel:
+        text: Selection
+
+executeCondition: (model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Access.CanWrite(ctx, db)

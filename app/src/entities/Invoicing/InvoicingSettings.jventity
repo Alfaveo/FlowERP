@@ -1,0 +1,17 @@
+id: 6b2daa9f-16ac-45f3-a4e3-6c6c82eee09a
+displayName:
+  text: Invoicing Settings
+
+displayNamePlural:
+  text: Invoicing Settings
+
+inherits:
+  - IInvoicingSettings
+  - ITenantOwned
+  - TimeStamp
+
+createCondition: (invoicingSettings, db, ctx) => Scope.CanSave(db, ctx, invoicingSettings, Permission.TenantManage)
+updateCondition: (invoicingSettings, db, ctx) => Scope.CanSave(db, ctx, invoicingSettings, Permission.TenantManage)
+deleteCondition: (invoicingSettings, db, ctx) => Scope.CanDelete(db, ctx, invoicingSettings, Permission.TenantManage)
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

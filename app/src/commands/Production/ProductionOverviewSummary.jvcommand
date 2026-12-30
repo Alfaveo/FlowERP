@@ -1,0 +1,19 @@
+title:
+  text: Production overview
+
+resultType: Any
+mode: AsyncRead
+model:
+  attributes:
+    - type: Long
+      name: Days
+      nullable: true
+      defaultLabel:
+        text: Period (30 or 90 days)
+
+executeCondition: (model, db, ctx) => ProductionOverview.CanSee(db, ctx)
+code: |-
+  (model, db, ctx) =>
+  {
+      return DataResult.CommandJson(ProductionOverview.Page(db, ctx, model.Days ?? 30).Summary(), message: "Production overview");
+  }

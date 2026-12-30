@@ -1,0 +1,33 @@
+command: AddCompanyBankAccount
+accessCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) && model.Settings != null && Scope.Belongs(db, ctx, model.Settings)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleAddCompanyBankAccount
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: AccountHolder
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Settings, r => r.Name)
+            - type: Field
+              property: AccountNumber
+            - type: Field
+              property: AccountPrefix
+            - type: Field
+              property: IBAN
+          - - type: Field
+              property: BankName
+            - type: Field
+              property: BankCode
+            - type: Field
+              property: BankCurrency
+              value: (model, db, ctx) => db.CurrencySet.FirstOrDefault(c => c.IsDefault)!
+            - type: Field
+              property: BIC
+            - type: Field
+              property: IsDefault

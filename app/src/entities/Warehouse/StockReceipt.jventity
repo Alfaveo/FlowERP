@@ -1,0 +1,107 @@
+id: a92cff73-f635-4ef1-9c2a-7d230b6c8587
+displayName:
+  text: Stock Receipt
+
+displayNamePlural:
+  text: Stock Receipts
+
+display: (item) => item.Number
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: 08a1bd7f-fb1b-4672-9deb-eb7b4d3b90f8
+    name: Number
+    defaultLabel:
+      text: Number
+
+  - type: Decimal
+    id: 90c19e45-48c4-47ec-ae25-4ddafb44e58c
+    name: Total
+    defaultLabel:
+      text: Total
+
+references:
+  - type: Direct
+    id: e665858e-bedf-4b4b-8e33-b57e7ac96776
+    name: Supplier
+    entity: Supplier
+    options: (stockReceipt, db, ctx) => Scope.Suppliers(db, ctx, db.SupplierSet)
+    defaultLabel:
+      text: Supplier
+
+  - type: EntityComposition
+    id: f30422e6-c991-476d-b8e2-67a95c28b7ac
+    name: Items
+    entity: StockReceiptItem
+    defaultLabel:
+      text: Items
+
+    complementary: StockReceipt
+  - type: Codebook
+    id: ff859aec-f4f6-4aa3-be37-091bac47ee55
+    name: Status
+    codebook: WarehouseDocumentStatus
+    defaultCodebookEntry: DRAFT
+    defaultLabel:
+      text: Status
+
+  - type: DirectNullable
+    id: cf64be93-1300-480c-963c-e966f8da8b67
+    name: Purchase
+    entity: Purchase
+    defaultLabel:
+      text: Purchase
+
+  - type: DirectNullable
+    id: 808e288b-ce47-404a-b7d0-a1da33787761
+    name: ProductionRequest
+    entity: ProductionOrder
+    defaultLabel:
+      text: Production Request
+
+workflow:
+  stateReference: Status
+  states:
+    - state: RESERVED
+    - state: DRAFT
+    - state: FULFILLED
+    - state: CANCELED
+  transitions:
+    - originalState: DRAFT
+      destinationState: RESERVED
+    - originalState: RESERVED
+      destinationState: FULFILLED
+      onTransition: |-
+        (stockReceipt, db, ctx) =>
+        {
+            InventoryManagementService.CommitReceiptReservation(db, stockReceipt);
+        }
+    - originalState: RESERVED
+      destinationState: CANCELED
+      onTransition: |-
+        (stockReceipt, db, ctx) =>
+        {
+            InventoryManagementService.CancelReceiptReservation(db, stockReceipt);
+        }
+    - originalState: DRAFT
+      destinationState: CANCELED
+    - originalState: DRAFT
+      destinationState: FULFILLED
+      onTransition: |-
+        (stockReceipt, db, ctx) =>
+        {
+            InventoryManagementService.ReceiveDraft(db, stockReceipt);
+        }
+businessEvents:
+  - command: OnStockReceiptCreated
+    triggers:
+      - type: EntityCreated
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)
+
+createCondition: (stockReceipt, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, stockReceipt.Supplier, stockReceipt.Purchase, stockReceipt.ProductionRequest) && Compositions.AddsOnly(db, stockReceipt, stockReceipt.Items, "StockReceipt", line => StockRows.MayAddStockReceiptItem(db, ctx, stockReceipt, line))
+updateCondition: (stockReceipt, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Access.CanWrite(ctx, db) && Scope.KeepsReferences(db, stockReceipt, TenantContext.Current(db, ctx)) && Compositions.AddsOnly(db, stockReceipt, stockReceipt.Items, "StockReceipt", line => StockRows.MayAddStockReceiptItem(db, ctx, stockReceipt, line))
+deleteCondition: (stockReceipt, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Scope.CanView(db, ctx, stockReceipt) && Access.CanWrite(ctx, db)

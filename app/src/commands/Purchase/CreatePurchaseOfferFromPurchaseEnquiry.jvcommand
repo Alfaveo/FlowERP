@@ -1,0 +1,19 @@
+title:
+  text: Create Purchase Offer From Purchase Enquiry
+
+code: |-
+  (model, db, ctx) =>
+  {
+      var purchaseEnquiry = model.Entity;
+
+      PurchaseWorkflowHandler.PurchaseEnquiryToPurchaseOffer(db, purchaseEnquiry);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: PurchaseEnquiry
+      defaultLabel:
+        text: Entity
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Entity)

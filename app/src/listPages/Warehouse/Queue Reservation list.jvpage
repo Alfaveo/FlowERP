@@ -1,0 +1,47 @@
+address: queue-reservations-list
+accessCondition: (model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse)
+elements:
+  - type: PageHeader
+    title:
+      text: Queue Reservations
+
+  - type: DataGrid
+    dataSource: (_, db, ctx) => Scope.QueueReservations(db, ctx, db.QueueReservationSet)
+    entity: QueueReservation
+    pageSize: 50
+    columns:
+      - type: Entity
+        name: Number
+        label:
+          text: Number
+
+        value: (queueReservation, model, db, ctx) => queueReservation
+        display: (item, model, db, ctx) => item.Number
+        detailPage: Queue Reservation detail
+      - type: Text
+        name: Type
+        label:
+          text: Type
+
+        value: (queueReservation, model, db, ctx) => queueReservation.Type.Name
+      - type: Entity
+        name: StockIssue
+        label:
+          text: Stock Issue
+
+        value: (queueReservation, model, db, ctx) => queueReservation.StockIssue
+        display: (queueReservation, model, db, ctx) => queueReservation.StockIssue.Number
+        detailPage: Stock Issue detail
+      - type: Text
+        name: DateCreated
+        label:
+          text: Date Created
+
+        value: (queueReservation, model, db, ctx) => queueReservation.DateCreated.ToShortDateString()+ " " + queueReservation.DateCreated.ToShortTimeString()
+        customSort: (queueReservation, model, db, ctx) => queueReservation.DateCreated
+    filtersView:
+      elements:
+        - type: Stack
+    pageModel: true
+    fullPage: true
+modalWindowSize: Small

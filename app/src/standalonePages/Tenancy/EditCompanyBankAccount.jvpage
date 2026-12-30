@@ -1,0 +1,40 @@
+command: EditCompanyBankAccount
+accessCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) && model.Account != null && Scope.Belongs(db, ctx, model.Account)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleEditCompanyBankAccount
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: AccountHolder
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Account, r => r.AccountHolder)
+            - type: Field
+              property: AccountNumber
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Account, r => r.AccountNumber)
+            - type: Field
+              property: AccountPrefix
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Account, r => r.AccountPrefix)
+            - type: Field
+              property: IBAN
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Account, r => r.IBAN)
+          - - type: Field
+              property: BankName
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Account, r => r.BankName)
+            - type: Field
+              property: BankCode
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Account, r => r.BankCode)
+            - type: Field
+              property: BankCurrency
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Account, r => r.Currency)
+            - type: Field
+              property: BIC
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Account, r => r.BIC)
+            - type: Field
+              property: IsDefault
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Account, r => r.IsDefault)

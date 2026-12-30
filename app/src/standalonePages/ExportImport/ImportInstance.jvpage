@@ -1,0 +1,22 @@
+command: ImportInstance
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleImportInstance
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: File
+            - type: Field
+              property: Yaml
+          - - type: Field
+              property: DryRun
+            - type: Field
+              property: Merge
+            - type: Field
+              property: DetachFaktApp

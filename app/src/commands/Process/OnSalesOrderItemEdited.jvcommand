@@ -1,0 +1,21 @@
+title:
+  text: On sales order item edited
+
+code: |-
+  (model, db, ctx) =>
+  {
+      CaseLines.SyncInlineEdit(db, model.Entity, model.PriceChanged);
+  }
+model:
+  attributes:
+    - type: Bool
+      name: PriceChanged
+      defaultLabel:
+        text: Price changed
+
+  references:
+    - type: Direct
+      name: Entity
+      entity: SalesOrderItem
+      defaultLabel:
+        text: Order line

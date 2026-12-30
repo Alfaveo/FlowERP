@@ -1,0 +1,26 @@
+title:
+  text: Check a configuration proposal
+
+resultType: Any
+
+mode: AsyncRead
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return DataResult.CommandJson(ConfigTools.Check(db, ctx, model.Yaml, model.BaseFingerprint), message: "Configuration check");
+  }
+model:
+  attributes:
+    - type: String
+      name: Yaml
+      stringKind: Multiline
+      defaultLabel:
+        text: Yaml
+
+    - type: String
+      name: BaseFingerprint
+      defaultLabel:
+        text: Fingerprint of the starting version
+
+executeCondition: (model, db, ctx) => ConfigTools.CanUse(db, ctx)

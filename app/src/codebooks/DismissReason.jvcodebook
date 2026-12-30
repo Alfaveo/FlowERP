@@ -1,0 +1,36 @@
+id: 191f8eae-67ed-4a9d-a926-fda83364465f
+displayName: Dismiss Reason
+displayNamePlural: Dismiss Reasons
+display: (item) => item.Name
+attributes:
+  - id: 70b755d6-2b0e-40d1-9d76-3f69fb27127f
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: fce578ae-bb5c-4251-923b-9ec90ab7d85a
+    code: NONE
+    Name:
+      text: None
+
+  - id: 8b7a4b21-17af-4f58-8b7c-4c7a6e96aa5f
+    code: HANDLED_ELSEWHERE
+    Name:
+      text: Handled elsewhere
+
+  - id: 38cf8cd6-de0d-42b3-af8d-bd918c8b40a7
+    code: NOT_NEEDED
+    Name:
+      text: Not needed
+
+  - id: df3ecf80-edc6-49cb-afcb-ee8588710b3e
+    code: DUPLICATE
+    Name:
+      text: Duplicate
+
+  - id: bceb886b-1105-4687-a430-5d718042dcb9
+    code: OTHER
+    Name:
+      text: Other

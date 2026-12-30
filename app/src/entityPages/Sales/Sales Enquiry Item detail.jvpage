@@ -1,0 +1,40 @@
+entity: SalesEnquiryItem
+entityPage: Detail
+address: sales-enquiry-item-detail
+elements:
+  - type: PageHeader
+    title:
+      text: Sales Enquiry Item
+
+    endActions:
+      - type: Button
+        action: OpenPage
+        page: Item create
+        openTarget: Modal
+        label:
+          text: Item
+
+        icon: Create
+        visible: (enquiryItem, db, ctx) => enquiryItem.Item == null
+        parameters:
+          Name: (enquiryItem, db, ctx) => enquiryItem.Name
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: Stack
+      - type: Stack
+        elements:
+          - type: Stack
+            elements:
+              - type: NotificationBox
+                title: '(salesEnquiryItem, db, ctx) => string.Format(App.Translations.OrderLineAvailableItems, ItemStock.Available(db, ctx, Scope.Own(db, ctx, salesEnquiryItem.Item)))'
+                notificationBoxType: Info
+
+                visible: (salesEnquiryItem, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && salesEnquiryItem.Item != null
+              - type: Field
+                property: Quantity
+accessCondition: (salesEnquiryItem, db, ctx) => Scope.CanView(db, ctx, salesEnquiryItem.Enquiry)

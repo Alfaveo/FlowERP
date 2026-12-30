@@ -1,0 +1,33 @@
+address: defaultactivity-list
+elements:
+  - type: PageHeader
+    title:
+      text: Default Activities
+
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: Default Activity create
+        label:
+          text: Default Activity
+
+        icon: Create
+  - type: DataGrid
+    dataSource: (_, db, ctx) => ProcessUi.Templates(db.DefaultActivitySet, db, ctx)
+    entity: DefaultActivity
+    pageSize: 50
+    columns:
+      - type: Entity
+        name: DefaultActivity
+        label:
+          text: Default Activity
+
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.Name
+        detailPage: Default Activity detail
+    filtersView:
+      elements:
+        - type: Stack
+    pageModel: true
+    fullPage: true

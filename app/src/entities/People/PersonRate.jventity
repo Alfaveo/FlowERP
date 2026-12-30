@@ -1,0 +1,83 @@
+id: 730a4fb2-e077-430b-93af-0890e86bd42a
+displayName:
+  text: Person Rate
+
+displayNamePlural:
+  text: Person Rates
+
+display: (item) => item.Name
+inherits:
+  - TimeStamp
+  - ITenantOwned
+attributes:
+  - type: String
+    id: aabb8e40-9a3d-4d31-8e3d-7931e68dd2f5
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: Decimal
+    id: 80ddd2e4-7968-42b3-9671-585dfcd3e49e
+    name: Amount
+    defaultLabel:
+      text: Amount
+
+  - type: Bool
+    id: 8781ac47-b375-409f-8f45-4fe311387819
+    name: Monthly
+    defaultLabel:
+      text: Monthly
+
+  - type: DateTime
+    id: a1028f68-d42a-4187-8d58-c245c7c6779d
+    name: ValidFrom
+    dateTimeKind: DateOnly
+    defaultLabel:
+      text: From
+
+  - type: DateTime
+    id: 572d54d6-9f3f-40fc-b047-efcf5e2830f3
+    name: ValidTo
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: To
+
+  - type: Decimal
+    id: 645450ed-b4d1-4911-949d-c97e8f102b57
+    name: Percent
+    defaultLabel:
+      text: Percent
+
+  - type: Bool
+    id: cb2c795e-c304-409d-bf58-34c11948c92e
+    name: NoContributions
+    defaultLabel:
+      text: No contributions (DPP)
+
+references:
+  - type: Direct
+    id: 583e130d-2a96-4653-949c-82e2b3c422f1
+    name: Person
+    entity: Person
+    options: (personRate, db, ctx) => Scope.Of(db, ctx, db.PersonSet)
+    defaultLabel:
+      text: Person
+
+  - type: DirectNullable
+    id: 733de067-2d1f-4121-9117-33418e031977
+    name: ForTenant
+    entity: Tenant
+    defaultLabel:
+      text: Company (tenant)
+
+  - type: DirectNullable
+    id: 0a48d9bd-3f2f-42eb-8acf-b1cbd8bf7412
+    name: Currency
+    entity: Currency
+    defaultLabel:
+      text: Currency
+
+createCondition: (personRate, db, ctx) => People.CanView(db, ctx) && Scope.CanSave(db, ctx, personRate) && People.MayRateFor(db, ctx, personRate.ForTenant)
+updateCondition: (personRate, db, ctx) => People.CanView(db, ctx) && Scope.CanSave(db, ctx, personRate) && People.RateTenantAllowed(db, ctx, personRate)
+deleteCondition: (personRate, db, ctx) => People.CanView(db, ctx) && Scope.CanDelete(db, ctx, personRate) && People.RateTenantAllowed(db, ctx, personRate)

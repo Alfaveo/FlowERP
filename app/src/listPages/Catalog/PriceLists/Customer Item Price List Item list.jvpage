@@ -1,0 +1,32 @@
+address: pricelistitem-list
+elements:
+  - type: PageHeader
+    title:
+      text: Customer Item Price List Items
+
+  - type: DataGrid
+    dataSource: (_, db, ctx) => Scope.PriceListItems(db, ctx, db.CustomerItemPriceListItemSet)
+    entity: CustomerItemPriceListItem
+    pageSize: 50
+    columns:
+      - type: Entity
+        name: PriceListItem
+        label:
+          text: Price List Item
+
+        value: (item, model, db, ctx) => item
+        display: '(item, model, db, ctx) => item.Name != null && item.Name != "" ? item.Name : item.Item.Name'
+        detailPage: Customer Item Price List Item detail
+      - type: Entity
+        name: PriceList
+        label:
+          text: Price List
+
+        value: (priceListItem, model, db, ctx) => priceListItem.PriceList
+        display: (priceListItem, model, db, ctx) => priceListItem.PriceList.Name
+        detailPage: Customer Item Price List detail
+    filtersView:
+      elements:
+        - type: Stack
+    pageModel: true
+    fullPage: true

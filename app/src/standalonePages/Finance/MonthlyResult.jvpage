@@ -1,0 +1,942 @@
+
+
+address: finance/monthly-result
+wide: true
+model:
+  attributes:
+    - type: String
+      name: View
+      defaultLabel:
+        text: View
+
+    - type: Long
+      name: Months
+      defaultLabel:
+        text: Months
+
+elements:
+  - type: PageHeader
+    title:
+      text: Result
+
+    endActions:
+      - type: Button
+        action: ExecuteCommand
+        command: FinanceRecompute
+        completion: Stay
+        label:
+          text: Recompute
+
+        visible: (model, db, ctx) => Access.Can(ctx, db, Permission.ReportsView)
+  - type: PageView
+    entity: FinanceView
+    value: (model, db, ctx) => FinanceLinks.On("MonthlyResult")
+    visible: (model, db, ctx) => TenantModules.MenuShows(db, ctx, TenantModules.Finance)
+    sharedView: Finance links
+  - type: NotificationBox
+    content:
+      text: Finance needs the permission ReportsView from a role of your membership.
+
+    notificationBoxType: Warning
+    visible: (model, db, ctx) => !FinanceResultUi.HasData(db, ctx)
+  - type: PageView
+    visible: (model, db, ctx) => FinanceResultUi.HasData(db, ctx)
+    elements:
+
+      - type: Box
+        direction: Horizontal
+        wrap: true
+        gap: Sm
+        align: Center
+        elements:
+          - type: Text
+            content:
+              text: 'Margins and Costs for:'
+
+          - type: Text
+            style: Important
+            content:
+              text: 3 months
+
+            visible: (model, db, ctx) => FinanceMargin.MonthsOf(model.Months) == 3
+          - type: Button
+            action: OpenPage
+            style: Link
+            page: MonthlyResult
+            label:
+              text: 3 months
+
+            visible: (model, db, ctx) => !(FinanceMargin.MonthsOf(model.Months) == 3)
+            parameters:
+              View: (model, db, ctx) => FinanceMargin.ViewOf(model.View)
+              Months: 3
+          - type: Text
+            style: Important
+            content:
+              text: 6 months
+
+            visible: (model, db, ctx) => FinanceMargin.MonthsOf(model.Months) == 6
+          - type: Button
+            action: OpenPage
+            style: Link
+            page: MonthlyResult
+            label:
+              text: 6 months
+
+            visible: (model, db, ctx) => !(FinanceMargin.MonthsOf(model.Months) == 6)
+            parameters:
+              View: (model, db, ctx) => FinanceMargin.ViewOf(model.View)
+              Months: 6
+          - type: Text
+            style: Important
+            content:
+              text: 12 months
+
+            visible: (model, db, ctx) => FinanceMargin.MonthsOf(model.Months) == 12
+          - type: Button
+            action: OpenPage
+            style: Link
+            page: MonthlyResult
+            label:
+              text: 12 months
+
+            visible: (model, db, ctx) => !(FinanceMargin.MonthsOf(model.Months) == 12)
+            parameters:
+              View: (model, db, ctx) => FinanceMargin.ViewOf(model.View)
+              Months: 12
+          - type: Text
+            style: Important
+            content:
+              text: Whole time
+
+            visible: (model, db, ctx) => FinanceMargin.MonthsOf(model.Months) == FinanceMargin.AllTime
+          - type: Button
+            action: OpenPage
+            style: Link
+            page: MonthlyResult
+            label:
+              text: Whole time
+
+            visible: (model, db, ctx) => !(FinanceMargin.MonthsOf(model.Months) == FinanceMargin.AllTime)
+            parameters:
+              View: (model, db, ctx) => FinanceMargin.ViewOf(model.View)
+              Months: 999
+      - type: TabContainer
+        tabs:
+          - label:
+              text: By month
+
+            elements:
+              - type: Stack
+                gap: Md
+                elements:
+                  - type: Text
+                    content:
+                      text: Months by the taxable date. Past months are the actuals, this month the actuals so far and with the plan of what is not invoiced yet and of the expected costs without a document yet, the next months the plan (the realistic scenario of the rolling forecast). Own work from Makej is an allocation of the salaries, not in the result. A past month that is not closed is incomplete, below its result are the planned costs of suppliers whose document did not arrive, an assumption apart from the actuals. Click an amount to see its items.
+
+                  - type: HtmlBox
+                    htmlContent: (model, db, ctx) => FinanceResultUi.Html(db, ctx)
+                    stylesheet: (model, db, ctx) => FinanceResultUi.Stylesheet
+                  - type: Box
+                    direction: Horizontal
+                    wrap: true
+                    gap: Sm
+                    align: Center
+                    elements:
+                      - type: Text
+                        content:
+                          text: The plan is made of the planned items. Add or change them in Cash flow, tab Planned items.
+
+                      - type: Button
+                        action: OpenPage
+                        style: Link
+                        page: FinanceOutlook
+                        label:
+                          text: Cash flow
+
+                  - type: Box
+                    visible: (model, db, ctx) => FinanceResultUi.UnclassifiedText(db, ctx) != ""
+                    direction: Vertical
+                    gap: Xs
+                    elements:
+                      - type: NotificationBox
+                        content: (model, db, ctx) => FinanceResultUi.UnclassifiedText(db, ctx)
+                        notificationBoxType: Warning
+
+                      - type: Text
+                        visible: (model, db, ctx) => CostClassifier.HasToClassify(db, ctx)
+                        content:
+                          text: Classify them on the tab Costs of this page.
+
+                      - type: Button
+                        action: OpenPage
+                        style: Link
+                        page: Incoming Invoice list
+                        visible: (model, db, ctx) => !CostClassifier.HasToClassify(db, ctx)
+                        label:
+                          text: Supplier invoices
+
+                  - type: Box
+                    visible: (model, db, ctx) => FinanceResultUi.MissingInvoicesText(db, ctx) != ""
+                    direction: Vertical
+                    gap: Xs
+                    elements:
+                      - type: NotificationBox
+                        content: (model, db, ctx) => FinanceResultUi.MissingInvoicesText(db, ctx)
+                        notificationBoxType: Warning
+                      - type: Button
+                        action: OpenPage
+                        style: Link
+                        page: Incoming Invoice list
+                        label:
+                          text: Supplier invoices
+
+                  - type: Box
+                    visible: (model, db, ctx) => FinanceResultUi.BankWithoutDocumentText(db, ctx) != ""
+                    direction: Vertical
+                    gap: Xs
+                    elements:
+                      - type: NotificationBox
+                        content: (model, db, ctx) => FinanceResultUi.BankWithoutDocumentText(db, ctx)
+                        notificationBoxType: Warning
+                      - type: Button
+                        action: OpenPage
+                        style: Link
+                        page: FinanceOutlook
+                        label:
+                          text: Cash flow
+
+                  - type: Box
+                    visible: (model, db, ctx) => FinanceResultUi.NoWagesText(db, ctx) != ""
+                    direction: Vertical
+                    gap: Xs
+                    elements:
+                      - type: NotificationBox
+                        content: (model, db, ctx) => FinanceResultUi.NoWagesText(db, ctx)
+                        notificationBoxType: Warning
+                      - type: Button
+                        action: OpenPage
+                        style: Link
+                        page: FinanceOutlook
+                        label:
+                          text: Cash flow
+
+                  - type: Box
+                    visible: (model, db, ctx) => FinanceResultUi.NoPlanText(db, ctx) != ""
+                    direction: Vertical
+                    gap: Xs
+                    elements:
+                      - type: NotificationBox
+                        content: (model, db, ctx) => FinanceResultUi.NoPlanText(db, ctx)
+                        notificationBoxType: Info
+                      - type: Button
+                        action: OpenPage
+                        style: Link
+                        page: Finance
+
+                        label:
+                          text: Overview
+
+          - label:
+              text: Margins
+
+            elements:
+              - type: Stack
+                gap: Md
+                elements:
+                  - type: Text
+                    content: (model, db, ctx) => FinanceMargin.PeriodText(db, ctx, model.View, model.Months)
+                  - type: NotificationBox
+                    content: (model, db, ctx) => FinanceMargin.WithoutCaseText(db, ctx, model.View, model.Months)
+                    notificationBoxType: Warning
+                    visible: (model, db, ctx) => FinanceMargin.WithoutCaseText(db, ctx, model.View, model.Months) != ""
+
+                  - type: Box
+                    direction: Horizontal
+                    wrap: true
+                    gap: Sm
+                    align: Center
+                    elements:
+                      - type: Text
+                        content:
+                          text: 'View:'
+
+                      - type: Text
+                        style: Important
+                        content:
+                          text: Customers
+
+                        visible: (model, db, ctx) => FinanceMargin.ViewOf(model.View) == FinanceMargin.ViewCustomers
+                      - type: Button
+                        action: OpenPage
+                        style: Link
+                        page: MonthlyResult
+                        label:
+                          text: Customers
+
+                        visible: (model, db, ctx) => !(FinanceMargin.ViewOf(model.View) == FinanceMargin.ViewCustomers)
+                        parameters:
+                          View: customers
+                          Months: (model, db, ctx) => FinanceMargin.MonthsOf(model.Months)
+                      - type: Text
+                        style: Important
+                        content:
+                          text: Cases
+
+                        visible: (model, db, ctx) => FinanceMargin.ViewOf(model.View) == FinanceMargin.ViewCases
+                      - type: Button
+                        action: OpenPage
+                        style: Link
+                        page: MonthlyResult
+                        label:
+                          text: Cases
+
+                        visible: (model, db, ctx) => !(FinanceMargin.ViewOf(model.View) == FinanceMargin.ViewCases)
+                        parameters:
+                          View: cases
+                          Months: (model, db, ctx) => FinanceMargin.MonthsOf(model.Months)
+                      - type: Text
+                        style: Important
+                        content:
+                          text: Services
+
+                        visible: (model, db, ctx) => FinanceMargin.ViewOf(model.View) == FinanceMargin.ViewServices
+                      - type: Button
+                        action: OpenPage
+                        style: Link
+                        page: MonthlyResult
+                        label:
+                          text: Services
+
+                        visible: (model, db, ctx) => !(FinanceMargin.ViewOf(model.View) == FinanceMargin.ViewServices)
+                        parameters:
+                          View: services
+                          Months: (model, db, ctx) => FinanceMargin.MonthsOf(model.Months)
+
+                  - type: Box
+                    visible: (model, db, ctx) => FinanceMargin.Page(db, ctx, model.View, model.Months).Total.Count > 0
+                    surface: Surface
+                    border: true
+                    radius: Lg
+                    padding: Sm
+                    direction: Horizontal
+                    wrap: true
+                    gap: Md
+                    align: Start
+                    elements:
+                      - type: Stack
+                        width: calc(25% - 9.67vw + 6.825rem)
+                        elements:
+                          - type: Statistic
+                            label:
+                              text: Revenue
+
+                            value: (model, db, ctx) => FinanceMargin.Page(db, ctx, model.View, model.Months).Total.Revenue
+                            display: (model, db, ctx) => FinanceMargin.Short(FinanceMargin.Page(db, ctx, model.View, model.Months), FinanceMargin.Page(db, ctx, model.View, model.Months).Total.Revenue)
+                            caption:
+                              text: issued invoices and credit notes
+
+                      - type: Stack
+                        width: calc(25% - 9.67vw + 6.825rem)
+                        elements:
+                          - type: Statistic
+                            label:
+                              text: Direct costs
+
+                            value: (model, db, ctx) => FinanceMargin.Page(db, ctx, model.View, model.Months).Total.Direct
+                            display: (model, db, ctx) => FinanceMargin.Short(FinanceMargin.Page(db, ctx, model.View, model.Months), FinanceMargin.Page(db, ctx, model.View, model.Months).Total.Direct)
+                            caption: (model, db, ctx) => FinanceMargin.DirectCaption(model.View)
+                      - type: Stack
+                        width: calc(25% - 9.67vw + 6.825rem)
+                        elements:
+                          - type: Statistic
+                            label:
+                              text: Margin
+
+                            value: (model, db, ctx) => FinanceMargin.Page(db, ctx, model.View, model.Months).Total.Margin
+                            display: (model, db, ctx) => FinanceMargin.Short(FinanceMargin.Page(db, ctx, model.View, model.Months), FinanceMargin.Page(db, ctx, model.View, model.Months).Total.Margin)
+                            caption: (model, db, ctx) => FinanceMargin.MarginText(FinanceMargin.Page(db, ctx, model.View, model.Months).Total)
+                      - type: Stack
+                        width: calc(25% - 9.67vw + 6.825rem)
+                        elements:
+                          - type: Statistic
+                            label:
+                              text: Top 3 customers
+
+                            value: (model, db, ctx) => FinanceMargin.Page(db, ctx, model.View, model.Months).Top3Share ?? 0m
+                            display: (model, db, ctx) => FinanceMargin.PercentText(FinanceMargin.Page(db, ctx, model.View, model.Months).Top3Share)
+                            caption:
+                              text: share of the revenue
+
+                            visible: (model, db, ctx) => FinanceMargin.ViewOf(model.View) == FinanceMargin.ViewCustomers && FinanceMargin.Page(db, ctx, model.View, model.Months).Top3Share != null
+                  - type: NotificationBox
+                    content:
+                      text: No invoiced revenue and no direct costs of cases in these months.
+
+                    notificationBoxType: Info
+                    visible: (model, db, ctx) => FinanceMargin.Page(db, ctx, model.View, model.Months).Total.Count == 0
+                  - type: DataGrid
+                    entity: Company
+                    visible: (model, db, ctx) => FinanceMargin.ViewOf(model.View) == FinanceMargin.ViewCustomers && FinanceMargin.Page(db, ctx, model.View, model.Months).Lines.Count > 0
+                    dataSource: (model, db, ctx) => FinanceMargin.Customers(db, ctx, model.View, model.Months).ToList().AsQueryable()
+                    clientEvaluation: true
+                    displayMode: Compact
+
+                    responsive:
+                      mode: OverflowToPanel
+                      visibleFirstColumns: 1
+                    pageSize: 25
+                    defaultSortColumn: Revenue
+                    defaultSortDirection: Desc
+                    columns:
+                    - type: Entity
+                      name: Customer
+                      label:
+                        text: Customer
+
+                      value: (row, model, db, ctx) => row
+                      display: (row, model, db, ctx) => row.Name
+                      detailPage: Company detail
+                    - type: Decimal
+                      name: Revenue
+                      label:
+                        text: Revenue
+
+                      value: (row, model, db, ctx) => FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCustomers, model.Months, row.Id).Revenue
+                      display: (row, model, db, ctx) => FinanceMargin.Amount(FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCustomers, model.Months, row.Id).Revenue)
+                      summaryType: Sum
+                      summaryDisplay: (value) => FinanceMargin.Amount(value)
+                    - type: Text
+                      name: Share
+                      label:
+                        text: Share
+
+                      value: (row, model, db, ctx) => FinanceMargin.ShareText(FinanceMargin.Page(db, ctx, FinanceMargin.ViewCustomers, model.Months), FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCustomers, model.Months, row.Id))
+                      customSort: (row, model, db, ctx) => FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCustomers, model.Months, row.Id).Revenue
+                      textAlignment: Right
+
+                    - type: Text
+                      name: Cumulative
+                      label:
+                        text: Cumulative (by revenue)
+
+                      value: (row, model, db, ctx) => FinanceMargin.PercentText(FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCustomers, model.Months, row.Id).Cumulative)
+                      sortable: false
+                      textAlignment: Right
+                    - type: Decimal
+                      name: Hours
+                      label:
+                        text: Hours
+
+                      value: (row, model, db, ctx) => FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCustomers, model.Months, row.Id).Hours
+                      display: (row, model, db, ctx) => FinanceMargin.Amount(FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCustomers, model.Months, row.Id).Hours)
+                      summaryType: Sum
+                      summaryDisplay: (value) => FinanceMargin.Amount(value)
+                    - type: Decimal
+                      name: Labour
+                      label:
+                        text: Own work
+
+                      value: (row, model, db, ctx) => FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCustomers, model.Months, row.Id).Labour
+                      display: (row, model, db, ctx) => FinanceMargin.Amount(FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCustomers, model.Months, row.Id).Labour)
+                      summaryType: Sum
+                      summaryDisplay: (value) => FinanceMargin.Amount(value)
+                    - type: Decimal
+                      name: Purchases
+                      label:
+                        text: Purchases
+
+                      value: (row, model, db, ctx) => FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCustomers, model.Months, row.Id).Purchases
+                      display: (row, model, db, ctx) => FinanceMargin.Amount(FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCustomers, model.Months, row.Id).Purchases)
+                      summaryType: Sum
+                      summaryDisplay: (value) => FinanceMargin.Amount(value)
+                    - type: Decimal
+                      name: Contractors
+                      label:
+                        text: Contractors
+
+                      value: (row, model, db, ctx) => FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCustomers, model.Months, row.Id).Contractors
+                      display: (row, model, db, ctx) => FinanceMargin.Amount(FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCustomers, model.Months, row.Id).Contractors)
+                      summaryType: Sum
+                      summaryDisplay: (value) => FinanceMargin.Amount(value)
+                    - type: Decimal
+                      name: Direct
+                      label:
+                        text: Direct costs
+
+                      value: (row, model, db, ctx) => FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCustomers, model.Months, row.Id).Direct
+                      display: (row, model, db, ctx) => FinanceMargin.Amount(FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCustomers, model.Months, row.Id).Direct)
+                      summaryType: Sum
+                      summaryDisplay: (value) => FinanceMargin.Amount(value)
+                    - type: Decimal
+                      name: Margin
+                      label:
+                        text: Margin
+
+                      value: (row, model, db, ctx) => FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCustomers, model.Months, row.Id).Margin
+                      display: (row, model, db, ctx) => FinanceMargin.Amount(FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCustomers, model.Months, row.Id).Margin)
+                      summaryType: Sum
+                      summaryDisplay: (value) => FinanceMargin.Amount(value)
+                    - type: Decimal
+                      name: Percent
+                      label:
+                        text: Margin %
+
+                      value: (row, model, db, ctx) => FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCustomers, model.Months, row.Id).Percent ?? 0m
+                      display: (row, model, db, ctx) => FinanceMargin.MarginText(FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCustomers, model.Months, row.Id))
+                    - type: Text
+                      name: Result
+                      label:
+                        text: Result
+
+                      value: (row, model, db, ctx) => FinanceMargin.ResultText(FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCustomers, model.Months, row.Id))
+                      sortable: false
+                    highlights:
+                      - name:
+                          text: Loss
+
+                        shading: Danger
+                        when: (row, model, db, ctx) => FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCustomers, model.Months, row.Id).Result == OrderMargin.Loss
+                      - name:
+                          text: Investment (no revenue)
+
+                        shading: Warning
+                        when: (row, model, db, ctx) => FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCustomers, model.Months, row.Id).Result == OrderMargin.Investment
+                    filters:
+                      - name: Search
+                        label:
+                          text: Customer
+
+                        constraint: Contains
+                        dataType: Text
+                        value: (company) => company.Name
+                    filtersView:
+                      elements:
+                        - type: Field
+                          property: Search
+                  - type: DataGrid
+                    entity: Sale
+                    visible: (model, db, ctx) => FinanceMargin.ViewOf(model.View) == FinanceMargin.ViewCases && FinanceMargin.Page(db, ctx, model.View, model.Months).Lines.Count > 0
+                    dataSource: (model, db, ctx) => FinanceMargin.Sales(db, ctx, model.View, model.Months).ToList().AsQueryable()
+                    clientEvaluation: true
+                    displayMode: Compact
+
+                    responsive:
+                      mode: OverflowToPanel
+                      visibleFirstColumns: 1
+                    pageSize: 25
+                    defaultSortColumn: Revenue
+                    defaultSortDirection: Desc
+                    columns:
+                    - type: Entity
+                      name: Case
+                      label:
+                        text: Case
+
+                      value: (row, model, db, ctx) => row
+                      display: (row, model, db, ctx) => (row.RunningNumber + " " + row.Name).Trim()
+                      detailPage: Sale detail
+                    - type: Entity
+                      name: Customer
+                      label:
+                        text: Customer
+
+                      value: '(row, model, db, ctx) => row.Customer == null ? null : row.Customer.Company'
+                      display: '(row, model, db, ctx) => row.Customer == null ? "" : row.Customer.Company.Name'
+                      detailPage: Company detail
+                    - type: Tags
+                      name: Status
+                      label:
+                        text: Status
+
+                      tags:
+                        - label: (row, model, db, ctx) => row.Status.Name
+                          color: (row, model, db, ctx) => StatusTone.Of(row.Status.Code)
+                      customSort: (row, model, db, ctx) => row.Status.Name
+                    - type: Decimal
+                      name: Revenue
+                      label:
+                        text: Revenue
+
+                      value: (row, model, db, ctx) => FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCases, model.Months, row.Id).Revenue
+                      display: (row, model, db, ctx) => FinanceMargin.Amount(FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCases, model.Months, row.Id).Revenue)
+                      summaryType: Sum
+                      summaryDisplay: (value) => FinanceMargin.Amount(value)
+                    - type: Text
+                      name: Share
+                      label:
+                        text: Share
+
+                      value: (row, model, db, ctx) => FinanceMargin.ShareText(FinanceMargin.Page(db, ctx, FinanceMargin.ViewCases, model.Months), FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCases, model.Months, row.Id))
+                      customSort: (row, model, db, ctx) => FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCases, model.Months, row.Id).Revenue
+                      textAlignment: Right
+
+                    - type: Text
+                      name: Cumulative
+                      label:
+                        text: Cumulative (by revenue)
+
+                      value: (row, model, db, ctx) => FinanceMargin.PercentText(FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCases, model.Months, row.Id).Cumulative)
+                      sortable: false
+                      textAlignment: Right
+                    - type: Decimal
+                      name: Hours
+                      label:
+                        text: Hours
+
+                      value: (row, model, db, ctx) => FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCases, model.Months, row.Id).Hours
+                      display: (row, model, db, ctx) => FinanceMargin.Amount(FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCases, model.Months, row.Id).Hours)
+                      summaryType: Sum
+                      summaryDisplay: (value) => FinanceMargin.Amount(value)
+                    - type: Decimal
+                      name: Labour
+                      label:
+                        text: Own work
+
+                      value: (row, model, db, ctx) => FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCases, model.Months, row.Id).Labour
+                      display: (row, model, db, ctx) => FinanceMargin.Amount(FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCases, model.Months, row.Id).Labour)
+                      summaryType: Sum
+                      summaryDisplay: (value) => FinanceMargin.Amount(value)
+                    - type: Decimal
+                      name: Purchases
+                      label:
+                        text: Purchases
+
+                      value: (row, model, db, ctx) => FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCases, model.Months, row.Id).Purchases
+                      display: (row, model, db, ctx) => FinanceMargin.Amount(FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCases, model.Months, row.Id).Purchases)
+                      summaryType: Sum
+                      summaryDisplay: (value) => FinanceMargin.Amount(value)
+                    - type: Decimal
+                      name: Contractors
+                      label:
+                        text: Contractors
+
+                      value: (row, model, db, ctx) => FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCases, model.Months, row.Id).Contractors
+                      display: (row, model, db, ctx) => FinanceMargin.Amount(FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCases, model.Months, row.Id).Contractors)
+                      summaryType: Sum
+                      summaryDisplay: (value) => FinanceMargin.Amount(value)
+                    - type: Decimal
+                      name: Direct
+                      label:
+                        text: Direct costs
+
+                      value: (row, model, db, ctx) => FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCases, model.Months, row.Id).Direct
+                      display: (row, model, db, ctx) => FinanceMargin.Amount(FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCases, model.Months, row.Id).Direct)
+                      summaryType: Sum
+                      summaryDisplay: (value) => FinanceMargin.Amount(value)
+                    - type: Decimal
+                      name: Margin
+                      label:
+                        text: Margin
+
+                      value: (row, model, db, ctx) => FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCases, model.Months, row.Id).Margin
+                      display: (row, model, db, ctx) => FinanceMargin.Amount(FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCases, model.Months, row.Id).Margin)
+                      summaryType: Sum
+                      summaryDisplay: (value) => FinanceMargin.Amount(value)
+                    - type: Decimal
+                      name: Percent
+                      label:
+                        text: Margin %
+
+                      value: (row, model, db, ctx) => FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCases, model.Months, row.Id).Percent ?? 0m
+                      display: (row, model, db, ctx) => FinanceMargin.MarginText(FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCases, model.Months, row.Id))
+                    - type: Text
+                      name: Result
+                      label:
+                        text: Result
+
+                      value: (row, model, db, ctx) => FinanceMargin.ResultText(FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCases, model.Months, row.Id))
+                      sortable: false
+                    highlights:
+                      - name:
+                          text: Loss
+
+                        shading: Danger
+                        when: (row, model, db, ctx) => FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCases, model.Months, row.Id).Result == OrderMargin.Loss
+                      - name:
+                          text: Investment (no revenue)
+
+                        shading: Warning
+                        when: (row, model, db, ctx) => FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewCases, model.Months, row.Id).Result == OrderMargin.Investment
+                    filters:
+                      - name: Search
+                        label:
+                          text: Case or customer
+
+                        constraint: Contains
+                        dataType: Text
+                        value: '(sale) => sale.RunningNumber + " " + sale.Name + " " + (sale.Customer == null ? "" : sale.Customer.Company.Name)'
+                    filtersView:
+                      elements:
+                        - type: Field
+                          property: Search
+                  - type: DataGrid
+                    entity: Service
+                    visible: (model, db, ctx) => FinanceMargin.ViewOf(model.View) == FinanceMargin.ViewServices && FinanceMargin.Page(db, ctx, model.View, model.Months).Lines.Count > 0
+                    dataSource: (model, db, ctx) => FinanceMargin.Services(db, ctx, model.View, model.Months).ToList().AsQueryable()
+                    clientEvaluation: true
+                    displayMode: Compact
+
+                    responsive:
+                      mode: OverflowToPanel
+                      visibleFirstColumns: 1
+                    pageSize: 25
+                    defaultSortColumn: Revenue
+                    defaultSortDirection: Desc
+                    columns:
+                    - type: Entity
+                      name: Service
+                      label:
+                        text: Service
+
+                      value: (row, model, db, ctx) => row
+                      display: (row, model, db, ctx) => row.Name
+                      detailPage: Service detail
+                    - type: Decimal
+                      name: Revenue
+                      label:
+                        text: Revenue
+
+                      value: (row, model, db, ctx) => FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewServices, model.Months, row.Id).Revenue
+                      display: (row, model, db, ctx) => FinanceMargin.Amount(FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewServices, model.Months, row.Id).Revenue)
+                      summaryType: Sum
+                      summaryDisplay: (value) => FinanceMargin.Amount(value)
+                    - type: Text
+                      name: Share
+                      label:
+                        text: Share
+
+                      value: (row, model, db, ctx) => FinanceMargin.ShareText(FinanceMargin.Page(db, ctx, FinanceMargin.ViewServices, model.Months), FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewServices, model.Months, row.Id))
+                      customSort: (row, model, db, ctx) => FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewServices, model.Months, row.Id).Revenue
+                      textAlignment: Right
+
+                    - type: Text
+                      name: Cumulative
+                      label:
+                        text: Cumulative (by revenue)
+
+                      value: (row, model, db, ctx) => FinanceMargin.PercentText(FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewServices, model.Months, row.Id).Cumulative)
+                      sortable: false
+                      textAlignment: Right
+                    - type: Decimal
+                      name: Hours
+                      label:
+                        text: Hours
+
+                      value: (row, model, db, ctx) => FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewServices, model.Months, row.Id).Hours
+                      display: (row, model, db, ctx) => FinanceMargin.Amount(FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewServices, model.Months, row.Id).Hours)
+                      summaryType: Sum
+                      summaryDisplay: (value) => FinanceMargin.Amount(value)
+                    - type: Decimal
+                      name: Labour
+                      label:
+                        text: Own work
+
+                      value: (row, model, db, ctx) => FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewServices, model.Months, row.Id).Labour
+                      display: (row, model, db, ctx) => FinanceMargin.Amount(FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewServices, model.Months, row.Id).Labour)
+                      summaryType: Sum
+                      summaryDisplay: (value) => FinanceMargin.Amount(value)
+                    - type: Decimal
+                      name: Purchases
+                      label:
+                        text: Purchases
+
+                      value: (row, model, db, ctx) => FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewServices, model.Months, row.Id).Purchases
+                      display: (row, model, db, ctx) => FinanceMargin.Amount(FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewServices, model.Months, row.Id).Purchases)
+                      summaryType: Sum
+                      summaryDisplay: (value) => FinanceMargin.Amount(value)
+                    - type: Decimal
+                      name: Contractors
+                      label:
+                        text: Contractors
+
+                      value: (row, model, db, ctx) => FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewServices, model.Months, row.Id).Contractors
+                      display: (row, model, db, ctx) => FinanceMargin.Amount(FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewServices, model.Months, row.Id).Contractors)
+                      summaryType: Sum
+                      summaryDisplay: (value) => FinanceMargin.Amount(value)
+                    - type: Decimal
+                      name: Direct
+                      label:
+                        text: Direct costs
+
+                      value: (row, model, db, ctx) => FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewServices, model.Months, row.Id).Direct
+                      display: (row, model, db, ctx) => FinanceMargin.Amount(FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewServices, model.Months, row.Id).Direct)
+                      summaryType: Sum
+                      summaryDisplay: (value) => FinanceMargin.Amount(value)
+                    - type: Decimal
+                      name: Margin
+                      label:
+                        text: Margin
+
+                      value: (row, model, db, ctx) => FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewServices, model.Months, row.Id).Margin
+                      display: (row, model, db, ctx) => FinanceMargin.Amount(FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewServices, model.Months, row.Id).Margin)
+                      summaryType: Sum
+                      summaryDisplay: (value) => FinanceMargin.Amount(value)
+                    - type: Decimal
+                      name: Percent
+                      label:
+                        text: Margin %
+
+                      value: (row, model, db, ctx) => FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewServices, model.Months, row.Id).Percent ?? 0m
+                      display: (row, model, db, ctx) => FinanceMargin.MarginText(FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewServices, model.Months, row.Id))
+                    - type: Text
+                      name: Result
+                      label:
+                        text: Result
+
+                      value: (row, model, db, ctx) => FinanceMargin.ResultText(FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewServices, model.Months, row.Id))
+                      sortable: false
+                    highlights:
+                      - name:
+                          text: Loss
+
+                        shading: Danger
+                        when: (row, model, db, ctx) => FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewServices, model.Months, row.Id).Result == OrderMargin.Loss
+                      - name:
+                          text: Investment (no revenue)
+
+                        shading: Warning
+                        when: (row, model, db, ctx) => FinanceMargin.LineOf(db, ctx, FinanceMargin.ViewServices, model.Months, row.Id).Result == OrderMargin.Investment
+                    filters:
+                      - name: Search
+                        label:
+                          text: Service
+
+                        constraint: Contains
+                        dataType: Text
+                        value: (service) => service.Name
+                    filtersView:
+                      elements:
+                        - type: Field
+                          property: Search
+                  - type: Text
+                    content: (model, db, ctx) => FinanceMargin.UnassignedText(db, ctx, model.View, model.Months)
+                    visible: (model, db, ctx) => FinanceMargin.Page(db, ctx, model.View, model.Months).Unassigned.Count > 0
+                  - type: Text
+                    content: (model, db, ctx) => FinanceMargin.WithoutRevenueText(db, ctx, model.View, model.Months)
+                    visible: (model, db, ctx) => FinanceMargin.Page(db, ctx, model.View, model.Months).WithoutRevenue.Count > 0
+                  - type: Text
+                    style: Important
+                    content: (model, db, ctx) => FinanceMargin.OverheadText(db, ctx, model.View, model.Months)
+                    visible: (model, db, ctx) => FinanceMargin.OverheadText(db, ctx, model.View, model.Months) != ""
+          - label:
+              text: Costs
+
+            elements:
+              - type: Stack
+                gap: Md
+                elements:
+                  - type: Box
+                    direction: Horizontal
+                    gap: Sm
+                    wrap: true
+                    align: Center
+                    elements:
+                      - type: Button
+                        action: ExecuteCommand
+                        command: FinanceSuggestRegularSuppliers
+                        completion: Stay
+                        style: Primary
+                        label:
+                          text: Suggest regular suppliers to plan
+
+                        visible: (model, db, ctx) => Access.Can(ctx, db, Permission.ReportsView) && Access.CanWrite(ctx, db)
+                      - type: Text
+                        content:
+                          text: 'A supplier is regular when it invoiced in 3 of the last 4 months. The button adds the missing ones to the planned items.'
+
+                  - type: PageView
+                    visible: (model, db, ctx) => CostClassifier.HasToClassify(db, ctx)
+                    elements:
+                      - type: Stack
+                        gap: Md
+                        elements:
+                          - type: SectionHeader
+                            title:
+                              text: Costs to classify
+
+                          - type: Box
+                            direction: Horizontal
+                            elements:
+                              - type: Button
+                                action: ExecuteCommand
+                                command: CostSuggestAll
+                                visible: (model, db, ctx) => Access.Can(ctx, db, Permission.CostsView) && Access.CanWrite(ctx, db)
+                                label:
+                                  text: Suggest categories with AI
+
+                                completion: Stay
+                          - type: NotificationBox
+                            content: (model, db, ctx) => CostClassifier.WithoutSupplierNotice(db, ctx)
+                            notificationBoxType: Warning
+                            visible: (model, db, ctx) => CostClassifier.WithoutSupplierNotice(db, ctx) != ""
+                          - type: DataGrid
+                            dataSource: (_, db, ctx) => CostClassifier.SuppliersToClassify(db.SupplierSet, db, ctx)
+                            entity: Supplier
+                            clientEvaluation: true
+                            displayMode: Compact
+                            pageSize: 50
+                            columns:
+                              - type: Entity
+                                name: Supplier
+                                label:
+                                  text: Supplier
+
+                                value: (supplier, model, db, ctx) => supplier
+                                display: '(supplier, model, db, ctx) => supplier.Company != null ? supplier.Company.Name : "?"'
+                                detailPage: Supplier detail
+                                openTarget: Modal
+                              - type: Text
+                                name: ToClassify
+                                label:
+                                  text: To classify
+
+                                value: (supplier, model, db, ctx) => CostClassifier.OpenSummary(db, supplier)
+                                sortable: false
+                              - type: Text
+                                name: ProposedCategory
+                                label:
+                                  text: Proposed category
+
+                                value: '(supplier, model, db, ctx) => CostClassifier.Suggested(db, supplier) != null ? CostClassifier.Suggested(db, supplier).Name : ""'
+                                sortable: false
+                              - type: Action
+                                name: Actions
+                                actions:
+                                  - actionType: OpenPage
+                                    parameters:
+                                      Supplier: (row, model, db, ctx) => row
+                                    enabled: true
+                                    visible: (row, model, db, ctx) => Access.Can(ctx, db, Permission.CostsView)
+                                    page: CostClassifySupplier
+                                    openTarget: SameTab
+                                    label:
+                                      text: Review suggestions
+
+                  - type: SectionHeader
+                    title:
+                      text: Costs by category
+
+                  - type: HtmlBox
+                    htmlContent: (model, db, ctx) => FinanceUi.CostsByCategoryHtml(db, ctx, model.Months)
+                    stylesheet: (model, db, ctx) => FinanceUi.Stylesheet
+                  - type: Text
+                    content: (model, db, ctx) => FinanceUi.NoPreviousText(db, ctx, model.Months)
+                    visible: (model, db, ctx) => FinanceUi.NoPreviousText(db, ctx, model.Months) != ""
+                  - type: SectionHeader
+                    title:
+                      text: Suppliers
+
+                  - type: HtmlBox
+                    htmlContent: (model, db, ctx) => FinanceUi.CostSuppliersHtml(db, ctx, model.Months)
+                    stylesheet: (model, db, ctx) => FinanceUi.Stylesheet
+                  - type: PageView
+                    visible: (model, db, ctx) => FinanceUi.HasUtilization(db, ctx, model.Months)
+                    elements:
+                      - type: SectionHeader
+                        title:
+                          text: Utilization of the people
+
+                      - type: Text
+                        content: (model, db, ctx) => FinanceUi.UtilizationText(db, ctx, model.Months)
+accessCondition: (model, db, ctx) => FinanceQuery.CanSee(db, ctx)

@@ -1,0 +1,33 @@
+title:
+  text: Done
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      TenantContext.WorkIn(db, ctx, Scope.TenantOf(db, model.Entity));
+
+      if (AiSuggestions.Is(model.Entity)) { AiSuggestions.Do(db, ctx, model.Entity); return new CommandResult(true, null); }
+
+      if (EngineQueue.IsWaiting(model.Entity)) { return new CommandResult(true, EngineQueue.Confirm(db, ctx, model.Entity)); }
+
+      EngineQueue.RequireMayFinishOnDone(db, ctx, model.Entity);
+      ActivityEngine.Close(db, model.Entity, ActivityOutcome.DONE, model.Reason);
+      return new CommandResult(true, null);
+  }
+model:
+  attributes:
+    - type: String
+      name: Reason
+      defaultLabel:
+        text: Reason
+
+  references:
+    - type: Direct
+      name: Entity
+      entity: Activity
+      defaultLabel:
+        text: Entity
+
+executeCondition: (model, db, ctx) => Scope.CanView(db, ctx, model.Entity) && Scope.MayWriteIn(db, ctx, model.Entity) && ActivityKinds.MayHandle(db, ctx, model.Entity)

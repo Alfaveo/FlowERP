@@ -1,0 +1,132 @@
+id: af0453c5-2e7e-4baf-8aa8-75d345f12f4f
+displayName:
+  text: Default Activity
+
+displayNamePlural:
+  text: Default Activities
+
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: cfd13ec2-535a-4484-8afc-c77af70a312b
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: String
+    id: de132729-82e5-4b1c-8f70-3082cf552a7d
+    name: Description
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Description
+
+  - type: String
+    id: 70d68f17-a3ad-46aa-9afb-4930cbcaa684
+    name: TriggerEvent
+    defaultLabel:
+      text: Trigger event
+
+  - type: Long
+    id: cdaa1606-7932-4b78-af59-c80519364fad
+    name: DueInDays
+    defaultLabel:
+      text: Due in days
+
+  - type: Bool
+    id: 75ffe492-645d-40ab-a00a-8442a755dc96
+    name: Archived
+    defaultLabel:
+      text: Archived
+
+  - type: Bool
+    id: 3b1a7346-7a37-4461-89ed-874577a0171e
+    name: AutoComplete
+    defaultLabel:
+      text: Auto Complete
+
+  - type: Bool
+    id: 980fd1d2-51e5-49ad-8e05-bbd56cc03149
+    name: Confirm
+    defaultLabel:
+      text: Confirm
+
+  - type: String
+    id: e9e71e69-972f-456e-a067-654bffcc089c
+    name: Prompt
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Prompt
+
+  - type: String
+    id: db014477-7248-451a-a66e-2d860c0b61be
+    name: AiModel
+    defaultLabel:
+      text: AI Model
+
+  - type: String
+    id: fa195aa1-7764-40de-9217-70b84d387892
+    name: ApiUrl
+    defaultLabel:
+      text: API URL
+
+references:
+  - type: Codebook
+    id: 9f77828e-6de3-4214-bdba-01c4d9245331
+    name: Type
+    codebook: ActivityType
+    defaultCodebookEntry: TASK
+    defaultLabel:
+      text: Type
+
+  - type: Codebook
+    id: 8e294e28-fca3-45ba-a6b4-f437c4769a42
+    name: OwnerRule
+    codebook: ActivityOwnerRule
+    defaultCodebookEntry: SALES
+    defaultLabel:
+      text: Owner rule
+
+  - type: Codebook
+    id: 624e02f5-5dc4-4945-8278-5ab4e5080b14
+    name: Visibility
+    codebook: ActivityVisibility
+    defaultCodebookEntry: BUSINESS
+    defaultLabel:
+      text: Visibility
+
+  - type: EntityComposition
+    id: f0944a52-eb06-4914-a11f-590c61fdeace
+    name: Rules
+    entity: ActivityRule
+    defaultLabel:
+      text: Rules
+
+    complementary: Template
+  - type: DirectNullable
+    id: 9fae1172-f769-4176-8673-6c70dcb280d8
+    name: Process
+    entity: Process
+    defaultLabel:
+      text: Process
+
+  - type: Codebook
+    id: 8931432f-be05-45e8-8ebb-8606f33f1c72
+    name: StepOperation
+    codebook: StepOperation
+    defaultCodebookEntry: NONE
+    defaultLabel:
+      text: Step Operation
+
+  - type: Codebook
+    id: 77b3d95f-a494-49f1-8252-e0eb8d7efd10
+    name: Action
+    codebook: ProcessAction
+    defaultCodebookEntry: NONE
+    defaultLabel:
+      text: Action
+
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)
+createCondition: (defaultActivity, db, ctx) => Scope.CanSaveTemplate(db, ctx, defaultActivity) && Compositions.AddsOnly(db, defaultActivity, defaultActivity.Rules, "Template", rule => ProcessUi.MayAddRule(db, ctx, defaultActivity, rule))
+updateCondition: (defaultActivity, db, ctx) => Scope.CanSaveTemplate(db, ctx, defaultActivity) && ActivityEngine.KeepsStepKind(db, defaultActivity) && Compositions.AddsOnly(db, defaultActivity, defaultActivity.Rules, "Template", rule => ProcessUi.MayAddRule(db, ctx, defaultActivity, rule))
+deleteCondition: (defaultActivity, db, ctx) => Scope.CanSaveTemplate(db, ctx, defaultActivity) && !ActivityEngine.HasOpenSteps(db, defaultActivity.Id)

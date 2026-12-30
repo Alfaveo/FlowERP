@@ -1,0 +1,187 @@
+description: >-
+  The purchase of the current tenant: purchase cases (a supplier's case under a purchase process), their enquiries,
+  offers, orders and delivery notes with their lines. A new case, a line, the next document of a case, a supplier
+  invoice and its line, a step of the purchase process and the state of a supplier invoice go through the commands.
+available: (db, ctx) => AiTools.CanRead(db, ctx)
+data:
+  - entity: Purchase
+    description: The purchase cases (a supplier's deal from the enquiry to the received invoice), by their running number
+    read: true
+    list: true
+    src: (db, ctx) => Scope.Of(db, ctx, db.PurchaseSet)
+    detailPage: Purchase detail
+    members:
+      - RunningNumber
+      - Number
+      - Name
+      - Status
+      - Supplier
+      - Sale
+      - Currency
+      - Process
+      - DateCreated
+  - entity: PurchaseEnquiry
+    description: The enquiries to the suppliers
+    read: true
+    list: true
+    src: (db, ctx) => Scope.Of(db, ctx, db.PurchaseEnquirySet)
+    detailPage: Purchase Enquiry detail
+    members:
+      - Number
+      - Purchase
+      - ValidUntil
+      - Note
+      - Currency
+      - Document
+      - DateCreated
+  - entity: PurchaseEnquiryItem
+    description: The lines of the enquiries to the suppliers
+    read: true
+    list: true
+    src: (db, ctx) => AiAreaTools.PurchaseEnquiryItems(db, ctx, db.PurchaseEnquiryItemSet)
+    detailPage: Purchase Enquiry Item detail
+    members:
+      - Enquiry
+      - Name
+      - Description
+      - Quantity
+      - UnitOfMeasure
+      - UnitPrice
+      - DiscountPercent
+      - Item
+      - Service
+  - entity: PurchaseOffer
+    description: The offers of the suppliers
+    read: true
+    list: true
+    src: (db, ctx) => Scope.Of(db, ctx, db.PurchaseOfferSet)
+    detailPage: Purchase Offer detail
+    members:
+      - Number
+      - Purchase
+      - Enquiry
+      - ValidUntil
+      - Note
+      - Conditions
+      - Currency
+      - Document
+      - DateCreated
+  - entity: PurchaseOfferItem
+    description: The lines of the suppliers' offers
+    read: true
+    list: true
+    src: (db, ctx) => AiAreaTools.PurchaseOfferItems(db, ctx, db.PurchaseOfferItemSet)
+    detailPage: Purchase Offer Item detail
+    members:
+      - PurchaseOffer
+      - EnquiryItem
+      - Name
+      - Description
+      - Quantity
+      - UnitOfMeasure
+      - UnitPrice
+      - DiscountPercent
+      - Item
+      - Service
+  - entity: PurchaseOrder
+    description: The orders to the suppliers
+    read: true
+    list: true
+    src: (db, ctx) => Scope.Of(db, ctx, db.PurchaseOrderSet)
+    detailPage: Purchase Order detail
+    members:
+      - Number
+      - Purchase
+      - Offer
+      - Status
+      - RequiredDate
+      - Currency
+      - Document
+      - DateCreated
+  - entity: PurchaseOrderItem
+    description: The lines of the orders to the suppliers
+    read: true
+    list: true
+    src: (db, ctx) => AiAreaTools.PurchaseOrderItems(db, ctx, db.PurchaseOrderItemSet)
+    detailPage: Purchase Order Item detail
+    members:
+      - Order
+      - OfferItem
+      - Name
+      - Description
+      - Quantity
+      - UnitOfMeasure
+      - UnitPrice
+      - DiscountPercent
+      - Item
+      - Service
+  - entity: PurchaseDeliveryNote
+    description: The delivery notes of the suppliers
+    read: true
+    list: true
+    src: (db, ctx) => Scope.Of(db, ctx, db.PurchaseDeliveryNoteSet)
+    detailPage: Purchase Delivery Note detail
+    members:
+      - Number
+      - Purchase
+      - Order
+      - Invoice
+      - Status
+      - Currency
+      - Document
+      - DateCreated
+  - entity: PurchaseDeliveryNoteItem
+    description: The lines of the suppliers' delivery notes
+    read: true
+    list: true
+    src: (db, ctx) => AiAreaTools.PurchaseDeliveryNoteItems(db, ctx, db.PurchaseDeliveryNoteItemSet)
+    detailPage: Purchase Delivery Note Item detail
+    members:
+      - DeliveryNote
+      - Name
+      - Description
+      - Quantity
+      - UnitOfMeasure
+      - UnitPrice
+      - DiscountPercent
+      - Weight
+      - WeightUnit
+      - Item
+      - Service
+commands:
+  - command: PurchaseOverviewSummary
+    description: Supplier invoices excluding VAT at constant rates, spend drivers, largest supplier share, open orders, queue issues and linked sales orders where permitted. Compare 30 or 90 complete days. Read only, current company. Link the overview and details using the returned URLs.
+    available: (db, ctx) => PurchaseOverview.CanSee(db, ctx)
+  - command: CreatePurchaseCase
+    description: Creates a purchase case for a supplier (name; the purchase process and the currency default to the supplier's)
+    available: (db, ctx) => AiTools.CanEdit(db, ctx)
+  - command: AddPurchaseLine
+    description: Adds a line to a purchase case (a service, a catalog item or a free line with its quantity and price)
+    available: (db, ctx) => AiTools.CanEdit(db, ctx)
+  - command: CreatePurchaseOfferFromPurchaseEnquiry
+    description: Creates the supplier's offer from an enquiry to the supplier, with its lines
+    available: (db, ctx) => AiTools.CanEdit(db, ctx)
+  - command: CreatePurchaseOrderFromOffer
+    description: Creates the order to the supplier from the supplier's offer, with its lines
+    available: (db, ctx) => AiTools.CanEdit(db, ctx)
+  - command: CopyPurchaseOrder
+    description: Copies an order to the supplier into a new order with the same lines
+    available: (db, ctx) => AiTools.CanEdit(db, ctx)
+  - command: CreateIncomingInvoiceFromOrder
+    description: Creates the supplier invoice of an order to the supplier, with its lines
+    available: (db, ctx) => AiTools.CanEdit(db, ctx)
+  - command: CreatePurchaseDeliveryNoteFromInvoice
+    description: Creates the delivery note of a supplier invoice, with its lines
+    available: (db, ctx) => AiTools.CanEdit(db, ctx)
+  - command: CreateSupplierInvoice
+    description: Records a received supplier invoice (the supplier's number, the dates, the supplier and optionally a business case)
+    available: (db, ctx) => AiTools.CanEdit(db, ctx)
+  - command: AddSupplierInvoiceLine
+    description: Adds a line of a service to a supplier invoice
+    available: (db, ctx) => AiTools.CanEdit(db, ctx)
+  - command: RunPurchaseAction
+    description: Runs a step (action) of the purchase process on a purchase case, as its button on the case does
+    available: (db, ctx) => AiTools.CanEdit(db, ctx)
+  - command: SetSupplierInvoiceStatus
+    description: Sets the state of a supplier invoice (needs the right to see costs)
+    available: (db, ctx) => AiTools.Can(db, ctx, Permission.CostsView)

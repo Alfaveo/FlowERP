@@ -1,0 +1,27 @@
+command: AddSupplierInvoiceLine
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => model.Invoice != null && Scope.Belongs(db, ctx, model.Invoice, model.Service)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleAddSupplierInvoiceLine
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    gap: Md
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Service
+              options: (model, db, ctx) => ServiceArchive.Offered(Scope.Of(db, ctx, db.ServiceSet))
+          - - type: Field
+              property: Name
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Quantity
+              value: (model, db, ctx) => 1
+          - - type: Field
+              property: UnitPrice

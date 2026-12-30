@@ -1,0 +1,22 @@
+id: 9727b606-bed9-4189-888d-b6b8cfb07d1a
+displayName: Trust level
+displayNamePlural: Trust levels
+display: (item) => item.Name
+
+attributes:
+  - id: 96fe5286-dc5e-46d9-b770-320779081829
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: a868b3a2-c0c7-45d1-b419-c3e23caf4a3a
+    code: SUGGEST
+    Name:
+      text: Suggest
+
+  - id: 5782d8ad-1357-4538-bf27-44464e9576fc
+    code: EXECUTE
+    Name:
+      text: Do and report

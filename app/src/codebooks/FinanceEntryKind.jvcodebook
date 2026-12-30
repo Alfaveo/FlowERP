@@ -1,0 +1,36 @@
+id: 9e87d843-d15f-4e31-936d-deed4649c2dd
+displayName: Finance Entry Kind
+displayNamePlural: Finance Entry Kinds
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 406c3761-6fee-4f2a-9e96-b5f729e732a6
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: c8e49109-ce9d-4992-b3fb-3ca57600e31e
+    code: REVENUE
+    Name:
+      text: Revenue
+
+  - id: 41280070-2089-47a3-995b-dafa3e87c22a
+    code: COST
+    Name:
+      text: Cost
+
+  - id: 746cb31c-5bb3-4fae-8566-1ca82daf4b16
+    code: LABOUR
+    Name:
+      text: Own work
+
+  - id: 04569aca-f9ff-4894-a42a-ff2244231cf4
+    code: VAT
+    Name:
+      text: VAT
+
+  - id: 3bf311f9-f4a2-4fdb-a308-72b0e9eaf84d
+    code: CASH_OTHER
+    Name:
+      text: Other cash

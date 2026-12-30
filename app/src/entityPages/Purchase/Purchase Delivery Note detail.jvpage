@@ -1,0 +1,44 @@
+entity: PurchaseDeliveryNote
+entityPage: Detail
+address: purchasedeliverynote-detail
+elements:
+  - type: PageHeader
+    title: (purchaseDeliveryNote, db, ctx) => PageTitles.Doc(purchaseDeliveryNote.Number, "Purchase Delivery Note", "Purchase Delivery Note")
+    toolbar:
+      type: WorkflowToolbar
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: Stack
+      - type: TabContainer
+        tabs:
+          - label:
+              text: Delivery Note Items
+
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (purchaseDeliveryNote, db, ctx) => db.PurchaseDeliveryNoteItemSet.Where(i => i.DeliveryNote == purchaseDeliveryNote)
+                        entity: PurchaseDeliveryNoteItem
+                        pageSize: 50
+                        columns:
+                          - type: Entity
+                            name: Name
+                            label:
+                              text: Name
+
+                            value: (pruchaseDeliveryNoteItem, model, db, ctx) => pruchaseDeliveryNoteItem
+                            display: (item, model, db, ctx) => item.Name
+                            detailPage: Purchase Delivery Note Item detail
+                        filtersView:
+                          elements:
+                            - type: Stack
+accessCondition: (purchaseDeliveryNote, db, ctx) => Scope.CanView(db, ctx, purchaseDeliveryNote)

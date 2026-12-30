@@ -1,0 +1,46 @@
+
+command: CreateTenant
+address: tenant-create
+elements:
+  - type: PageHeader
+    title:
+      text: Tenant
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Code
+                  validators:
+                    - message:
+                        text: Only the developer creates a company.
+
+                      severity: Error
+                      when: (tenant, db, ctx) => TenancyUi.IsDeveloper(ctx)
+                    - message:
+                        text: The code has 2 to 20 capital letters, digits or _ and no other company has it.
+
+                      severity: Error
+                      when: (tenant, db, ctx) => TenancyAdmin.TenantCodeIsFree(db, tenant.Code, Guid.Empty)
+                - type: Field
+                  property: Name
+                  validators:
+                    - message:
+                        text: Enter the name of the company.
+
+                      severity: Error
+                      when: (tenant, db, ctx) => !string.IsNullOrWhiteSpace(tenant.Name)
+                - type: Field
+                  property: Note
+              - - type: Field
+                  property: DefaultLanguage
+                - type: Field
+                  property: DefaultCurrency
+accessCondition: (tenant, db, ctx) => TenancyUi.IsDeveloper(ctx)

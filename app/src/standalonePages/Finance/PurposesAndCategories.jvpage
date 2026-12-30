@@ -1,0 +1,166 @@
+
+
+address: finance/purposes-and-categories
+elements:
+  - type: PageHeader
+    title:
+      text: Purposes and categories
+
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: Purpose create
+        openTarget: Modal
+        label:
+          text: New purpose
+
+        icon: Create
+
+        visible: (model, db, ctx) => PurposesUi.CanManage(db, ctx) && PurposesUi.HasPurposes(db, ctx)
+      - type: Button
+        action: OpenPage
+        page: Cost Category create
+        openTarget: Modal
+        label:
+          text: New cost category
+
+        icon: Create
+        visible: (model, db, ctx) => PurposesUi.CanManage(db, ctx)
+
+      - type: Button
+        action: OpenPage
+        page: ConvertOwnCasesToPurposes
+        openTarget: Modal
+        label:
+          text: Convert own business cases to purposes
+
+        visible: (model, db, ctx) => Access.CanWrite(ctx, db) && Access.Can(ctx, db, Permission.TenantManage) && TenantContext.Current(db, ctx) != null && PurposesUi.HasPurposes(db, ctx)
+  - type: Text
+    content:
+      text: A purpose is what a cost or an income is for when it is no business case. A campaign belongs under its internal product. A purpose in use is only deactivated. A cost category gets a default purpose for its costs that name nothing more specific.
+
+  - type: SectionHeader
+    title:
+      text: Purposes
+
+  - type: Box
+    visible: (model, db, ctx) => !PurposesUi.HasPurposes(db, ctx)
+    direction: Horizontal
+    wrap: true
+    gap: Sm
+    align: Center
+    elements:
+      - type: Text
+        content:
+          text: The company has no purposes yet.
+
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: Purpose create
+        openTarget: Modal
+        label:
+          text: New purpose
+
+        icon: Create
+        visible: (model, db, ctx) => PurposesUi.CanManage(db, ctx)
+      - type: Button
+        action: OpenPage
+        page: ConvertOwnCasesToPurposes
+        openTarget: Modal
+        label:
+          text: Convert own business cases to purposes
+
+        visible: (model, db, ctx) => Access.CanWrite(ctx, db) && Access.Can(ctx, db, Permission.TenantManage) && TenantContext.Current(db, ctx) != null && PurposesUi.HasOwnCases(db, ctx)
+  - type: DataGrid
+    visible: (model, db, ctx) => PurposesUi.HasPurposes(db, ctx)
+    dataSource: (model, db, ctx) => Scope.Of(db, ctx, db.PurposeSet).OrderByDescending(p => p.Active).ThenBy(p => p.Name)
+    entity: Purpose
+    pageSize: 50
+    columns:
+      - type: Entity
+        name: Purpose
+        label:
+          text: Purpose
+
+        value: (purpose, model, db, ctx) => purpose
+        display: (purpose, model, db, ctx) => purpose.Name
+        detailPage: Purpose detail
+        openTarget: Modal
+      - type: Text
+        name: Code
+        label:
+          text: Code
+
+        value: (purpose, model, db, ctx) => purpose.Code
+      - type: Text
+        name: Kind
+        label:
+          text: Kind
+
+        value: '(purpose, model, db, ctx) => purpose.Kind == null ? "" : purpose.Kind.Name'
+      - type: Text
+        name: Parent
+        label:
+          text: Parent purpose
+
+        value: '(purpose, model, db, ctx) => purpose.Parent == null ? "" : purpose.Parent.Name'
+      - type: Editor
+        name: Active
+        label:
+          text: Active
+
+        property: Active
+        editable: (purpose, model, db, ctx) => PurposesUi.CanManage(db, ctx)
+    filtersView:
+      elements:
+        - type: Stack
+    clientEvaluation: true
+  - type: SectionHeader
+    title:
+      text: Cost categories
+
+  - type: DataGrid
+    dataSource: (model, db, ctx) => CostsUi.Categories(db.CostCategorySet, db, ctx).OrderBy(c => c.Archived).ThenBy(c => c.Name)
+    entity: CostCategory
+    pageSize: 50
+
+    columns:
+      - type: Entity
+        name: CostCategory
+        label:
+          text: Cost category
+
+        value: (costCategory, model, db, ctx) => costCategory
+        display: (costCategory, model, db, ctx) => PurposesUi.CategoryLabel(costCategory)
+        customSort: (costCategory, model, db, ctx) => costCategory.Name
+        detailPage: Cost Category detail
+        openTarget: Modal
+      - type: Editor
+        name: DefaultPurpose
+        label:
+          text: Default purpose
+
+        property: DefaultPurpose
+        editable: (costCategory, model, db, ctx) => PurposesUi.CanManage(db, ctx)
+        options: (costCategory, db, ctx) => Scope.Of(db, ctx, db.PurposeSet).Where(p => p.Active || p == costCategory.DefaultPurpose)
+      - type: Editor
+        name: Recurring
+        label:
+          text: Recurring
+
+        property: Recurring
+        editable: (costCategory, model, db, ctx) => PurposesUi.CanManage(db, ctx)
+      - type: Editor
+        name: Archived
+        label:
+          text: Archived
+
+        property: Archived
+        editable: (costCategory, model, db, ctx) => PurposesUi.CanManage(db, ctx)
+    filtersView:
+      elements:
+        - type: Stack
+    clientEvaluation: true
+accessCondition: (model, db, ctx) => PurposesUi.CanSee(db, ctx)

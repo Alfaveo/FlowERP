@@ -1,0 +1,22 @@
+title:
+  text: Create business case from the builder
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      var saleBuilder = model.Entity;
+
+      var sale = SaleBuilderHandler.CreateSale(db, saleBuilder);
+
+      return new RedirectResult(App.Urls.Pages.Sale_detail.Generate(sale), RedirectResult.Target.SameTab);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: SaleBuilder
+      defaultLabel:
+        text: Entity
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Entity, SaleBuilderHandler.CustomerOf(model.Entity))

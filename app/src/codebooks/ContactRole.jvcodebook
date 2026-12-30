@@ -1,0 +1,41 @@
+id: b5e70749-a6ff-4498-b1bd-24f52a1cfdfa
+displayName: Contact Role
+displayNamePlural: Contact Roles
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 0cbcaef6-77f6-4228-8af9-5b25ff9a5a74
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: f38af05e-0d78-4b2c-92f9-4bfe528314be
+    code: APPROVER
+    Name:
+      text: Approver
+
+  - id: cc9f67ad-429e-40e5-96a9-067903b439e0
+    code: OWNER
+    Name:
+      text: Owner
+
+  - id: 5442a43e-0332-44ad-bb54-798a65ac9234
+    code: BILLING
+    Name:
+      text: Billing
+
+  - id: 45dcb872-aff1-4b1e-af6a-6567f3d83fdb
+    code: ACCOUNTANT
+    Name:
+      text: Accountant
+
+  - id: 71d36155-e370-4aaf-8f34-8fef65b279ce
+    code: WAREHOUSE
+    Name:
+      text: Warehouse
+
+  - id: 92b1e68e-95f8-406a-bbc7-306bc9532171
+    code: TECHNICAL
+    Name:
+      text: Technical

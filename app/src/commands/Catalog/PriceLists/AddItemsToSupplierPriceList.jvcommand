@@ -1,0 +1,30 @@
+title:
+  text: Add Items To Supplier Price List
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      foreach (var item in model.Selection.Query().ToList())
+      {
+          model.Parent.Items.Add(new SupplierPriceListItem { Name = item.Name, Price = 0, Item = item, PriceList = model.Parent });
+          db.SaveChanges();
+      }
+      return new CommandResult(true, "");
+  }
+model:
+  references:
+    - type: EntityManyToMany
+      name: Selection
+      entity: Item
+      defaultLabel:
+        text: Selection
+
+    - type: Direct
+      name: Parent
+      entity: SupplierPriceList
+      defaultLabel:
+        text: Parent
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Selection, model.Parent) && Scope.CanChange(db, ctx, model.Parent)

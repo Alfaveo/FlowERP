@@ -1,0 +1,62 @@
+id: 5f909a83-3023-491a-8565-da960995d036
+displayName:
+  text: Credit Note Item
+
+displayNamePlural:
+  text: Credit Note Items
+
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: ee19b0dd-930c-4e17-b067-fabe0829aa80
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: Decimal
+    id: 7ae752a6-90f7-4d42-bb88-471ef4b950c3
+    name: Quantity
+    defaultLabel:
+      text: Quantity
+
+  - type: Decimal
+    id: d70ab9de-1616-4e91-99eb-941f0c5f1ed7
+    name: UnitPrice
+    defaultLabel:
+      text: Unit price
+
+references:
+  - type: Direct
+    id: 1472b91f-6785-49e2-b7df-881f4ceebb32
+    name: CreditNote
+    entity: CreditNote
+    defaultLabel:
+      text: Credit Note
+
+  - type: Codebook
+    id: fb571511-b8cc-4bfd-b9e4-7526ea0b25e9
+    name: TaxType
+    codebook: TaxType
+    defaultCodebookEntry: STANDARD_RATE_21
+    defaultLabel:
+      text: Tax Type
+
+  - type: DirectNullable
+    id: 78681e96-a68c-408f-91eb-fdb78940cc00
+    name: UnitOfMeasure
+    entity: UnitOfMeasure
+    defaultLabel:
+      text: Unit
+
+  - type: DirectNullable
+    id: 733460e1-51a4-4b8b-b766-92437c604c10
+    name: InvoiceItem
+    entity: OutgoingInvoiceItem
+    defaultLabel:
+      text: Invoice Item
+
+createCondition: (creditNoteItem, db, ctx) => Scope.CanChangeLine(db, ctx, creditNoteItem.CreditNote, Permission.InvoiceDraftEdit, Permission.InvoiceIssue, Permission.InvoiceCancel) && Scope.KeepsReferences(db, creditNoteItem, creditNoteItem.CreditNote.Tenant) && Scope.KeepsLinks(db, creditNoteItem, "InvoiceItem")
+updateCondition: (creditNoteItem, db, ctx) => Scope.CanChangeLine(db, ctx, creditNoteItem.CreditNote, Permission.InvoiceDraftEdit, Permission.InvoiceIssue, Permission.InvoiceCancel) && Scope.KeepsReferences(db, creditNoteItem, creditNoteItem.CreditNote.Tenant) && Scope.KeepsLinks(db, creditNoteItem, "CreditNote", "InvoiceItem")
+deleteCondition: false
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

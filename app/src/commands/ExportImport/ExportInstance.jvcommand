@@ -1,0 +1,62 @@
+title:
+  text: Export data (yaml)
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var tenant = model.Tenant ?? TenantContext.Current(db, ctx);
+      if (tenant == null)
+          throw new BusinessException(App.Translations.MsgTenancyChooseTenant);
+      if (!Access.Can(ctx, db, Permission.DataExport) || !TenancyUi.Can(db, ctx, tenant, Permission.DataExport))
+          throw new BusinessException(string.Format(App.Translations.MsgExpDataExportPermission, tenant.Code));
+      if (model.Shared && !TenancyUi.IsDeveloper(ctx))
+          throw new BusinessException(App.Translations.MsgExpSharedExport);
+
+      var other = !TenancyUi.IsCurrent(db, ctx, tenant);
+      if (other && (model.Partners || model.Business))
+          throw new BusinessException(App.Translations.ExportOtherTenantSetupOnly);
+      var options = new InstanceYaml.Options { Partners = model.Partners, Business = model.Business, Shared = model.Shared, From = model.From, To = model.To, SetupOnly = other };
+      var yaml = InstanceYaml.Export(db, tenant, options, ctx);
+      return new Jetveo.Runtime.Api.Commands.DocumentResult($"instance-{tenant.Code}-{DateTime.Today:yyyyMMdd}.yaml", yaml, "", new Jetveo.Runtime.Api.Commands.DocumentResult.Options(ShowPreview: false, DownloadAsAttachment: true));
+  }
+model:
+  attributes:
+    - type: Bool
+      name: Partners
+      defaultLabel:
+        text: Companies and price lists
+
+    - type: Bool
+      name: Business
+      defaultLabel:
+        text: Business data (cases, documents, purchases, stock, activities)
+
+    - type: Bool
+      name: Shared
+      defaultLabel:
+        text: Shared records of the instance (developer)
+
+    - type: DateTime
+      name: From
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Business data from
+
+    - type: DateTime
+      name: To
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Business data to
+
+  references:
+    - type: DirectNullable
+      name: Tenant
+      entity: Tenant
+      defaultLabel:
+        text: Tenant
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.DataExport)

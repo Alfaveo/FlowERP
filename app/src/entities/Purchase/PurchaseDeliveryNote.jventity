@@ -1,0 +1,115 @@
+id: 873d2332-bedb-40f3-9b66-e488c58eeb52
+displayName:
+  text: Purchase Delivery Note
+
+displayNamePlural:
+  text: Purchase Delivery Notes
+
+display: (item) => item.Number
+inherits:
+  - TimeStamp
+  - IBusinessDocument
+  - ITenantOwned
+references:
+  - type: DirectNullable
+    id: ab217677-a089-476e-8ace-6b2f83a7912b
+    name: Purchase
+    entity: Purchase
+    defaultLabel:
+      text: Purchase
+
+  - type: EntityComposition
+    id: c161b6c6-1a55-4a68-9de5-2d6f7deb2df9
+    name: Items
+    entity: PurchaseDeliveryNoteItem
+    implements:
+      - IBusinessDocument.DocumentItems
+    defaultLabel:
+      text: Items
+
+    complementary: DeliveryNote
+  - type: Codebook
+    id: 2217b0b2-b986-4fa8-82bc-53cf7ca398ad
+    name: Status
+    codebook: DeliveryNoteStatus
+    defaultCodebookEntry: NEW
+    defaultLabel:
+      text: Status
+
+  - type: DirectNullable
+    id: 87e031a1-c811-4050-8702-985aad83c332
+    name: Order
+    entity: PurchaseOrder
+    defaultLabel:
+      text: Order
+
+  - type: DirectNullable
+    id: ee269652-9961-4408-916f-bc4a9f3e7b27
+    name: Invoice
+    entity: IncomingInvoice
+    defaultLabel:
+      text: Invoice
+
+  - type: EntityAggregation
+    id: ae3f782b-9e9e-42a9-9a9b-c9bf17031974
+    name: Communications
+    entity: Communication
+    defaultLabel:
+      text: Communications
+
+    complementary: PurchaseDeliveryNote
+  - type: DirectNullable
+    id: f73cfe0a-13f9-4be0-95ed-a0fae753e6c7
+    name: Currency
+    entity: Currency
+    defaultLabel:
+      text: Currency
+
+createCondition: (purchaseDeliveryNote, db, ctx) => Scope.CanSave(db, ctx, purchaseDeliveryNote) && Scope.KeepsLinks(db, purchaseDeliveryNote, "Order", "Invoice") && Compositions.AddsOnly(db, purchaseDeliveryNote, purchaseDeliveryNote.Items, "DeliveryNote", line => CompositionRules.MayAddPurchaseDeliveryLine(db, ctx, purchaseDeliveryNote, line))
+updateCondition: (purchaseDeliveryNote, db, ctx) => Scope.CanSave(db, ctx, purchaseDeliveryNote) && Scope.KeepsLinks(db, purchaseDeliveryNote, "Purchase", "Order", "Invoice") && Compositions.AddsOnly(db, purchaseDeliveryNote, purchaseDeliveryNote.Items, "DeliveryNote", line => CompositionRules.MayAddPurchaseDeliveryLine(db, ctx, purchaseDeliveryNote, line))
+deleteCondition: (purchaseDeliveryNote, db, ctx) => Scope.CanDelete(db, ctx, purchaseDeliveryNote)
+workflow:
+  stateReference: Status
+  states:
+    - state: DELIVERED
+      onEnter: |-
+        (purchaseDeliveryNote, db, ctx, previousState) =>
+        {
+
+            var order = purchaseDeliveryNote.Order;
+            var receipt = order?.StockReceipt;
+            if (!TenantModules.OnFor(db, purchaseDeliveryNote.Tenant ?? order?.Tenant ?? purchaseDeliveryNote.Purchase?.Tenant, TenantModules.Warehouse))
+            {
+
+                var purchase = purchaseDeliveryNote.Purchase ?? order?.Purchase;
+                if (purchase != null && purchase.CanChangeState(SaleStatus.DONE))
+                    purchase.Status = SaleStatus.DONE;
+            }
+            else if (receipt == null)
+            {
+                receipt = InventoryManagementService.Receive(db, purchaseDeliveryNote);
+                if (order != null && receipt != null)
+                {
+                    order.StockReceipt = receipt;
+                    Scope.SetByProcess(order, "StockReceipt");
+                }
+            }
+            else
+            {
+                receipt.Status = WarehouseDocumentStatus.FULFILLED;
+            }
+            StateHistory.Record(db, ctx, purchaseDeliveryNote, previousState?.Code, DeliveryNoteStatus.DELIVERED.Code);
+        }
+    - state: NEW
+      onEnter: (purchaseDeliveryNote, db, ctx, previousState) => StateHistory.Record(db, ctx, purchaseDeliveryNote, previousState?.Code, DeliveryNoteStatus.NEW.Code)
+  transitions:
+    - originalState: NEW
+      destinationState: DELIVERED
+businessEvents:
+  - command: OnPurchaseDeliveryNoteCreated
+    triggers:
+      - type: EntityCreated
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

@@ -1,0 +1,55 @@
+entity: PurchaseOffer
+entityPage: Detail
+address: purchaseoffer-detail
+elements:
+  - type: PageHeader
+    title: (purchaseOffer, db, ctx) => PageTitles.Doc(purchaseOffer.Number, "Purchase Offer", "Purchase Offer")
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: Stack
+      - type: PageView
+        entity: PurchaseOffer
+        elements:
+          - type: SectionHeader
+            title:
+              text: Items
+
+          - type: Stack
+            elements:
+              - type: DataGrid
+                dataSource: (purchaseOffer, db, ctx) => db.PurchaseOfferItemSet.Where(i => i.PurchaseOffer == purchaseOffer)
+                entity: PurchaseOfferItem
+                pageSize: 50
+                columns:
+                  - type: Entity
+                    name: Name
+                    label:
+                      text: Name
+
+                    value: (purchaseOfferItem, model, db, ctx) => purchaseOfferItem
+                    display: (item, model, db, ctx) => item.Name
+                    detailPage: Purchase Offer Item detail
+                  - type: Editor
+                    name: Quantity
+                    label:
+                      text: Quantity
+
+                    property: Quantity
+                    editable: (purchaseOfferItem, purchaseOffer, db, ctx) => PurchaseCases.CanEditPurchaseOfferLines(db, ctx, purchaseOffer.Id)
+                  - type: Editor
+                    name: UnitPrice
+                    label:
+                      text: Unit Price
+
+                    property: UnitPrice
+                    editable: (purchaseOfferItem, purchaseOffer, db, ctx) => PurchaseCases.CanEditPurchaseOfferLines(db, ctx, purchaseOffer.Id)
+                filtersView:
+                  elements:
+                    - type: Stack
+accessCondition: (purchaseOffer, db, ctx) => Scope.CanView(db, ctx, purchaseOffer)

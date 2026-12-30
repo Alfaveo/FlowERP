@@ -1,0 +1,34 @@
+command: AddCustomerIndividualPrice
+address: standalone/add-customer-individual-price
+accessCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && model.Customer != null && Scope.Belongs(db, ctx, model.Customer)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.IndivPriceAdd
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Service
+              options: (model, db, ctx) => ServiceArchive.Offered(Scope.Of(db, ctx, db.ServiceSet))
+            - type: Field
+              property: Item
+              options: (model, db, ctx) => Scope.Of(db, ctx, db.ItemSet)
+              visible: (model, db, ctx) => CustomerPriceListPairs.ShowsItems(db, ctx)
+            - type: Field
+              property: Currency
+            - type: Field
+              property: Note
+          - - type: Field
+              property: Price
+            - type: Field
+              property: DiscountPercent
+            - type: Field
+              property: ValidFrom
+            - type: Field
+              property: ValidTo
+modalWindowSize: Medium

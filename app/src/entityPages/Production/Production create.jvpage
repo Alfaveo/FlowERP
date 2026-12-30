@@ -1,0 +1,18 @@
+entity: Production
+entityPage: Create
+address: production-create
+elements:
+  - type: PageHeader
+    title:
+      text: Production
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Production detail
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: Stack

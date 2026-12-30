@@ -1,0 +1,2504 @@
+entity: Sale
+entityPage: Detail
+address: sale-detail
+elements:
+  - type: PageHeader
+
+    title: (sale, db, ctx) => CaseHeader.Title(Scope.Intact(db, ctx, sale))
+
+    endActions:
+      - type: Button
+        action: ExecuteCommand
+        style: Link
+        command: ReopenCase
+        label:
+          text: Reopen
+
+        confirmationQuestion:
+          text: Reopen the business case?
+
+        visible: (sale, db, ctx) => CaseState.CanReopen(sale) && Access.CanWrite(ctx, db)
+        parameters:
+          Sale: (sale, db, ctx) => sale
+        completion: Stay
+      - type: Button
+        action: ExecuteCommand
+        style: Link
+        command: RunCaseAction
+        label:
+          text: Cancel the case
+
+        confirmationQuestion:
+          text: Cancel the business case with its open orders, offers and draft invoices?
+
+        visible: (sale, db, ctx) => CaseHeader.ShowsOther(db, ctx, sale, "CANCEL") && Access.CanWrite(ctx, db)
+        parameters:
+          Sale: (sale, db, ctx) => sale
+          Action: CANCEL
+        completion: Stay
+      - type: Button
+        action: ExecuteCommand
+        style: Link
+        command: RunCaseAction
+        label:
+          text: Done
+
+        visible: (sale, db, ctx) => CaseHeader.ShowsOther(db, ctx, sale, "COMPLETE") && Access.CanWrite(ctx, db)
+        parameters:
+          Sale: (sale, db, ctx) => sale
+          Action: COMPLETE
+        completion: Stay
+      - type: Button
+        action: ExecuteCommand
+        style: Link
+        command: RunCaseAction
+        label:
+          text: Close
+
+        visible: (sale, db, ctx) => CaseHeader.ShowsOther(db, ctx, sale, "CLOSE") && Access.CanWrite(ctx, db)
+        parameters:
+          Sale: (sale, db, ctx) => sale
+          Action: CLOSE
+        completion: Stay
+      - type: Button
+        action: ExecuteCommand
+        style: Link
+        command: RunCaseAction
+        label:
+          text: Send the offer
+
+        visible: (sale, db, ctx) => CaseHeader.ShowsOther(db, ctx, sale, "SEND_OFFER") && Access.CanWrite(ctx, db)
+        parameters:
+          Sale: (sale, db, ctx) => sale
+          Action: SEND_OFFER
+        completion: Stay
+      - type: Button
+        action: ExecuteCommand
+        style: Link
+        command: RunCaseAction
+        label:
+          text: Invoice
+
+        visible: (sale, db, ctx) => CaseHeader.ShowsOther(db, ctx, sale, "CREATE_INVOICE") && Access.CanWrite(ctx, db)
+        parameters:
+          Sale: (sale, db, ctx) => sale
+          Action: CREATE_INVOICE
+        completion: Stay
+      - type: Button
+        action: ExecuteCommand
+        style: Link
+        command: RunCaseAction
+        label:
+          text: Confirm order
+
+        visible: (sale, db, ctx) => CaseHeader.ShowsOther(db, ctx, sale, "CONFIRM") && Access.CanWrite(ctx, db) && Access.Can(ctx, db, Permission.OrderConfirm)
+        parameters:
+          Sale: (sale, db, ctx) => sale
+          Action: CONFIRM
+        completion: Stay
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Sale list
+        label:
+          text: List
+
+      - type: Button
+        action: ExecuteCommand
+        style: Primary
+        command: RunCaseAction
+        label:
+          text: Done
+
+        visible: (sale, db, ctx) => CaseHeader.ShowsNext(db, ctx, sale, "COMPLETE") && Access.CanWrite(ctx, db)
+        parameters:
+          Sale: (sale, db, ctx) => sale
+          Action: COMPLETE
+        completion: Stay
+      - type: Button
+        action: ExecuteCommand
+        style: Primary
+        command: RunCaseAction
+        label:
+          text: Close
+
+        visible: (sale, db, ctx) => CaseHeader.ShowsNext(db, ctx, sale, "CLOSE") && Access.CanWrite(ctx, db)
+        parameters:
+          Sale: (sale, db, ctx) => sale
+          Action: CLOSE
+        completion: Stay
+      - type: Button
+        action: ExecuteCommand
+        style: Primary
+        command: RunCaseAction
+        label:
+          text: Send the offer
+
+        visible: (sale, db, ctx) => CaseHeader.ShowsNext(db, ctx, sale, "SEND_OFFER") && Access.CanWrite(ctx, db)
+        parameters:
+          Sale: (sale, db, ctx) => sale
+          Action: SEND_OFFER
+        completion: Stay
+      - type: Button
+        action: ExecuteCommand
+        style: Primary
+        command: RunCaseAction
+        label:
+          text: Invoice
+
+        visible: (sale, db, ctx) => CaseHeader.ShowsNext(db, ctx, sale, "CREATE_INVOICE") && Access.CanWrite(ctx, db)
+        parameters:
+          Sale: (sale, db, ctx) => sale
+          Action: CREATE_INVOICE
+        completion: Stay
+      - type: Button
+        action: ExecuteCommand
+        style: Primary
+        command: RunCaseAction
+        label:
+          text: Confirm order
+
+        visible: (sale, db, ctx) => CaseHeader.ShowsNext(db, ctx, sale, "CONFIRM") && Access.CanWrite(ctx, db) && Access.Can(ctx, db, Permission.OrderConfirm)
+        parameters:
+          Sale: (sale, db, ctx) => sale
+          Action: CONFIRM
+        completion: Stay
+      - type: Button
+        action: Submit
+        style: Link
+  - type: PageContent
+    elements:
+      - type: Stack
+        gap: Md
+        elements:
+          - type: Box
+            surface: Surface
+            padding: Md
+            gap: Md
+            elements:
+              - type: Box
+                direction: Horizontal
+                wrap: true
+                gap: Sm
+                align: Center
+                elements:
+                  - type: Box
+                    surface: (sale, db, ctx) => CaseHeader.Tone(sale)
+                    radius: Sm
+                    padding:
+                      vertical: Xs
+                      horizontal: Sm
+                    elements:
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.Stage(db, Scope.Intact(db, ctx, sale))
+                        style: Important
+                  - type: Box
+                    visible: (sale, db, ctx) => CaseHeader.ShowsDeliveryPill(db, Scope.Intact(db, ctx, sale))
+                    surface: (sale, db, ctx) => CaseHeader.DeliveryTone(db, Scope.Intact(db, ctx, sale))
+                    border: true
+                    radius: Sm
+                    padding:
+                      vertical: Xs
+                      horizontal: Sm
+                    elements:
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.DeliveryPill(db, Scope.Intact(db, ctx, sale))
+                  - type: Box
+                    visible: (sale, db, ctx) => CaseHeader.ShowsInvoicingPill(db, Scope.Intact(db, ctx, sale))
+                    surface: (sale, db, ctx) => CaseHeader.InvoicingTone(db, Scope.Intact(db, ctx, sale))
+                    border: true
+                    radius: Sm
+                    padding:
+                      vertical: Xs
+                      horizontal: Sm
+                    elements:
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.InvoicingPill(db, Scope.Intact(db, ctx, sale))
+                  - type: Button
+                    action: OpenPage
+                    style: Link
+                    page: Company detail
+                    entity: (sale, db, ctx) => sale.Customer.Company
+                    label: (sale, db, ctx) => CaseHeader.Customer(Scope.Intact(db, ctx, sale))
+                    visible: (sale, db, ctx) => CaseHeader.HasCustomer(sale)
+                  - type: Text
+                    content: (sale, db, ctx) => CaseHeader.Origin(sale)
+                    visible: (sale, db, ctx) => CaseHeader.Origin(sale) != ""
+              - type: Box
+                visible: (sale, db, ctx) => CaseHeader.ShowsSteps(db, Scope.Intact(db, ctx, sale))
+                direction: Horizontal
+                wrap: true
+                gap: Xs
+                align: Center
+                elements:
+                  - type: Text
+                    content: (sale, db, ctx) => App.Translations.CaseSteps
+                    width: 72px
+                  - type: Box
+                    visible: (sale, db, ctx) => CaseHeader.HasStep(db, Scope.Intact(db, ctx, sale), 0)
+                    surface: (sale, db, ctx) => CaseHeader.StepTone(db, Scope.Intact(db, ctx, sale), 0)
+                    border: true
+                    radius: Xl
+                    padding:
+                      vertical: Xs
+                      horizontal: Md
+                    elements:
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.StepLabel(db, Scope.Intact(db, ctx, sale), 0)
+                        visible: (sale, db, ctx) => !CaseHeader.IsCurrentStep(db, Scope.Intact(db, ctx, sale), 0)
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.StepLabel(db, Scope.Intact(db, ctx, sale), 0)
+                        style: Important
+                        visible: (sale, db, ctx) => CaseHeader.IsCurrentStep(db, Scope.Intact(db, ctx, sale), 0)
+                  - type: Box
+                    visible: (sale, db, ctx) => CaseHeader.HasStep(db, Scope.Intact(db, ctx, sale), 1)
+                    surface: (sale, db, ctx) => CaseHeader.StepTone(db, Scope.Intact(db, ctx, sale), 1)
+                    border: true
+                    radius: Xl
+                    padding:
+                      vertical: Xs
+                      horizontal: Md
+                    elements:
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.StepLabel(db, Scope.Intact(db, ctx, sale), 1)
+                        visible: (sale, db, ctx) => !CaseHeader.IsCurrentStep(db, Scope.Intact(db, ctx, sale), 1)
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.StepLabel(db, Scope.Intact(db, ctx, sale), 1)
+                        style: Important
+                        visible: (sale, db, ctx) => CaseHeader.IsCurrentStep(db, Scope.Intact(db, ctx, sale), 1)
+                  - type: Box
+                    visible: (sale, db, ctx) => CaseHeader.HasStep(db, Scope.Intact(db, ctx, sale), 2)
+                    surface: (sale, db, ctx) => CaseHeader.StepTone(db, Scope.Intact(db, ctx, sale), 2)
+                    border: true
+                    radius: Xl
+                    padding:
+                      vertical: Xs
+                      horizontal: Md
+                    elements:
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.StepLabel(db, Scope.Intact(db, ctx, sale), 2)
+                        visible: (sale, db, ctx) => !CaseHeader.IsCurrentStep(db, Scope.Intact(db, ctx, sale), 2)
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.StepLabel(db, Scope.Intact(db, ctx, sale), 2)
+                        style: Important
+                        visible: (sale, db, ctx) => CaseHeader.IsCurrentStep(db, Scope.Intact(db, ctx, sale), 2)
+                  - type: Box
+                    visible: (sale, db, ctx) => CaseHeader.HasStep(db, Scope.Intact(db, ctx, sale), 3)
+                    surface: (sale, db, ctx) => CaseHeader.StepTone(db, Scope.Intact(db, ctx, sale), 3)
+                    border: true
+                    radius: Xl
+                    padding:
+                      vertical: Xs
+                      horizontal: Md
+                    elements:
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.StepLabel(db, Scope.Intact(db, ctx, sale), 3)
+                        visible: (sale, db, ctx) => !CaseHeader.IsCurrentStep(db, Scope.Intact(db, ctx, sale), 3)
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.StepLabel(db, Scope.Intact(db, ctx, sale), 3)
+                        style: Important
+                        visible: (sale, db, ctx) => CaseHeader.IsCurrentStep(db, Scope.Intact(db, ctx, sale), 3)
+                  - type: Box
+                    visible: (sale, db, ctx) => CaseHeader.HasStep(db, Scope.Intact(db, ctx, sale), 4)
+                    surface: (sale, db, ctx) => CaseHeader.StepTone(db, Scope.Intact(db, ctx, sale), 4)
+                    border: true
+                    radius: Xl
+                    padding:
+                      vertical: Xs
+                      horizontal: Md
+                    elements:
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.StepLabel(db, Scope.Intact(db, ctx, sale), 4)
+                        visible: (sale, db, ctx) => !CaseHeader.IsCurrentStep(db, Scope.Intact(db, ctx, sale), 4)
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.StepLabel(db, Scope.Intact(db, ctx, sale), 4)
+                        style: Important
+                        visible: (sale, db, ctx) => CaseHeader.IsCurrentStep(db, Scope.Intact(db, ctx, sale), 4)
+                  - type: Box
+                    visible: (sale, db, ctx) => CaseHeader.HasStep(db, Scope.Intact(db, ctx, sale), 5)
+                    surface: (sale, db, ctx) => CaseHeader.StepTone(db, Scope.Intact(db, ctx, sale), 5)
+                    border: true
+                    radius: Xl
+                    padding:
+                      vertical: Xs
+                      horizontal: Md
+                    elements:
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.StepLabel(db, Scope.Intact(db, ctx, sale), 5)
+                        visible: (sale, db, ctx) => !CaseHeader.IsCurrentStep(db, Scope.Intact(db, ctx, sale), 5)
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.StepLabel(db, Scope.Intact(db, ctx, sale), 5)
+                        style: Important
+                        visible: (sale, db, ctx) => CaseHeader.IsCurrentStep(db, Scope.Intact(db, ctx, sale), 5)
+                  - type: Box
+                    visible: (sale, db, ctx) => CaseHeader.HasStep(db, Scope.Intact(db, ctx, sale), 6)
+                    surface: (sale, db, ctx) => CaseHeader.StepTone(db, Scope.Intact(db, ctx, sale), 6)
+                    border: true
+                    radius: Xl
+                    padding:
+                      vertical: Xs
+                      horizontal: Md
+                    elements:
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.StepLabel(db, Scope.Intact(db, ctx, sale), 6)
+                        visible: (sale, db, ctx) => !CaseHeader.IsCurrentStep(db, Scope.Intact(db, ctx, sale), 6)
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.StepLabel(db, Scope.Intact(db, ctx, sale), 6)
+                        style: Important
+                        visible: (sale, db, ctx) => CaseHeader.IsCurrentStep(db, Scope.Intact(db, ctx, sale), 6)
+                  - type: Box
+                    visible: (sale, db, ctx) => CaseHeader.HasStep(db, Scope.Intact(db, ctx, sale), 7)
+                    surface: (sale, db, ctx) => CaseHeader.StepTone(db, Scope.Intact(db, ctx, sale), 7)
+                    border: true
+                    radius: Xl
+                    padding:
+                      vertical: Xs
+                      horizontal: Md
+                    elements:
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.StepLabel(db, Scope.Intact(db, ctx, sale), 7)
+                        visible: (sale, db, ctx) => !CaseHeader.IsCurrentStep(db, Scope.Intact(db, ctx, sale), 7)
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.StepLabel(db, Scope.Intact(db, ctx, sale), 7)
+                        style: Important
+                        visible: (sale, db, ctx) => CaseHeader.IsCurrentStep(db, Scope.Intact(db, ctx, sale), 7)
+              - type: Box
+                visible: (sale, db, ctx) => CaseHeader.ShowsStages(db, sale)
+                direction: Horizontal
+                wrap: true
+                gap: Xs
+                align: Center
+                elements:
+                  - type: Text
+                    content: (sale, db, ctx) => App.Translations.CaseStages
+                    width: 72px
+                  - type: Box
+                    visible: (sale, db, ctx) => CaseHeader.HasStage(db, sale, 0)
+                    surface: (sale, db, ctx) => CaseHeader.StageTone(db, sale, 0)
+                    border: true
+                    radius: Xl
+                    padding:
+                      vertical: Xs
+                      horizontal: Md
+                    elements:
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.StageName(db, sale, 0)
+                        style: Important
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.StageState(db, sale, 0)
+                  - type: Box
+                    visible: (sale, db, ctx) => CaseHeader.HasStage(db, sale, 1)
+                    surface: (sale, db, ctx) => CaseHeader.StageTone(db, sale, 1)
+                    border: true
+                    radius: Xl
+                    padding:
+                      vertical: Xs
+                      horizontal: Md
+                    elements:
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.StageName(db, sale, 1)
+                        style: Important
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.StageState(db, sale, 1)
+                  - type: Box
+                    visible: (sale, db, ctx) => CaseHeader.HasStage(db, sale, 2)
+                    surface: (sale, db, ctx) => CaseHeader.StageTone(db, sale, 2)
+                    border: true
+                    radius: Xl
+                    padding:
+                      vertical: Xs
+                      horizontal: Md
+                    elements:
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.StageName(db, sale, 2)
+                        style: Important
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.StageState(db, sale, 2)
+                  - type: Box
+                    visible: (sale, db, ctx) => CaseHeader.HasStage(db, sale, 3)
+                    surface: (sale, db, ctx) => CaseHeader.StageTone(db, sale, 3)
+                    border: true
+                    radius: Xl
+                    padding:
+                      vertical: Xs
+                      horizontal: Md
+                    elements:
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.StageName(db, sale, 3)
+                        style: Important
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.StageState(db, sale, 3)
+                  - type: Box
+                    visible: (sale, db, ctx) => CaseHeader.HasStage(db, sale, 4)
+                    surface: (sale, db, ctx) => CaseHeader.StageTone(db, sale, 4)
+                    border: true
+                    radius: Xl
+                    padding:
+                      vertical: Xs
+                      horizontal: Md
+                    elements:
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.StageName(db, sale, 4)
+                        style: Important
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.StageState(db, sale, 4)
+                  - type: Box
+                    visible: (sale, db, ctx) => CaseHeader.HasStage(db, sale, 5)
+                    surface: (sale, db, ctx) => CaseHeader.StageTone(db, sale, 5)
+                    border: true
+                    radius: Xl
+                    padding:
+                      vertical: Xs
+                      horizontal: Md
+                    elements:
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.StageName(db, sale, 5)
+                        style: Important
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.StageState(db, sale, 5)
+                  - type: Box
+                    visible: (sale, db, ctx) => CaseHeader.HasStage(db, sale, 6)
+                    surface: (sale, db, ctx) => CaseHeader.StageTone(db, sale, 6)
+                    border: true
+                    radius: Xl
+                    padding:
+                      vertical: Xs
+                      horizontal: Md
+                    elements:
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.StageName(db, sale, 6)
+                        style: Important
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.StageState(db, sale, 6)
+                  - type: Box
+                    visible: (sale, db, ctx) => CaseHeader.HasStage(db, sale, 7)
+                    surface: (sale, db, ctx) => CaseHeader.StageTone(db, sale, 7)
+                    border: true
+                    radius: Xl
+                    padding:
+                      vertical: Xs
+                      horizontal: Md
+                    elements:
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.StageName(db, sale, 7)
+                        style: Important
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.StageState(db, sale, 7)
+              - type: Text
+                content: (sale, db, ctx) => CaseHeader.NextNote(db, ctx, Scope.Intact(db, ctx, sale))
+                visible: (sale, db, ctx) => CaseHeader.NextNote(db, ctx, Scope.Intact(db, ctx, sale)) != ""
+              - type: Field
+                property: Process
+                label:
+                  text: Choose the process
+
+                width: 280px
+                options: (model, db, ctx) => ProcessUi.SaleProcesses(db.ProcessSet, db, ctx)
+                visible: (sale, db, ctx) => CaseHeader.ChoosesProcess(db, ctx, sale)
+              - type: Text
+                content:
+                  text: The case has no process. The owner or an admin of the tenant loads the processes.
+
+                visible: (sale, db, ctx) => CaseHeader.IsOpen(sale) && CaseHeader.NoProcess(db, sale) && !CaseHeader.HasProcesses(db, ctx) && !Access.Can(ctx, db, Permission.TenantManage)
+              - type: Button
+                action: ExecuteCommand
+                style: Link
+                command: LoadProcessPresets
+                label:
+                  text: Load sample processes
+
+                confirmationQuestion:
+                  text: Load the sample processes of the tenant (service job, sale of goods, Makej project, subscription, purchase)? The case then takes the one suggested for it.
+
+                visible: (sale, db, ctx) => CaseHeader.NoProcess(db, sale) && !CaseHeader.HasProcesses(db, ctx) && Access.Can(ctx, db, Permission.TenantManage)
+                completion: Stay
+              - type: Box
+                direction: Horizontal
+                wrap: true
+                gap: Xl
+                elements:
+                  - type: Stack
+                    visible: (sale, db, ctx) => CaseHeader.ShowsSubscription(db, sale)
+                    direction: Vertical
+                    gap: None
+                    align: Start
+                    elements:
+                      - type: Text
+                        content: (sale, db, ctx) => App.Translations.CaseFactSubscription
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.SubscriptionText(db, sale)
+                        style: Important
+                  - type: Stack
+                    visible: (sale, db, ctx) => CaseHeader.ShowsNextInvoice(db, sale)
+                    direction: Vertical
+                    gap: None
+                    align: Start
+                    elements:
+                      - type: Text
+                        content: (sale, db, ctx) => App.Translations.CaseFactNextInvoice
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.NextInvoiceText(db, sale)
+                        style: Important
+                  - type: Stack
+                    visible: (sale, db, ctx) => CaseHeader.ShowsSubscriptionEnd(db, sale)
+                    direction: Vertical
+                    gap: None
+                    align: Start
+                    elements:
+                      - type: Text
+                        content: (sale, db, ctx) => App.Translations.CaseFactEnds
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.SubscriptionEndText(sale)
+                        style: Important
+                  - type: Stack
+                    visible: (sale, db, ctx) => CaseHeader.ShowsOffer(sale, false)
+                    direction: Vertical
+                    gap: None
+                    align: Start
+                    elements:
+                      - type: Button
+                        action: OpenPage
+                        style: Link
+                        page: Sales Offer detail
+                        entity: (sale, db, ctx) => CaseHeader.OpenOfferOf(sale)
+                        label: (sale, db, ctx) => CaseHeader.OfferLabel(sale)
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.OfferText(sale)
+                        style: Important
+                  - type: Stack
+                    visible: (sale, db, ctx) => CaseHeader.ShowsOffer(sale, true)
+                    direction: Vertical
+                    gap: None
+                    align: Start
+                    elements:
+                      - type: Button
+                        action: OpenPage
+                        style: Link
+                        page: Sales Offer detail
+                        entity: (sale, db, ctx) => CaseHeader.OpenOfferOf(sale)
+                        label: (sale, db, ctx) => CaseHeader.OfferLabel(sale)
+                      - type: Box
+                        surface: Warning
+                        radius: Sm
+                        padding:
+                          vertical: None
+                          horizontal: Xs
+                        elements:
+                          - type: Text
+                            content: (sale, db, ctx) => CaseHeader.OfferText(sale)
+                            style: Important
+                  - type: Stack
+                    visible: (sale, db, ctx) => CaseHeader.ShowsDeadline(db, Scope.Intact(db, ctx, sale), false)
+                    direction: Vertical
+                    gap: None
+                    align: Start
+                    elements:
+                      - type: Text
+                        content: (sale, db, ctx) => App.Translations.CaseFactDeadline
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.DeadlineText(db, Scope.Intact(db, ctx, sale))
+                        style: Important
+                  - type: Stack
+                    visible: (sale, db, ctx) => CaseHeader.ShowsDeadline(db, Scope.Intact(db, ctx, sale), true)
+                    direction: Vertical
+                    gap: None
+                    align: Start
+                    elements:
+                      - type: Text
+                        content: (sale, db, ctx) => App.Translations.CaseFactDeadline
+                      - type: Box
+                        surface: Danger
+                        radius: Sm
+                        padding:
+                          vertical: None
+                          horizontal: Xs
+                        elements:
+                          - type: Text
+                            content: (sale, db, ctx) => CaseHeader.DeadlineText(db, Scope.Intact(db, ctx, sale))
+                            style: Important
+
+                  - type: Statistic
+                    label: (sale, db, ctx) => App.Translations.CaseFactLeftToInvoice
+                    value: (sale, db, ctx) => ProcessUi.Summary(db, sale).Uninvoiced
+                    display: (sale, db, ctx) => ProcessUi.Summary(db, sale).UninvoicedText
+                    caption: (sale, db, ctx) => ProcessUi.Summary(db, sale).AgreedNote
+                    visible: (sale, db, ctx) => ProcessUi.Summary(db, sale).ShowsAgreed
+                  - type: Statistic
+                    label: (sale, db, ctx) => App.Translations.CompanyUnpaid
+                    value: (sale, db, ctx) => CaseHeader.UnpaidAmount(db, sale)
+                    display: (sale, db, ctx) => CaseHeader.UnpaidText(db, sale)
+                    caption: (sale, db, ctx) => CaseHeader.UnpaidOverdueCaption(db, sale)
+                    visible: (sale, db, ctx) => CaseHeader.ShowsUnpaid(db, sale)
+                  - type: Box
+                    surface: (sale, db, ctx) => CaseHeader.MarginSurface(db, ctx, sale)
+                    radius: Sm
+                    padding:
+                      vertical: Xs
+                      horizontal: Sm
+                    visible: (sale, db, ctx) => CaseHeader.ShowsMargin(db, ctx, sale)
+                    elements:
+                      - type: Statistic
+                        label: (sale, db, ctx) => App.Translations.CaseFactMargin
+                        value: (sale, db, ctx) => CaseHeader.MarginValue(db, ctx, sale)
+                        display: (sale, db, ctx) => CaseHeader.MarginText(db, ctx, sale)
+                        caption: (sale, db, ctx) => CaseHeader.MarginCaption(db, ctx, sale)
+                  - type: Stack
+                    visible: (sale, db, ctx) => CaseHeader.ShowsDraft(db, ctx, sale)
+                    direction: Vertical
+                    gap: None
+                    align: Start
+                    elements:
+                      - type: Text
+                        content: (sale, db, ctx) => App.Translations.CaseFactDraftLabel
+                      - type: Button
+                        action: OpenPage
+                        style: Link
+                        page: Outgoing Invoice detail
+                        entity: (sale, db, ctx) => CaseHeader.FirstDraft(sale)
+                        label: (sale, db, ctx) => CaseHeader.DraftLabel(sale)
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.DraftAmount(sale)
+                  - type: Stack
+                    visible: (sale, db, ctx) => CaseHeader.ShowsTask(db, ctx, sale)
+                    direction: Vertical
+                    gap: None
+                    align: Start
+                    elements:
+                      - type: Text
+                        content: (sale, db, ctx) => App.Translations.CaseFactTaskLabel
+
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.TaskTitle(db, ctx, sale)
+                      - type: Box
+                        direction: Horizontal
+                        wrap: true
+                        gap: Sm
+                        align: Center
+                        elements:
+                          - type: Text
+                            content: (sale, db, ctx) => CaseHeader.TaskDue(db, ctx, sale)
+                          - type: Button
+                            action: OpenPage
+                            style: Link
+                            page: Activity detail
+                            entity: (sale, db, ctx) => CaseHeader.FirstTask(db, ctx, sale)
+                            label: (sale, db, ctx) => App.Translations.CaseFactTaskOpen
+          - type: TabContainer
+            tabs:
+
+              - label: (sale, db, ctx) => App.Translations.CaseRedesignTabCatalog
+                elements:
+                  - type: Stack
+                    align: End
+                    padding:
+                      bottom: Md
+                    elements:
+                      - type: Box
+                        direction: Horizontal
+                        gap: Xs
+                        align: Center
+                        wrap: true
+                        elements:
+                          - type: Button
+                            action: ExecuteCommand
+                            style: Primary
+                            command: AddNonZeroFromCatalog
+                            label: (sale, db, ctx) => SaleCatalogPicks.AddNonZeroLabel(db, sale)
+                            icon: Create
+                            visible: (sale, db, ctx) => SaleCatalogPicks.HasPicks(db, ctx, sale) && sale.Status != SaleStatus.CANCELED && sale.Status != SaleStatus.DONE && Access.CanWrite(ctx, db)
+                            parameters:
+                              Sale: (sale, db, ctx) => sale
+                            completion: Stay
+                          - type: Button
+                            action: ExecuteCommand
+                            style: Link
+                            command: RefreshSaleCatalogPicks
+                            label:
+                              text: Refresh catalog
+
+                            visible: (sale, db, ctx) => sale.Status != SaleStatus.CANCELED && sale.Status != SaleStatus.DONE && Access.CanWrite(ctx, db)
+                            parameters:
+                              Sale: (sale, db, ctx) => sale
+                            completion: Stay
+                          - type: Button
+                            action: OpenPage
+                            page: AddCaseLine
+                            openTarget: Modal
+                            label: (sale, db, ctx) => App.Translations.CaseCatalogCustomLine
+                            icon: Create
+                            visible: (sale, db, ctx) => sale.Status != SaleStatus.CANCELED && sale.Status != SaleStatus.DONE && Access.CanWrite(ctx, db)
+                            parameters:
+                              Sale: (sale, db, ctx) => sale
+                  - type: Stack
+                    gap: Lg
+                    elements:
+                      - type: Stack
+                        gap: Sm
+                        elements:
+                          - type: SectionHeader
+                            title: (sale, db, ctx) => App.Translations.CaseCatalogCustomerLists
+                            description: (sale, db, ctx) => App.Translations.CaseCatalogCustomerListsNote
+                          - type: DataGrid
+                            displayMode: Compact
+                            editMode: AlwaysVisible
+                            pageSize: 50
+                            clientEvaluation: true
+                            visible: (sale, db, ctx) => SaleCatalogPicks.HasPicks(db, ctx, sale)
+                            dataSource: (sale, db, ctx) => SaleCatalogPicks.Rows(db, ctx, sale)
+                            entity: SaleCatalogPick
+                            defaultSortColumn: PriceList
+                            columns:
+                              - type: Editor
+                                name: Quantity
+                                label: (sale, db, ctx) => App.Translations.CaseColQuantity
+                                property: Quantity
+                                editable: (pick, model, db, ctx) => SaleCatalogPicks.CanEdit(db, ctx, model.Id)
+                              - type: Text
+                                name: Name
+                                label:
+                                  text: Item
+
+                                value: '(pick, model, db, ctx) => pick.PriceListItem.Service != null ? pick.PriceListItem.Service.Name : pick.PriceListItem.Item != null ? pick.PriceListItem.Item.Name : pick.PriceListItem.Name'
+                              - type: Text
+                                name: Kind
+                                label:
+                                  text: Type
+
+                                value: (pick, model, db, ctx) => PriceListLines.KindText(pick.PriceListItem)
+                                sortable: false
+                              - type: Text
+                                name: ProductFamily
+                                label:
+                                  text: Product family
+
+                                value: '(pick, model, db, ctx) => pick.PriceListItem.Service != null ? pick.PriceListItem.Service.ProductFamily : ""'
+                              - type: Text
+                                name: PriceList
+                                label:
+                                  text: Price list
+
+                                value: (pick, model, db, ctx) => pick.PriceListItem.PriceList.Name
+                                customSort: (pick, model, db, ctx) => pick.PriceListItem.PriceList.Priority
+                              - type: Text
+                                name: Unit
+                                label:
+                                  text: Unit
+
+                                value: (pick, model, db, ctx) => PriceListLines.UnitText(pick.PriceListItem)
+                                customSort: '(pick, model, db, ctx) => pick.PriceListItem.Service != null ? pick.PriceListItem.Service.UnitOfMeasure.Symbol : pick.PriceListItem.Item.UnitOfMeasure.Symbol'
+                              - type: Decimal
+                                name: Price
+                                label:
+                                  text: Price excl. VAT
+
+                                value: (pick, model, db, ctx) => pick.PriceListItem.Price
+                                display: (pick, model, db, ctx) => Currencies.Format(pick.PriceListItem.Price)
+                              - type: Text
+                                name: Code
+                                label:
+                                  text: Code
+
+                                value: '(pick, model, db, ctx) => pick.PriceListItem.Service != null ? pick.PriceListItem.Service.Code : pick.PriceListItem.Item != null ? pick.PriceListItem.Item.Code : ""'
+                            filters:
+                              - name: Search
+                                label:
+                                  text: Search
+
+                                constraint: Contains
+                                value: '(pick) => (pick.PriceListItem.Service != null ? (pick.PriceListItem.Service.Name ?? "") + " " + (pick.PriceListItem.Service.Code ?? "") + " " + (pick.PriceListItem.Service.ProductFamily ?? "") : "") + " " + (pick.PriceListItem.Item != null ? (pick.PriceListItem.Item.Name ?? "") + " " + (pick.PriceListItem.Item.Code ?? "") : "") + " " + (pick.PriceListItem.Name ?? "")'
+                              - name: PriceList
+                                label:
+                                  text: Price list
+
+                                constraint: Contains
+                                value: '(pick) => pick.PriceListItem.PriceList.Name ?? ""'
+                              - name: Goods
+                                label:
+                                  text: Goods
+
+                                dataType: Bool
+                                value: (pick) => pick.PriceListItem.Item != null || (pick.PriceListItem.Service != null && pick.PriceListItem.Service.Type == ServiceType.GOODS)
+                            filtersView:
+                              elements:
+                                - type: ColumnLayout
+                                  columns:
+                                    - - type: Field
+                                        property: Search
+                                    - - type: Field
+                                        property: PriceList
+                                    - - type: Field
+                                        property: Goods
+                            density: Compact
+                          - type: DataGrid
+                            displayMode: Compact
+                            pageSize: 50
+                            clientEvaluation: true
+                            visible: (sale, db, ctx) => !SaleCatalogPicks.HasPicks(db, ctx, sale) && CaseCatalog.CustomerRows(db, sale).Any()
+                            dataSource: (sale, db, ctx) => CaseCatalog.CustomerRows(db, sale)
+                            entity: PriceListItem
+                            defaultSortColumn: PriceList
+                            columns:
+                              - type: Text
+                                name: Name
+                                label:
+                                  text: Item
+
+                                value: '(row, model, db, ctx) => row.Service != null ? row.Service.Name : row.Item != null ? row.Item.Name : row.Name'
+                              - type: Text
+                                name: Kind
+                                label:
+                                  text: Type
+
+                                value: (row, model, db, ctx) => PriceListLines.KindText(row)
+                                sortable: false
+
+                              - type: Text
+                                name: PriceList
+                                label:
+                                  text: Price list
+
+                                value: (row, model, db, ctx) => row.PriceList.Name
+                                customSort: (row, model, db, ctx) => row.PriceList.Priority
+                              - type: Text
+                                name: Unit
+                                label:
+                                  text: Unit
+
+                                value: (row, model, db, ctx) => PriceListLines.UnitText(row)
+                                customSort: '(row, model, db, ctx) => row.Service != null ? row.Service.UnitOfMeasure.Symbol : row.Item.UnitOfMeasure.Symbol'
+                              - type: Decimal
+                                name: Price
+                                label:
+                                  text: Price excl. VAT
+
+                                value: (row, model, db, ctx) => row.Price
+                                display: (row, model, db, ctx) => Currencies.Format(row.Price)
+                              - type: Text
+                                name: Code
+                                label:
+                                  text: Code
+
+                                value: '(row, model, db, ctx) => row.Service != null ? row.Service.Code : row.Item != null ? row.Item.Code : ""'
+
+                              - type: Action
+                                name: Actions
+                                actions:
+                                  - actionType: ExecuteCommand
+                                    command: AddFromCatalog
+                                    label: (sale, db, ctx) => App.Translations.CaseCatalogAdd
+                                    visible: (row, model, db, ctx) => (row.MinQuantity == null || row.MinQuantity <= 1) && Access.CanWrite(ctx, db)
+                                    parameters:
+                                      Sale: (row, model, db, ctx) => model
+                                      PriceListItem: (row, model, db, ctx) => row
+                                  - actionType: OpenPage
+                                    page: AddFromCatalog
+                                    openTarget: Modal
+                                    label: (sale, db, ctx) => App.Translations.CaseCatalogAddQuantity
+                                    visible: (row, model, db, ctx) => Access.CanWrite(ctx, db)
+                                    parameters:
+                                      Sale: (row, model, db, ctx) => model
+                                      PriceListItem: (row, model, db, ctx) => row
+                            batchActions:
+                              - actionType: ExecuteCommand
+                                command: AddManyFromCatalog
+                                label: (sale, db, ctx) => App.Translations.CaseCatalogAddSelected
+                                visible: (sale, db, ctx) => sale.Status != SaleStatus.CANCELED && sale.Status != SaleStatus.DONE && Access.CanWrite(ctx, db)
+                                parameters:
+                                  Sale: (selection, model, db, ctx) => model
+                                  Selection: (selection, model, db, ctx) => selection
+                            filters:
+                              - name: Search
+                                label:
+                                  text: Search
+
+                                constraint: Contains
+                                value: '(row) => (row.Service != null ? (row.Service.Name ?? "") + " " + (row.Service.Code ?? "") : "") + " " + (row.Item != null ? (row.Item.Name ?? "") + " " + (row.Item.Code ?? "") : "") + " " + (row.Name ?? "")'
+                              - name: PriceList
+                                label:
+                                  text: Price list
+
+                                constraint: Contains
+                                value: '(row) => row.PriceList.Name ?? ""'
+
+                              - name: Goods
+                                label:
+                                  text: Goods
+
+                                dataType: Bool
+                                value: (row) => row.Item != null
+                            filtersView:
+                              elements:
+                                - type: ColumnLayout
+                                  columns:
+                                    - - type: Field
+                                        property: Search
+                                    - - type: Field
+                                        property: PriceList
+                                    - - type: Field
+                                        property: Goods
+                            density: Compact
+                          - type: Text
+                            content: (sale, db, ctx) => App.Translations.CaseCatalogEmpty
+                            visible: (sale, db, ctx) => !SaleCatalogPicks.HasPicks(db, ctx, sale) && !CaseCatalog.CustomerRows(db, sale).Any()
+                      - type: Stack
+                        gap: Sm
+                        visible: (sale, db, ctx) => CaseCatalog.HasOther(db, sale)
+                        elements:
+                          - type: SectionHeader
+                            title: (sale, db, ctx) => App.Translations.CaseCatalogOtherLists
+                            description: (sale, db, ctx) => App.Translations.CaseCatalogOtherListsNote
+                          - type: DataGrid
+                            displayMode: Compact
+                            pageSize: 50
+                            clientEvaluation: true
+                            visible: (sale, db, ctx) => CaseCatalog.OtherRows(db, sale).Any()
+                            dataSource: (sale, db, ctx) => CaseCatalog.OtherRows(db, sale)
+                            entity: PriceListItem
+                            defaultSortColumn: PriceList
+                            columns:
+                              - type: Text
+                                name: Name
+                                label:
+                                  text: Item
+
+                                value: '(row, model, db, ctx) => row.Service != null ? row.Service.Name : row.Item != null ? row.Item.Name : row.Name'
+                              - type: Text
+                                name: Kind
+                                label:
+                                  text: Type
+
+                                value: (row, model, db, ctx) => PriceListLines.KindText(row)
+                                sortable: false
+
+                              - type: Text
+                                name: PriceList
+                                label:
+                                  text: Price list
+
+                                value: (row, model, db, ctx) => row.PriceList.Name
+                                customSort: (row, model, db, ctx) => row.PriceList.Priority
+                              - type: Text
+                                name: Unit
+                                label:
+                                  text: Unit
+
+                                value: (row, model, db, ctx) => PriceListLines.UnitText(row)
+                                customSort: '(row, model, db, ctx) => row.Service != null ? row.Service.UnitOfMeasure.Symbol : row.Item.UnitOfMeasure.Symbol'
+                              - type: Decimal
+                                name: Price
+                                label:
+                                  text: Price excl. VAT
+
+                                value: (row, model, db, ctx) => row.Price
+                                display: (row, model, db, ctx) => Currencies.Format(row.Price)
+                              - type: Text
+                                name: Code
+                                label:
+                                  text: Code
+
+                                value: '(row, model, db, ctx) => row.Service != null ? row.Service.Code : row.Item != null ? row.Item.Code : ""'
+
+                              - type: Action
+                                name: Actions
+                                actions:
+                                  - actionType: ExecuteCommand
+                                    command: AddFromCatalog
+                                    label: (sale, db, ctx) => App.Translations.CaseCatalogAdd
+                                    visible: (row, model, db, ctx) => (row.MinQuantity == null || row.MinQuantity <= 1) && Access.CanWrite(ctx, db)
+                                    parameters:
+                                      Sale: (row, model, db, ctx) => model
+                                      PriceListItem: (row, model, db, ctx) => row
+                                  - actionType: OpenPage
+                                    page: AddFromCatalog
+                                    openTarget: Modal
+                                    label: (sale, db, ctx) => App.Translations.CaseCatalogAddQuantity
+                                    visible: (row, model, db, ctx) => Access.CanWrite(ctx, db)
+                                    parameters:
+                                      Sale: (row, model, db, ctx) => model
+                                      PriceListItem: (row, model, db, ctx) => row
+                            batchActions:
+                              - actionType: ExecuteCommand
+                                command: AddManyFromCatalog
+                                label: (sale, db, ctx) => App.Translations.CaseCatalogAddSelected
+                                visible: (sale, db, ctx) => sale.Status != SaleStatus.CANCELED && sale.Status != SaleStatus.DONE && Access.CanWrite(ctx, db)
+                                parameters:
+                                  Sale: (selection, model, db, ctx) => model
+                                  Selection: (selection, model, db, ctx) => selection
+                            filters:
+                              - name: Search
+                                label:
+                                  text: Search
+
+                                constraint: Contains
+                                value: '(row) => (row.Service != null ? (row.Service.Name ?? "") + " " + (row.Service.Code ?? "") : "") + " " + (row.Item != null ? (row.Item.Name ?? "") + " " + (row.Item.Code ?? "") : "") + " " + (row.Name ?? "")'
+                              - name: PriceList
+                                label:
+                                  text: Price list
+
+                                constraint: Contains
+                                value: '(row) => row.PriceList.Name ?? ""'
+
+                              - name: Goods
+                                label:
+                                  text: Goods
+
+                                dataType: Bool
+                                value: (row) => row.Item != null
+                            filtersView:
+                              elements:
+                                - type: ColumnLayout
+                                  columns:
+                                    - - type: Field
+                                        property: Search
+                                    - - type: Field
+                                        property: PriceList
+                                    - - type: Field
+                                        property: Goods
+                            density: Compact
+              - label: (sale, db, ctx) => CaseHeader.Tab(App.Translations.CaseTabItems, db.SalesSubscriptionSet.Count(s => s.Sale == sale) + CaseLines.OneOff(db.SalesOrderItemSet, sale).Count())
+
+                elements:
+                  - type: Stack
+                    align: End
+                    padding:
+                      bottom: Md
+                    elements:
+                      - type: Box
+                        direction: Horizontal
+                        gap: Xs
+                        align: Center
+                        wrap: true
+                        elements:
+                          - type: Button
+                            action: ExecuteCommand
+                            command: InvoiceCaseAll
+                            label:
+                              text: Invoice all
+
+                            visible: (sale, db, ctx) => CaseLines.CanInvoiceAll(db, sale) && Access.Can(ctx, db, Permission.InvoiceDraftEdit)
+                            parameters:
+                              Sale: (sale, db, ctx) => sale
+                            completion: Stay
+                          - type: Button
+                            action: OpenPage
+                            style: Primary
+                            page: AddCaseLine
+                            openTarget: Modal
+                            label:
+                              text: Add a line
+
+                            icon: Create
+                            visible: (sale, db, ctx) => sale.Status != SaleStatus.CANCELED && sale.Status != SaleStatus.DONE && Access.CanWrite(ctx, db)
+                            parameters:
+                              Sale: (sale, db, ctx) => sale
+                  - type: Box
+                    direction: Horizontal
+                    wrap: true
+                    gap: Xl
+                    padding:
+                      bottom: Md
+                    visible: (sale, db, ctx) => sale.Subscriptions.Any() || CaseLines.OneOff(db.SalesOrderItemSet, sale).Any()
+                    elements:
+                      - type: Statistic
+                        label: (sale, db, ctx) => App.Translations.CaseRedesignOneOffTotal
+                        value: (sale, db, ctx) => CaseOverview.OneOffTotal(db, sale)
+                        display: (sale, db, ctx) => CaseOverview.OneOffTotalText(db, sale)
+                      - type: Statistic
+                        label: (sale, db, ctx) => App.Translations.CaseRedesignMonthlyTotal
+                        value: (sale, db, ctx) => CaseOverview.MonthlyTotal(sale)
+                        display: (sale, db, ctx) => CaseOverview.MonthlyTotalText(sale)
+                  - type: Stack
+                    gap: Lg
+                    elements:
+                      - type: DataGrid
+                        displayMode: Compact
+                        pageSize: 50
+                        visible: (sale, db, ctx) => sale.Subscriptions.Any()
+                        label:
+                          text: Subscriptions
+
+                        dataSource: (sale, db, ctx) => db.SalesSubscriptionSet.Where(s => s.Sale == sale).OrderBy(s => s.ValidFrom).ToList().AsQueryable()
+                        entity: SalesSubscription
+                        columns:
+                          - type: Entity
+                            name: Subscription
+                            label:
+                              text: Subscription
+
+                            value: (salesSubscription, model, db, ctx) => salesSubscription
+                            display: (salesSubscription, model, db, ctx) => salesSubscription.Name
+                            detailPage: Sales Subscription detail
+                            openTarget: Modal
+                          - type: Entity
+                            name: Service
+                            label:
+                              text: Service
+
+                            value: (salesSubscription, model, db, ctx) => salesSubscription.Service
+                            display: (salesSubscription, model, db, ctx) => salesSubscription.Service.Name
+                            secondaryText: (salesSubscription, model, db, ctx) => CaseLines.VatNote(CaseLines.VatText(db, salesSubscription))
+                            detailPage: Service detail
+                          - type: Text
+                            name: Recurrence
+                            label:
+                              text: Recurrence
+
+                            value: (salesSubscription, model, db, ctx) => CaseLines.Recurrence(db, salesSubscription)
+                            sortable: false
+                          - type: Text
+                            name: Quantity
+                            label: (sale, db, ctx) => App.Translations.CaseColQuantity
+                            value: (salesSubscription, model, db, ctx) => CaseLines.QuantityText(salesSubscription)
+                            secondaryText: (salesSubscription, model, db, ctx) => CaseLines.IncludedNote(salesSubscription)
+                            customSort: (salesSubscription, model, db, ctx) => salesSubscription.Quantity
+                            textAlignment: Right
+                          - type: Decimal
+                            name: UnitPrice
+                            label:
+                              text: Unit price
+
+                            value: (salesSubscription, model, db, ctx) => salesSubscription.UnitPrice
+                            display: (salesSubscription, model, db, ctx) => CaseLines.PriceText(salesSubscription.UnitPrice, salesSubscription.DiscountPercent)
+                          - type: Decimal
+                            name: PerPeriod
+                            label: (sale, db, ctx) => App.Translations.CaseColPeriodNet
+                            value: '(salesSubscription, model, db, ctx) => CaseLines.CountsInTotals(model, salesSubscription) ? salesSubscription.Quantity * salesSubscription.UnitPrice * (100 - salesSubscription.DiscountPercent) / 100 : 0m'
+                            display: (salesSubscription, model, db, ctx) => Currencies.Format(CaseLines.PeriodNet(salesSubscription))
+                            summaryType: Sum
+                            summaryDisplay: (value) => Currencies.Format(value)
+                          - type: Text
+                            name: NextInvoice
+                            label: (sale, db, ctx) => App.Translations.CaseColNextInvoice
+                            value: (salesSubscription, model, db, ctx) => CaseLines.NextInvoiceText(salesSubscription)
+                            customSort: (salesSubscription, model, db, ctx) => salesSubscription.NextBilling
+                          - type: Text
+                            name: Invoicing
+                            label: (sale, db, ctx) => App.Translations.CaseColLastInvoice
+                            value: (salesSubscription, model, db, ctx) => CaseLines.LastInvoiceText(db, salesSubscription)
+                            sortable: false
+                          - type: Text
+                            name: Mode
+                            label: (sale, db, ctx) => App.Translations.CaseRedesignColMode
+                            value: (salesSubscription, model, db, ctx) => CaseOverview.ModeText(salesSubscription)
+                            sortable: false
+                          - type: Action
+                            name: Actions
+                            actions:
+                              - actionType: OpenPage
+                                page: EndSubscription
+                                openTarget: Modal
+                                label: (sale, db, ctx) => App.Translations.CaseEndSubscription
+                                visible: (row, model, db, ctx) => CaseLines.Active(row, null) && Access.CanWrite(ctx, db)
+                                parameters:
+                                  Subscription: (row, model, db, ctx) => row
+                              - actionType: ExecuteCommand
+                                parameters:
+                                  Subscription: (row, model, db, ctx) => row
+                                visible: (row, model, db, ctx) => CaseLines.CanDelete(db, row) && Access.CanWrite(ctx, db)
+                                command: DeleteCaseSubscription
+                                label:
+                                  text: Delete
+
+                                confirmationQuestion:
+                                  text: Delete the subscription entered by mistake? Its lines on draft invoices and on the order go too, and it is no longer invoiced. This cannot be undone.
+
+                        highlights:
+                          - name:
+                              text: Ended
+
+                            shading: Secondary
+                            when: (salesSubscription, model, db, ctx) => salesSubscription.ValidTo != null && salesSubscription.ValidTo < DateTime.Today
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        clientEvaluation: true
+                      - type: DataGrid
+                        displayMode: Compact
+                        pageSize: 50
+                        visible: (sale, db, ctx) => CaseLines.OneOffManual(db.SalesOrderItemSet, sale).Any()
+                        label:
+                          text: One-off items
+
+                        dataSource: (sale, db, ctx) => CaseLines.OneOffManual(db.SalesOrderItemSet, sale)
+                        entity: SalesOrderItem
+                        columns:
+                          - type: Entity
+                            name: Line
+                            label:
+                              text: Line
+
+                            value: (salesOrderItem, model, db, ctx) => salesOrderItem
+                            display: (salesOrderItem, model, db, ctx) => CaseLines.LineName(salesOrderItem)
+                            secondaryText: (salesOrderItem, model, db, ctx) => CaseLines.LineNote(db, salesOrderItem)
+                            customSort: (salesOrderItem, model, db, ctx) => salesOrderItem.Name
+                            detailPage: Sales Order Item detail
+                            openTarget: Modal
+                          - type: Editor
+                            name: Quantity
+                            label: (sale, db, ctx) => App.Translations.CaseColQuantity
+                            property: Quantity
+                            editable: (salesOrderItem, model, db, ctx) => CaseLines.CanEditCaseLineById(db, ctx, salesOrderItem.Id)
+                            display: (salesOrderItem, model, db, ctx) => CaseLines.QuantityText(salesOrderItem)
+                          - type: Editor
+                            name: UnitPrice
+                            label:
+                              text: Unit price
+
+                            property: UnitPrice
+                            editable: (salesOrderItem, model, db, ctx) => CaseLines.CanEditCaseLineById(db, ctx, salesOrderItem.Id)
+                            display: (salesOrderItem, model, db, ctx) => Currencies.Format(salesOrderItem.UnitPrice)
+                          - type: Editor
+                            name: DiscountPercent
+                            label: (sale, db, ctx) => App.Translations.CaseColDiscount
+                            property: DiscountPercent
+                            editable: (salesOrderItem, model, db, ctx) => CaseLines.CanEditCaseLineById(db, ctx, salesOrderItem.Id)
+                            display: (salesOrderItem, model, db, ctx) => CaseLines.DiscountText(salesOrderItem.DiscountPercent)
+                          - type: Decimal
+                            name: Total
+                            label: (sale, db, ctx) => App.Translations.CaseColNet
+                            value: (salesOrderItem, model, db, ctx) => salesOrderItem.Quantity * salesOrderItem.UnitPrice * (100 - salesOrderItem.DiscountPercent) / 100
+                            display: (salesOrderItem, model, db, ctx) => Currencies.Format(CaseLines.Net(salesOrderItem))
+                            summaryType: Sum
+                            summaryDisplay: (value) => Currencies.Format(value)
+                          - type: Text
+                            name: Invoicing
+                            label:
+                              text: Invoicing
+
+                            value: (salesOrderItem, model, db, ctx) => CaseLines.InvoiceState(db, salesOrderItem)
+                            secondaryText: (salesOrderItem, model, db, ctx) => CaseLines.PlanNote(db, salesOrderItem)
+                            sortable: false
+                          - type: Text
+                            name: Documents
+                            label: (sale, db, ctx) => App.Translations.CaseColDocuments
+                            value: (salesOrderItem, model, db, ctx) => CaseLines.DocumentsText(db, salesOrderItem)
+                            sortable: false
+                          - type: Text
+                            name: Mode
+                            label: (sale, db, ctx) => App.Translations.CaseRedesignColMode
+                            value: (salesOrderItem, model, db, ctx) => CaseOverview.ModeText(salesOrderItem)
+                            sortable: false
+                          - type: Action
+                            name: Actions
+                            actions:
+                              - actionType: ExecuteCommand
+                                parameters:
+                                  Line: (row, model, db, ctx) => row
+                                visible: (salesOrderItem, model, db, ctx) => CaseLines.OffersInvoice(db, salesOrderItem) && Access.Can(ctx, db, Permission.InvoiceDraftEdit)
+                                command: InvoiceCaseLine
+                                label: (sale, db, ctx) => App.Translations.CaseLineInvoice
+                              - actionType: OpenPage
+                                page: SplitCaseLine
+                                openTarget: Modal
+                                label: (sale, db, ctx) => App.Translations.CaseLineSplit
+                                visible: (salesOrderItem, model, db, ctx) => CaseLines.CanEditCaseLine(db, ctx, salesOrderItem) && salesOrderItem.Quantity > 0m && Access.CanWrite(ctx, db)
+                                parameters:
+                                  Line: (row, model, db, ctx) => row
+                              - actionType: ExecuteCommand
+                                parameters:
+                                  Line: (row, model, db, ctx) => row
+                                visible: (salesOrderItem, model, db, ctx) => CaseLines.CanDelete(salesOrderItem) && Access.CanWrite(ctx, db)
+                                command: DeleteCaseLine
+                                label:
+                                  text: Delete
+
+                                confirmationQuestion:
+                                  text: Delete the line? It leaves the case and the draft invoice it is on. This cannot be undone.
+
+                        highlights:
+                          - name:
+                              text: Invoiced
+
+                            shading: Success
+                            when: (salesOrderItem, model, db, ctx) => salesOrderItem.OutgoingInvoiceItem != null && salesOrderItem.OutgoingInvoiceItem.Invoice.Status != OutgoingInvoiceStatus.DRAFT
+                          - name:
+                              text: Draft
+
+                            shading: Warning
+                            when: (salesOrderItem, model, db, ctx) => salesOrderItem.OutgoingInvoiceItem != null && salesOrderItem.OutgoingInvoiceItem.Invoice.Status == OutgoingInvoiceStatus.DRAFT
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        clientEvaluation: true
+                      - type: DataGrid
+                        displayMode: Compact
+                        pageSize: 50
+                        visible: (sale, db, ctx) => CaseLines.OneOffPartner(db.SalesOrderItemSet, sale).Any()
+                        label: (sale, db, ctx) => App.Translations.CasePartnerLinesLabel
+                        dataSource: (sale, db, ctx) => CaseLines.OneOffPartner(db.SalesOrderItemSet, sale)
+                        entity: SalesOrderItem
+                        columns:
+                          - type: Entity
+                            name: Line
+                            label:
+                              text: Line
+
+                            value: (salesOrderItem, model, db, ctx) => salesOrderItem
+                            display: (salesOrderItem, model, db, ctx) => salesOrderItem.Name
+                            customSort: (salesOrderItem, model, db, ctx) => salesOrderItem.Name
+                            detailPage: Sales Order Item detail
+                            openTarget: Modal
+                          - type: Editor
+                            name: Quantity
+                            label: (sale, db, ctx) => App.Translations.CaseColQuantity
+                            property: Quantity
+                            editable: (salesOrderItem, model, db, ctx) => CaseLines.CanEditCaseLineById(db, ctx, salesOrderItem.Id)
+                            display: (salesOrderItem, model, db, ctx) => CaseLines.QuantityText(salesOrderItem)
+                          - type: Editor
+                            name: UnitPrice
+                            label:
+                              text: Unit price
+
+                            property: UnitPrice
+                            editable: (salesOrderItem, model, db, ctx) => CaseLines.CanEditCaseLineById(db, ctx, salesOrderItem.Id)
+                            display: (salesOrderItem, model, db, ctx) => Currencies.Format(salesOrderItem.UnitPrice)
+                          - type: Editor
+                            name: DiscountPercent
+                            label: (sale, db, ctx) => App.Translations.CaseColDiscount
+                            property: DiscountPercent
+                            editable: (salesOrderItem, model, db, ctx) => CaseLines.CanEditCaseLineById(db, ctx, salesOrderItem.Id)
+                            display: (salesOrderItem, model, db, ctx) => CaseLines.DiscountText(salesOrderItem.DiscountPercent)
+                          - type: Decimal
+                            name: Total
+                            label: (sale, db, ctx) => App.Translations.CaseColNet
+                            value: (salesOrderItem, model, db, ctx) => salesOrderItem.Quantity * salesOrderItem.UnitPrice * (100 - salesOrderItem.DiscountPercent) / 100
+                            display: (salesOrderItem, model, db, ctx) => Currencies.Format(CaseLines.Net(salesOrderItem))
+                            summaryType: Sum
+                            summaryDisplay: (value) => Currencies.Format(value)
+                          - type: Text
+                            name: Invoicing
+                            label:
+                              text: Invoicing
+
+                            value: (salesOrderItem, model, db, ctx) => CaseLines.InvoiceState(db, salesOrderItem)
+                            sortable: false
+                          - type: Text
+                            name: Documents
+                            label: (sale, db, ctx) => App.Translations.CaseColDocuments
+                            value: (salesOrderItem, model, db, ctx) => CaseLines.DocumentsText(db, salesOrderItem)
+                            sortable: false
+                          - type: Text
+                            name: Mode
+                            label: (sale, db, ctx) => App.Translations.CaseRedesignColMode
+                            value: (salesOrderItem, model, db, ctx) => CaseOverview.ModeText(salesOrderItem)
+                            sortable: false
+                          - type: Action
+                            name: Actions
+                            actions:
+                              - actionType: ExecuteCommand
+                                parameters:
+                                  Line: (row, model, db, ctx) => row
+                                visible: (salesOrderItem, model, db, ctx) => CaseLines.OffersInvoice(db, salesOrderItem) && Access.Can(ctx, db, Permission.InvoiceDraftEdit)
+                                command: InvoiceCaseLine
+                                label: (sale, db, ctx) => App.Translations.CaseLineInvoice
+                              - actionType: OpenPage
+                                page: SplitCaseLine
+                                openTarget: Modal
+                                label: (sale, db, ctx) => App.Translations.CaseLineSplit
+                                visible: (salesOrderItem, model, db, ctx) => CaseLines.CanEditCaseLine(db, ctx, salesOrderItem) && salesOrderItem.Quantity > 0m && Access.CanWrite(ctx, db)
+                                parameters:
+                                  Line: (row, model, db, ctx) => row
+                              - actionType: ExecuteCommand
+                                parameters:
+                                  Line: (row, model, db, ctx) => row
+                                visible: (salesOrderItem, model, db, ctx) => CaseLines.CanDelete(salesOrderItem) && Access.CanWrite(ctx, db)
+                                command: DeleteCaseLine
+                                label:
+                                  text: Delete
+
+                                confirmationQuestion:
+                                  text: Delete the line? It leaves the case and the draft invoice it is on. This cannot be undone.
+
+                        highlights:
+                          - name:
+                              text: Invoiced
+
+                            shading: Success
+                            when: (salesOrderItem, model, db, ctx) => salesOrderItem.OutgoingInvoiceItem != null && salesOrderItem.OutgoingInvoiceItem.Invoice.Status != OutgoingInvoiceStatus.DRAFT
+                          - name:
+                              text: Draft
+
+                            shading: Warning
+                            when: (salesOrderItem, model, db, ctx) => salesOrderItem.OutgoingInvoiceItem != null && salesOrderItem.OutgoingInvoiceItem.Invoice.Status == OutgoingInvoiceStatus.DRAFT
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        clientEvaluation: true
+                      - type: Text
+                        content:
+                          text: 'One-off items: none.'
+
+                        visible: (sale, db, ctx) => !CaseLines.OneOff(db.SalesOrderItemSet, sale).Any() && sale.Subscriptions.Any()
+                      - type: Text
+                        content:
+                          text: 'The case has no items yet.'
+
+                        visible: (sale, db, ctx) => !CaseLines.OneOff(db.SalesOrderItemSet, sale).Any() && !sale.Subscriptions.Any()
+
+              - label: (sale, db, ctx) => CaseHeader.Tab(App.Translations.CaseRedesignTabDocuments, CaseOverview.DocumentCount(db, ctx, sale))
+                elements:
+                  - type: TabContainer
+                    tabs:
+                      - label: (sale, db, ctx) => CaseHeader.Tab(App.Translations.CaseTabOffers, Scope.Of(db, ctx, db.SalesOfferSet).Count(e => e.Sale == sale))
+                        visible: (sale, db, ctx) => CaseHeader.ShowsTab(db, sale, ProcessFeatures.Offers, Scope.Of(db, ctx, db.SalesOfferSet).Any(e => e.Sale == sale), Access.CanWrite(ctx, db))
+                        elements:
+                          - type: Stack
+                            visible: (sale, db, ctx) => CaseHeader.ShowsTab(db, sale, ProcessFeatures.Offers, Scope.Of(db, ctx, db.SalesOfferSet).Any(e => e.Sale == sale), Access.CanWrite(ctx, db))
+                            gap: Sm
+                            elements:
+                              - type: SectionHeader
+                                title: (sale, db, ctx) => CaseHeader.Tab(App.Translations.CaseTabOffers, Scope.Of(db, ctx, db.SalesOfferSet).Count(e => e.Sale == sale))
+                                actions:
+                                  - type: Button
+                                    action: OpenPage
+                                    style: Primary
+                                    page: Sales Offer create
+                                    openTarget: Modal
+                                    label:
+                                      text: Offer
+
+                                    icon: Create
+                                    visible: (sale, db, ctx) => Access.CanWrite(ctx, db)
+                                    parameters:
+                                      Sale: (sale, db, ctx) => sale
+                              - type: Stack
+                                elements:
+                                  - type: Stack
+                                    elements:
+                                      - type: DataGrid
+                                        displayMode: Compact
+                                        pageSize: 50
+                                        visible: (sale, db, ctx) => Scope.Of(db, ctx, db.SalesOfferSet).Any(e => e.Sale == sale)
+                                        dataSource: (sale, db, ctx) => Scope.Of(db, ctx, db.SalesOfferSet).Where(e => e.Sale == sale)
+                                        entity: SalesOffer
+                                        columns:
+                                          - type: Entity
+                                            name: Number
+                                            label:
+                                              text: Number
+
+                                            value: (offer, model, db, ctx) => offer
+                                            display: (item, model, db, ctx) => item.Number
+                                            detailPage: Sales Offer detail
+                                          - type: Text
+                                            name: DateCreated
+                                            label:
+                                              text: Date Created
+
+                                            value: (offer, model, db, ctx) => CaseHeader.Day(offer.DateCreated)
+                                            customSort: (offer, model, db, ctx) => offer.DateCreated
+                                          - type: Tags
+                                            name: Status
+                                            label:
+                                              text: Status
+
+                                            tags:
+                                              - label: (offer, model, db, ctx) => offer.Status.Name
+                                                color: (offer, model, db, ctx) => StatusTone.Of(offer.Status.Code)
+                                            customSort: (offer, model, db, ctx) => offer.Status.Name
+                                          - type: Text
+                                            name: ValidUntil
+                                            label:
+                                              text: Valid Until
+
+                                            value: (offer, model, db, ctx) => CaseHeader.Day(offer.ValidUntil)
+                                            customSort: (offer, model, db, ctx) => offer.ValidUntil
+                                          - type: Text
+                                            name: TotalAmount
+                                            label:
+                                              text: Total Amount
+
+                                            value: (offer, model, db, ctx) => Currencies.Format(offer.Items.Sum(i => i.UnitPrice * i.Quantity * (100 - i.DiscountPercent) / 100), offer.Sale.Currency.Symbol)
+                                            customSort: (offer, model, db, ctx) => offer.Items.Sum(i => i.UnitPrice * i.Quantity * (100 - i.DiscountPercent) / 100)
+                                          - type: Action
+                                            name: ConfirmationPage
+                                            label:
+                                              text: Confirmation Page
+
+                                            actions:
+                                              - actionType: OpenUrl
+                                                url: (salesOffer, model, db, ctx) => PublicLinks.OfferUrl(db, salesOffer, false)
+                                                label:
+                                                  text: Confirm Order
+
+                                                icon: ExternalLink
+                                                visible: (salesOffer, model, db, ctx) => salesOffer.Status == SalesOfferStatus.SENT && salesOffer.Items.Any(i => i.Item != null)
+                                          - type: Action
+                                            name: Actions
+                                            actions:
+                                              - actionType: ExecuteCommand
+                                                parameters:
+                                                  Entity: (row, model, db, ctx) => row
+                                                enabled: (salesOffer, model, db, ctx) => salesOffer.Status == SalesOfferStatus.NEW
+                                                visible: (salesOffer, model, db, ctx) => salesOffer.Status == SalesOfferStatus.NEW && Access.Can(ctx, db, Permission.OfferSend)
+                                                command: SendOfferToCustomer
+                                                label:
+                                                  text: Send To Customer
+
+                                                icon: PaperPlane
+                                                confirmationQuestion:
+                                                  text: Send the offer to the customer by e-mail?
+
+                                              - actionType: ExecuteCommand
+                                                parameters:
+                                                  Entity: (row, model, db, ctx) => row
+                                                enabled: (salesOffer, model, db, ctx) => salesOffer.Status == SalesOfferStatus.SENT
+                                                visible: (salesOffer, model, db, ctx) => salesOffer.Status == SalesOfferStatus.SENT && Access.Can(ctx, db, Permission.OfferSend)
+                                                command: ResendOfferToCustomer
+                                                label:
+                                                  text: Send Again
+
+                                                icon: Redo
+                                        filtersView:
+                                          elements:
+                                            - type: Stack
+                                      - type: Text
+                                        content:
+                                          text: 'No offers yet.'
+
+                                        visible: (sale, db, ctx) => !Scope.Of(db, ctx, db.SalesOfferSet).Any(e => e.Sale == sale)
+                      - label: (sale, db, ctx) => CaseHeader.Tab(App.Translations.CaseTabOrders, Scope.Of(db, ctx, db.SalesOrderSet).Count(e => e.Sale == sale))
+                        visible: (sale, db, ctx) => CaseHeader.ShowsTab(db, sale, ProcessFeatures.Orders, Scope.Of(db, ctx, db.SalesOrderSet).Any(e => e.Sale == sale), Access.CanWrite(ctx, db))
+                        elements:
+                          - type: Stack
+                            visible: (sale, db, ctx) => CaseHeader.ShowsTab(db, sale, ProcessFeatures.Orders, Scope.Of(db, ctx, db.SalesOrderSet).Any(e => e.Sale == sale), Access.CanWrite(ctx, db))
+                            gap: Sm
+                            elements:
+                              - type: SectionHeader
+                                title: (sale, db, ctx) => CaseHeader.Tab(App.Translations.CaseTabOrders, Scope.Of(db, ctx, db.SalesOrderSet).Count(e => e.Sale == sale))
+                                actions:
+                                  - type: Button
+                                    action: OpenPage
+                                    style: Primary
+                                    page: Sales Order create
+                                    openTarget: Modal
+                                    label:
+                                      text: Order
+
+                                    icon: Create
+                                    visible: (sale, db, ctx) => Access.CanWrite(ctx, db)
+                                    parameters:
+                                      Sale: (businessCase, db, ctx) => businessCase
+                              - type: Stack
+                                elements:
+                                  - type: Stack
+                                    elements:
+                                      - type: DataGrid
+                                        displayMode: Compact
+                                        pageSize: 50
+                                        visible: (sale, db, ctx) => Scope.Of(db, ctx, db.SalesOrderSet).Any(e => e.Sale == sale)
+                                        dataSource: (sale, db, ctx) => Scope.Of(db, ctx, db.SalesOrderSet).Where(e => e.Sale == sale)
+                                        entity: SalesOrder
+                                        defaultSortColumn: Number
+                                        defaultSortDirection: Desc
+                                        columns:
+                                          - type: Entity
+                                            name: Number
+                                            label:
+                                              text: Number
+
+                                            value: (order, model, db, ctx) => order
+                                            display: (order, model, db, ctx) => order.Number
+                                            detailPage: Sales Order detail
+                                          - type: Text
+                                            name: DateCreated
+                                            label:
+                                              text: Date Created
+
+                                            value: (order, model, db, ctx) => CaseHeader.Day(order.DateCreated)
+                                            customSort: (order, model, db, ctx) => order.DateCreated
+                                          - type: Tags
+                                            name: Status
+                                            label:
+                                              text: Status
+
+                                            tags:
+                                              - label: (order, model, db, ctx) => order.Status.Name
+                                                color: (order, model, db, ctx) => StatusTone.Of(order.Status.Code)
+                                            customSort: (order, model, db, ctx) => order.Status.Name
+                                          - type: Text
+                                            name: RequiredDate
+                                            label:
+                                              text: Required Date
+
+                                            value: (order, model, db, ctx) => CaseHeader.Day(order.RequiredDate)
+                                            customSort: (order, model, db, ctx) => order.RequiredDate
+                                          - type: Decimal
+                                            name: TotalAmount
+                                            label:
+                                              text: Total Amount
+
+                                            value: (order, model, db, ctx) => order.Items.Sum(i => i.UnitPrice * i.Quantity * (100 - i.DiscountPercent) / 100)
+                                          - type: Document
+                                            name: Document
+                                            label:
+                                              text: Document
+
+                                            value: (salesOrder, model, db, ctx) => salesOrder.Document
+                                            display: '(document) => document == null ? "" : document.FileName'
+                                          - type: Action
+                                            name: Actions
+                                            actions:
+                                              - actionType: ExecuteCommand
+                                                parameters:
+                                                  Entity: (row, model, db, ctx) => row
+                                                visible: (salesOrder, model, db, ctx) => (salesOrder.Status == SalesOrderStatus.NEW) && salesOrder.Items.Any(i => i.Item != null) && TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Access.CanWrite(ctx, db)
+                                                command: ReserveOrderManually
+                                                label:
+                                                  text: Reserve stock
+
+                                              - actionType: ExecuteCommand
+                                                parameters:
+                                                  Entity: (row, model, db, ctx) => row
+                                                visible: (salesOrder, model, db, ctx) => Access.CanWrite(ctx, db)
+                                                command: GenerateSalesOrderPDF
+                                                label:
+                                                  text: Generate PDF
+
+                                                icon: Magic
+                                              - actionType: ExecuteCommand
+                                                parameters:
+                                                  Order: (row, model, db, ctx) => row
+                                                visible: (row, model, db, ctx) => Access.CanWrite(ctx, db)
+                                                enabled: (row, model, db, ctx) => CaseLines.CanDelete(db, row)
+                                                command: DeleteCaseOrder
+                                                label:
+                                                  text: Delete
+
+                                                confirmationQuestion:
+                                                  text: Delete the order entered by mistake? Its lines and the subscriptions made only from it go too. This cannot be undone.
+
+                                        filtersView:
+                                          elements:
+                                            - type: Stack
+                                        clientEvaluation: true
+                                      - type: Text
+                                        content:
+                                          text: 'No orders yet.'
+
+                                        visible: (sale, db, ctx) => !Scope.Of(db, ctx, db.SalesOrderSet).Any(e => e.Sale == sale)
+                      - label: (sale, db, ctx) => CaseHeader.Tab(App.Translations.CaseTabDeliveryNotes, Scope.Of(db, ctx, db.SalesDeliveryNoteSet).Count(d => d.Sale == sale))
+                        visible: (sale, db, ctx) => CaseHeader.ShowsTab(db, sale, ProcessFeatures.DeliveryNotes, Scope.Of(db, ctx, db.SalesDeliveryNoteSet).Any(d => d.Sale == sale), Access.CanWrite(ctx, db))
+                        elements:
+                          - type: Stack
+                            align: End
+                            padding:
+                              bottom: Md
+                            elements:
+                              - type: Button
+                                action: OpenPage
+                                style: Primary
+                                page: Sales Delivery Note create
+                                openTarget: Modal
+                                label:
+                                  text: Delivery Note
+
+                                icon: Create
+                                visible: (sale, db, ctx) => Access.CanWrite(ctx, db)
+                                parameters:
+                                  Sale: (businessCase, db, ctx) => businessCase
+                          - type: Stack
+                            elements:
+                              - type: Stack
+                                elements:
+                                  - type: DataGrid
+                                    displayMode: Compact
+                                    pageSize: 50
+                                    visible: (sale, db, ctx) => Scope.Of(db, ctx, db.SalesDeliveryNoteSet).Any(d => d.Sale == sale)
+                                    dataSource: (sale, db, ctx) => Scope.Of(db, ctx, db.SalesDeliveryNoteSet).Where(d => d.Sale == sale)
+                                    entity: SalesDeliveryNote
+                                    defaultSortColumn: DateCreated
+                                    defaultSortDirection: Desc
+                                    columns:
+                                      - type: Entity
+                                        name: Number
+                                        label:
+                                          text: Number
+
+                                        value: (deliveryNote, model, db, ctx) => deliveryNote
+                                        display: (item, model, db, ctx) => item.Number
+                                        detailPage: Sales Delivery Note detail
+                                      - type: Text
+                                        name: DateCreated
+                                        label:
+                                          text: Date Created
+
+                                        value: (deliveryNote, model, db, ctx) => CaseHeader.Day(deliveryNote.DateCreated)
+                                        customSort: (deliveryNote, model, db, ctx) => deliveryNote.DateCreated
+                                      - type: Tags
+                                        name: Status
+                                        label:
+                                          text: Status
+
+                                        tags:
+                                          - label: (deliveryNote, model, db, ctx) => deliveryNote.Status.Name
+                                            color: (deliveryNote, model, db, ctx) => StatusTone.Of(deliveryNote.Status.Code)
+                                        customSort: (deliveryNote, model, db, ctx) => deliveryNote.Status.Name
+                                      - type: Document
+                                        name: Document
+                                        label:
+                                          text: Document
+
+                                        value: (salesDeliveryNote, model, db, ctx) => salesDeliveryNote.Document
+                                        display: '(document) => document == null ? "" : document.FileName'
+                                      - type: Action
+                                        name: Actions
+                                        actions:
+                                          - actionType: ExecuteCommand
+                                            parameters:
+                                              Entity: (row, model, db, ctx) => row
+                                            command: MarkSaleDeliveryNoteAsDelivered
+                                            label:
+                                              text: Mark delivered
+
+                                            visible: (salesDeliveryNote, model, db, ctx) => (salesDeliveryNote.Status == DeliveryNoteStatus.IN_TRANSIT || (salesDeliveryNote.Status == DeliveryNoteStatus.NEW && salesDeliveryNote.StockIssue == null)) && Access.CanWrite(ctx, db)
+                                          - actionType: ExecuteCommand
+                                            parameters:
+                                              Entity: (row, model, db, ctx) => row
+                                            visible: (salesDeliveryNote, model, db, ctx) => Access.CanWrite(ctx, db)
+                                            command: GenerateSalesDeliveryNotePDF
+                                            label:
+                                              text: Generate PDF
+
+                                            icon: Magic
+                                    filtersView:
+                                      elements:
+                                        - type: Stack
+                                  - type: Text
+                                    content:
+                                      text: 'No delivery notes yet.'
+
+                                    visible: (sale, db, ctx) => !Scope.Of(db, ctx, db.SalesDeliveryNoteSet).Any(d => d.Sale == sale)
+                      - label: (sale, db, ctx) => CaseHeader.Tab(App.Translations.CaseTabInvoices, Scope.Of(db, ctx, db.OutgoingInvoiceSet).Count(i => i.SaleInvoiceBridges.Any(b => b.Sale == sale)) + CaseOverview.CreditNotes(db, ctx, sale).Count())
+                        elements:
+                          - type: Stack
+                            gap: Lg
+                            elements:
+                              - type: Stack
+                                visible: (sale, db, ctx) => Scope.Of(db, ctx, db.OutgoingInvoiceSet).Any(i => i.SaleInvoiceBridges.Any(b => b.Sale == sale))
+                                gap: Sm
+                                elements:
+                                  - type: SectionHeader
+                                    title: (sale, db, ctx) => CaseHeader.Tab(App.Translations.CaseTabInvoices, Scope.Of(db, ctx, db.OutgoingInvoiceSet).Count(i => i.SaleInvoiceBridges.Any(b => b.Sale == sale)))
+                                  - type: Stack
+                                    elements:
+                                      - type: Stack
+                                        elements:
+                                          - type: DataGrid
+                                            displayMode: Compact
+                                            pageSize: 50
+                                            dataSource: (sale, db, ctx) => Scope.Of(db, ctx, db.OutgoingInvoiceSet).Where(i => i.SaleInvoiceBridges.Any(b => b.Sale == sale))
+                                            entity: OutgoingInvoice
+                                            columns:
+                                              - type: Entity
+                                                name: Number
+                                                label:
+                                                  text: Number
+
+                                                value: (invoice, model, db, ctx) => invoice
+                                                display: (invoice, model, db, ctx) => invoice.Number
+                                                detailPage: Outgoing Invoice detail
+                                              - type: Text
+                                                name: DateCreated
+                                                label:
+                                                  text: Date Created
+
+                                                value: (invoice, model, db, ctx) => CaseHeader.Day(invoice.DateCreated)
+                                                customSort: (invoice, model, db, ctx) => invoice.DateCreated
+                                              - type: Tags
+                                                name: InvoiceStatus
+                                                label:
+                                                  text: Invoice Status
+
+                                                tags:
+                                                  - label: (outgoingInvoice, model, db, ctx) => outgoingInvoice.Status.Name
+                                                    color: (outgoingInvoice, model, db, ctx) => StatusTone.Of(outgoingInvoice.Status.Code)
+                                                customSort: (outgoingInvoice, model, db, ctx) => outgoingInvoice.Status.Name
+                                              - type: Document
+                                                name: Document
+                                                label:
+                                                  text: Document
+
+                                                value: (outgoingInvoice, model, db, ctx) => outgoingInvoice.Document
+                                                display: '(document) => document == null ? "" : document.FileName'
+                                              - type: Text
+                                                name: DueDate
+                                                label:
+                                                  text: Due Date
+
+                                                value: (invoice, model, db, ctx) => CaseHeader.Day(invoice.DueDate)
+                                                customSort: (invoice, model, db, ctx) => invoice.DueDate
+
+                                              - type: Decimal
+                                                name: TotalAmount
+                                                label: (sale, db, ctx) => App.Translations.InvoiceColNet
+                                                value: (invoice, model, db, ctx) => invoice.Items.Sum(i => i.UnitPrice * i.Quantity * (100 - i.DiscountPercent) / 100)
+                                                display: '(invoice, model, db, ctx) => InvoicingUi.Money(invoice.Items.Sum(i => i.UnitPrice * i.Quantity * (100 - i.DiscountPercent) / 100), invoice.Currency != null ? invoice.Currency.Code : invoice.SaleInvoiceBridges.Where(b => b.Sale != null && b.Sale.Currency != null).Select(b => b.Sale.Currency.Code).FirstOrDefault() ?? "")'
+                                              - type: Action
+                                                name: Actions
+                                                actions:
+                                                  - actionType: ExecuteCommand
+                                                    parameters:
+                                                      Entity: (row, model, db, ctx) => row
+                                                    visible: (outgoingInvoice, model, db, ctx) => Access.Can(ctx, db, Permission.InvoiceDraftEdit)
+                                                    command: GenerateOutgoingInvoicePDF
+                                                    label:
+                                                      text: Generate PDF
+
+                                                    icon: Magic
+                                                  - actionType: ExecuteCommand
+                                                    parameters:
+                                                      Entity: (row, model, db, ctx) => row
+                                                    visible: (outgoingInvoice, model, db, ctx) => !Mailer.FaktAppSendsInvoices(db, model.TenantCode) && (outgoingInvoice.Status == OutgoingInvoiceStatus.ISSUED || outgoingInvoice.Status == OutgoingInvoiceStatus.PARTIALLY_PAID || outgoingInvoice.Status == OutgoingInvoiceStatus.OVERDUE) && Access.Can(ctx, db, Permission.InvoiceIssue)
+                                                    command: SendInvoiceMail
+                                                    label:
+                                                      text: Send Again
+
+                                                    icon: Redo
+                                            filtersView:
+                                              elements:
+                                                - type: Stack
+
+                                          - type: Text
+                                            content: (sale, db, ctx) => CaseHeader.InvoicesFooter(db, sale, 0)
+                                          - type: Text
+                                            content: (sale, db, ctx) => CaseHeader.InvoicesFooter(db, sale, 1)
+                                            visible: (sale, db, ctx) => CaseHeader.InvoicesFooter(db, sale, 1).Length > 0
+                                          - type: Text
+                                            content: (sale, db, ctx) => CaseHeader.InvoicesFooter(db, sale, 2)
+                                            visible: (sale, db, ctx) => CaseHeader.InvoicesFooter(db, sale, 2).Length > 0
+                              - type: Stack
+                                visible: (sale, db, ctx) => CaseOverview.CreditNotes(db, ctx, sale).Any()
+                                gap: Sm
+                                elements:
+                                  - type: SectionHeader
+                                    title: (sale, db, ctx) => CaseHeader.Tab(App.Translations.CaseRedesignCreditNotes, CaseOverview.CreditNotes(db, ctx, sale).Count())
+                                  - type: DataGrid
+                                    displayMode: Compact
+                                    pageSize: 50
+                                    dataSource: (sale, db, ctx) => CaseOverview.CreditNotes(db, ctx, sale)
+                                    entity: CreditNote
+                                    defaultSortColumn: IssueDate
+                                    defaultSortDirection: Desc
+                                    columns:
+                                      - type: Entity
+                                        name: Number
+                                        label:
+                                          text: Number
+
+                                        value: (creditNote, model, db, ctx) => creditNote
+                                        display: (creditNote, model, db, ctx) => creditNote.Number
+                                        detailPage: Credit Note detail
+                                      - type: Entity
+                                        name: Invoice
+                                        label:
+                                          text: Invoice
+
+                                        value: (creditNote, model, db, ctx) => creditNote.Invoice
+                                        display: (creditNote, model, db, ctx) => creditNote.Invoice.Number
+                                        detailPage: Outgoing Invoice detail
+                                      - type: Text
+                                        name: IssueDate
+                                        label:
+                                          text: Issue date
+
+                                        value: (creditNote, model, db, ctx) => CaseHeader.Day(creditNote.IssueDate)
+                                        customSort: (creditNote, model, db, ctx) => creditNote.IssueDate
+                                      - type: Text
+                                        name: Reason
+                                        label:
+                                          text: Reason
+
+                                        value: (creditNote, model, db, ctx) => creditNote.Reason
+                                      - type: Decimal
+                                        name: TotalWithoutVat
+                                        label:
+                                          text: Total without VAT
+
+                                        value: (creditNote, model, db, ctx) => creditNote.TotalWithoutVat
+                                        display: '(creditNote, model, db, ctx) => Currencies.Format(creditNote.TotalWithoutVat, creditNote.Currency != null ? creditNote.Currency.Code : "")'
+                                    filtersView:
+                                      elements:
+                                        - type: Stack
+                                    clientEvaluation: true
+                              - type: Text
+                                content:
+                                  text: 'No invoices yet.'
+
+                                visible: (sale, db, ctx) => !Scope.Of(db, ctx, db.OutgoingInvoiceSet).Any(i => i.SaleInvoiceBridges.Any(b => b.Sale == sale)) && !CaseOverview.CreditNotes(db, ctx, sale).Any()
+
+              - label: (sale, db, ctx) => CaseHeader.Tab(App.Translations.CaseRedesignTabCostsMargin, CostsUi.WithCostsView(Scope.Of(db, ctx, db.SalesOrderCostSet), db, ctx).Count(c => c.Order.Sale == sale))
+                visible: (sale, db, ctx) => CaseOverview.ShowsMargin(db, ctx, sale)
+                elements:
+                  - type: Stack
+                    align: End
+                    padding:
+                      bottom: Md
+                    elements:
+                      - type: Box
+                        direction: Horizontal
+                        gap: Xs
+                        align: Center
+                        wrap: true
+                        elements:
+                          - type: Button
+                            action: OpenPage
+                            page: CreateSupplierInvoice
+                            openTarget: Modal
+                            label:
+                              text: New supplier invoice
+
+                            icon: Create
+                            visible: (sale, db, ctx) => Access.CanWrite(ctx, db)
+                            parameters:
+                              Sale: (sale, db, ctx) => sale
+                          - type: Button
+                            action: OpenPage
+                            style: Primary
+                            page: AddCaseCost
+                            openTarget: Modal
+                            label:
+                              text: Book a cost
+
+                            icon: Create
+                            parameters:
+                              Sale: (sale, db, ctx) => sale
+                  - type: Stack
+                    gap: Sm
+                    padding:
+                      bottom: Md
+                    visible: (sale, db, ctx) => CaseOverview.ShowsMargin(db, ctx, sale)
+                    elements:
+                      - type: Box
+                        direction: Horizontal
+                        wrap: true
+                        gap: Xl
+                        elements:
+                          - type: Statistic
+                            label: (sale, db, ctx) => App.Translations.CaseMarginRevenue
+                            value: (sale, db, ctx) => CaseOverview.Figure(db, ctx, sale, CaseOverview.Revenue)
+                            display: (sale, db, ctx) => CaseOverview.FigureText(db, ctx, sale, CaseOverview.Revenue)
+                          - type: Statistic
+                            label: (sale, db, ctx) => App.Translations.CaseMarginLabour
+                            value: (sale, db, ctx) => CaseOverview.Figure(db, ctx, sale, CaseOverview.Labour)
+                            display: (sale, db, ctx) => CaseOverview.FigureText(db, ctx, sale, CaseOverview.Labour)
+                            caption: (sale, db, ctx) => CaseOverview.HoursText(db, ctx, sale)
+                          - type: Statistic
+                            label: (sale, db, ctx) => App.Translations.CaseMarginPurchases
+                            value: (sale, db, ctx) => CaseOverview.Figure(db, ctx, sale, CaseOverview.Purchases)
+                            display: (sale, db, ctx) => CaseOverview.FigureText(db, ctx, sale, CaseOverview.Purchases)
+                          - type: Statistic
+                            label: (sale, db, ctx) => App.Translations.CaseMarginOther
+                            value: (sale, db, ctx) => CaseOverview.Figure(db, ctx, sale, CaseOverview.Other)
+                            display: (sale, db, ctx) => CaseOverview.FigureText(db, ctx, sale, CaseOverview.Other)
+                          - type: Box
+                            surface: (sale, db, ctx) => CaseOverview.MarginSurface(db, ctx, sale)
+                            radius: Sm
+                            padding:
+                              vertical: Xs
+                              horizontal: Sm
+                            elements:
+                              - type: Statistic
+                                label: (sale, db, ctx) => App.Translations.CaseMarginMargin
+                                value: (sale, db, ctx) => CaseOverview.Figure(db, ctx, sale, CaseOverview.Margin)
+                                display: (sale, db, ctx) => CaseOverview.FigureText(db, ctx, sale, CaseOverview.Margin)
+                                caption: (sale, db, ctx) => CaseOverview.PercentText(db, ctx, sale)
+                      - type: Text
+                        content: '(sale, db, ctx) => CaseOverview.ShowsMargin(db, ctx, sale) ? App.Translations.CaseMarginNote : ""'
+                  - type: Stack
+                    elements:
+
+                      - type: Stack
+                        gap: Lg
+                        elements:
+                          - type: DataGrid
+                            displayMode: Compact
+                            pageSize: 50
+                            visible: (sale, db, ctx) => CostsUi.WithCostsView(Scope.Of(db, ctx, db.SalesOrderCostSet), db, ctx).Any(c => c.Order.Sale == sale)
+                            label:
+                              text: 'Booked costs'
+
+                            dataSource: (sale, db, ctx) => CostsUi.WithCostsView(Scope.Of(db, ctx, db.SalesOrderCostSet).Where(c => c.Order.Sale == sale), db, ctx)
+                            entity: SalesOrderCost
+                            columns:
+                              - type: Text
+                                name: Date
+                                label:
+                                  text: Date
+
+                                value: (salesOrderCost, model, db, ctx) => CaseHeader.Day(salesOrderCost.Date)
+                                customSort: (salesOrderCost, model, db, ctx) => salesOrderCost.Date
+                              - type: Text
+                                name: Name
+                                label:
+                                  text: Name
+
+                                value: (salesOrderCost, model, db, ctx) => salesOrderCost.Name
+                              - type: Editor
+                                name: Quantity
+                                label:
+                                  text: Quantity
+
+                                property: Quantity
+                                editable: (salesOrderCost, model, db, ctx) => CaseLines.CanEditOrderCostById(db, ctx, salesOrderCost.Id)
+                              - type: Editor
+                                name: UnitCost
+                                label:
+                                  text: Unit cost
+
+                                property: UnitCost
+                                editable: (salesOrderCost, model, db, ctx) => CaseLines.CanEditOrderCostById(db, ctx, salesOrderCost.Id)
+                              - type: Decimal
+                                name: Amount
+                                label:
+                                  text: Amount
+
+                                value: (salesOrderCost, model, db, ctx) => salesOrderCost.Quantity * salesOrderCost.UnitCost
+                                summaryType: Sum
+                              - type: Editor
+                                name: Note
+                                label:
+                                  text: Note
+
+                                property: Note
+                                editable: (salesOrderCost, model, db, ctx) => CaseLines.CanEditOrderCostById(db, ctx, salesOrderCost.Id)
+                              - type: Editor
+                                name: IncomingInvoice
+                                label:
+                                  text: Supplier invoice
+
+                                property: IncomingInvoice
+                                options: (salesOrderCost, db, ctx) => Scope.Of(db, ctx, db.IncomingInvoiceSet)
+                                editable: (salesOrderCost, model, db, ctx) => CaseLines.CanEditOrderCostById(db, ctx, salesOrderCost.Id)
+                              - type: Action
+                                name: Actions
+                                actions:
+                                  - actionType: EntityDelete
+                                    enabled: (salesOrderCost, model, db, ctx) => !(salesOrderCost.CrmId ?? "").StartsWith("incoming:")
+                                    label:
+                                      text: Delete
+
+                            filtersView:
+                              elements:
+                                - type: Stack
+                            clientEvaluation: true
+                          - type: Text
+                            content:
+                              text: 'No costs booked yet.'
+
+                            visible: (sale, db, ctx) => !CostsUi.WithCostsView(Scope.Of(db, ctx, db.SalesOrderCostSet), db, ctx).Any(c => c.Order.Sale == sale)
+                          - type: DataGrid
+                            displayMode: Compact
+                            pageSize: 50
+                            visible: (sale, db, ctx) => CostsUi.WithCostsView(PurchaseCases.OfCase(Scope.Of(db, ctx, db.IncomingInvoiceSet), sale), db, ctx).Any()
+                            label:
+                              text: 'Supplier invoices'
+
+                            dataSource: (sale, db, ctx) => CostsUi.WithCostsView(PurchaseCases.OfCase(Scope.Of(db, ctx, db.IncomingInvoiceSet), sale), db, ctx).ToList().AsQueryable()
+                            entity: IncomingInvoice
+                            columns:
+                              - type: Entity
+                                name: SupplierInvoice
+                                label:
+                                  text: Supplier invoice
+
+                                value: (incomingInvoice, model, db, ctx) => incomingInvoice
+                                display: '(incomingInvoice, model, db, ctx) => incomingInvoice.SupplierNumber != "" ? incomingInvoice.SupplierNumber : incomingInvoice.Number'
+                                detailPage: Incoming Invoice detail
+                              - type: Text
+                                name: Supplier
+                                label:
+                                  text: Supplier
+
+                                value: '(incomingInvoice, model, db, ctx) => incomingInvoice.Supplier != null ? incomingInvoice.Supplier.Company.Name : ""'
+                              - type: Tags
+                                name: Status
+                                label:
+                                  text: Status
+
+                                tags:
+                                  - label: (incomingInvoice, model, db, ctx) => incomingInvoice.Status.Name
+                                    color: (incomingInvoice, model, db, ctx) => StatusTone.Of(incomingInvoice.Status.Code)
+                                customSort: (incomingInvoice, model, db, ctx) => incomingInvoice.Status.Name
+                              - type: Decimal
+                                name: Amount
+                                label:
+                                  text: Amount
+
+                                value: (incomingInvoice, sale, db, ctx) => PurchaseCases.NetOfCase(incomingInvoice, sale)
+
+                              - type: Text
+                                name: Currency
+                                label:
+                                  text: Currency
+
+                                value: '(incomingInvoice, model, db, ctx) => incomingInvoice.Currency != null ? incomingInvoice.Currency.Code : ""'
+                            filtersView:
+                              elements:
+                                - type: Stack
+              - label: (sale, db, ctx) => CaseHeader.Tab(App.Translations.CaseTabActivities, CaseHeader.OpenActivities(db, ctx, sale))
+                elements:
+                  - type: Stack
+                    align: End
+                    padding:
+                      bottom: Md
+                    elements:
+                      - type: Button
+                        action: OpenPage
+                        style: Primary
+                        page: Activity create
+                        openTarget: Modal
+                        label:
+                          text: Activity
+
+                        icon: Create
+                        parameters:
+                          Sale: (sale, db, ctx) => sale
+                  - type: Stack
+                    elements:
+                      - type: Stack
+                        elements:
+                          - type: DataGrid
+                            displayMode: Compact
+                            pageSize: 50
+                            visible: (sale, db, ctx) => ActivityKinds.Listed(db, ctx, Scope.Of(db, ctx, db.ActivitySet)).Any(a => a.Sale == sale)
+                            dataSource: (sale, db, ctx) => ActivityKinds.Listed(db, ctx, Scope.Of(db, ctx, db.ActivitySet)).Where(a => a.Sale == sale)
+                            entity: Activity
+
+                            clientEvaluation: true
+                            defaultSortColumn: Created
+                            defaultSortDirection: Desc
+                            columns:
+                              - type: Text
+                                name: Created
+                                label:
+                                  text: Created
+
+                                value: (activity, model, db, ctx) => activity.DateCreated.ToString("d. M. yyyy HH:mm")
+                                customSort: (activity, model, db, ctx) => activity.DateCreated
+                              - type: Entity
+                                name: Activity
+                                label:
+                                  text: Activity
+
+                                value: (activity, model, db, ctx) => activity
+                                display: (activity, model, db, ctx) => ActivityTexts.Name(activity)
+                                customSort: (activity, model, db, ctx) => activity.Name
+                                detailPage: Activity detail
+                              - type: Tags
+                                name: Status
+                                label:
+                                  text: Status
+
+                                tags:
+                                  - label: '(activity, model, db, ctx) => activity.Status.Name + (activity.Outcome == null || activity.Outcome == ActivityOutcome.NONE || activity.Outcome == ActivityOutcome.DONE || activity.Outcome == ActivityOutcome.DISMISSED ? "" : " (" + activity.Outcome.Name + ")")'
+                                    color: (activity, model, db, ctx) => StatusTone.Of(activity.Status.Code)
+                                customSort: '(activity, model, db, ctx) => activity.Status.Name + (activity.Outcome == null || activity.Outcome == ActivityOutcome.NONE || activity.Outcome == ActivityOutcome.DONE || activity.Outcome == ActivityOutcome.DISMISSED ? "" : " (" + activity.Outcome.Name + ")")'
+                              - type: Text
+                                name: Due
+                                label:
+                                  text: Due
+
+                                value: (activity, model, db, ctx) => CaseHeader.Day(activity.DueDate)
+                                customSort: (activity, model, db, ctx) => activity.DueDate
+                              - type: Text
+                                name: Owner
+                                label:
+                                  text: Owner
+
+                                value: '(activity, model, db, ctx) => activity.Team == "" ? "" : App.Translations.ValueTeam + " " + activity.Team'
+                              - type: Text
+                                name: Visibility
+                                label:
+                                  text: Visibility
+
+                                value: (activity, model, db, ctx) => activity.Visibility.Name
+                              - type: Action
+                                name: Actions
+                                actions:
+                                  - actionType: ExecuteCommand
+                                    parameters:
+                                      Entity: (row, model, db, ctx) => row
+                                    enabled: (activity, model, db, ctx) => activity.Status == ActivityState.NEW
+                                    visible: (activity, model, db, ctx) => !(activity.Template != null && activity.Template.StepOperation == StepOperation.PROCESS_ACTION && activity.Template.Action == ProcessAction.PAY) && Access.CanWrite(ctx, db) && ActivityKinds.MayHandle(db, ctx, activity) && (activity.Template == null || activity.Template.StepOperation == null || activity.Template.StepOperation == StepOperation.NONE || !activity.Template.Confirm || activity.Status != ActivityState.NEW || activity.RunAt != null || (activity.ErrorMessage != null && activity.ErrorMessage != "") || activity.ActivitySummary == null || activity.ActivitySummary.Trim() == "" || Access.Can(ctx, db, Permission.ApiStepConfirm))
+                                    command: ActivityDone
+                                    label:
+                                      text: Done
+
+                                    icon: CheckCircle
+                                  - actionType: OpenPage
+                                    page: Activity detail
+                                    entity: (row, model, db, ctx) => row
+                                    enabled: '(activity, model, db, ctx) => activity.Status == ActivityState.NEW && activity.RunAt == null && (activity.ErrorMessage == null || activity.ErrorMessage == "") && activity.ActivitySummary != null && activity.ActivitySummary.Trim() != ""'
+                                    visible: (activity, model, db, ctx) => activity.Template != null && activity.Template.StepOperation == StepOperation.PROCESS_ACTION && activity.Template.Action == ProcessAction.PAY
+                                    label: (model, db, ctx) => App.Translations.ActivityOpenStep
+                                    icon: CheckCircle
+                            filtersView:
+                              elements:
+                                - type: Stack
+                          - type: Text
+                            content:
+                              text: 'No activities yet.'
+
+                            visible: (sale, db, ctx) => !ActivityKinds.Listed(db, ctx, Scope.Of(db, ctx, db.ActivitySet)).Any(a => a.Sale == sale)
+              - label: (sale, db, ctx) => CaseHeader.Tab(App.Translations.CaseTabEnquiries, Scope.Of(db, ctx, db.SalesEnquirySet).Count(e => e.Sale == sale))
+                visible: (sale, db, ctx) => CaseHeader.ShowsTab(db, sale, ProcessFeatures.Enquiries, Scope.Of(db, ctx, db.SalesEnquirySet).Any(e => e.Sale == sale), Access.CanWrite(ctx, db))
+                elements:
+                  - type: Stack
+                    align: End
+                    padding:
+                      bottom: Md
+                    elements:
+                      - type: Button
+                        action: OpenPage
+                        style: Primary
+                        page: Sales Enquiry create
+                        openTarget: Modal
+                        label:
+                          text: Enquiry
+
+                        icon: Create
+                        visible: (sale, db, ctx) => Access.CanWrite(ctx, db)
+                        parameters:
+                          Sale: (sale, db, ctx) => sale
+                  - type: Stack
+                    elements:
+                      - type: Stack
+                        elements:
+                          - type: DataGrid
+                            displayMode: Compact
+                            pageSize: 50
+                            visible: (sale, db, ctx) => Scope.Of(db, ctx, db.SalesEnquirySet).Any(e => e.Sale == sale)
+                            dataSource: (sale, db, ctx) => Scope.Of(db, ctx, db.SalesEnquirySet).Where(e => e.Sale == sale)
+                            entity: SalesEnquiry
+                            columns:
+                              - type: Entity
+                                name: Number
+                                label:
+                                  text: Number
+
+                                value: (enquiry, model, db, ctx) => enquiry
+                                display: (item, model, db, ctx) => item.Number
+                                detailPage: Sales Enquiry detail
+                              - type: Tags
+                                name: Status
+                                label:
+                                  text: Status
+
+                                tags:
+                                  - label: (salesEnquiry, model, db, ctx) => salesEnquiry.Status.Name
+                                    color: (salesEnquiry, model, db, ctx) => StatusTone.Of(salesEnquiry.Status.Code)
+                                customSort: (salesEnquiry, model, db, ctx) => salesEnquiry.Status.Name
+                              - type: Text
+                                name: ValidUntil
+                                label:
+                                  text: Valid Until
+
+                                value: (enquiry, model, db, ctx) => CaseHeader.Day(enquiry.ValidUntil)
+                                customSort: (enquiry, model, db, ctx) => enquiry.ValidUntil
+                            filtersView:
+                              elements:
+                                - type: Stack
+                          - type: Text
+                            content:
+                              text: 'No enquiries yet.'
+
+                            visible: (sale, db, ctx) => !Scope.Of(db, ctx, db.SalesEnquirySet).Any(e => e.Sale == sale)
+              - label: (sale, db, ctx) => CaseHeader.Tab(App.Translations.CaseTabCommunication, Scope.Communications(db, ctx, db.CommunicationSet).Count(c => c.SalesEnquiry.Sale == sale || c.SalesOffer.Sale == sale || c.SalesOrder.Sale == sale || c.OutgoingInvoice.SaleInvoiceBridges.Select(b => b.Sale).Contains(sale) || c.SalesDeliveryNote.Sale == sale))
+                visible: (sale, db, ctx) => Scope.Communications(db, ctx, db.CommunicationSet).Count(c => c.SalesEnquiry.Sale == sale || c.SalesOffer.Sale == sale || c.SalesOrder.Sale == sale || c.OutgoingInvoice.SaleInvoiceBridges.Select(b => b.Sale).Contains(sale) || c.SalesDeliveryNote.Sale == sale) > 0
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: Stack
+                        elements:
+                          - type: DataGrid
+                            displayMode: Compact
+                            pageSize: 50
+                            dataSource: |-
+                              (sale, db, ctx) => Scope.Communications(db, ctx, db.CommunicationSet).Where(c => c.SalesEnquiry.Sale == sale
+                                      || c.SalesOffer.Sale == sale
+                                      || c.SalesOrder.Sale == sale
+                                      || c.OutgoingInvoice.SaleInvoiceBridges.Select(b => b.Sale).Contains(sale)
+                                      || c.SalesDeliveryNote.Sale == sale
+                                      )
+                            entity: Communication
+                            columns:
+                              - type: Entity
+                                name: EmailSubject
+                                label:
+                                  text: Email Subject
+
+                                value: (communication, model, db, ctx) => communication
+                                display: (item, model, db, ctx) => item.EmailSubject
+                                detailPage: Communication detail
+                              - type: Text
+                                name: CommunicationDirection
+                                label:
+                                  text: Communication Direction
+
+                                value: (communication, model, db, ctx) => communication.CommunicationDirection.Name
+                            filtersView:
+                              elements:
+                                - type: Stack
+              - label:
+                  text: Details
+
+                elements:
+                  - type: Stack
+                    align: End
+                    padding:
+                      bottom: Md
+                    elements:
+                      - type: Box
+                        direction: Horizontal
+                        gap: Xs
+                        align: Center
+                        wrap: true
+                        elements:
+                          - type: Button
+                            action: ExecuteCommand
+                            style: Link
+                            command: SetSaleMakejDelivery
+                            openTarget: Modal
+                            label:
+                              text: Deliver through Makej
+
+                            visible: (sale, db, ctx) => PartnerEvents.CanSendSale(db, sale) && ProcessUi.Shows(db, sale, "makej") && Access.CanWrite(ctx, db) && Access.Can(ctx, db, Permission.OrderConfirm)
+                            parameters:
+                              Sale: (sale, db, ctx) => sale
+                              ThroughMakej: true
+                            completion: Stay
+                          - type: Button
+                            action: ExecuteCommand
+                            command: SetSaleMakejDelivery
+                            style: Link
+                            label:
+                              text: Resend to Makej
+
+                            icon: PaperPlane
+                            confirmationQuestion:
+                              text: 'Send the case to Makej again: the application, the entitlements of its confirmed orders and its issued invoices?'
+
+                            visible: (sale, db, ctx) => PartnerEvents.CanResendSale(db, sale) && ProcessUi.Shows(db, sale, "makej") && Access.CanWrite(ctx, db) && Access.Can(ctx, db, Permission.OrderConfirm)
+                            parameters:
+                              Sale: (sale, db, ctx) => sale
+                              ThroughMakej: true
+                            completion: Stay
+                          - type: Button
+                            action: ExecuteCommand
+                            style: Link
+                            command: PushSale
+                            label:
+                              text: Send to Closeveo
+
+                            visible: (sale, db, ctx) => CrmPush.TargetFor(db, sale.Tenant).Enabled && Access.CanWrite(ctx, db)
+                            parameters:
+                              Sale: (sale, db, ctx) => sale
+                            completion: Stay
+                  - type: Box
+                    surface: Surface
+                    padding: Md
+                    gap: Sm
+                    elements:
+                      - type: Field
+                        property: Name
+                        width: 480px
+
+                      - type: Field
+                        property: Customer
+                        width: 480px
+                        options: (sale, db, ctx) => CompanyActivity.Customers(db, ctx, sale.Customer)
+                        enabled: (sale, db, ctx) => SaleLocks.CustomerLock(db, sale) == ""
+                        tooltip: (sale, db, ctx) => SaleLocks.CustomerLock(db, sale)
+                      - type: Field
+                        property: Currency
+                        width: 240px
+                        enabled: (sale, db, ctx) => SaleLocks.CurrencyLock(db, sale) == ""
+                        tooltip: (sale, db, ctx) => SaleLocks.CurrencyLock(db, sale)
+                      - type: Field
+                        property: Process
+                        width: 480px
+                        options: (model, db, ctx) => ProcessUi.SaleProcesses(db.ProcessSet, db, ctx)
+                      - type: Field
+                        property: Purpose
+                        width: 480px
+                        label:
+                          text: Campaign
+
+                        options: (sale, db, ctx) => SalesInsights.CampaignOptions(db, ctx, sale)
+                        visible: (sale, db, ctx) => SalesInsights.CampaignOptions(db, ctx, sale).Any()
+                        enabled: (sale, db, ctx) => Access.CanWrite(ctx, db) && sale.ArchivedAt == null
+                        tooltip:
+                          text: Sets the purpose for the entire case, including past orders and the financial breakdown by purpose.
+
+                      - type: Stack
+                        direction: Horizontal
+                        gap: Sm
+                        elements:
+                          - type: Text
+                            content: (sale, db, ctx) => App.Translations.CaseDetailsResponsible
+                            width: 200px
+                          - type: Text
+                            content: (sale, db, ctx) => CaseHeader.DetailsResponsible(sale)
+                            style: Important
+                      - type: Stack
+                        visible: (sale, db, ctx) => CaseHeader.DetailsOrderNumbers(sale) != ""
+                        direction: Horizontal
+                        gap: Sm
+                        elements:
+                          - type: Text
+                            content: (sale, db, ctx) => App.Translations.CaseDetailsOrderNumber
+                            width: 200px
+                          - type: Text
+                            content: (sale, db, ctx) => CaseHeader.DetailsOrderNumbers(sale)
+                            style: Important
+                      - type: Stack
+                        visible: (sale, db, ctx) => sale.DeliveryApp != null && sale.DeliveryApp != ""
+                        direction: Horizontal
+                        gap: Sm
+                        elements:
+                          - type: Text
+                            content: (sale, db, ctx) => App.Translations.CaseDetailsDelivery
+                            width: 200px
+                          - type: Text
+                            content: (sale, db, ctx) => sale.DeliveryApp
+                            style: Important
+                      - type: Stack
+                        visible: (sale, db, ctx) => CaseHeader.DetailsDueDays(db, sale) != ""
+                        direction: Horizontal
+                        gap: Sm
+                        elements:
+                          - type: Text
+                            content: (sale, db, ctx) => App.Translations.CaseDetailsDueDays
+                            width: 200px
+                          - type: Text
+                            content: (sale, db, ctx) => CaseHeader.DetailsDueDays(db, sale)
+                            style: Important
+
+                  - type: Box
+                    surface: Surface
+                    padding: Md
+                    gap: Sm
+                    elements:
+                      - type: SectionHeader
+                        title: (sale, db, ctx) => App.Translations.CaseRedesignInvoicingSection
+                      - type: ColumnLayout
+                        columns:
+                          - - type: Field
+                              property: InvoiceDueDays
+                              width: 240px
+                            - type: Field
+                              property: InvoiceDeliveryDays
+                              width: 240px
+                            - type: Field
+                              property: InvoiceRequiredDays
+                              width: 240px
+                          - - type: Field
+                              property: CustomerOrderNumber
+                              width: 360px
+                            - type: Field
+                              property: InvoiceNote
+                              width: 480px
+                      - type: Text
+                        content: (sale, db, ctx) => CaseHeader.InvoicingDefaultsCaption(db, Scope.Intact(db, ctx, sale))
+accessCondition: (sale, db, ctx) => Scope.CanView(db, ctx, sale)

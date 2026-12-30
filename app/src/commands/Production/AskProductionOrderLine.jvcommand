@@ -1,0 +1,27 @@
+title:
+  text: Ask production
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return new CommandResult(true, MesProduction.AskForOrderLine(db, ctx, model.Entity, model.WantedBy));
+  }
+model:
+  attributes:
+    - type: DateTime
+      name: WantedBy
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Wanted by
+
+  references:
+    - type: Direct
+      name: Entity
+      entity: SalesOrderItem
+      defaultLabel:
+        text: Order line
+
+executeCondition: (model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Production) && Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Entity)

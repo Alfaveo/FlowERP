@@ -1,0 +1,56 @@
+id: ff62b55d-47a4-49fe-8731-47a7fd404147
+displayName: Finance Method
+displayNamePlural: Finance Methods
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 4a22aa9b-e6a4-4c9d-bcd1-0724b3b0c924
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: a0c4a31d-fb2e-4cbf-a5b5-09d141e51ed1
+    code: MONTHLY
+    Name:
+      text: Monthly amount
+
+  - id: fc693d7d-0f2a-4a53-a51e-9afe29764ed1
+    code: ONE_OFF
+    Name:
+      text: One-off
+
+  - id: add245d7-7dd9-4985-a9da-9d8a84497a1e
+    code: PERCENT_OF_REVENUE
+    Name:
+      text: Percent of revenue
+
+  - id: 3f836f12-54fa-4757-b71f-a8120aefe0d2
+    code: GROWTH
+    Name:
+      text: Growing amount
+
+  - id: e01a1fca-ba5c-4e30-a1c4-2c6354023ad9
+    code: HIRE
+    Name:
+      text: Hire a person
+
+  - id: 77205964-9af3-4254-91ad-e7945b4f598d
+    code: MARKETING
+    Name:
+      text: Marketing
+
+  - id: f6a12af9-2dd5-4b69-8a40-93f21fbc6a76
+    code: PRICE_CHANGE
+    Name:
+      text: Price change
+
+  - id: 3501a517-ca87-412b-b29b-cb9d3f631640
+    code: CUSTOMER_LOSS
+    Name:
+      text: Loss of a customer
+
+  - id: 6e3e996d-999c-44e6-8df6-d061307b90ac
+    code: COST_SAVING
+    Name:
+      text: Cost saving

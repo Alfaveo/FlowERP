@@ -1,0 +1,22 @@
+command: ImportCustomerOrder
+accessCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.ConfigImport) && Scope.Belongs(db, ctx, model.Service)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleImportCustomerOrder
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: File
+            - type: Field
+              property: Lines
+          - - type: Field
+              property: Service
+              options: (model, db, ctx) => ServiceArchive.Offered(Scope.Of(db, ctx, db.ServiceSet)).Where(s => s.Code != null && s.Code != "").OrderBy(s => s.Name)
+            - type: Field
+              property: DryRun

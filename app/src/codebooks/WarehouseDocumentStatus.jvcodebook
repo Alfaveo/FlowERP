@@ -1,0 +1,36 @@
+id: 6176813c-d27e-4ea1-947a-81f8c2f7b75b
+displayName: Warehouse Document Status
+displayNamePlural: Warehouse Document Statuses
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 34379645-f65a-427c-aa0a-290f674d53e6
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: cadfc40a-e8b1-4c20-9247-569c8b194438
+    code: FULFILLED
+    Name:
+      text: Fulfilled
+
+  - id: bba8900e-7be6-485e-89bc-c98997bdd25f
+    code: CANCELED
+    Name:
+      text: Cancelled
+
+  - id: 8ff467cc-7ed0-4878-aab3-e4a067c75926
+    code: DRAFT
+    Name:
+      text: Draft
+
+  - id: d56b786c-6188-42a8-a3dc-df90be7cc071
+    code: RESERVED
+    Name:
+      text: Reserved
+
+  - id: 552c08c5-875e-44fa-a774-bd057d2746ff
+    code: AWAITING_STOCK
+    Name:
+      text: Awaiting Stock

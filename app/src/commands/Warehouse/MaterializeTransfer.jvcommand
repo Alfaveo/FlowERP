@@ -1,0 +1,21 @@
+title:
+  text: Materialize Transfer
+
+code: |-
+  (model, db, ctx) =>
+  {
+      var stockTransfer = model.Entity;
+      if (stockTransfer == null || !Scope.CanChange(db, ctx, stockTransfer))
+          throw new BusinessException(App.Translations.MsgTenancyRecordNotOwn);
+
+      stockTransfer.Status = WarehouseDocumentStatus.FULFILLED;
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: StockTransfer
+      defaultLabel:
+        text: Entity
+
+executeCondition: (model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Access.CanWrite(ctx, db) && Scope.CanChange(db, ctx, model.Entity)

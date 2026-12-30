@@ -1,0 +1,37 @@
+command: AddPriceListItem
+address: standalone/add-price-list-item
+accessCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && model.PriceList != null && Scope.CanChange(db, ctx, model.PriceList)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.UnifiedPriceListAddItem
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Service
+              label:
+                text: Catalog item (service / subscription)
+
+              options: (model, db, ctx) => ServiceArchive.Offered(Scope.Of(db, ctx, db.ServiceSet))
+            - type: Field
+              property: Item
+              label:
+                text: Catalog item (goods)
+
+              options: (model, db, ctx) => Scope.Of(db, ctx, db.ItemSet)
+              visible: (model, db, ctx) => CustomerPriceListPairs.ShowsItems(db, ctx)
+            - type: Field
+              property: Name
+              label:
+                text: Custom name (leave empty for catalog name)
+
+          - - type: Field
+              property: Price
+            - type: Field
+              property: MinQuantity
+modalWindowSize: Medium

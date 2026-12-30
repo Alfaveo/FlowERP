@@ -1,0 +1,15 @@
+title:
+  text: On purchase status changed
+
+code: |-
+  (model, db, ctx) =>
+  {
+      App.Log.Info("[Process] " + ProcessEvents.OnPurchaseStatusChanged(db, model.Entity));
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Purchase
+      defaultLabel:
+        text: Purchase

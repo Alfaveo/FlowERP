@@ -1,0 +1,17 @@
+command: IssueApiToken
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleIssueApiToken
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: Stack
+        elements:
+          - type: Field
+            property: Tenant
+            options: (model, db, ctx) => TenancyUi.TokenTenants(db.TenantSet, db, ctx)
+          - type: Field
+            property: Name

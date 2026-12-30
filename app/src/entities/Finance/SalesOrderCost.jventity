@@ -1,0 +1,100 @@
+id: ee4d76c1-ba81-40c1-a1d8-dc1e907091de
+displayName:
+  text: Sales Order Cost
+
+displayNamePlural:
+  text: Sales Order Costs
+
+display: (item) => item.Name
+inherits:
+  - TimeStamp
+  - Originated
+  - ITenantOwned
+attributes:
+  - type: String
+    id: da5d75e5-ddd4-4c09-916d-ebfffda7c387
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: Decimal
+    id: ead43b63-5037-4a3b-bd31-e52651f75d60
+    name: Quantity
+    defaultLabel:
+      text: Quantity
+
+  - type: Decimal
+    id: b426ba45-2175-4f42-b0b4-711eab292f00
+    name: UnitCost
+    defaultLabel:
+      text: Unit Cost
+
+  - type: DateTime
+    id: 4c5733e6-21be-42ee-a64d-04bbfcf27d8e
+    name: Date
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Date
+
+  - type: String
+    id: 693d05a2-5eff-40ea-82b2-439900069a00
+    name: Note
+    defaultLabel:
+      text: Note
+
+  - type: String
+    id: 6efc5f2d-b60e-43a7-ac0b-24d344ce63e1
+    name: CrmId
+    defaultLabel:
+      text: External ID
+
+references:
+  - type: DirectNullable
+    id: 2188a49a-991a-4e78-bd64-823030ca83e6
+    name: Sale
+    entity: Sale
+    defaultLabel:
+      text: Case
+
+  - type: Direct
+    id: 5d99d1e6-87c7-4f9a-9515-2d4390e7c446
+    name: Order
+    entity: SalesOrder
+    defaultLabel:
+      text: Order
+
+  - type: DirectNullable
+    id: 7c3c52c2-8d08-43e8-8357-89b9e1e42918
+    name: IncomingInvoice
+    entity: IncomingInvoice
+    defaultLabel:
+      text: Supplier invoice
+
+  - type: DirectNullable
+    id: 15a907cf-e3f0-463d-882a-c8494c12a9a5
+    name: CostCategory
+    entity: CostCategory
+    defaultLabel:
+      text: Cost Category
+
+createCondition: (salesOrderCost, db, ctx) => Scope.CanSave(db, ctx, salesOrderCost, Permission.CostsView) && Origins.KeepsNew(salesOrderCost, ctx)
+updateCondition: (salesOrderCost, db, ctx) => Scope.CanSave(db, ctx, salesOrderCost, Permission.CostsView) && Origins.KeepsStored(db, salesOrderCost)
+deleteCondition: (salesOrderCost, db, ctx) => Scope.CanDelete(db, ctx, salesOrderCost, Permission.CostsView)
+businessEvents:
+
+  - command: OnSalesOrderCostFinance
+    triggers:
+      - type: EntityCreated
+      - type: EntityUpdated
+    executionMode: Inline
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+      Deleted: (changes, db, ctx) => false
+  - command: OnSalesOrderCostFinance
+    triggers:
+      - type: EntityDeleted
+    executionMode: Inline
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+      Deleted: (changes, db, ctx) => true

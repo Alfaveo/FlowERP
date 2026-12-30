@@ -1,0 +1,45 @@
+crudlApis:
+  - endpointName: v1/items
+    entity: Item
+    createActionMapping:
+      rootMapping:
+        entity: Item
+        fields:
+          - alias: code
+            attribute: Code
+          - alias: ean
+            attribute: EAN
+          - Name
+          - codebook: TaxType
+            outputType: AttributeValue
+            virtualAttribute: Id
+            attribute: TaxType
+          - entity: UnitOfMeasure
+            outputType: AttributeValue
+            virtualAttribute: Id
+            attribute: UnitOfMeasure
+          - Weight
+          - Description
+        outputType: Object
+    updateActionMapping:
+      rootMapping:
+        entity: Item
+        fields:
+          - Name
+          - alias: ean
+            attribute: EAN
+          - alias: code
+            attribute: Code
+          - Description
+          - codebook: TaxType
+            attribute: TaxType
+          - entity: UnitOfMeasure
+            attribute: UnitOfMeasure
+          - Weight
+        outputType: Object
+    authentication: Custom
+    allowedUsers:
+      - API
+    customAuthentication: Partner token
+    dataSource: (db, ctx) => Scope.Of(db, ctx, db.ItemSet)
+    autoAttributeCamelCase: true

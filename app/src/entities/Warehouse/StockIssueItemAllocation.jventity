@@ -1,0 +1,48 @@
+id: d2dc63f7-7d5d-4d17-bb73-4278d4e31197
+displayName:
+  text: Stock Issue Item Allocation
+
+displayNamePlural:
+  text: Stock Issue Item Allocations
+
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 0a0defb0-97cc-45ac-87d5-653bd888761d
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: Decimal
+    id: 8421e71b-96f3-492a-8f5a-8e174abf571b
+    name: Quantity
+    defaultLabel:
+      text: Quantity
+
+references:
+  - type: Direct
+    id: 74609e4c-0db8-4c03-867f-9647cea47a6b
+    name: StockIssueItem
+    entity: StockIssueItem
+    defaultLabel:
+      text: Stock Issue Item
+
+  - type: Direct
+    id: 32959762-cfc6-42a1-9af4-9e11525c7a07
+    name: InventoryItem
+    entity: InventoryItem
+    defaultLabel:
+      text: Inventory Item
+
+  - type: Direct
+    id: 5c061b2b-a971-48e9-9b06-feffceea7081
+    name: Warehouse
+    entity: Warehouse
+    defaultLabel:
+      text: Warehouse
+
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)
+createCondition: (stockIssueItemAllocation, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse)
+updateCondition: (stockIssueItemAllocation, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse)
+deleteCondition: (stockIssueItemAllocation, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse)

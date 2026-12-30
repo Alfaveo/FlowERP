@@ -1,0 +1,15 @@
+title:
+  text: On Purchase Enquiry Create
+
+code: |-
+  (model, db, ctx) =>
+  {
+      if (!model.Entity.IsMined) NumberSeriesService.Assign(model.Entity);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: PurchaseEnquiry
+      defaultLabel:
+        text: Entity

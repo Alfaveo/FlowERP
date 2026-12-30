@@ -1,0 +1,36 @@
+id: c3bda40a-f4f3-427b-b5e0-c87d83927b7d
+displayName: Cost Classification
+displayNamePlural: Cost Classifications
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: fd2c77cd-92d0-4494-aca2-9dedf633f2b9
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: b1e2a827-c906-4a18-9851-d0fc30541459
+    code: NONE
+    Name:
+      text: Not classified
+
+  - id: 3ef0a72a-ee0e-4941-b22c-e7df742f48ec
+    code: ACCOUNT
+    Name:
+      text: By the account
+
+  - id: d1ea9113-acda-4967-ab51-3837a5d98ceb
+    code: SUPPLIER
+    Name:
+      text: 'By the supplier''s history'
+
+  - id: 370758a5-7b02-4fc3-b956-71a2f5a352f7
+    code: AI
+    Name:
+      text: AI suggestion
+
+  - id: 89d11404-638c-4ed2-98b0-a1ce6b1f3fe9
+    code: PERSON
+    Name:
+      text: Confirmed

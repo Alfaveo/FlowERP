@@ -1,0 +1,18 @@
+entity: PurchaseOffer
+entityPage: Create
+address: purchaseoffer-create
+elements:
+  - type: PageHeader
+    title:
+      text: Purchase Offer
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Purchase Offer detail
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: Stack

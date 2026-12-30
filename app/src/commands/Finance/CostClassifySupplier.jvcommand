@@ -1,0 +1,40 @@
+title:
+  text: Classify all of the supplier
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      Access.Require(ctx, db, Permission.CostsView);
+
+      var supplier = Scope.Own(db, ctx, model.Supplier) ?? throw new BusinessException(App.Translations.MsgTenancyRecordNotOwn);
+      if (!Scope.Belongs(db, ctx, model.CostCategory, model.Purpose))
+          throw new BusinessException(App.Translations.MsgTenancyRecordNotOwn);
+
+      var purposes = CostPurposes.SetLines(db, CostClassifier.OpenLines(db, supplier), model.Purpose);
+      var message = CostClassifier.ClassifySupplier(db, supplier, model.CostCategory);
+      return new CommandResult(true, purposes > 0 ? message + " " + string.Format(App.Translations.MsgFinPurposeLines, purposes, model.Purpose.Name) : message);
+  }
+model:
+  references:
+    - type: Direct
+      name: Supplier
+      entity: Supplier
+      defaultLabel:
+        text: Supplier
+
+    - type: DirectNullable
+      name: CostCategory
+      entity: CostCategory
+      defaultLabel:
+        text: Cost category
+
+    - type: DirectNullable
+      name: Purpose
+      entity: Purpose
+      options: (model, db, ctx) => Scope.Of(db, ctx, db.PurposeSet).Where(p => p.Active)
+      defaultLabel:
+        text: Purpose
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.CostsView) && Scope.Belongs(db, ctx, model.Supplier, model.CostCategory, model.Purpose)

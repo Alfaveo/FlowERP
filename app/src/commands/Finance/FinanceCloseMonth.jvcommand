@@ -1,0 +1,11 @@
+title:
+  text: Close the month
+
+resultType: RedirectResult
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return FinanceOutlook.CloseMonth(db, ctx);
+  }
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) && Access.Can(ctx, db, Permission.ReportsView) && FinanceOutlook.CanCloseMonth(db, ctx)

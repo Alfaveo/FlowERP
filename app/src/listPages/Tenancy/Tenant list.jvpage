@@ -1,0 +1,49 @@
+address: tenants-list
+
+accessCondition: (model, db, ctx) => TenantModules.MenuShowsSwitcher(db) || TenancyUi.IsDeveloper(ctx)
+elements:
+  - type: PageHeader
+    title:
+      text: Tenants
+
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: Tenant create
+        visible: (model, db, ctx) => TenancyUi.IsDeveloper(ctx)
+        openTarget: Modal
+        label:
+          text: New tenant
+
+        icon: Create
+  - type: DataGrid
+    dataSource: (_, db, ctx) => TenancyUi.Tenants(db.TenantSet, db, ctx)
+    entity: Tenant
+    pageSize: 50
+    columns:
+      - type: Entity
+        name: Code
+        label:
+          text: Code
+
+        value: (tenant, model, db, ctx) => tenant
+        display: (tenant, model, db, ctx) => tenant.Code
+        detailPage: Tenant detail
+      - type: Text
+        name: Name
+        label:
+          text: Name
+
+        value: (tenant, model, db, ctx) => tenant.Name
+      - type: Text
+        name: Active
+        label:
+          text: Active
+
+        value: '(tenant, model, db, ctx) => tenant.Active ? App.Translations.ValueActive : App.Translations.ValueInactive'
+    filtersView:
+      elements:
+        - type: Stack
+    pageModel: true
+    fullPage: true

@@ -1,0 +1,19 @@
+title:
+  text: Create Purchase Order From Offer
+
+code: |-
+  (model, db, ctx) =>
+  {
+      var purchaseOffer = model.Entity;
+
+      PurchaseWorkflowHandler.OfferToOrder(db, purchaseOffer);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: PurchaseOffer
+      defaultLabel:
+        text: Entity
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Entity)

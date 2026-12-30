@@ -1,0 +1,152 @@
+
+
+tokens:
+  font.body: { light: 'Inter, "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif' }
+  font.heading: { light: 'Inter, "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif' }
+  font.monospace: { light: '"Cascadia Code", "JetBrains Mono", ui-monospace, Consolas, monospace' }
+  borderRadius.sm: { light: '0.375rem' }
+  borderRadius.md: { light: '0.5rem' }
+  borderRadius.lg: { light: '0.875rem' }
+  borderRadius.xl: { light: '1rem' }
+  boxShadow.sm: { light: '0 1px 2px 0 rgb(44 21 24 / 0.05)', dark: '0 1px 2px 0 rgb(0 0 0 / 0.35)' }
+  boxShadow.md: { light: '0 6px 18px -4px rgb(44 21 24 / 0.09)', dark: '0 8px 24px -6px rgb(0 0 0 / 0.45)' }
+
+  color.primary.lightest: { light: '#f8ebf0', dark: '#45192d' }
+  color.primary.light: { light: '#a1295e', dark: '#fbd4e2' }
+  color.primary.main: { light: '#8b2252', dark: '#f6b8ce' }
+  color.primary.dark: { light: '#701a41', dark: '#f8c4d7' }
+  color.primary.darkest: { light: '#4a102b', dark: '#fce3ec' }
+  color.primary.contrastText: { light: '#ffffff', dark: '#1c0d13' }
+  color.secondary.darkest: { light: '#5e4944', dark: '#c7b8bc' }
+
+  color.info.lightest: { light: '#eff6ff', dark: '#17233a' }
+  color.info.main: { light: '#3b82f6', dark: '#60a5fa' }
+  color.info.darkest: { light: '#1d4ed8', dark: '#bfdbfe' }
+  color.info.tintText: { light: '#1e40af', dark: '#dbeafe' }
+  color.success.lightest: { light: '#ecfdf5', dark: '#122921' }
+  color.success.main: { light: '#10b981', dark: '#34d399' }
+  color.success.darkest: { light: '#047857', dark: '#a7f3d0' }
+  color.success.tintText: { light: '#166534', dark: '#d1fae5' }
+  color.warning.lightest: { light: '#fffbeb', dark: '#2d2112' }
+  color.warning.main: { light: '#f59e0b', dark: '#fbbf24' }
+  color.warning.darkest: { light: '#b45309', dark: '#fde68a' }
+  color.warning.tintText: { light: '#92400e', dark: '#fef3c7' }
+  color.danger.lightest: { light: '#fff1f2', dark: '#341620' }
+  color.danger.main: { light: '#e5484d', dark: '#fb7185' }
+  color.danger.darkest: { light: '#b91c1c', dark: '#fecdd3' }
+  color.danger.tintText: { light: '#991b1b', dark: '#ffe4e6' }
+
+  surface.primary.main: { light: '#ffffff', dark: '#1c1518' }
+  surface.primary.primaryText: { light: '#2c1518', dark: '#f5edf0' }
+  surface.primary.secondaryText: { light: '#5e4944', dark: '#b8a5ac' }
+  surface.secondary.main: { light: '#f9f4ee', dark: '#241c20' }
+  surface.secondary.primaryText: { light: '#2c1518', dark: '#f5edf0' }
+  surface.secondary.secondaryText: { light: '#5e4944', dark: '#b8a5ac' }
+
+  navigation.background: { light: '#231019', dark: '#14090f' }
+  navigation.primaryText: { light: '#fdf4f7', dark: '#fdf4f7' }
+  navigation.secondaryText: { light: '#c4a6b2', dark: '#b89aa6' }
+  navigation.iconColor: { light: '#f3a4c2', dark: '#f3a4c2' }
+  navigation.hoverBackground: { light: '#351826', dark: '#24101a' }
+  navigation.activeBackground: { light: '#471f33', dark: '#361626' }
+  navigation.hoverOverlay: { light: 'rgb(255 255 255 / 0.08)', dark: 'rgb(255 255 255 / 0.08)' }
+
+  component.appshelllayout.background: { light: '#faf6f2', dark: '#140f12' }
+  component.appshelllayout.sidebarPadding: { light: '0.75rem' }
+  component.appshelllayout.pagePadding: { light: '1.5rem' }
+  component.appshelllayout.pagePaddingTop: { light: '1rem' }
+  component.appshelllayout.tabletPagePadding: { light: '1rem' }
+  component.appshelllayout.mobilePagePadding: { light: '0.75rem' }
+  component.appshelllayout.panel.background: { light: '#faf6f2', dark: '#140f12' }
+  component.appshelllayout.panel.borderColor: { light: '#3d1c2c', dark: '#2e1a24' }
+  component.appshelllayout.panel.borderRadius: { light: '1rem' }
+  component.appshelllayout.panel.marginRight: { light: '0.625rem' }
+  component.appshelllayout.panel.marginBottom: { light: '0.625rem' }
+  component.appshelllayout.panel.boxShadow: { light: '0 12px 36px -12px rgb(35 16 25 / 0.35)', dark: 'none' }
+
+  component.appshelllayout.search.background: { light: '#331725', dark: '#210f18' }
+  component.appshelllayout.search.hoverBackground: { light: '#401d2f', dark: '#2c1420' }
+  component.appshelllayout.search.borderColor: { light: '#52263d', dark: '#3c1d2d' }
+  component.appshelllayout.search.focusBorderColor: { light: '#f3a4c2', dark: '#f3a4c2' }
+  component.appshelllayout.search.color: { light: '#f3e5eb', dark: '#f3e5eb' }
+
+  component.appmenu.item.borderRadius: { light: '$.borderRadius.md' }
+  component.appmenu.item.paddingVertical: { light: '0.5rem' }
+  component.appmenu.item.fontSize: { light: '$.fontSize.md' }
+  component.appmenu.item.active.color: { light: '#ffffff', dark: '#ffffff' }
+  component.appmenu.item.active.indicatorWidth: { light: '3px' }
+  component.appmenu.item.active.indicatorColor: { light: '#f59e0b', dark: '#fbbf24' }
+  component.appmenu.badge.background: { light: '#a1295e', dark: '#c73873' }
+  component.appmenu.badge.color: { light: '#ffffff', dark: '#ffffff' }
+  component.appmenu.section.color: { light: '#a88795', dark: '#947482' }
+  component.appmenu.section.fontSize: { light: '$.fontSize.xs' }
+  component.appmenu.submenu.borderColor: { light: '#4a2336', dark: '#381b29' }
+  component.appmenu.expandedItem.normal.color: { light: '$.navigation.primaryText' }
+  component.appmenu.expandedItem.hover.color: { light: '$.navigation.primaryText' }
+  component.appmenu.expandedSubmenu.background: { light: 'transparent' }
+  component.appmenu.expandedSubmenu.borderLeft: { light: '0px' }
+  component.appmenu.expandedSubitem.normal.color: { light: '$.navigation.secondaryText' }
+  component.appmenu.expandedSubitem.normal.background: { light: 'transparent' }
+  component.appmenu.expandedSubitem.hover.color: { light: '$.navigation.primaryText' }
+  component.appmenu.expandedSubitem.hover.background: { light: '$.navigation.hoverBackground' }
+  component.appmenu.expandedSubitem.active.color: { light: '#ffffff', dark: '#ffffff' }
+
+  component.page.paddingHorizontal: { light: '0px' }
+  component.pageheader.background: { light: 'transparent' }
+  component.pageheader.borderWidth: { light: '0px' }
+  component.pageheader.paddingTop: { light: '0px' }
+  component.pageheader.paddingBottom: { light: '0.75rem' }
+  component.pageheader.titleFontSize: { light: '1.625rem' }
+  component.pageheader.titleFontWeight: { light: '700' }
+  component.pageheader.titleLetterSpacing: { light: '-0.02em' }
+
+  component.sectionheader.background: { light: 'transparent' }
+  component.sectionheader.borderColor: { light: '#e8e0d8', dark: '#352a30' }
+  component.sectionheader.borderRadius: { light: '0px' }
+  component.sectionheader.paddingHorizontal: { light: '0px' }
+  component.sectionheader.paddingVertical: { light: '$.space.2' }
+  component.sectionheader.titleFontSize: { light: '1.0625rem' }
+  component.sectionheader.titleFontWeight: { light: '700' }
+
+  component.layout.borderRadius: { light: '$.borderRadius.lg' }
+  component.layout.borderColor: { light: '#e8e0d8', dark: '#352a30' }
+  component.layout.surface.background: { light: '#ffffff', dark: '#1d161a' }
+  component.layout.surface.boxShadow: { light: '0 0 0 1px #e8e0d8, 0 2px 8px -2px rgb(44 21 24 / 0.06)', dark: '0 0 0 1px #352a30' }
+
+  component.card.borderWidth: { light: '1px' }
+  component.card.borderColor: { light: '#e8e0d8', dark: '#352a30' }
+  component.card.padding: { light: '1.25rem' }
+
+  component.datagrid.borderColor: { light: '#e8e0d8', dark: '#352a30' }
+  component.datagrid.borderRadius: { light: '$.borderRadius.lg' }
+  component.datagrid.boxShadow: { light: '0 1px 3px 0 rgb(44 21 24 / 0.04)', dark: 'none' }
+  component.datagrid.header.background: { light: '#f8f2ea', dark: '#241c20' }
+  component.datagrid.header.borderColor: { light: '#e8e0d8', dark: '#352a30' }
+  component.datagrid.header.color: { light: '$.surface.secondary.secondaryText' }
+  component.datagrid.header.fontSize: { light: '0.75rem' }
+  component.datagrid.row.borderColor: { light: '#f1ebe4', dark: '#2b2227' }
+
+  component.input.borderRadius: { light: '$.borderRadius.md' }
+  component.input.default.border: { light: '#d9cfc5', dark: '#42353c' }
+  component.input.disabled.background: { light: '#f4ede4', dark: '#241c20' }
+  component.input.disabled.color: { light: '$.surface.secondary.secondaryText' }
+  component.input.label.color: { light: '#54403c', dark: '#c4b3b9' }
+  component.input.label.disabledColor: { light: '#5c4844', dark: '#9e8e94' }
+  component.input.label.fontSize: { light: '0.8125rem' }
+  component.input.label.fontWeight: { light: '600' }
+  component.input.placeholdercolor: { light: '#6b5550', dark: '#9e8e94' }
+
+  component.button.borderRadius: { light: '$.borderRadius.md' }
+  component.button.fontWeight: { light: '600' }
+  component.button.solidBoxShadow: { light: '0 1px 2px 0 rgb(44 21 24 / 0.08)', dark: 'none' }
+  component.button.solidHoverBoxShadow: { light: '0 2px 4px 0 rgb(44 21 24 / 0.12)', dark: 'none' }
+
+  component.tag.borderRadius: { light: '999px' }
+  component.statistic.valueFontSize: { light: '1.5rem' }
+
+  component.chart.series1: { light: '#8b2252', dark: '#f472b6' }
+  component.chart.series2: { light: '#0ea5e9', dark: '#38bdf8' }
+  component.chart.series3: { light: '#10b981', dark: '#34d399' }
+  component.chart.series4: { light: '#f59e0b', dark: '#fbbf24' }
+  component.chart.series5: { light: '#e5484d', dark: '#fb7185' }
+  component.chart.series6: { light: '#8b5cf6', dark: '#a78bfa' }

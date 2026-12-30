@@ -1,0 +1,42 @@
+title:
+  text: Add Stock Transfer Item
+
+code: |-
+  (model, db, ctx) =>
+  {
+      if (model.StockTransfer == null || !Scope.Belongs(db, ctx, model.StockTransfer, model.InventoryItem, model.SourceWarehouse))
+          throw new BusinessException(App.Translations.MsgTenancyRecordNotOwn);
+      model.StockTransfer.Items.Add(new StockTransferItem
+      {
+          Item = model.InventoryItem.Item,
+          Name = model.InventoryItem.Name,
+          Quantity = model.Quantity,
+      });
+  }
+model:
+  attributes:
+    - type: Decimal
+      name: Quantity
+      defaultLabel:
+        text: Quantity
+
+  references:
+    - type: Direct
+      name: StockTransfer
+      entity: StockTransfer
+      defaultLabel:
+        text: Stock Transfer
+
+    - type: Direct
+      name: InventoryItem
+      entity: InventoryItem
+      defaultLabel:
+        text: Inventory Item
+
+    - type: Direct
+      name: SourceWarehouse
+      entity: Warehouse
+      defaultLabel:
+        text: Source Warehouse
+
+executeCondition: (model, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.StockTransfer, model.InventoryItem, model.SourceWarehouse)

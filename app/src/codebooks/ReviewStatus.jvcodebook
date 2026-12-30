@@ -1,0 +1,18 @@
+id: 2357c87a-5439-4993-afb8-1b02e5c98c26
+displayName: Review Status
+displayNamePlural: Review Statuses
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: be0aab87-1c2f-40db-b7ff-4680fb1b8abd
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: ec24b8e3-afaf-4290-9dbe-7bb078a16ae2
+    code: IS_KNOWN
+    Name: IsKnown
+  - id: 450c91a3-fe03-4fc7-9cd1-16d104df8b4e
+    code: IS_UNKNOWN
+    Name: IsUnknown

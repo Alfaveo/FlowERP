@@ -1,0 +1,33 @@
+command: ConfirmCostLine
+
+accessCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.CostsView) && Access.CanWrite(ctx, db) && model.Line != null && Scope.Belongs(db, ctx, model.Line, model.CostCategory)
+modalWindowSize: Small
+elements:
+  - type: PageHeader
+    title:
+      text: Category of the cost
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: Text
+        content: '(model, db, ctx) => Scope.Own(db, ctx, model.Line, r => r.Name + ", " + CostsUi.LineAmountText(r)) ?? ""'
+        style: Important
+      - type: Field
+        property: Line
+        options: (model, db, ctx) => Scope.IncomingInvoiceItems(db, ctx, db.IncomingInvoiceItemSet)
+        enabled: false
+
+      - type: Field
+        property: CostCategory
+        options: (model, db, ctx) => CostsUi.ChoosableCategories(db.CostCategorySet, db, ctx, model.Line)
+        value: (model, db, ctx) => CostsUi.OwnCategory(db, ctx, Scope.Own(db, ctx, model.Line))
+        validators:
+          - message:
+              text: Choose the category of the cost
+
+            severity: Error
+            when: (model, db, ctx) => model.CostCategory != null

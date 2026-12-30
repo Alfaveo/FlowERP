@@ -1,0 +1,23 @@
+displayName: IOffer
+displayNamePlural: IOffers
+attributes:
+  - type: DateTime
+    id: bf6d22ef-78d2-4468-ba7c-6941e50a52e9
+    name: ValidUntil
+    dateTimeKind: DateOnly
+    defaultLabel:
+      text: Valid Until
+
+  - type: String
+    id: 491e4177-99d1-4ede-a8b6-a64c69b5f3b8
+    name: Note
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Note
+
+  - type: String
+    id: 0023915f-a488-4db7-90fa-9050c0c66faa
+    name: Conditions
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Conditions

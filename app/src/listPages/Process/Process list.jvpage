@@ -1,0 +1,77 @@
+address: process-list
+elements:
+  - type: PageHeader
+    title:
+      text: Processes
+
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: Process create
+        openTarget: Modal
+        label:
+          text: New process
+
+        icon: Create
+  - type: DataGrid
+    dataSource: (_, db, ctx) => ProcessUi.Processes(db.ProcessSet, db, ctx)
+    entity: Process
+    pageSize: 50
+    columns:
+      - type: Entity
+        name: Code
+        label:
+          text: Code
+
+        value: (process, model, db, ctx) => process
+        display: (process, model, db, ctx) => process.Code
+        detailPage: Process detail
+      - type: Text
+        name: Name
+        label:
+          text: Name
+
+        value: (process, model, db, ctx) => process.Name
+      - type: Text
+        name: Kind
+        label:
+          text: Kind
+
+        value: (process, model, db, ctx) => process.Kind.Name
+      - type: Text
+        name: Invoicing
+        label:
+          text: Invoicing
+
+        value: (process, model, db, ctx) => process.Invoicing.Name
+      - type: Text
+        name: Archived
+        label:
+          text: Archived
+
+        value: '(process, model, db, ctx) => process.Archived ? "✓" : ""'
+    filters:
+      - name: Name
+        label:
+          text: Name
+
+        constraint: Contains
+        value: (process) => process.Name
+      - name: Code
+        label:
+          text: Code
+
+        constraint: Contains
+        value: (process) => process.Code
+    filtersView:
+      elements:
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: Name
+            - - type: Field
+                property: Code
+    pageModel: true
+    density: Compact
+    fullPage: true

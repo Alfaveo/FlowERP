@@ -1,0 +1,23 @@
+title:
+  text: Add selected from catalog
+
+code: |-
+  (model, db, ctx) =>
+  {
+      CaseCatalog.AddMany(db, model.Sale, model.Selection.Query().ToList());
+  }
+model:
+  references:
+    - type: Direct
+      name: Sale
+      entity: Sale
+      defaultLabel:
+        text: Business case
+
+    - type: EntityManyToMany
+      name: Selection
+      entity: PriceListItem
+      defaultLabel:
+        text: Selection
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && model.Sale != null && Scope.Belongs(db, ctx, model.Sale, model.Selection)

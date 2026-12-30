@@ -1,0 +1,31 @@
+entity: HrMeeting
+entityPage: Create
+address: hrmeeting-create
+elements:
+  - type: PageHeader
+    title:
+      text: HR Meeting
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: HR Meeting detail
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Date
+                - type: Field
+                  property: ManagerFeedback
+                - type: Field
+                  property: Person
+                  options: (model, db, ctx) => Scope.Of(db, ctx, db.PersonSet)
+                  enabled: false
+              - - type: Field
+                  property: Name
+                - type: Field
+                  property: SelfFeedback

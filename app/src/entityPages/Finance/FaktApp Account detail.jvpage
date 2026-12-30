@@ -1,0 +1,25 @@
+entity: FaktAppAccount
+entityPage: Detail
+address: faktapp-account-detail
+elements:
+  - type: PageHeader
+    title:
+      text: FaktApp Account
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Code
+                - type: Field
+                  property: Archived
+              - - type: Field
+                  property: Name
+accessCondition: (faktAppAccount, db, ctx) => Scope.CanView(db, ctx, faktAppAccount)

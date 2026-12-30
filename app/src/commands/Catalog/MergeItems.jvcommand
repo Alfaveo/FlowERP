@@ -1,0 +1,13 @@
+title:
+  text: Merge Items
+
+code: (model, db, ctx) => AddItemsToDocumentHelper.MergeInvoiceLines(db, model.Selection.Query())
+model:
+  references:
+    - type: EntityManyToMany
+      name: Selection
+      entity: OutgoingInvoiceItem
+      defaultLabel:
+        text: Selection
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.InvoiceDraftEdit) && Scope.Belongs(db, ctx, model.Selection) && model.Selection.Query().All(l => l.Invoice.Status == OutgoingInvoiceStatus.DRAFT && (l.Invoice.FaktAppID == null || l.Invoice.FaktAppID == "")) && model.Selection.Query().Select(l => l.Invoice.Id).Distinct().Count() <= 1

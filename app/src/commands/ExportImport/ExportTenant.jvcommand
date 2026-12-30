@@ -1,0 +1,22 @@
+title:
+  text: Export tenant (yaml)
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      var tenant = model.Tenant ?? TenantContext.Current(db, ctx);
+      if (!TenancyUi.Can(db, ctx, tenant, Permission.ConfigImport))
+          throw new BusinessException(string.Format(App.Translations.MsgExpConfigImportPermission, tenant.Code));
+      var yaml = TenantYaml.Export(db, tenant);
+      return new Jetveo.Runtime.Api.Commands.DocumentResult($"tenant-{tenant.Code}.yaml", yaml, "", new Jetveo.Runtime.Api.Commands.DocumentResult.Options(ShowPreview: false, DownloadAsAttachment: true));
+  }
+model:
+  references:
+    - type: DirectNullable
+      name: Tenant
+      entity: Tenant
+      defaultLabel:
+        text: Tenant
+
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.ConfigImport)

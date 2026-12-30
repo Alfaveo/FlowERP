@@ -1,0 +1,119 @@
+entity: InventoryItem
+entityPage: Detail
+address: inventoryitem-detail
+elements:
+  - type: PageHeader
+    title:
+      text: Inventory Item
+
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Inventory Item list
+        label:
+          text: List
+
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Name
+              - - type: Field
+                  property: InitialQuantity
+                - type: Field
+                  property: QuantityAvailable
+                - type: Field
+                  property: QuantityReserved
+                - type: Field
+                  property: StockReceiptItem
+                  options: (model, db, ctx) => Scope.StockReceiptItems(db, ctx, db.StockReceiptItemSet)
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: DataGrid
+                  pageSize: 100
+                  label:
+                    text: Transfers
+
+                  dataSource: (inventoryItem, db, ctx) => db.StockTransferItemAllocationSet.Where(a => a.InventoryItem == inventoryItem)
+                  entity: StockTransferItemAllocation
+                  columns:
+                    - type: Text
+                      name: Name
+                      label:
+                        text: Name
+
+                      value: (stockTransferItemAllocation, model, db, ctx) => stockTransferItemAllocation.Name
+                    - type: Decimal
+                      name: Quantity
+                      label:
+                        text: Quantity
+
+                      value: (stockTransferItemAllocation, model, db, ctx) => stockTransferItemAllocation.Quantity
+                    - type: Entity
+                      name: StockTransfer
+                      label:
+                        text: Stock Transfer
+
+                      value: (stockTransferItemAllocation, model, db, ctx) => stockTransferItemAllocation.StockTransferItem.StockTransfer
+                      display: (stockTransferItemAllocation, model, db, ctx) => stockTransferItemAllocation.StockTransferItem.StockTransfer.Number
+                      detailPage: Stock Transfer detail
+                    - type: Entity
+                      name: Warehouse
+                      label:
+                        text: Warehouse
+
+                      value: (stockTransferItemAllocation, model, db, ctx) => stockTransferItemAllocation.StockTransferItem.StockTransfer.DestinationWarehouse
+                      display: (stockTransferItemAllocation, model, db, ctx) => stockTransferItemAllocation.StockTransferItem.StockTransfer.DestinationWarehouse.Name
+                      detailPage: Warehouse detail
+                  filtersView:
+                    elements:
+                      - type: Stack
+              - - type: DataGrid
+                  pageSize: 100
+                  label:
+                    text: Issues
+
+                  dataSource: (inventoryItem, db, ctx) => db.StockIssueItemAllocationSet.Where(a => a.InventoryItem == inventoryItem)
+                  entity: StockIssueItemAllocation
+                  columns:
+                    - type: Text
+                      name: Name
+                      label:
+                        text: Name
+
+                      value: (stockIssueItemAllocation, model, db, ctx) => stockIssueItemAllocation.Name
+                    - type: Decimal
+                      name: Quantity
+                      label:
+                        text: Quantity
+
+                      value: (stockIssueItemAllocation, model, db, ctx) => stockIssueItemAllocation.Quantity
+                    - type: Entity
+                      name: StockIssue
+                      label:
+                        text: Stock Issue
+
+                      value: (stockIssueItemAllocation, model, db, ctx) => stockIssueItemAllocation.StockIssueItem.StockIssue
+                      display: (stockIssueItemAllocation, model, db, ctx) => stockIssueItemAllocation.StockIssueItem.StockIssue.Number
+                      detailPage: Stock Issue detail
+                    - type: Entity
+                      name: Order
+                      label:
+                        text: Order
+
+                      value: (stockIssueItemAllocation, model, db, ctx) => stockIssueItemAllocation.StockIssueItem.StockIssue.Order
+                      display: (stockIssueItemAllocation, model, db, ctx) => stockIssueItemAllocation.StockIssueItem.StockIssue.Order.Number
+                      detailPage: Sales Order detail
+                  filtersView:
+                    elements:
+                      - type: Stack
+accessCondition: (inventoryItem, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Scope.CanView(db, ctx, inventoryItem.Item)

@@ -1,0 +1,21 @@
+id: f0106df4-e029-4121-a8b1-fbc3a59bfe80
+displayName: Person Status
+displayNamePlural: Person Statuses
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: f25fdb39-a4ca-4779-a3f5-30026f3a1019
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: c481d330-25d5-4208-86b8-f709d1b1fe04
+    code: ACTIVE
+    Name:
+      text: Active
+
+  - id: a325673f-159d-4571-b4b5-0a74c0d56b2f
+    code: INACTIVE
+    Name:
+      text: Inactive

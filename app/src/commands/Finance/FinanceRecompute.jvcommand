@@ -1,0 +1,13 @@
+title:
+  text: Recompute finance
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      Access.Require(ctx, db, Permission.ReportsView);
+      var tenant = Fin.Current(db, ctx);
+      return new CommandResult(true, FinanceAlerts.Recompute(db, tenant));
+  }
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.ReportsView)

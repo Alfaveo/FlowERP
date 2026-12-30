@@ -1,0 +1,11 @@
+title:
+  text: Daily Agent
+
+code: |-
+  (model, db, ctx) => { DailyJobs.Run(db); }
+executeCondition: (model, db, ctx) => TenancyUi.IsScheduler(ctx)
+scheduledTasks:
+  - technicalUser: Scheduler
+    scheduleType: Daily
+    scheduledTimes:
+      - '00:00'

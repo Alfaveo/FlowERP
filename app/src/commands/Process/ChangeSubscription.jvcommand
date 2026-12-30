@@ -1,0 +1,52 @@
+title:
+  text: Change the subscription from a date
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var subscription = Scope.Own(db, ctx, model.Subscription) ?? throw new BusinessException(App.Translations.MsgTenancyRecordNotOwn);
+      var next = CaseLines.ChangeFrom(db, subscription, model.From, model.Name, model.Description, model.Quantity, model.UnitPrice, model.DiscountPercent);
+      App.Log.Info($"[Process] subscription {next.Name} from {next.ValidFrom:yyyy-MM-dd}");
+  }
+model:
+  attributes:
+    - type: DateTime
+      name: From
+      dateTimeKind: DateOnly
+      defaultLabel:
+        text: From
+
+    - type: String
+      name: Name
+      defaultLabel:
+        text: Name
+
+    - type: String
+      name: Description
+      defaultLabel:
+        text: Description
+
+    - type: Decimal
+      name: Quantity
+      defaultLabel:
+        text: Quantity
+
+    - type: Decimal
+      name: UnitPrice
+      defaultLabel:
+        text: Unit price
+
+    - type: Decimal
+      name: DiscountPercent
+      defaultLabel:
+        text: Discount %
+
+  references:
+    - type: Direct
+      name: Subscription
+      entity: SalesSubscription
+      defaultLabel:
+        text: Subscription
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Subscription)

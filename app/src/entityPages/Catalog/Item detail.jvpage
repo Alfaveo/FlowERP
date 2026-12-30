@@ -1,0 +1,405 @@
+entity: Item
+entityPage: Detail
+address: item-detail
+elements:
+  - type: PageHeader
+    title: (item, db, ctx) => PageTitles.Of(item.Name, "Item", "Item")
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Item list
+        label:
+          text: List
+
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Name
+                - type: Field
+                  property: Code
+                  validators:
+                    - message:
+                        text: This code already exists!
+
+                      severity: Error
+                      when: (item, db, ctx) => !Scope.Of(db, ctx, db.ItemSet).Where(i => i != item).Any(i => i.Code.ToLower() == item.Code.ToLower()) && !string.IsNullOrEmpty(item.Code)
+                - type: Field
+                  property: EAN
+                - type: Field
+                  property: TaxType
+                - type: Field
+                  property: Description
+              - - type: Field
+                  property: UnitOfMeasure
+                - type: Field
+                  property: WeightUnit
+                - type: Field
+                  property: Weight
+              - - type: Image
+                  imageUrl: '(item, db, ctx) => item.Photo != null && item.Photo.HasAnyRevision() ? App.Urls.Documents.Generate(item.Photo) : null!'
+                  visible: (item, db, ctx) => item.Photo.HasAnyRevision()
+                  maxHeight: 400px
+                  align: Center
+                - type: Field
+                  property: Photo
+      - type: TabContainer
+        tabs:
+          - label:
+              text: Warehouses
+
+            icon: IndustryAlt
+
+            visible: (item, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse)
+            elements:
+              - type: Box
+                direction: Horizontal
+                wrap: true
+                gap: Md
+                elements:
+                  - type: Box
+                    surface: Surface
+                    border: true
+                    radius: Sm
+                    padding: Md
+                    width: 220px
+                    elements:
+                      - type: Statistic
+                        label:
+                          text: Total in stock
+
+                        icon: IndustryAlt
+                        value: (item, db, ctx) => ItemStock.Total(db, ctx, item)
+                        display: (item, db, ctx) => ItemStock.Pieces(ItemStock.Total(db, ctx, item))
+                        caption: (item, db, ctx) => ItemStock.TotalCaption(db, ctx, item)
+                  - type: Box
+                    surface: Success
+                    border: true
+                    radius: Sm
+                    padding: Md
+                    width: 220px
+                    elements:
+                      - type: Statistic
+                        label:
+                          text: Available for sale
+
+                        icon: CheckCircle
+                        value: (item, db, ctx) => ItemStock.Available(db, ctx, item)
+                        display: (item, db, ctx) => ItemStock.Available(db, ctx, item).ToString("N0") + " ks"
+                        caption: (item, db, ctx) => ItemStock.AvailableCaption(db, ctx, item)
+                  - type: Box
+                    surface: Warning
+                    border: true
+                    radius: Sm
+                    padding: Md
+                    width: 220px
+                    elements:
+                      - type: Statistic
+                        label:
+                          text: Reserved
+
+                        value: (item, db, ctx) => ItemStock.Reserved(db, ctx, item)
+                        display: (item, db, ctx) => ItemStock.Pieces(ItemStock.Reserved(db, ctx, item))
+                        caption: (item, db, ctx) => ItemStock.ReservedCaption(db, ctx, item)
+                  - type: Box
+                    surface: Info
+                    border: true
+                    radius: Sm
+                    padding: Md
+                    width: 220px
+                    elements:
+                      - type: Statistic
+                        label:
+                          text: In transit
+
+                        value: (item, db, ctx) => ItemStock.InTransit(db, ctx, item)
+                        display: (item, db, ctx) => ItemStock.InTransit(db, ctx, item) + " ks"
+              - type: Box
+                surface: Surface
+                border: true
+                radius: Sm
+                padding: Md
+                margin:
+                  vertical: Md
+                elements:
+                  - type: PieGraph
+                    title:
+                      text: Stock by warehouse
+
+                    visualType: Doughnut
+                    visible: (item, db, ctx) => ItemStock.Distribution(db, ctx, item).Count > 0
+                    slices: |-
+                      (item, _, db, ctx) => ItemStock.Distribution(db, ctx, item)
+                          .Select((share, index) => new PieGraph.Slice(share.Label, share.Quantity, ItemStock.Color(index)))
+                  - type: Text
+                    content:
+                      text: Stock by warehouse
+
+                    style: Heading3
+                    visible: (item, db, ctx) => ItemStock.Distribution(db, ctx, item).Count == 0
+                  - type: Text
+                    content:
+                      text: The product is not in stock anywhere.
+
+                    style: Quoted
+                    visible: (item, db, ctx) => ItemStock.Distribution(db, ctx, item).Count == 0
+              - type: PageView
+                entity: Item
+                elements:
+                  - type: SectionHeader
+                    title:
+                      text: Warehouses
+
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (item, db, ctx) => Scope.Of(db, ctx, db.WarehouseSet).Where(w => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && w.InventoryItems.Any(inv => inv.Item == item))
+                        entity: Warehouse
+                        pageSize: 50
+                        columns:
+                          - type: Entity
+                            name: Name
+                            label:
+                              text: Name
+
+                            value: (warehouse, model, db, ctx) => warehouse
+                            display: (item, model, db, ctx) => item.Name
+                            detailPage: Warehouse detail
+                        filtersView:
+                          elements:
+                            - type: Stack
+          - label:
+              text: Inventory Items
+
+            visible: (item, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse)
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (item, db, ctx) => Scope.InventoryItems(db, ctx, db.InventoryItemSet).Where(i => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && i.Item == item)
+                        entity: InventoryItem
+                        pageSize: 50
+                        columns:
+                          - type: Entity
+                            name: Name
+                            label:
+                              text: Name
+
+                            value: (inventoryItem, model, db, ctx) => inventoryItem
+                            display: (item, model, db, ctx) => item.Name
+                            detailPage: Inventory Item detail
+                          - type: Decimal
+                            name: InitialQuantity
+                            label:
+                              text: Initial Quantity
+
+                            value: (inventoryItem, model, db, ctx) => inventoryItem.InitialQuantity
+                          - type: Decimal
+                            name: QuantityAvailable
+                            label:
+                              text: Quantity Available
+
+                            value: (inventoryItem, model, db, ctx) => inventoryItem.QuantityAvailable
+                            summaryType: Sum
+                          - type: Decimal
+                            name: QuantityReserved
+                            label:
+                              text: Quantity Reserved
+
+                            value: (inventoryItem, model, db, ctx) => inventoryItem.QuantityReserved
+                          - type: Tags
+                            name: Status
+                            label:
+                              text: Status
+
+                            tags:
+                              - label: (inventoryItem, model, db, ctx) => inventoryItem.Status.Name
+                                color: (inventoryItem, model, db, ctx) => StatusTone.Of(inventoryItem.Status.Code)
+                            customSort: (inventoryItem, model, db, ctx) => inventoryItem.Status.Name
+                          - type: Entity
+                            name: Warehouse
+                            label:
+                              text: Warehouse
+
+                            value: (inventoryItem, model, db, ctx) => inventoryItem.Warehouse
+                            display: (inventoryItem, model, db, ctx) => inventoryItem.Warehouse.Name
+                            detailPage: Warehouse detail
+                        filters:
+                          - name: Name
+                            label:
+                              text: Name
+
+                            constraint: Contains
+                            value: (inventoryItem) => inventoryItem.Name
+                          - name: Status
+                            label:
+                              text: Status
+
+                            value: (inventoryItem) => inventoryItem.Status
+                          - name: StockReceipt
+                            label:
+                              text: Stock Receipt
+
+                            value: (inventoryItem) => inventoryItem.StockReceiptItem.StockReceipt
+                          - name: Item
+                            label:
+                              text: Item
+
+                            value: (inventoryItem) => inventoryItem.Item
+                          - name: Warehouse
+                            label:
+                              text: Warehouse
+
+                            value: (inventoryItem) => inventoryItem.Warehouse
+                        filtersView:
+                          elements:
+                            - type: ColumnLayout
+                              columns:
+                                - - type: Field
+                                    property: Name
+                                - - type: Field
+                                    property: Item
+                                    options: (filterModel, db, ctx) => Scope.Of(db, ctx, db.ItemSet)
+                                - - type: Field
+                                    property: Status
+                                - - type: Field
+                                    property: Warehouse
+                                    options: (filterModel, db, ctx) => Scope.Of(db, ctx, db.WarehouseSet)
+                                  - type: Field
+                                    property: StockReceipt
+                                    options: (filterModel, db, ctx) => Scope.StockReceipts(db, ctx, db.StockReceiptSet)
+          - label:
+              text: Prices
+
+            icon: BadgeDollar
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (item, db, ctx) => Scope.UnifiedPriceListItems(db, ctx, db.PriceListItemSet).Where(i => i.Item == item && !i.PriceList.Archived).OrderBy(i => i.PriceList.Priority).ThenBy(i => i.PriceList.Name)
+                        entity: PriceListItem
+                        pageSize: 50
+                        columns:
+                          - type: Entity
+                            name: PriceList
+                            label:
+                              text: Price List
+
+                            value: (priceListItem, model, db, ctx) => priceListItem.PriceList
+                            display: (priceListItem, model, db, ctx) => priceListItem.PriceList.Name
+                            detailPage: Price List detail
+                          - type: Text
+                            name: Code
+                            label:
+                              text: Code
+
+                            value: (priceListItem, model, db, ctx) => priceListItem.PriceList.Code
+                          - type: Long
+                            name: Priority
+                            label:
+                              text: Priority
+
+                            value: (priceListItem, model, db, ctx) => priceListItem.PriceList.Priority
+                          - type: Text
+                            name: Currency
+                            label:
+                              text: Currency
+
+                            value: (priceListItem, model, db, ctx) => priceListItem.PriceList.Currency.Code
+                          - type: Editor
+                            name: Price
+                            label:
+                              text: Price (excl. VAT)
+
+                            property: Price
+                            editable: (priceListItem, item, db, ctx) => PriceListLines.CanEditUnifiedRow(db, ctx, priceListItem)
+                          - type: Editor
+                            name: MinQuantity
+                            label:
+                              text: Min. quantity
+
+                            property: MinQuantity
+                            editable: (priceListItem, item, db, ctx) => PriceListLines.CanEditUnifiedRow(db, ctx, priceListItem)
+                        highlights:
+                          - name:
+                              text: Price list is not yet valid
+
+                            shading: Secondary
+                            when: (line, model, db, ctx) => line.PriceList.ValidFrom > Clock.Today
+                          - name:
+                              text: Price list is valid
+
+                            shading: Success
+                            when: (line, model, db, ctx) => !(line.PriceList.ValidFrom > Clock.Today) && !(line.PriceList.ValidTo < Clock.Today)
+                          - name:
+                              text: Price list has ended
+
+                            shading: Warning
+                            when: (line, model, db, ctx) => line.PriceList.ValidTo < Clock.Today
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        clientEvaluation: true
+          - label:
+              text: Attachments
+
+            icon: FileAlt
+            elements:
+              - type: Stack
+                elements:
+
+                  - type: DocumentList
+                    itemEntity: Attachment
+                    documentAttribute: Document
+                    parentEntityReference: Item
+                    createdOnAttribute: DateCreated
+                    enabled: (item, db, ctx) => Scope.CanChange(db, ctx, item)
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (item, db, ctx) => Scope.Attachments(db, ctx, db.AttachmentSet).Where(a => a.Item == item)
+                        entity: Attachment
+                        pageSize: 50
+                        columns:
+                          - type: Entity
+                            name: Name
+                            label:
+                              text: Name
+
+                            value: (attachment, model, db, ctx) => attachment
+                            display: '(item, model, db, ctx) => string.IsNullOrEmpty(item.Name) ? "Detail" : item.Name'
+                            detailPage: Attachment detail
+                          - type: Text
+                            name: DateCreated
+                            label:
+                              text: Date Created
+
+                            value: (attachment, model, db, ctx) => attachment.DateCreated.ToShortDateString()+ " " + attachment.DateCreated.ToShortTimeString()
+                            customSort: (attachment, model, db, ctx) => attachment.DateCreated
+                          - type: Document
+                            name: Document
+                            label:
+                              text: Document
+
+                            value: (attachment, model, db, ctx) => attachment.Document
+                            display: '(document) => document == null ? "" : document.FileName'
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        batchActions:
+                          - actionType: EntityDelete
+                            label:
+                              text: Delete
+
+accessCondition: (item, db, ctx) => Scope.CanView(db, ctx, item)

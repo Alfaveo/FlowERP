@@ -1,0 +1,42 @@
+id: b782bedf-de29-4bbc-9be6-1fee19b0d4e8
+displayName:
+  text: Exchange Rate
+
+displayNamePlural:
+  text: Exchange Rates
+
+display: (item) => item.Name
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: 84796d5c-0600-48b4-8c96-150a761b4477
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: DateTime
+    id: 4f2910ec-e943-42a4-b61f-163f9f829098
+    name: Date
+    defaultLabel:
+      text: Date
+
+  - type: Decimal
+    id: 998347f1-fb29-46a5-a849-3398434d929e
+    name: Rate
+    defaultLabel:
+      text: Rate
+
+  - type: Decimal
+    id: 83ed245d-35a8-4a2b-9316-2a86a28d489e
+    name: Units
+    defaultLabel:
+      text: Units
+
+references:
+  - type: DirectNullable
+    id: c0191b96-849e-45c3-af66-82326c502c43
+    name: Currency
+    entity: Currency
+    defaultLabel:
+      text: Currency

@@ -1,0 +1,936 @@
+
+
+entity: OutgoingInvoice
+entityPage: Detail
+address: outgoing-invoice-detail
+elements:
+  - type: PageHeader
+    title: (invoice, db, ctx) => InvoicingUi.View(db, invoice).Title
+    subtitle: (invoice, db, ctx) => InvoicingUi.View(db, invoice).CaseText
+
+    toolbar:
+      type: WorkflowToolbar
+      visible: (invoice, db, ctx) => InvoicingUi.ShowsTransitions(db, ctx, invoice)
+    endActions:
+
+      - type: Button
+        action: EntityDelete
+        style: Link
+        page: Outgoing Invoice list
+        label: (invoice, db, ctx) => App.Translations.InvoiceDeleteDraft
+        confirmationQuestion: (invoice, db, ctx) => string.Format(App.Translations.InvoiceDeleteDraftQuestion, invoice.Number)
+        visible: (invoice, db, ctx) => Scope.CanDelete(db, ctx, invoice, Permission.InvoiceDraftEdit, Permission.InvoiceIssue, Permission.InvoiceCancel) && CaseInvoices.IsWorkingDraft(invoice) && NumberSeriesService.MayDelete(invoice)
+
+      - type: Button
+        action: ExecuteCommand
+        style: Link
+        command: CancelDraftInvoice
+        label: (invoice, db, ctx) => App.Translations.InvoiceCancelDraft
+        confirmationQuestion: (invoice, db, ctx) => string.Format(App.Translations.InvoiceCancelDraftQuestion, invoice.Number)
+        visible: (invoice, db, ctx) => invoice.Status == OutgoingInvoiceStatus.DRAFT && (!CaseInvoices.IsWorkingDraft(invoice) || !NumberSeriesService.MayDelete(invoice)) && Access.Can(ctx, db, Permission.InvoiceCancel) && Scope.Belongs(db, ctx, invoice)
+        parameters:
+          Entity: (invoice, db, ctx) => invoice
+        completion: Stay
+
+      - type: Button
+        action: ExecuteCommand
+        style: Link
+        command: MergeDrafts
+        label:
+          text: Merge the customer's drafts
+
+        visible: (invoice, db, ctx) => CaseInvoices.CanMerge(db, invoice) && Access.Can(ctx, db, Permission.InvoiceDraftEdit)
+        parameters:
+          Invoice: (invoice, db, ctx) => invoice
+        completion: Stay
+
+      - type: Button
+        action: ExecuteCommand
+        command: SendInvoiceMail
+        label:
+          text: Send by mail
+
+        icon: Envelope
+        visible: (invoice, db, ctx) => InvoicingUi.IsUnpaid(invoice) && !Mailer.FaktAppSendsInvoices(db, invoice) && Access.Can(ctx, db, Permission.InvoiceIssue)
+        parameters:
+          Entity: (invoice, db, ctx) => invoice
+
+      - type: Button
+        action: ExecuteCommand
+        command: GenerateOutgoingInvoicePDF
+        label: '(invoice, db, ctx) => invoice.Status == OutgoingInvoiceStatus.DRAFT ? App.Translations.InvoicePreviewPdf : App.Translations.InvoiceGeneratePdf'
+        icon: Magic
+        visible: (invoice, db, ctx) => Access.Can(ctx, db, Permission.InvoiceDraftEdit)
+        parameters:
+          Entity: (invoice, db, ctx) => invoice
+        invokeMode: Validate
+
+      - type: Button
+        action: OpenPage
+        page: CancelIssuedInvoice
+        openTarget: Modal
+        style: Link
+        label: (invoice, db, ctx) => App.Translations.InvoiceCancelIssued
+        visible: (invoice, db, ctx) => InvoiceCorrections.CanCancel(db, ctx, invoice)
+        parameters:
+          Invoice: (invoice, db, ctx) => invoice
+      - type: Button
+        action: OpenPage
+        page: CorrectInvoice
+        openTarget: Modal
+        label: (invoice, db, ctx) => App.Translations.InvoiceCorrect
+        icon: Pen
+        visible: (invoice, db, ctx) => InvoiceCorrections.CanCorrect(db, ctx, invoice)
+        parameters:
+          Invoice: (invoice, db, ctx) => invoice
+
+      - type: Button
+        action: OpenPage
+        page: CreateCreditNote
+        openTarget: Modal
+        label:
+          text: Create credit note
+
+        icon: Undo
+        visible: (invoice, db, ctx) => (InvoicingUi.IsUnpaid(invoice) || invoice.Status == OutgoingInvoiceStatus.PAID) && Access.Can(ctx, db, Permission.InvoiceIssue)
+        parameters:
+          Invoice: (invoice, db, ctx) => invoice
+
+      - type: Button
+        action: ExecuteCommand
+        command: IssueInvoice
+        label: (invoice, db, ctx) => App.Translations.InvoiceIssueWithoutSending
+        visible: (invoice, db, ctx) => CaseInvoices.IsWorkingDraft(invoice) && Access.Can(ctx, db, Permission.InvoiceIssue) && Scope.Belongs(db, ctx, invoice) && !Mailer.FaktAppSendsInvoices(db, invoice)
+        parameters:
+          Entity: (invoice, db, ctx) => invoice
+          Send: false
+        completion: Stay
+
+      - type: Button
+        action: ExecuteCommand
+        style: Primary
+        command: IssueInvoice
+        label:
+          text: Issue and send
+
+        icon: PaperPlane
+        visible: (invoice, db, ctx) => CaseInvoices.IsWorkingDraft(invoice) && Access.Can(ctx, db, Permission.InvoiceIssue) && Scope.Belongs(db, ctx, invoice)
+        parameters:
+          Entity: (invoice, db, ctx) => invoice
+          Send: true
+
+      - type: Button
+        action: Submit
+        style: Link
+  - type: PageContent
+    elements:
+      - type: NotificationBox
+        content: (invoice, db, ctx) => App.Translations.InvoiceDraftDuePast
+        notificationBoxType: Warning
+        visible: (invoice, db, ctx) => CaseInvoices.IsWorkingDraft(invoice) && invoice.DueDate < Clock.Today
+      - type: Box
+        surface: Surface
+        padding: Sm
+        gap: Sm
+        elements:
+          - type: Box
+            direction: Horizontal
+            wrap: true
+            gap: Sm
+            align: Center
+            elements:
+              - type: Box
+                visible: (invoice, db, ctx) => InvoicingUi.ShowsTag(db, ctx, invoice, false)
+                surface: (invoice, db, ctx) => InvoicingUi.TagSurface(db, invoice)
+                radius: Sm
+                padding:
+                  vertical: Xs
+                  horizontal: Sm
+                elements:
+                  - type: Text
+                    content: (invoice, db, ctx) => InvoicingUi.TagText(db, ctx, invoice)
+                    style: Important
+              - type: Box
+                visible: (invoice, db, ctx) => InvoicingUi.ShowsTag(db, ctx, invoice, true)
+                border: true
+                radius: Sm
+                padding:
+                  vertical: Xs
+                  horizontal: Sm
+                elements:
+                  - type: Text
+                    content: (invoice, db, ctx) => InvoicingUi.TagText(db, ctx, invoice)
+                    style: Important
+              - type: Button
+                action: OpenPage
+                style: Link
+                page: Company detail
+                entity: (invoice, db, ctx) => InvoicingUi.View(db, invoice).Company
+                label: (invoice, db, ctx) => InvoicingUi.View(db, invoice).Customer
+                visible: (invoice, db, ctx) => InvoicingUi.View(db, invoice).Company != null
+              - type: Button
+                action: OpenPage
+                style: Link
+                page: Sale detail
+                entity: (invoice, db, ctx) => InvoicingUi.View(db, invoice).Sale
+                label: (invoice, db, ctx) => InvoicingUi.View(db, invoice).CaseLink
+                visible: (invoice, db, ctx) => InvoicingUi.View(db, invoice).Sale != null
+              - type: Box
+                direction: Horizontal
+                wrap: true
+                gap: Xl
+                elements:
+                  - type: Stack
+                    visible: (invoice, db, ctx) => InvoicingUi.View(db, invoice).Total != ""
+                    direction: Horizontal
+                    gap: Xs
+                    align: Center
+                    elements:
+                      - type: Text
+                        content: (invoice, db, ctx) => App.Translations.InvoiceTotalWithVat
+                      - type: Text
+                        content: (invoice, db, ctx) => InvoicingUi.View(db, invoice).Total
+                        style: Important
+                  - type: Stack
+                    visible: (invoice, db, ctx) => InvoicingUi.View(db, invoice).Orders != ""
+                    direction: Horizontal
+                    gap: Xs
+                    align: Center
+                    elements:
+                      - type: Text
+                        content: (invoice, db, ctx) => App.Translations.InvoiceCustomerOrder
+                      - type: Text
+                        content: (invoice, db, ctx) => InvoicingUi.View(db, invoice).Orders
+                        style: Important
+                  - type: Stack
+                    visible: (invoice, db, ctx) => InvoicingUi.View(db, invoice).Paid != ""
+                    direction: Horizontal
+                    gap: Xs
+                    align: Center
+                    elements:
+                      - type: Text
+                        content: (invoice, db, ctx) => App.Translations.InvoicePaidLabel
+
+                      - type: Text
+                        content: '(invoice, db, ctx) => FinanceQuery.AmountsOf(db, invoice).Paid > 0m && FinanceQuery.AmountsOf(db, invoice).Remaining > 0m ? string.Format(App.Translations.InvoicePaidRemaining, InvoicingUi.View(db, invoice).Paid, Currencies.Format(FinanceQuery.AmountsOf(db, invoice).Remaining, FinanceQuery.AmountsOf(db, invoice).Currency)) : InvoicingUi.View(db, invoice).Paid'
+                        style: Important
+                  - type: Stack
+                    visible: (invoice, db, ctx) => InvoicingUi.View(db, invoice).Credited != ""
+                    direction: Horizontal
+                    gap: Xs
+                    align: Center
+                    elements:
+                      - type: Text
+                        content: (invoice, db, ctx) => App.Translations.InvoiceCreditedLabel
+                      - type: Text
+                        content: (invoice, db, ctx) => InvoicingUi.View(db, invoice).Credited
+                        style: Important
+          - type: Text
+            content: (invoice, db, ctx) => string.Format(App.Translations.InvoiceCancelReasonText, invoice.CancelReason)
+            visible: (invoice, db, ctx) => invoice.Status == OutgoingInvoiceStatus.CANCELLED && !string.IsNullOrWhiteSpace(invoice.CancelReason)
+          - type: Text
+            content: (invoice, db, ctx) => InvoicingUi.View(db, invoice).DraftNote
+            visible: (invoice, db, ctx) => InvoicingUi.View(db, invoice).DraftNote != ""
+          - type: Text
+            content: (invoice, db, ctx) => App.Translations.InvoiceIssuedByOthers
+            visible: (invoice, db, ctx) => InvoicingUi.ShowsWhoIssues(db, ctx, invoice)
+
+      - type: Box
+        surface: Surface
+        padding: Sm
+        gap: Sm
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: IssueDate
+                  enabled: (invoice, db, ctx) => Access.Can(ctx, db, Permission.InvoiceDraftEdit) || Access.Can(ctx, db, Permission.InvoiceIssue)
+              - - type: Field
+                  property: DueDate
+                  enabled: (invoice, db, ctx) => Access.Can(ctx, db, Permission.InvoiceDraftEdit) || Access.Can(ctx, db, Permission.InvoiceIssue)
+              - - type: Field
+                  property: TaxPointDate
+                  enabled: (invoice, db, ctx) => Access.Can(ctx, db, Permission.InvoiceDraftEdit) || Access.Can(ctx, db, Permission.InvoiceIssue)
+              - - type: Field
+                  property: Currency
+                  enabled: (invoice, db, ctx) => CaseInvoices.IsWorkingDraft(invoice) && Access.Can(ctx, db, Permission.InvoiceDraftEdit)
+          - type: Box
+            visible: (invoice, db, ctx) => InvoicingUi.View(db, invoice).Sale != null
+            direction: Horizontal
+            wrap: true
+            gap: Sm
+            align: Center
+            elements:
+              - type: Text
+                content: (invoice, db, ctx) => App.Translations.InvoiceNoteLabel
+              - type: Text
+                content: (invoice, db, ctx) => InvoicingUi.NoteText(db, invoice)
+                style: Important
+
+              - type: Button
+                action: OpenPage
+                style: Link
+                page: EditInvoiceNote
+                openTarget: Modal
+                label: (invoice, db, ctx) => App.Translations.InvoiceNoteEdit
+                visible: (invoice, db, ctx) => Access.Can(ctx, db, Permission.InvoiceDraftEdit) || Access.Can(ctx, db, Permission.InvoiceIssue)
+                parameters:
+                  Invoice: (invoice, db, ctx) => invoice
+              - type: Button
+                action: OpenPage
+                style: Link
+                page: MoveInvoiceToCase
+                openTarget: Modal
+                label: (invoice, db, ctx) => App.Translations.InvoiceMoveTitle
+                visible: (invoice, db, ctx) => Access.Can(ctx, db, Permission.InvoiceIssue)
+                parameters:
+                  Invoice: (invoice, db, ctx) => invoice
+      - type: TabContainer
+        tabs:
+          - label: (invoice, db, ctx) => InvoicingUi.ItemsTab(db, invoice)
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+
+                  - type: Button
+                    action: OpenPage
+                    page: AddInvoiceLine
+                    openTarget: Modal
+                    label:
+                      text: Add a line to the draft
+
+                    icon: Create
+                    visible: (invoice, db, ctx) => CaseInvoices.IsWorkingDraft(invoice) && Access.Can(ctx, db, Permission.InvoiceDraftEdit)
+                    parameters:
+                      Invoice: (invoice, db, ctx) => invoice
+              - type: Text
+                content: (invoice, db, ctx) => App.Translations.InvoiceNoLines
+                visible: (invoice, db, ctx) => !invoice.Items.Any()
+              - type: DataGrid
+                visible: (invoice, db, ctx) => invoice.Items.Any() && InvoicingUi.ItemColumns(db, invoice) == ""
+                dataSource: (invoice, db, ctx) => db.OutgoingInvoiceItemSet.Where(i => i.Invoice == invoice)
+                entity: OutgoingInvoiceItem
+                clientEvaluation: true
+                displayMode: Compact
+                pageSize: 200
+                defaultSortColumn: Name
+                columns:
+                  - type: Entity
+                    name: Name
+                    label:
+                      text: Name
+
+                    value: (item, model, db, ctx) => item
+                    display: (item, model, db, ctx) => InvoicingUi.LineName(item)
+                    customSort: (item, model, db, ctx) => item.Name
+                    detailPage: Outgoing Invoice Item detail
+                    openTarget: Modal
+                  - type: Editor
+                    name: Quantity
+                    label:
+                      text: Quantity
+
+                    property: Quantity
+                    editable: (item, invoice, db, ctx) => InvoicingUi.CanEditDraftLines(db, ctx, invoice)
+                    display: (item, model, db, ctx) => InvoicingUi.LineQuantity(item)
+                  - type: Editor
+                    name: UnitPrice
+                    label:
+                      text: Unit Price
+
+                    property: UnitPrice
+                    editable: (item, invoice, db, ctx) => InvoicingUi.CanEditDraftLines(db, ctx, invoice)
+                    display: (item, model, db, ctx) => InvoicingUi.LinePrice(db, item)
+                  - type: Decimal
+                    name: Net
+                    label: (invoice, db, ctx) => App.Translations.InvoiceColLineNet
+                    value: (item, model, db, ctx) => item.UnitPrice * item.Quantity * (100 - item.DiscountPercent) / 100
+                    display: (item, model, db, ctx) => InvoicingUi.LineNet(db, item)
+                  - type: Action
+                    name: Actions
+                    actions:
+
+                      - actionType: ExecuteCommand
+                        command: RemoveInvoiceLine
+                        label:
+                          text: Remove
+
+                        visible: (item, invoice, db, ctx) => CaseInvoices.IsWorkingDraft(invoice) && Access.Can(ctx, db, Permission.InvoiceDraftEdit)
+                        parameters:
+                          Item: (item, invoice, db, ctx) => item
+
+                batchActions:
+                  - actionType: ExecuteCommand
+                    command: MergeItems
+                    label:
+                      text: Merge Items
+
+                    visible: (invoice, db, ctx) => CaseInvoices.IsWorkingDraft(invoice) && Access.Can(ctx, db, Permission.InvoiceDraftEdit)
+                    parameters:
+                      Selection: (selection, invoice, db, ctx) => selection
+              - type: DataGrid
+                visible: (invoice, db, ctx) => invoice.Items.Any() && InvoicingUi.ItemColumns(db, invoice) == "d"
+                dataSource: (invoice, db, ctx) => db.OutgoingInvoiceItemSet.Where(i => i.Invoice == invoice)
+                entity: OutgoingInvoiceItem
+                clientEvaluation: true
+                displayMode: Compact
+                pageSize: 200
+                defaultSortColumn: Name
+                columns:
+                  - type: Entity
+                    name: Name
+                    label:
+                      text: Name
+
+                    value: (item, model, db, ctx) => item
+                    display: (item, model, db, ctx) => InvoicingUi.LineName(item)
+                    customSort: (item, model, db, ctx) => item.Name
+                    detailPage: Outgoing Invoice Item detail
+                    openTarget: Modal
+                  - type: Editor
+                    name: Quantity
+                    label:
+                      text: Quantity
+
+                    property: Quantity
+                    editable: (item, invoice, db, ctx) => InvoicingUi.CanEditDraftLines(db, ctx, invoice)
+                    display: (item, model, db, ctx) => InvoicingUi.LineQuantity(item)
+                  - type: Editor
+                    name: UnitPrice
+                    label:
+                      text: Unit Price
+
+                    property: UnitPrice
+                    editable: (item, invoice, db, ctx) => InvoicingUi.CanEditDraftLines(db, ctx, invoice)
+                    display: (item, model, db, ctx) => InvoicingUi.LinePrice(db, item)
+                  - type: Editor
+                    name: Discount
+                    label:
+                      text: Discount %
+
+                    property: DiscountPercent
+                    editable: (item, invoice, db, ctx) => InvoicingUi.CanEditDraftLines(db, ctx, invoice)
+                  - type: Decimal
+                    name: Net
+                    label: (invoice, db, ctx) => App.Translations.InvoiceColLineNet
+                    value: (item, model, db, ctx) => item.UnitPrice * item.Quantity * (100 - item.DiscountPercent) / 100
+                    display: (item, model, db, ctx) => InvoicingUi.LineNet(db, item)
+                  - type: Action
+                    name: Actions
+                    actions:
+
+                      - actionType: ExecuteCommand
+                        command: RemoveInvoiceLine
+                        label:
+                          text: Remove
+
+                        visible: (item, invoice, db, ctx) => CaseInvoices.IsWorkingDraft(invoice) && Access.Can(ctx, db, Permission.InvoiceDraftEdit)
+                        parameters:
+                          Item: (item, invoice, db, ctx) => item
+
+                batchActions:
+                  - actionType: ExecuteCommand
+                    command: MergeItems
+                    label:
+                      text: Merge Items
+
+                    visible: (invoice, db, ctx) => CaseInvoices.IsWorkingDraft(invoice) && Access.Can(ctx, db, Permission.InvoiceDraftEdit)
+                    parameters:
+                      Selection: (selection, invoice, db, ctx) => selection
+              - type: DataGrid
+                visible: (invoice, db, ctx) => invoice.Items.Any() && InvoicingUi.ItemColumns(db, invoice) == "v"
+                dataSource: (invoice, db, ctx) => db.OutgoingInvoiceItemSet.Where(i => i.Invoice == invoice)
+                entity: OutgoingInvoiceItem
+                clientEvaluation: true
+                displayMode: Compact
+                pageSize: 200
+                defaultSortColumn: Name
+                columns:
+                  - type: Entity
+                    name: Name
+                    label:
+                      text: Name
+
+                    value: (item, model, db, ctx) => item
+                    display: (item, model, db, ctx) => InvoicingUi.LineName(item)
+                    customSort: (item, model, db, ctx) => item.Name
+                    detailPage: Outgoing Invoice Item detail
+                    openTarget: Modal
+                  - type: Editor
+                    name: Quantity
+                    label:
+                      text: Quantity
+
+                    property: Quantity
+                    editable: (item, invoice, db, ctx) => InvoicingUi.CanEditDraftLines(db, ctx, invoice)
+                    display: (item, model, db, ctx) => InvoicingUi.LineQuantity(item)
+                  - type: Editor
+                    name: UnitPrice
+                    label:
+                      text: Unit Price
+
+                    property: UnitPrice
+                    editable: (item, invoice, db, ctx) => InvoicingUi.CanEditDraftLines(db, ctx, invoice)
+                    display: (item, model, db, ctx) => InvoicingUi.LinePrice(db, item)
+                  - type: Text
+                    name: Vat
+                    label: (invoice, db, ctx) => App.Translations.InvoiceColVat
+                    value: (item, model, db, ctx) => InvoicingUi.LineVat(db, item)
+                    sortable: false
+                    textAlignment: Right
+                  - type: Decimal
+                    name: Net
+                    label: (invoice, db, ctx) => App.Translations.InvoiceColLineNet
+                    value: (item, model, db, ctx) => item.UnitPrice * item.Quantity * (100 - item.DiscountPercent) / 100
+                    display: (item, model, db, ctx) => InvoicingUi.LineNet(db, item)
+                  - type: Action
+                    name: Actions
+                    actions:
+
+                      - actionType: ExecuteCommand
+                        command: RemoveInvoiceLine
+                        label:
+                          text: Remove
+
+                        visible: (item, invoice, db, ctx) => CaseInvoices.IsWorkingDraft(invoice) && Access.Can(ctx, db, Permission.InvoiceDraftEdit)
+                        parameters:
+                          Item: (item, invoice, db, ctx) => item
+
+                batchActions:
+                  - actionType: ExecuteCommand
+                    command: MergeItems
+                    label:
+                      text: Merge Items
+
+                    visible: (invoice, db, ctx) => CaseInvoices.IsWorkingDraft(invoice) && Access.Can(ctx, db, Permission.InvoiceDraftEdit)
+                    parameters:
+                      Selection: (selection, invoice, db, ctx) => selection
+              - type: DataGrid
+                visible: (invoice, db, ctx) => invoice.Items.Any() && InvoicingUi.ItemColumns(db, invoice) == "dv"
+                dataSource: (invoice, db, ctx) => db.OutgoingInvoiceItemSet.Where(i => i.Invoice == invoice)
+                entity: OutgoingInvoiceItem
+                clientEvaluation: true
+                displayMode: Compact
+                pageSize: 200
+                defaultSortColumn: Name
+                columns:
+                  - type: Entity
+                    name: Name
+                    label:
+                      text: Name
+
+                    value: (item, model, db, ctx) => item
+                    display: (item, model, db, ctx) => InvoicingUi.LineName(item)
+                    customSort: (item, model, db, ctx) => item.Name
+                    detailPage: Outgoing Invoice Item detail
+                    openTarget: Modal
+                  - type: Editor
+                    name: Quantity
+                    label:
+                      text: Quantity
+
+                    property: Quantity
+                    editable: (item, invoice, db, ctx) => InvoicingUi.CanEditDraftLines(db, ctx, invoice)
+                    display: (item, model, db, ctx) => InvoicingUi.LineQuantity(item)
+                  - type: Editor
+                    name: UnitPrice
+                    label:
+                      text: Unit Price
+
+                    property: UnitPrice
+                    editable: (item, invoice, db, ctx) => InvoicingUi.CanEditDraftLines(db, ctx, invoice)
+                    display: (item, model, db, ctx) => InvoicingUi.LinePrice(db, item)
+                  - type: Editor
+                    name: Discount
+                    label:
+                      text: Discount %
+
+                    property: DiscountPercent
+                    editable: (item, invoice, db, ctx) => InvoicingUi.CanEditDraftLines(db, ctx, invoice)
+                  - type: Text
+                    name: Vat
+                    label: (invoice, db, ctx) => App.Translations.InvoiceColVat
+                    value: (item, model, db, ctx) => InvoicingUi.LineVat(db, item)
+                    sortable: false
+                    textAlignment: Right
+                  - type: Decimal
+                    name: Net
+                    label: (invoice, db, ctx) => App.Translations.InvoiceColLineNet
+                    value: (item, model, db, ctx) => item.UnitPrice * item.Quantity * (100 - item.DiscountPercent) / 100
+                    display: (item, model, db, ctx) => InvoicingUi.LineNet(db, item)
+                  - type: Action
+                    name: Actions
+                    actions:
+
+                      - actionType: ExecuteCommand
+                        command: RemoveInvoiceLine
+                        label:
+                          text: Remove
+
+                        visible: (item, invoice, db, ctx) => CaseInvoices.IsWorkingDraft(invoice) && Access.Can(ctx, db, Permission.InvoiceDraftEdit)
+                        parameters:
+                          Item: (item, invoice, db, ctx) => item
+
+                batchActions:
+                  - actionType: ExecuteCommand
+                    command: MergeItems
+                    label:
+                      text: Merge Items
+
+                    visible: (invoice, db, ctx) => CaseInvoices.IsWorkingDraft(invoice) && Access.Can(ctx, db, Permission.InvoiceDraftEdit)
+                    parameters:
+                      Selection: (selection, invoice, db, ctx) => selection
+
+              - type: Text
+                content: (invoice, db, ctx) => InvoicingUi.View(db, invoice).LinesTotal
+                style: Important
+                visible: (invoice, db, ctx) => invoice.Items.Any() && InvoicingUi.View(db, invoice).LinesTotal != ""
+
+              - type: DataGrid
+                visible: (invoice, db, ctx) => CaseInvoices.IsWorkingDraft(invoice) && TenantModules.IsOn(db, ctx, TenantModules.Goods) && Access.Can(ctx, db, Permission.InvoiceDraftEdit)
+                label: (invoice, db, ctx) => App.Translations.InvoiceCatalogItems
+                dataSource: |-
+                  (invoice, db, ctx) => Access.Can(ctx, db, Permission.InvoiceDraftEdit)
+                      ? Scope.Of(db, ctx, db.ItemSet).Where(i => !invoice.Items.Select(ei => ei.Item).Contains(i))
+                      : Scope.Of(db, ctx, db.ItemSet).Where(i => false)
+                entity: Item
+                displayMode: Compact
+                pageSize: 10
+                columns:
+                  - type: Text
+                    name: Name
+                    label:
+                      text: Name
+
+                    value: (item, model, db, ctx) => item.Name
+                  - type: HtmlText
+                    name: Photo
+                    label:
+                      text: Photo
+
+                    value: " (item, model, db, ctx) => item.Photo != null ? $\"<img src='{App.Urls.Documents.Generate(item.Photo)}' style='width:100px;height:100px;object-fit:cover;'/>\" : \"\""
+                    sortable: false
+                  - type: Text
+                    name: EAN
+                    label:
+                      text: EAN
+
+                    value: (item, model, db, ctx) => item.EAN
+                  - type: RichText
+                    name: Description
+                    label:
+                      text: Description
+
+                    value: (item, model, db, ctx) => item.Description
+                batchActions:
+                  - actionType: ExecuteCommand
+                    parameters:
+                      Selection: (selection, model, db, ctx) => selection
+                      Parent: (selection, model, db, ctx) => model
+                    command: AddItemsToInvoice
+                    label:
+                      text: Add Items To Invoice
+
+          - label:
+              text: Payments
+
+            visible: (outgoingInvoice, db, ctx) => FinanceQuery.Payments(db.InvoicePaymentSet, db, ctx, outgoingInvoice).Any()
+
+            elements:
+              - type: DataGrid
+                visible: (outgoingInvoice, db, ctx) => FinanceQuery.Payments(db.InvoicePaymentSet, db, ctx, outgoingInvoice).Any(p => p.CancelledAt != null)
+                dataSource: (outgoingInvoice, db, ctx) => FinanceQuery.Payments(db.InvoicePaymentSet, db, ctx, outgoingInvoice)
+                entity: InvoicePayment
+                pageSize: 50
+                clientEvaluation: true
+                displayMode: Compact
+                defaultSortColumn: Date
+                responsive:
+                  mode: OverflowToPanel
+                  visibleFirstColumns: 2
+                columns:
+                  - type: Entity
+                    name: Date
+                    label:
+                      text: Date
+
+                    value: (invoicePayment, model, db, ctx) => invoicePayment
+                    display: (invoicePayment, model, db, ctx) => FinanceUi.Day(invoicePayment.Date)
+                    customSort: (invoicePayment, model, db, ctx) => invoicePayment.Date
+                    detailPage: Invoice Payment detail
+                  - type: Text
+                    name: Amount
+                    label:
+                      text: Amount
+
+                    value: (invoicePayment, model, db, ctx) => FinanceUi.PaymentAmount(invoicePayment)
+                    customSort: (invoicePayment, model, db, ctx) => invoicePayment.Amount
+                    textAlignment: Right
+                  - type: Text
+                    name: Source
+                    label:
+                      text: Source
+
+                    value: '(invoicePayment, model, db, ctx) => invoicePayment.Source != null ? invoicePayment.Source.Name : ""'
+                  - type: Text
+                    name: Note
+                    label:
+                      text: Note
+
+                    value: (invoicePayment, model, db, ctx) => invoicePayment.Note
+                  - type: Text
+                    name: Cancelled
+                    label:
+                      text: Cancelled
+
+                    value: (invoicePayment, model, db, ctx) => FinanceUi.PaymentCancelled(invoicePayment)
+                    customSort: (invoicePayment, model, db, ctx) => invoicePayment.CancelledAt
+                highlights:
+                  - name:
+                      text: Cancelled
+
+                    shading: Secondary
+                    italic: true
+                    when: (invoicePayment, model, db, ctx) => invoicePayment.CancelledAt != null
+              - type: DataGrid
+                visible: (outgoingInvoice, db, ctx) => !FinanceQuery.Payments(db.InvoicePaymentSet, db, ctx, outgoingInvoice).Any(p => p.CancelledAt != null)
+                dataSource: (outgoingInvoice, db, ctx) => FinanceQuery.Payments(db.InvoicePaymentSet, db, ctx, outgoingInvoice)
+                entity: InvoicePayment
+                pageSize: 50
+                clientEvaluation: true
+                displayMode: Compact
+                defaultSortColumn: Date
+                responsive:
+                  mode: OverflowToPanel
+                  visibleFirstColumns: 2
+                columns:
+                  - type: Entity
+                    name: Date
+                    label:
+                      text: Date
+
+                    value: (invoicePayment, model, db, ctx) => invoicePayment
+                    display: (invoicePayment, model, db, ctx) => FinanceUi.Day(invoicePayment.Date)
+                    customSort: (invoicePayment, model, db, ctx) => invoicePayment.Date
+                    detailPage: Invoice Payment detail
+                  - type: Text
+                    name: Amount
+                    label:
+                      text: Amount
+
+                    value: (invoicePayment, model, db, ctx) => FinanceUi.PaymentAmount(invoicePayment)
+                    customSort: (invoicePayment, model, db, ctx) => invoicePayment.Amount
+                    textAlignment: Right
+                  - type: Text
+                    name: Source
+                    label:
+                      text: Source
+
+                    value: '(invoicePayment, model, db, ctx) => invoicePayment.Source != null ? invoicePayment.Source.Name : ""'
+                  - type: Text
+                    name: Note
+                    label:
+                      text: Note
+
+                    value: (invoicePayment, model, db, ctx) => invoicePayment.Note
+          - label:
+              text: Document
+
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    direction: Horizontal
+                    gap: Sm
+                    align: Center
+                    elements:
+
+                      - type: Button
+                        action: OpenUrl
+                        style: Link
+                        url: (invoice, db, ctx) => InvoicingUi.PublicLink(db, invoice)
+                        label: (invoice, db, ctx) => App.Translations.InvoicePublicLink
+                        openTarget: NewTab
+                        visible: (invoice, db, ctx) => InvoicingUi.HasPublicLink(invoice)
+
+                  - type: DataGrid
+                    visible: (invoice, db, ctx) => CreditNotes.Of(db, invoice).Any()
+                    label:
+                      text: Credit notes
+
+                    dataSource: (invoice, db, ctx) => CreditNotes.Of(db, invoice)
+                    entity: CreditNote
+                    pageSize: 50
+                    clientEvaluation: true
+                    displayMode: Compact
+                    defaultSortColumn: Number
+                    columns:
+                      - type: Entity
+                        name: Number
+                        label:
+                          text: Number
+
+                        value: (creditNote, model, db, ctx) => creditNote
+                        display: (creditNote, model, db, ctx) => creditNote.Number
+                        detailPage: Credit Note detail
+                      - type: Text
+                        name: IssueDate
+                        label:
+                          text: Issue date
+
+                        value: '(creditNote, model, db, ctx) => creditNote.IssueDate.HasValue ? creditNote.IssueDate.Value.ToString("dd.MM.yyyy") : ""'
+                        customSort: (creditNote, model, db, ctx) => creditNote.IssueDate
+                      - type: Decimal
+                        name: TotalWithVat
+                        label:
+                          text: Total with VAT
+
+                        value: (creditNote, model, db, ctx) => creditNote.TotalWithVat
+                        display: '(creditNote, model, db, ctx) => InvoiceDocument.Num(creditNote.TotalWithVat) + " " + (creditNote.Currency != null ? creditNote.Currency.Code : "")'
+
+                  - type: HtmlBox
+                    htmlContent: (invoice, db, ctx) => StandaloneInvoicing.PreviewHtml(db, invoice)
+                    visible: (invoice, db, ctx) => !InvoicingUi.ShowsStoredPdf(invoice)
+                  - type: DocumentViewer
+                    documentAttribute: Document
+                    height: 100vh
+                    visible: (invoice, db, ctx) => InvoicingUi.ShowsStoredPdf(invoice)
+
+                  - type: Field
+                    property: Document
+                    enabled: false
+                    visible: (invoice, db, ctx) => invoice.Status == OutgoingInvoiceStatus.DRAFT && StandaloneInvoicing.Has(invoice.Document)
+                  - type: Field
+                    property: IsdocDocument
+                    enabled: false
+                    visible: (invoice, db, ctx) => StandaloneInvoicing.Has(invoice.IsdocDocument)
+          - label: (invoice, db, ctx) => string.Format(App.Translations.InvoiceCommunicationTab, Scope.Communications(db, ctx, db.CommunicationSet).Count(c => c.OutgoingInvoice == invoice))
+            elements:
+              - type: Text
+                content: (invoice, db, ctx) => App.Translations.InvoiceNoCommunication
+                visible: (invoice, db, ctx) => !Scope.Communications(db, ctx, db.CommunicationSet).Any(c => c.OutgoingInvoice == invoice)
+              - type: DataGrid
+                visible: (invoice, db, ctx) => Scope.Communications(db, ctx, db.CommunicationSet).Any(c => c.OutgoingInvoice == invoice)
+                dataSource: (invoice, db, ctx) => Scope.Communications(db, ctx, db.CommunicationSet).Where(c => c.OutgoingInvoice == invoice)
+                entity: Communication
+                displayMode: Compact
+                pageSize: 50
+                defaultSortColumn: DateCreated
+                defaultSortDirection: Desc
+                columns:
+                  - type: Text
+                    name: DateCreated
+                    label:
+                      text: Date Created
+
+                    value: (communication, model, db, ctx) => communication.DateCreated.ToShortDateString()+ " " + communication.DateCreated.ToShortTimeString()
+                    customSort: (communication, model, db, ctx) => communication.DateCreated
+                  - type: Text
+                    name: CommunicationDirection
+                    label:
+                      text: Communication Direction
+
+                    value: (communication, model, db, ctx) => communication.CommunicationDirection.Name
+          - label: (invoice, db, ctx) => string.Format(App.Translations.InvoiceActivitiesTab, ActivityKinds.Listed(db, ctx, Scope.Of(db, ctx, db.ActivitySet)).Count(a => a.OutgoingInvoice == invoice))
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    page: Activity create
+                    openTarget: Modal
+                    label:
+                      text: Activity
+
+                    icon: Create
+
+                    visible: (invoice, db, ctx) => Scope.MayWriteIn(db, ctx, invoice)
+                    parameters:
+                      OutgoingInvoice: (invoice, db, ctx) => invoice
+              - type: Text
+                content: (invoice, db, ctx) => App.Translations.InvoiceNoActivities
+                visible: (invoice, db, ctx) => !ActivityKinds.Listed(db, ctx, Scope.Of(db, ctx, db.ActivitySet)).Any(a => a.OutgoingInvoice == invoice)
+              - type: DataGrid
+                visible: (invoice, db, ctx) => ActivityKinds.Listed(db, ctx, Scope.Of(db, ctx, db.ActivitySet)).Any(a => a.OutgoingInvoice == invoice)
+                dataSource: (invoice, db, ctx) => ActivityKinds.Listed(db, ctx, Scope.Of(db, ctx, db.ActivitySet)).Where(a => a.OutgoingInvoice == invoice)
+                entity: Activity
+
+                clientEvaluation: true
+                displayMode: Compact
+                pageSize: 50
+                defaultSortColumn: Created
+                defaultSortDirection: Desc
+                columns:
+                  - type: Text
+                    name: Created
+                    label:
+                      text: Created
+
+                    value: (activity, model, db, ctx) => activity.DateCreated.ToString("d. M. yyyy HH:mm")
+                    customSort: (activity, model, db, ctx) => activity.DateCreated
+                  - type: Entity
+                    name: Activity
+                    label:
+                      text: Activity
+
+                    value: (activity, model, db, ctx) => activity
+                    display: (activity, model, db, ctx) => ActivityTexts.Name(activity)
+                    customSort: (activity, model, db, ctx) => activity.Name
+                    detailPage: Activity detail
+                  - type: Tags
+                    name: Status
+                    label:
+                      text: Status
+
+                    tags:
+                      - label: '(activity, model, db, ctx) => activity.Status.Name + (activity.Outcome == null || activity.Outcome == ActivityOutcome.NONE || activity.Outcome == ActivityOutcome.DONE || activity.Outcome == ActivityOutcome.DISMISSED ? "" : " (" + activity.Outcome.Name + ")")'
+                        color: (activity, model, db, ctx) => StatusTone.Of(activity.Status.Code)
+                    customSort: '(activity, model, db, ctx) => activity.Status.Name + (activity.Outcome == null || activity.Outcome == ActivityOutcome.NONE || activity.Outcome == ActivityOutcome.DONE || activity.Outcome == ActivityOutcome.DISMISSED ? "" : " (" + activity.Outcome.Name + ")")'
+                  - type: Text
+                    name: Due
+                    label:
+                      text: Due
+
+                    value: '(activity, model, db, ctx) => activity.DueDate == null ? "" : activity.DueDate.Value.ToShortDateString()'
+                    customSort: (activity, model, db, ctx) => activity.DueDate
+                  - type: Text
+                    name: Owner
+                    label:
+                      text: Owner
+
+                    value: '(activity, model, db, ctx) => activity.Team == "" ? "" : App.Translations.ValueTeam + " " + activity.Team'
+                  - type: Text
+                    name: Visibility
+                    label:
+                      text: Visibility
+
+                    value: (activity, model, db, ctx) => activity.Visibility.Name
+                  - type: Action
+                    name: Actions
+                    actions:
+
+                      - actionType: ExecuteCommand
+                        parameters:
+                          Entity: (row, model, db, ctx) => row
+                        visible: (activity, model, db, ctx) => activity.Status == ActivityState.NEW && !(activity.Template != null && activity.Template.StepOperation == StepOperation.PROCESS_ACTION && activity.Template.Action == ProcessAction.PAY) && Access.CanWrite(ctx, db) && ActivityKinds.MayHandle(db, ctx, activity) && (activity.Template == null || activity.Template.StepOperation == null || activity.Template.StepOperation == StepOperation.NONE || !activity.Template.Confirm || activity.Status != ActivityState.NEW || activity.RunAt != null || (activity.ErrorMessage != null && activity.ErrorMessage != "") || activity.ActivitySummary == null || activity.ActivitySummary.Trim() == "" || Access.Can(ctx, db, Permission.ApiStepConfirm))
+                        command: ActivityDone
+                        label:
+                          text: Done
+
+                        icon: CheckCircle
+                      - actionType: OpenPage
+                        page: Activity detail
+                        entity: (row, model, db, ctx) => row
+                        enabled: '(activity, model, db, ctx) => activity.Status == ActivityState.NEW && activity.RunAt == null && (activity.ErrorMessage == null || activity.ErrorMessage == "") && activity.ActivitySummary != null && activity.ActivitySummary.Trim() != ""'
+                        visible: (activity, model, db, ctx) => activity.Template != null && activity.Template.StepOperation == StepOperation.PROCESS_ACTION && activity.Template.Action == ProcessAction.PAY
+                        label:
+                          text: Confirm the step
+
+                        icon: CheckCircle
+accessCondition: (outgoingInvoice, db, ctx) => Scope.CanView(db, ctx, outgoingInvoice)

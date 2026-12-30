@@ -1,0 +1,77 @@
+id: ce9cadb1-5321-4c39-9a83-7d8631737cb6
+displayName:
+  text: Company Bank Account
+
+displayNamePlural:
+  text: Company Bank Accounts
+
+display: (item) => item.IBAN
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: 67e21018-9010-4b91-a91b-c8f2a1d292ad
+    name: IBAN
+    defaultLabel:
+      text: IBAN
+
+  - type: String
+    id: 4112cb23-0cb6-4cc9-888e-38b38a10dd25
+    name: AccountHolder
+    defaultLabel:
+      text: Account Holder
+
+  - type: String
+    id: d84fa152-34c7-4d60-b34c-5b5a5987f98b
+    name: BankName
+    defaultLabel:
+      text: Bank Name
+
+  - type: String
+    id: 1770bb4b-0274-495b-b8ec-dc508a138228
+    name: AccountPrefix
+    defaultLabel:
+      text: Account Prefix
+
+  - type: String
+    id: 7c94fc8c-6988-46c4-b7af-b49d0846ee97
+    name: AccountNumber
+    defaultLabel:
+      text: Account Number
+
+  - type: String
+    id: f0475e0f-828b-42af-b0bb-ee1b9d7e00a9
+    name: BankCode
+    defaultLabel:
+      text: Bank Code
+
+  - type: String
+    id: b602ac9e-c53a-48b7-9409-762458a5af78
+    name: BIC
+    defaultLabel:
+      text: BIC
+
+  - type: Bool
+    id: 3a4be44d-2588-4683-8abc-b52924ca5a55
+    name: IsDefault
+    defaultLabel:
+      text: Default for the currency
+
+references:
+  - type: Direct
+    id: 1ce9c69a-7e66-4cd8-bd1d-3c996f068199
+    name: Currency
+    entity: Currency
+    defaultLabel:
+      text: Currency
+
+  - type: Direct
+    id: 7d187bb7-4d7c-4dc6-b283-7beeca42dadb
+    name: Settings
+    entity: Settings
+    defaultLabel:
+      text: Company
+
+createCondition: (account, db, ctx) => Scope.Belongs(db, ctx, account) && Scope.MayWrite(db, ctx, account, Permission.TenantManage)
+updateCondition: (account, db, ctx) => Scope.Belongs(db, ctx, account) && Scope.MayWrite(db, ctx, account, Permission.TenantManage) && Scope.KeepsLinks(db, account, "Settings")
+deleteCondition: (account, db, ctx) => Scope.Belongs(db, ctx, account) && Scope.MayWrite(db, ctx, account, Permission.TenantManage)

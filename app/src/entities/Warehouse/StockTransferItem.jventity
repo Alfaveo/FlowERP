@@ -1,0 +1,57 @@
+id: 9ba8c149-c2c3-4eda-a1ce-8e0ff4fad166
+displayName:
+  text: Stock Transfer Item
+
+displayNamePlural:
+  text: Stock Transfer Items
+
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: c139a12e-9373-4f83-bf48-f40f4ce18156
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: Decimal
+    id: 7f7ac104-b450-468a-af49-2390843e4fe9
+    name: Quantity
+    defaultLabel:
+      text: Quantity
+
+references:
+  - type: Direct
+    id: 5eaa55f2-37c3-4a65-84cc-0384bbb690f3
+    name: StockTransfer
+    entity: StockTransfer
+    defaultLabel:
+      text: Stock Transfer
+
+  - type: EntityComposition
+    id: 337eaf8e-6de4-4699-8ea7-ab36ad100734
+    name: Allocations
+    entity: StockTransferItemAllocation
+    defaultLabel:
+      text: Allocations
+
+    complementary: StockTransferItem
+  - type: Direct
+    id: cf3968d4-70a8-42fd-a524-e5138ec7f3bf
+    name: Item
+    entity: Item
+    defaultLabel:
+      text: Item
+
+  - type: DirectNullable
+    id: 9cc3524a-690c-4a3c-aa30-8f388b544354
+    name: ResultInventoryItem
+    entity: InventoryItem
+    defaultLabel:
+      text: Result Inventory Item
+
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)
+
+createCondition: (stockTransferItem, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Access.CanWrite(ctx, db) && Scope.KeepsReferences(db, stockTransferItem, TenantContext.Current(db, ctx)) && Compositions.AddsNone(db, stockTransferItem, stockTransferItem.Allocations, "StockTransferItem")
+updateCondition: (stockTransferItem, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Access.CanWrite(ctx, db) && Scope.KeepsReferences(db, stockTransferItem, TenantContext.Current(db, ctx)) && Compositions.AddsNone(db, stockTransferItem, stockTransferItem.Allocations, "StockTransferItem")
+deleteCondition: (stockTransferItem, db, ctx) => TenantModules.Enabled(db, ctx, TenantModules.Warehouse) && Scope.CanChangeLine(db, ctx, stockTransferItem.StockTransfer)

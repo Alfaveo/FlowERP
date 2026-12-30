@@ -1,0 +1,96 @@
+command: CostClassifySupplier
+
+accessCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.CostsView) && model.Supplier != null && Scope.Belongs(db, ctx, model.Supplier, model.CostCategory, model.Purpose)
+elements:
+  - type: PageHeader
+    title:
+      text: Costs of the supplier to classify
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: Field
+        property: Supplier
+        enabled: false
+        options: (model, db, ctx) => Scope.Suppliers(db, ctx, db.SupplierSet)
+      - type: DataGrid
+        label:
+          text: Lines to classify
+
+        entity: IncomingInvoiceItem
+        pageSize: 50
+        dataSource: (model, db, ctx) => CostClassifier.OpenLinesOf(db, ctx, Scope.Own(db, ctx, model.Supplier))
+
+        clientEvaluation: true
+        columns:
+          - type: Entity
+            name: Invoice
+            label:
+              text: Invoice
+
+            value: (line, model, db, ctx) => line.Invoice
+            display: '(line, model, db, ctx) => line.Invoice != null ? line.Invoice.Number : ""'
+            detailPage: Incoming Invoice detail
+          - type: Text
+            name: Name
+            label:
+              text: Line
+
+            value: (line, model, db, ctx) => line.Name
+          - type: Text
+            name: Amount
+            label:
+              text: Amount
+
+            value: (line, model, db, ctx) => CostsUi.LineAmountText(line)
+            sortable: false
+          - type: Text
+            name: Suggestion
+            label:
+              text: Suggestion
+
+            value: (line, model, db, ctx) => CostClassifier.SuggestionText(db, line)
+            sortable: false
+
+          - type: Editor
+            name: CostCategory
+            label:
+              text: Category
+
+            property: CostCategory
+            editable: (line, model, db, ctx) => CostsUi.CanClassify(line.Invoice)
+            options: (line, db, ctx) => CostsUi.Categories(db.CostCategorySet, db, ctx).Where(c => !c.Archived || c == line.CostCategory)
+          - type: Text
+            name: Purpose
+            label:
+              text: Purpose
+
+            value: '(line, model, db, ctx) => line.Purpose != null ? line.Purpose.Name : ""'
+            sortable: false
+        batchActions:
+          - actionType: OpenPage
+            page: CostConfirmSuggestions
+            openTarget: Modal
+            parameters:
+              Lines: (selection, model, db, ctx) => selection
+            visible: (model, db, ctx) => Access.Can(ctx, db, Permission.CostsView)
+            label:
+              text: Confirm the selected suggestions
+
+      - type: SectionHeader
+        title:
+          text: Every open line into one category
+
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: CostCategory
+              options: (model, db, ctx) => FinanceQuery.Categories(db.CostCategorySet, db, ctx)
+              value: (model, db, ctx) => CostClassifier.Suggested(db, Scope.Own(db, ctx, model.Supplier))
+          -
+            - type: Field
+              property: Purpose
+              options: (model, db, ctx) => Scope.Of(db, ctx, db.PurposeSet).Where(p => p.Active)

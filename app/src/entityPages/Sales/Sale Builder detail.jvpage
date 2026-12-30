@@ -1,0 +1,209 @@
+entity: SaleBuilder
+entityPage: Detail
+address: salebuilder-detail
+elements:
+  - type: PageHeader
+    title:
+      text: Sale
+
+    endActions:
+      - type: Button
+        action: ExecuteCommand
+        style: Primary
+        command: CreateSaleFromSaleBuilder
+        label:
+          text: Create Sale
+
+        visible: (saleBuilder, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, saleBuilder, SaleBuilderHandler.CustomerOf(saleBuilder))
+        icon: Create
+        parameters:
+          Entity: (model, db, ctx) => model
+        invokeMode: Validate
+      - type: Button
+        action: Submit
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Customer
+                  options: (saleBuilder, db, ctx) => CompanyActivity.Customers(db, ctx, saleBuilder.Customer)
+                - type: Field
+                  property: DocumentType
+                  options: (saleBuilder, db, ctx) => BusinessDocumentType.AllEntries.Where(t => t.Code == BusinessDocumentType.OFFER.Code || t.Code == BusinessDocumentType.ORDER.Code )
+                - type: Field
+                  property: AddItems
+                  value: (saleBuilder, db, ctx) => !saleBuilder.AddServices
+                  enabled: (saleBuilder, db, ctx) => saleBuilder.AddServices
+                - type: Field
+                  property: AddServices
+                  value: (saleBuilder, db, ctx) => !saleBuilder.AddItems
+                  enabled: (saleBuilder, db, ctx) => saleBuilder.AddItems
+
+              - - type: Field
+                  property: Currency
+                  value: (saleBuilder, db, ctx) => SaleBuilderHandler.CurrencyOf(Scope.Intact(db, ctx, saleBuilder))
+      - type: TabContainer
+        tabs:
+          - label:
+              text: Items
+
+            visible: (saleBuilder, db, ctx) => saleBuilder.AddItems
+            elements:
+              - type: Stack
+                elements:
+                  - type: ColumnLayout
+                    columns:
+                      - - type: DataGrid
+                          pageSize: 100
+                          label:
+                            text: Available Items
+
+                          dataSource: (saleBuilder, db, ctx) => Scope.Of(db, ctx, db.ItemSet).Where(i => !saleBuilder.Items.Select(bi => bi.Item).Contains(i))
+                          entity: Item
+                          columns:
+                            - type: Text
+                              name: Name
+                              label:
+                                text: Name
+
+                              value: (item, model, db, ctx) => item.Name
+                            - type: Text
+                              name: Code
+                              label:
+                                text: Code
+
+                              value: (item, model, db, ctx) => item.Code
+                            - type: RichText
+                              name: Description
+                              label:
+                                text: Description
+
+                              value: (item, model, db, ctx) => item.Description
+                            - type: Text
+                              name: TaxType
+                              label:
+                                text: Tax Type
+
+                              value: (item, model, db, ctx) => item.TaxType.Name
+                          filtersView:
+                            elements:
+                              - type: Stack
+                          batchActions:
+                            - actionType: ExecuteCommand
+                              parameters:
+                                Selection: (selection, model, db, ctx) => selection
+                                Parent: (selection, model, db, ctx) => model
+                              command: AddItemToSaleBuilder
+                              label:
+                                text: Add Item To Sale Builder
+
+                              visible: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model, SaleBuilderHandler.CustomerOf(model))
+                      - - type: DataGrid
+                          pageSize: 100
+                          label:
+                            text: Selected
+
+                          dataSource: (saleBuilder, db, ctx) => db.SaleBuilderItemSet.Where(i => i.SaleBuilder == saleBuilder)
+                          entity: SaleBuilderItem
+                          columns:
+                            - type: Text
+                              name: Name
+                              label:
+                                text: Name
+
+                              value: (saleBuilderItem, model, db, ctx) => saleBuilderItem.Name
+                          filtersView:
+                            elements:
+                              - type: Stack
+                          batchActions:
+                            - actionType: EntityDelete
+                              label:
+                                text: Delete
+
+          - label:
+              text: Services
+
+            visible: (saleBuilder, db, ctx) => saleBuilder.AddServices
+            elements:
+              - type: Stack
+                elements:
+                  - type: ColumnLayout
+                    columns:
+                      - - type: DataGrid
+                          pageSize: 100
+                          label:
+                            text: Available Services
+
+                          dataSource: (saleBuilder, db, ctx) => ServiceArchive.Offered(Scope.Of(db, ctx, db.ServiceSet)).Where(s => !saleBuilder.Items.Select(bi => bi.Service).Contains(s))
+                          entity: Service
+                          columns:
+                            - type: Text
+                              name: Name
+                              label:
+                                text: Name
+
+                              value: (service, model, db, ctx) => service.Name
+                            - type: Text
+                              name: Description
+                              label:
+                                text: Description
+
+                              value: (service, model, db, ctx) => service.Description
+                            - type: Text
+                              name: Type
+                              label:
+                                text: Type
+
+                              value: (service, model, db, ctx) => service.Type.Name
+                            - type: Text
+                              name: TaxType
+                              label:
+                                text: Tax Type
+
+                              value: (service, model, db, ctx) => service.TaxType.Name
+                            - type: Text
+                              name: BillingFrequency
+                              label:
+                                text: Billing Frequency
+
+                              value: (service, model, db, ctx) => service.BillingFrequency.Name
+                          filtersView:
+                            elements:
+                              - type: Stack
+                          batchActions:
+                            - actionType: ExecuteCommand
+                              parameters:
+                                Selection: (selection, model, db, ctx) => selection
+                                Parent: (selection, model, db, ctx) => model
+                              command: AddServiceToSaleBuilder
+                              label:
+                                text: Add Service To Sale Builder
+
+                              visible: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model, SaleBuilderHandler.CustomerOf(model))
+                      - - type: DataGrid
+                          pageSize: 100
+                          label:
+                            text: Selected
+
+                          dataSource: (saleBuilder, db, ctx) => db.SaleBuilderItemSet.Where(i => i.SaleBuilder == saleBuilder)
+                          entity: SaleBuilderItem
+                          columns:
+                            - type: Text
+                              name: Name
+                              label:
+                                text: Name
+
+                              value: (saleBuilderItem, model, db, ctx) => saleBuilderItem.Name
+                          filtersView:
+                            elements:
+                              - type: Stack
+                          batchActions:
+                            - actionType: EntityDelete
+                              label:
+                                text: Delete
+
+accessCondition: (saleBuilder, db, ctx) => Scope.CanView(db, ctx, saleBuilder)
+modalWindowSize: Small

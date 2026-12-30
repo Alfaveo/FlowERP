@@ -1,0 +1,419 @@
+entity: CustomerServicePriceList
+entityPage: Detail
+address: customer-service-price-list-detail
+elements:
+  - type: PageHeader
+    title: '(item, db, ctx) => item.IsDefault ? App.Translations.CustomerServicePriceListDefaultTitle : App.Translations.CustomerServicePriceListTitle'
+    endActions:
+      - type: Button
+        action: ExecuteCommand
+        command: PushCustomerServicePriceList
+        label:
+          text: Send price list to Closeveo
+
+        visible: (customerPriceList, db, ctx) => Access.CanWrite(ctx, db)
+        parameters:
+          CustomerServicePriceList: (customerServicePriceList, db, ctx) => customerServicePriceList
+        completion: Stay
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Name
+
+                - type: PageView
+                  entity: CustomerServicePriceList
+                  value: '(customerPriceList, db, ctx) => customerPriceList.OriginPriceList != null && Scope.CanView(db, ctx, customerPriceList.OriginPriceList) ? customerPriceList : null!'
+                  visible: (customerPriceList, db, ctx) => customerPriceList.OriginPriceList != null && Scope.CanView(db, ctx, customerPriceList.OriginPriceList)
+                  elements:
+                    - type: Field
+                      property: OriginPriceList
+
+                      options: (customerPriceList, db, ctx) => Scope.Of(db, ctx, db.CustomerServicePriceListSet).Where(l => customerPriceList != null)
+                      enabled: |-
+                        (customerPriceList, db, ctx) => false
+                        /*
+                        !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+                        IF ENABLING-need to create custom command to pair new pricelist relations
+                        1. from origin to child
+                        2. from child to origin
+                        AND
+                        unpairs the old relations(event onchange relation would unpair the new relation, not the old)
+                        */
+                - type: Field
+                  property: Currency
+              - - type: Field
+                  property: Type
+                - type: Field
+                  property: DiscountPercent
+                  visible: (customerPriceList, db, ctx) => customerPriceList.Type == PriceListType.ITEM_PERCENTAGE || customerPriceList.Type == PriceListType.GLOBAL_PERCENTAGE
+              - - type: Field
+                  property: ValidFrom
+                - type: Field
+                  property: ValidTo
+                - type: Text
+                  content: (customerPriceList, db, ctx) => PriceListValidity.Caption(customerPriceList.ValidFrom, customerPriceList.ValidTo)
+      - type: TabContainer
+        tabs:
+          - label:
+              text: Price List Items
+
+            elements:
+              - type: PageView
+                entity: CustomerServicePriceList
+                elements:
+                  - type: SectionHeader
+                    title: (customerServicePriceList, db, ctx) => App.Translations.CustomerPriceListServices
+                    actions:
+                      - type: Button
+                        action: OpenPage
+                        style: Primary
+                        page: AddServiceToCustomerPriceList
+                        openTarget: Modal
+                        label:
+                          text: Add Service To Customer Price List
+
+                        visible: (customerServicePriceList, db, ctx) => Scope.CanChange(db, ctx, customerServicePriceList) && Access.CanWrite(ctx, db)
+                        parameters:
+                          CustomerServicePriceList: (customerServicePriceList, db, ctx) => customerServicePriceList
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        visible: (customerPriceList, db, ctx) => customerPriceList.Type == PriceListType.ITEM_FIXED
+                        dataSource: (priceList, db, ctx) => db.CustomerServicePriceListItemSet.Where(p => p.PriceList == priceList)
+                        entity: CustomerServicePriceListItem
+                        pageSize: 50
+                        columns:
+                          - type: Entity
+                            name: Name
+                            label:
+                              text: Name
+
+                            value: (priceListItem, model, db, ctx) => priceListItem
+                            display: '(item, model, db, ctx) => item.Name != null && item.Name != "" ? item.Name : item.Service.Name'
+                            detailPage: Customer Service Price List Item detail
+                            openTarget: Modal
+                          - type: Editor
+                            name: Price
+                            label:
+                              text: Price
+
+                            property: Price
+                            editable: (priceListItem, priceList, db, ctx) => PriceListLines.CanEditServicePrices(db, ctx, priceList.Id, false)
+                          - type: Entity
+                            name: Service
+                            label:
+                              text: Service
+
+                            value: (priceListItem, model, db, ctx) => priceListItem.Service
+                            display: (priceListItem, model, db, ctx) => priceListItem.Service.Name
+                            detailPage: Service detail
+                            openTarget: Modal
+                          - type: Text
+                            name: MonthlyInvoicing
+                            label:
+                              text: Monthly Invoicing
+
+                            value: '(priceListItem, model, db, ctx) => priceListItem.Service != null && priceListItem.Service.MonthlyInvoicing ? "✅" : ""'
+                          - type: Decimal
+                            name: StandardPrice
+                            label:
+                              text: Standard price
+
+                            value: (priceListItem, model, db, ctx) => db.CustomerServicePriceListItemSet.Where(s => s.PriceList.IsDefault && s.Service == priceListItem.Service && s.PriceList.Tenant == priceListItem.PriceList.Tenant).Select(s => s.Price).FirstOrDefault()
+                          - type: Decimal
+                            name: DifferenceToStandard___
+                            label:
+                              text: Difference to standard (%)
+
+                            value: '(priceListItem, model, db, ctx) => db.CustomerServicePriceListItemSet.Where(s => s.PriceList.IsDefault && s.Service == priceListItem.Service && s.PriceList.Tenant == priceListItem.PriceList.Tenant).Select(s => s.Price).FirstOrDefault() == 0m ? 0m : Math.Round((priceListItem.Price - db.CustomerServicePriceListItemSet.Where(s => s.PriceList.IsDefault && s.Service == priceListItem.Service && s.PriceList.Tenant == priceListItem.PriceList.Tenant).Select(s => s.Price).FirstOrDefault()) / db.CustomerServicePriceListItemSet.Where(s => s.PriceList.IsDefault && s.Service == priceListItem.Service && s.PriceList.Tenant == priceListItem.PriceList.Tenant).Select(s => s.Price).FirstOrDefault() * 100m, 1)'
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        batchActions:
+                          - actionType: EntityDelete
+                            label:
+                              text: Delete
+
+                      - type: DataGrid
+                        visible: (customerPriceList, db, ctx) => customerPriceList.Type == PriceListType.ITEM_PERCENTAGE
+                        dataSource: (customerPriceList, db, ctx) => db.CustomerServicePriceListItemSet.Where(i => i.PriceList == customerPriceList)
+                        entity: CustomerServicePriceListItem
+                        pageSize: 50
+                        columns:
+                          - type: Entity
+                            name: Name
+                            label:
+                              text: Name
+
+                            value: (customerPriceListItem, model, db, ctx) => customerPriceListItem
+                            display: '(item, model, db, ctx) => item.Name != null && item.Name != "" ? item.Name : item.Service.Name'
+                            detailPage: Customer Service Price List Item detail
+                            openTarget: Modal
+                          - type: Editor
+                            name: Price
+                            label:
+                              text: Price
+
+                            property: Price
+                            editable: (customerPriceListItem, priceList, db, ctx) => PriceListLines.CanEditServicePrices(db, ctx, priceList.Id, false)
+                          - type: Editor
+                            name: DiscountAmount
+                            label:
+                              text: Discount Amount
+
+                            property: DiscountAmount
+                            editable: (customerPriceListItem, priceList, db, ctx) => PriceListLines.CanEditServicePrices(db, ctx, priceList.Id, true)
+                          - type: Editor
+                            name: DiscountPercent
+                            label:
+                              text: Discount Percent
+
+                            property: DiscountPercent
+                            editable: (customerPriceListItem, priceList, db, ctx) => PriceListLines.CanEditServicePrices(db, ctx, priceList.Id, true)
+                          - type: Entity
+                            name: Service
+                            label:
+                              text: Service
+
+                            value: (customerPriceListItem, model, db, ctx) => customerPriceListItem.Service
+                            display: (customerPriceListItem, model, db, ctx) => customerPriceListItem.Service.Name
+                            detailPage: Service detail
+                            openTarget: Modal
+                          - type: Text
+                            name: MonthlyInvoicing
+                            label:
+                              text: Monthly Invoicing
+
+                            value: '(customerPriceListItem, model, db, ctx) => customerPriceListItem.Service != null && customerPriceListItem.Service.MonthlyInvoicing ? "✅" : ""'
+                        filtersView:
+                          elements:
+                            - type: Stack
+
+              - type: PageView
+                entity: CustomerItemPriceList
+                value: '(customerServicePriceList, db, ctx) => CustomerPriceListPairs.ShowsItems(db, ctx) ? CustomerPriceListPairs.ItemListOf(db, ctx, customerServicePriceList) : null!'
+                visible: (customerServicePriceList, db, ctx) => CustomerPriceListPairs.ShowsItems(db, ctx) && CustomerPriceListPairs.ItemListOf(db, ctx, customerServicePriceList) != null
+                margin:
+                  top: Lg
+                elements:
+                  - type: SectionHeader
+                    title: (customerPriceList, db, ctx) => App.Translations.CustomerPriceListItems
+                    description: '(customerPriceList, db, ctx) => customerPriceList == null ? "" : customerPriceList.Name'
+                    actions:
+                      - type: Button
+                        action: OpenPage
+                        page: Customer Item Price List detail
+                        entity: (customerPriceList, db, ctx) => customerPriceList
+                        label: (customerPriceList, db, ctx) => App.Translations.CustomerPriceListOpenItemList
+                      - type: Button
+                        action: OpenPage
+                        style: Primary
+                        page: AddItemToCustomerPriceList
+                        openTarget: Modal
+                        label:
+                          text: Add Item To Customer Price List
+
+                        icon: Create
+                        visible: (customerPriceList, db, ctx) => customerPriceList != null && customerPriceList.Type != PriceListType.GLOBAL_PERCENTAGE && Scope.CanChange(db, ctx, customerPriceList) && Access.CanWrite(ctx, db)
+                        parameters:
+                          CustomerPriceList: (customerPriceList, db, ctx) => customerPriceList
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        visible: (customerPriceList, db, ctx) => customerPriceList != null && customerPriceList.Type == PriceListType.ITEM_FIXED
+                        dataSource: (priceList, db, ctx) => Scope.PriceListItems(db, ctx, db.CustomerItemPriceListItemSet).Where(p => p.PriceList == priceList)
+                        entity: CustomerItemPriceListItem
+                        pageSize: 50
+                        clientEvaluation: true
+                        columns:
+                          - type: Entity
+                            name: Name
+                            label:
+                              text: Name
+
+                            value: (priceListItem, model, db, ctx) => priceListItem
+                            display: '(item, model, db, ctx) => item.Name != null && item.Name != "" ? item.Name : item.Item.Name'
+                            detailPage: Customer Item Price List Item detail
+                            openTarget: Modal
+                          - type: Editor
+                            name: Price
+                            label:
+                              text: Price
+
+                            property: Price
+                            editable: (priceListItem, priceList, db, ctx) => PriceListLines.CanEditItemPriceRow(db, ctx, priceListItem, false)
+                          - type: Entity
+                            name: Item
+                            label:
+                              text: Item
+
+                            value: (priceListItem, model, db, ctx) => priceListItem.Item
+                            display: (priceListItem, model, db, ctx) => priceListItem.Item.Name
+                            detailPage: Item detail
+                            openTarget: Modal
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        batchActions:
+                          - actionType: EntityDelete
+                            label:
+                              text: Delete
+
+                      - type: DataGrid
+                        visible: (customerPriceList, db, ctx) => customerPriceList != null && customerPriceList.Type == PriceListType.ITEM_PERCENTAGE
+                        dataSource: (customerPriceList, db, ctx) => Scope.PriceListItems(db, ctx, db.CustomerItemPriceListItemSet).Where(i => i.PriceList == customerPriceList)
+                        entity: CustomerItemPriceListItem
+                        pageSize: 50
+                        clientEvaluation: true
+                        columns:
+                          - type: Entity
+                            name: Name
+                            label:
+                              text: Name
+
+                            value: (customerPriceListItem, model, db, ctx) => customerPriceListItem
+                            display: '(item, model, db, ctx) => item.Name != null && item.Name != "" ? item.Name : item.Item.Name'
+                            detailPage: Customer Item Price List Item detail
+                            openTarget: Modal
+                          - type: Editor
+                            name: Price
+                            label:
+                              text: Price
+
+                            property: Price
+                            editable: (customerPriceListItem, priceList, db, ctx) => PriceListLines.CanEditItemPriceRow(db, ctx, customerPriceListItem, false)
+                          - type: Editor
+                            name: DiscountAmount
+                            label:
+                              text: Discount Amount
+
+                            property: DiscountAmount
+                            editable: (customerPriceListItem, priceList, db, ctx) => PriceListLines.CanEditItemPriceRow(db, ctx, customerPriceListItem, true)
+                          - type: Editor
+                            name: DiscountPercent
+                            label:
+                              text: Discount Percent
+
+                            property: DiscountPercent
+                            editable: (customerPriceListItem, priceList, db, ctx) => PriceListLines.CanEditItemPriceRow(db, ctx, customerPriceListItem, true)
+                          - type: Entity
+                            name: Item
+                            label:
+                              text: Item
+
+                            value: (customerPriceListItem, model, db, ctx) => customerPriceListItem.Item
+                            display: (customerPriceListItem, model, db, ctx) => customerPriceListItem.Item.Name
+                            detailPage: Item detail
+                            openTarget: Modal
+                          - type: Action
+                            name: Actions
+                            actions:
+                              - actionType: ExecuteCommand
+                                parameters:
+                                  Entity: (row, model, db, ctx) => row
+                                enabled: (customerPriceListItem, model, db, ctx) => customerPriceListItem.DiscountPercent != customerPriceListItem.PriceList.DiscountPercent
+                                command: ApplyDiscount
+                                label:
+                                  text: Apply Discount
+
+                                visible: (customerPriceListItem, model, db, ctx) => Access.CanWrite(ctx, db)
+                              - actionType: ExecuteCommand
+                                parameters:
+                                  Entity: (row, model, db, ctx) => row
+                                enabled: (customerPriceListItem, model, db, ctx) => customerPriceListItem.DiscountPercent > 0
+                                command: RemoveDiscount
+                                label:
+                                  text: Remove Discount
+
+                                visible: (customerPriceListItem, model, db, ctx) => Access.CanWrite(ctx, db)
+                        filtersView:
+                          elements:
+                            - type: Stack
+          - label:
+              text: Origin Price List
+
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (customerPriceList, db, ctx) => Scope.Of(db, ctx, db.CustomerServicePriceListSet).Where(l => l == customerPriceList.OriginPriceList)
+                        entity: CustomerServicePriceList
+                        pageSize: 50
+                        columns:
+                          - type: Entity
+                            name: Name
+                            label:
+                              text: Name
+
+                            value: (customerPriceList, model, db, ctx) => customerPriceList
+                            display: (item, model, db, ctx) => item.Name
+                            detailPage: Customer Service Price List detail
+                          - type: Text
+                            name: IsDefault
+                            label:
+                              text: Is Default
+
+                            value: '(customerPriceList, model, db, ctx) => customerPriceList.IsDefault ? App.Translations.ValueDefault : App.Translations.ValueNotDefault'
+                            customSort: (customerPriceList, model, db, ctx) => customerPriceList.IsDefault
+                          - type: Text
+                            name: Type
+                            label:
+                              text: Type
+
+                            value: (customerPriceList, model, db, ctx) => customerPriceList.Type.Name
+                          - type: Tags
+                            name: PriceListStatus
+                            label:
+                              text: Price List Status
+
+                            tags:
+                              - label: (customerPriceList, model, db, ctx) => customerPriceList.Status.Name
+                                color: (customerPriceList, model, db, ctx) => StatusTone.Of(customerPriceList.Status.Code)
+                            customSort: (customerPriceList, model, db, ctx) => customerPriceList.Status.Name
+                        filtersView:
+                          elements:
+                            - type: Stack
+          - label:
+              text: Customers Using This Price List
+
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: |-
+                          (customerPriceList, db, ctx) => customerPriceList.IsDefault
+                                                  ? Scope.Customers(db, ctx, db.CustomerSet).Where(c => c.ServicePriceList == customerPriceList || (c.ServicePriceList == null && (customerPriceList.Currency == null || c.Currency == customerPriceList.Currency)))
+                                                  : Scope.Customers(db, ctx, db.CustomerSet).Where(c => c.ServicePriceList == customerPriceList)
+                        entity: Customer
+                        pageSize: 50
+                        columns:
+                          - type: Entity
+                            name: Detail
+                            label:
+                              text: Detail
+
+                            value: (customer, model, db, ctx) => customer.Company
+                            display: (item, model, db, ctx) => item.Company.Name
+                            detailPage: Company detail
+                          - type: Text
+                            name: Currency
+                            label:
+                              text: Currency
+
+                            value: (customer, model, db, ctx) => customer.Currency.Name
+                        filtersView:
+                          elements:
+                            - type: Stack
+accessCondition: (customerServicePriceList, db, ctx) => Scope.CanView(db, ctx, customerServicePriceList)
+modalWindowSize: Small

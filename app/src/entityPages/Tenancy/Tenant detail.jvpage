@@ -1,0 +1,175 @@
+entity: Tenant
+entityPage: Detail
+address: tenant-detail
+elements:
+  - type: PageHeader
+    title: (tenant, db, ctx) => PageTitles.Of(tenant.Name, "Tenant", "Tenant")
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Settings
+        label:
+          text: Edit in Settings
+
+        visible: (tenant, db, ctx) => TenancyUi.IsCurrent(db, ctx, tenant)
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Tenant Switcher
+        label:
+          text: Switch company
+
+      - type: Button
+        action: ExecuteCommand
+        command: SwitchTenant
+        label:
+          text: Switch to this company
+
+        icon: Sitemap
+        visible: (tenant, db, ctx) => !TenancyUi.IsCurrent(db, ctx, tenant) && TenantContext.CanSwitch(db, ctx, tenant)
+        parameters:
+          Tenant: (tenant, db, ctx) => tenant
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Code
+                  enabled: (tenant, db, ctx) => TenancyUi.IsDeveloper(ctx)
+                  validators:
+                    - message:
+                        text: The modules, the settings and the default processes are not changed here.
+
+                      severity: Error
+                      when: (tenant, db, ctx) => TenancyAdmin.TenantKeepsHiddenFields(db, tenant)
+                    - message:
+                        text: The code has 2 to 20 capital letters, digits or _ and no other company has it.
+
+                      severity: Error
+                      when: (tenant, db, ctx) => TenancyAdmin.TenantCodeIsFree(db, tenant)
+                    - message:
+                        text: The code of a company that already has records (settings, price lists, customers, cases, invoices ...) does not change - its records carry it.
+
+                      severity: Error
+                      when: (tenant, db, ctx) => TenancyAdmin.TenantCodeKeptWhileUsed(db, tenant)
+                - type: Field
+                  property: Name
+                - type: Field
+                  property: Active
+                  enabled: (tenant, db, ctx) => TenancyUi.IsDeveloper(ctx)
+                  validators:
+                    - message:
+                        text: Only the developer changes the code of a company or switches it on or off.
+
+                      severity: Error
+                      when: (tenant, db, ctx) => TenancyAdmin.TenantKeepsDeveloperFields(db, ctx, tenant)
+                - type: Field
+                  property: Note
+              - - type: Field
+                  property: DefaultLanguage
+                - type: Field
+                  property: DefaultCurrency
+                - type: Field
+                  property: Logo
+                - type: Field
+                  property: Signature
+                - type: Stack
+                  gap: Xs
+                  elements:
+                    - type: Text
+                      content:
+                        text: Modules
+
+                      style: Important
+                    - type: Stack
+                      direction: Horizontal
+                      gap: Sm
+                      elements:
+                        - type: Text
+                          content:
+                            text: 'On:'
+
+                          visible: (tenant, db, ctx) => TenantModules.OnText(tenant) != ""
+                        - type: Text
+                          content: (tenant, db, ctx) => TenantModules.OnText(tenant)
+                          style: Important
+                          visible: (tenant, db, ctx) => TenantModules.OnText(tenant) != ""
+                    - type: Stack
+                      direction: Horizontal
+                      gap: Sm
+                      elements:
+                        - type: Text
+                          content:
+                            text: 'Off:'
+
+                          visible: (tenant, db, ctx) => TenantModules.OffText(tenant) != ""
+                        - type: Text
+                          content: (tenant, db, ctx) => TenantModules.OffText(tenant)
+                          style: Quoted
+                          visible: (tenant, db, ctx) => TenantModules.OffText(tenant) != ""
+                    - type: Text
+                      content:
+                        text: A module that is off hides its menu areas; its records stay.
+
+          - type: TabContainer
+            tabs:
+              - label:
+                  text: Members
+
+                visible: (tenant, db, ctx) => TenancyUi.Can(db, ctx, tenant, Permission.MembersManage)
+                elements:
+                  - type: Stack
+                    align: End
+                    padding:
+                      bottom: Md
+                    elements:
+                      - type: Button
+                        action: OpenPage
+                        style: Primary
+                        page: Tenant Membership create
+                        openTarget: Modal
+                        label:
+                          text: Add member
+
+                        icon: Create
+                        parameters:
+                          Tenant: (tenant, db, ctx) => tenant
+                  - type: DataGrid
+                    dataSource: (tenant, db, ctx) => TenancyUi.MembersOf(db.TenantMembershipSet, db, ctx, tenant)
+                    entity: TenantMembership
+                    pageSize: 50
+                    columns:
+                      - type: Entity
+                        name: Member
+                        label:
+                          text: Member
+
+                        value: (tenantMembership, tenant, db, ctx) => tenantMembership
+                        display: (tenantMembership, tenant, db, ctx) => tenantMembership.User.Name
+                        detailPage: Tenant Membership detail
+                        openTarget: Modal
+                      - type: Text
+                        name: E_mail
+                        label:
+                          text: E-mail
+
+                        value: (tenantMembership, tenant, db, ctx) => tenantMembership.User.Email
+                      - type: Text
+                        name: Access
+                        label:
+                          text: Access
+
+                        value: (tenantMembership, tenant, db, ctx) => tenantMembership.Role.Name
+                      - type: Text
+                        name: Active
+                        label:
+                          text: Active
+
+                        value: '(tenantMembership, tenant, db, ctx) => tenantMembership.Active ? App.Translations.ValueActive : App.Translations.ValueInactive'
+accessCondition: (tenant, db, ctx) => TenancyUi.CanManage(db, ctx, tenant)

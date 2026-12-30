@@ -1,0 +1,25 @@
+
+
+command: FinanceCloseMonth
+address: finance/close-month
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) && Access.Can(ctx, db, Permission.ReportsView) && FinanceOutlook.CanCloseMonth(db, ctx)
+elements:
+  - type: PageHeader
+    title:
+      text: Close the previous month
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Close
+
+  - type: Text
+    content:
+      text: The previous month leaves the outlook.
+
+  - type: Text
+    content: (model, db, ctx) => FinanceOutlook.CloseMonthText(db, ctx)
+    visible: (model, db, ctx) => FinanceOutlook.CloseMonthText(db, ctx) != ""

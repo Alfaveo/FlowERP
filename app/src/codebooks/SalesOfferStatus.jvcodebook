@@ -1,0 +1,41 @@
+id: 833dfc6f-59f8-4345-a424-e38b83ac8637
+displayName: Sales Offer Status
+displayNamePlural: Sales Offer Statuses
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 286cd62e-b777-48a1-b90d-add749e2dd6d
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: 453c35c8-eb48-43e9-8a8e-03518a1e382d
+    code: NEW
+    Name:
+      text: New
+
+  - id: 55db4eed-3d2d-4a20-9e82-4325730cc6e4
+    code: SENT
+    Name:
+      text: Sent
+
+  - id: b3a0cfca-2783-4b32-ab87-b8ee781cc113
+    code: CONFIRMED
+    Name:
+      text: Confirmed
+
+  - id: 25d7053b-13fc-45b7-9dad-05576bf913d0
+    code: CANCELLED
+    Name:
+      text: Cancelled
+
+  - id: d2813d4e-7148-45d8-b0c0-4550280c270d
+    code: EXPIRED
+    Name:
+      text: Expired
+
+  - id: fdeedd3e-21a8-4c55-9121-392904e62d48
+    code: DECLINED
+    Name:
+      text: Declined

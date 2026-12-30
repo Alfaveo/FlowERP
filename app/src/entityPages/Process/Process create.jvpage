@@ -1,0 +1,31 @@
+entity: Process
+entityPage: Create
+address: process-create
+elements:
+  - type: PageHeader
+    title:
+      text: Process
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Process detail
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Code
+                - type: Field
+                  property: Kind
+                - type: Field
+                  property: Archived
+                - type: Field
+                  property: Description
+              - - type: Field
+                  property: Name
+                - type: Field
+                  property: Invoicing

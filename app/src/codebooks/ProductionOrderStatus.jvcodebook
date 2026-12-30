@@ -1,0 +1,31 @@
+id: 8f17be51-a350-4b60-b022-1e63e204af4c
+displayName: Production Order Status
+displayNamePlural: Production Order Statuses
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: d1bc1a85-ad32-495c-8d2b-289838bd27ad
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: 32c67809-ea83-4a90-bf94-2d8f00f70c9b
+    code: NEW
+    Name:
+      text: New
+
+  - id: 52ab82c6-1dd1-4425-9ba8-22bed55a0eb4
+    code: AWAITING_STOCK
+    Name:
+      text: Awaiting Stock
+
+  - id: 10442c58-29fe-4c07-bd5d-b418e17fc9d6
+    code: IN_PRODUCTION
+    Name:
+      text: In Production
+
+  - id: fda014c2-1dcb-4fef-8a73-d2d62bb5977c
+    code: COMPLETED
+    Name:
+      text: Completed

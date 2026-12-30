@@ -1,0 +1,26 @@
+command: ActivityDismiss
+accessCondition: (model, db, ctx) => Scope.CanView(db, ctx, model.Entity)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleActivityDismiss
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: Stack
+        elements:
+
+          - type: Field
+            property: DismissReason
+            options: (model, db, ctx) => ActivityTriage.Reasons()
+          - type: Field
+            property: Reason
+            validators:
+
+              - message:
+                  text: Say why the activity is dismissed.
+
+                severity: Error
+                when: (model, db, ctx) => ActivityTriage.ReasonGiven(model.DismissReason, model.Reason)

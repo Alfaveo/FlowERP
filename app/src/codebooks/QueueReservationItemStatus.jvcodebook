@@ -1,0 +1,21 @@
+id: 2afae96d-e392-4ddb-9acb-4845f40b0f83
+displayName: Queue Reservation Item Status
+displayNamePlural: Queue Reservation Item Statuses
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 6403f067-b713-4431-b9cb-d2df43ef6997
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: ca0fd587-6e8d-400c-b097-c2f742df1993
+    code: NEW
+    Name:
+      text: New
+
+  - id: 2fe85157-5879-47fe-aafc-c1641e259bc3
+    code: ORDERED
+    Name:
+      text: Ordered

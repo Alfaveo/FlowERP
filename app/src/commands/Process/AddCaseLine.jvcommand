@@ -1,0 +1,77 @@
+title:
+  text: Add a line
+
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var line = CaseLines.Add(db, model.Sale, model.Service, model.Name, model.Quantity, model.UnitPrice, model.DiscountPercent, model.Unit, model.Description, model.Recurring ? model.Frequency : null, model.Recurring ? model.From : null);
+      App.Log.Info($"[Process] {model.Sale.RunningNumber}: line {line.Name} {line.Quantity:0.##} x {line.UnitPrice:0.##}");
+  }
+model:
+  attributes:
+    - type: String
+      name: Name
+      defaultLabel:
+        text: Name
+
+    - type: Decimal
+      name: Quantity
+      defaultLabel:
+        text: Quantity
+
+    - type: Decimal
+      name: UnitPrice
+      defaultLabel:
+        text: Unit price
+
+    - type: Decimal
+      name: DiscountPercent
+      defaultLabel:
+        text: Discount %
+
+    - type: String
+      name: Description
+      defaultLabel:
+        text: Description
+
+    - type: Bool
+      name: Recurring
+      defaultLabel:
+        text: Recurring
+
+    - type: DateTime
+      name: From
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: From
+
+  references:
+    - type: Direct
+      name: Sale
+      entity: Sale
+      defaultLabel:
+        text: Business case
+
+    - type: DirectNullable
+      name: Service
+      entity: Service
+      options: (model, db, ctx) => ServiceArchive.Offered(Scope.Of(db, ctx, db.ServiceSet))
+      defaultLabel:
+        text: Service
+
+    - type: DirectNullable
+      name: Unit
+      entity: UnitOfMeasure
+      defaultLabel:
+        text: Unit
+
+    - type: Codebook
+      name: Frequency
+      codebook: BillingFrequency
+      defaultCodebookEntry: MONTHLY
+      defaultLabel:
+        text: How often
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Sale, model.Service)

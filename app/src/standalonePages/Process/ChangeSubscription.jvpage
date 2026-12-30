@@ -1,0 +1,35 @@
+command: ChangeSubscription
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => model.Subscription != null && Scope.Belongs(db, ctx, model.Subscription)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleChangeSubscription
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    gap: Md
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Name
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Subscription, r => r.Name)
+          - - type: Field
+              property: From
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Subscription, r => r.NextBilling) ?? DateTime.Today
+      - type: Field
+        property: Description
+        value: (model, db, ctx) => Scope.Own(db, ctx, model.Subscription, r => r.Description)
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Quantity
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Subscription, r => r.Quantity)
+          - - type: Field
+              property: UnitPrice
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Subscription, r => r.UnitPrice)
+          - - type: Field
+              property: DiscountPercent
+              value: (model, db, ctx) => Scope.Own(db, ctx, model.Subscription, r => r.DiscountPercent)

@@ -1,0 +1,64 @@
+command: CostLineSetPurpose
+
+accessCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.CostsView) && model.Line != null && Scope.Belongs(db, ctx, model.Line, model.Purpose, model.Sale1, model.Purpose1, model.Sale2, model.Purpose2, model.Sale3, model.Purpose3)
+elements:
+  - type: PageHeader
+    title:
+      text: Purpose of the cost
+
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    elements:
+      - type: Text
+        content: '(model, db, ctx) => Scope.Own(db, ctx, model.Line, r => r.Name + ", " + CostsUi.LineAmountText(r)) ?? ""'
+        style: Important
+      - type: Field
+        property: Line
+        options: (model, db, ctx) => Scope.IncomingInvoiceItems(db, ctx, db.IncomingInvoiceItemSet)
+        enabled: false
+      - type: Field
+        property: Purpose
+        options: (model, db, ctx) => Scope.Of(db, ctx, db.PurposeSet).Where(p => p.Active)
+        value: '(model, db, ctx) => Scope.Own(db, ctx, model.Line, r => r.Purpose)'
+      - type: SectionHeader
+        title:
+          text: Or split the cost (the shares add up to 100 %)
+
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Sale1
+              options: (model, db, ctx) => Scope.Of(db, ctx, db.SaleSet)
+              value: '(model, db, ctx) => Scope.Own(db, ctx, model.Line, r => CostPurposes.ShareAt(r, 0) != null ? CostPurposes.ShareAt(r, 0).Sale : null)'
+            - type: Field
+              property: Sale2
+              options: (model, db, ctx) => Scope.Of(db, ctx, db.SaleSet)
+              value: '(model, db, ctx) => Scope.Own(db, ctx, model.Line, r => CostPurposes.ShareAt(r, 1) != null ? CostPurposes.ShareAt(r, 1).Sale : null)'
+            - type: Field
+              property: Sale3
+              options: (model, db, ctx) => Scope.Of(db, ctx, db.SaleSet)
+              value: '(model, db, ctx) => Scope.Own(db, ctx, model.Line, r => CostPurposes.ShareAt(r, 2) != null ? CostPurposes.ShareAt(r, 2).Sale : null)'
+          - - type: Field
+              property: Purpose1
+              options: (model, db, ctx) => Scope.Of(db, ctx, db.PurposeSet).Where(p => p.Active)
+              value: '(model, db, ctx) => Scope.Own(db, ctx, model.Line, r => CostPurposes.ShareAt(r, 0) != null ? CostPurposes.ShareAt(r, 0).Purpose : null)'
+            - type: Field
+              property: Purpose2
+              options: (model, db, ctx) => Scope.Of(db, ctx, db.PurposeSet).Where(p => p.Active)
+              value: '(model, db, ctx) => Scope.Own(db, ctx, model.Line, r => CostPurposes.ShareAt(r, 1) != null ? CostPurposes.ShareAt(r, 1).Purpose : null)'
+            - type: Field
+              property: Purpose3
+              options: (model, db, ctx) => Scope.Of(db, ctx, db.PurposeSet).Where(p => p.Active)
+              value: '(model, db, ctx) => Scope.Own(db, ctx, model.Line, r => CostPurposes.ShareAt(r, 2) != null ? CostPurposes.ShareAt(r, 2).Purpose : null)'
+          - - type: Field
+              property: Share1
+              value: '(model, db, ctx) => Scope.Own(db, ctx, model.Line, r => CostPurposes.ShareAt(r, 0) != null ? CostPurposes.ShareAt(r, 0).Share : 0m)'
+            - type: Field
+              property: Share2
+              value: '(model, db, ctx) => Scope.Own(db, ctx, model.Line, r => CostPurposes.ShareAt(r, 1) != null ? CostPurposes.ShareAt(r, 1).Share : 0m)'
+            - type: Field
+              property: Share3
+              value: '(model, db, ctx) => Scope.Own(db, ctx, model.Line, r => CostPurposes.ShareAt(r, 2) != null ? CostPurposes.ShareAt(r, 2).Share : 0m)'

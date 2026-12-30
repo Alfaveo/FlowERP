@@ -1,0 +1,117 @@
+id: 229db622-7f58-417d-b5f9-b1bf4c818aa9
+displayName:
+  text: Customer
+
+displayNamePlural:
+  text: Customers
+
+display: (item) => item.Company.Name
+attributes:
+  - type: Decimal
+    id: 7cb96563-dc66-4007-9055-0f650c458ce9
+    name: CurrentAmountOwed
+    defaultLabel:
+      text: Current Amount Owed
+
+  - type: Decimal
+    id: 99ce30ff-e2d0-444a-858e-7cd12293d8b9
+    name: MaximumOutstandingAllowed
+    defaultLabel:
+      text: Maximum Outstanding Allowed
+
+  - type: String
+    id: a1da07d1-e151-4dab-b24f-375a76f7ebff
+    name: SupplierNumber
+    defaultLabel:
+      text: Supplier Number
+
+  - id: a7c281b5-ee0f-4ca1-8b05-d1cf9cbeb702
+    type: Bool
+    name: MakejInvoiceSummary
+    default: false
+    defaultLabel:
+      text: Summary Makej invoice line
+
+references:
+  - type: Direct
+    id: a476ba0e-9568-446d-9f30-ab90ad1638cf
+    name: Company
+    entity: Company
+    defaultLabel:
+      text: Company
+
+  - type: DirectNullable
+    id: 36447079-2941-48c0-b46f-5def05209dae
+    name: ItemPriceList
+    entity: CustomerItemPriceList
+    options: (customer, db, ctx) => Scope.Of(db, ctx, db.CustomerItemPriceListSet)
+    defaultLabel:
+      text: Item Price List
+
+  - type: EntityAggregation
+    id: d723029f-bfef-4d10-aa88-854ba5d85b5a
+    name: Communications
+    entity: Communication
+    defaultLabel:
+      text: Communications
+
+    complementary: Customer
+  - type: DirectNullable
+    id: 9fb43211-a308-4b2c-a139-4049ad89285c
+    name: ServicePriceList
+    entity: CustomerServicePriceList
+    options: (customer, db, ctx) => Scope.Of(db, ctx, db.CustomerServicePriceListSet)
+    defaultLabel:
+      text: Service Price List
+
+  - type: Direct
+    id: b512ae1f-f02a-4acb-8123-e00c3afac859
+    name: Currency
+    entity: Currency
+    defaultLabel:
+      text: Currency
+
+  - type: EntityComposition
+    id: 486caaca-c825-4de7-92d1-ddbbb9a86d6f
+    name: Subscriptions
+    entity: SalesSubscription
+    defaultLabel:
+      text: Subscriptions
+
+    complementary: Customer
+  - id: c2cdc242-d8d7-4e5e-b272-b1716699aa1f
+    type: EntityComposition
+    name: PriceListLinks
+    entity: CustomerPriceListLink
+    defaultLabel:
+      text: Price Lists
+
+    complementary: Customer
+  - id: 6c1364af-04d2-46d8-baa6-be0e33abef5a
+    type: EntityComposition
+    name: IndividualPrices
+    entity: CustomerIndividualPrice
+    defaultLabel:
+      text: Individual Prices
+
+    complementary: Customer
+businessEvents:
+  - command: OnCustomerCreated
+    triggers:
+      - type: EntityCreated
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+  - command: RepushMakejRatesOfCustomer
+    triggers:
+      - type: EntityPropertyUpdated
+        property: ServicePriceList
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)
+createCondition: |-
+  (customer, db, ctx) => Scope.Belongs(db, ctx, customer.Company) && Scope.MayWrite(db, ctx, customer) && Scope.KeepsReferences(db, customer, customer.Company != null ? customer.Company.Tenant : TenantContext.Current(db, ctx)) && Compositions.AddsNone(db, customer, customer.Subscriptions, "Customer") && Compositions.AddsOnly(db, customer, customer.PriceListLinks, "Customer", link => PriceListRules.CanSaveLink(db, ctx, link)) && Compositions.AddsOnly(db, customer, customer.IndividualPrices, "Customer", ip => PriceListRules.MayAddIndividualPrice(db, ctx, customer, ip))
+
+updateCondition: |-
+  (customer, db, ctx) => Scope.Belongs(db, ctx, customer.Company) && Scope.MayWrite(db, ctx, customer) && Scope.KeepsReferences(db, customer, customer.Company != null ? customer.Company.Tenant : TenantContext.Current(db, ctx)) && Scope.KeepsLinks(db, customer, "Company") && Compositions.AddsNone(db, customer, customer.Subscriptions, "Customer") && Compositions.AddsOnly(db, customer, customer.PriceListLinks, "Customer", link => PriceListRules.CanSaveLink(db, ctx, link)) && Compositions.AddsOnly(db, customer, customer.IndividualPrices, "Customer", ip => PriceListRules.MayAddIndividualPrice(db, ctx, customer, ip))
+deleteCondition: (customer, db, ctx) => Scope.Belongs(db, ctx, customer.Company) && Scope.MayWrite(db, ctx, customer)

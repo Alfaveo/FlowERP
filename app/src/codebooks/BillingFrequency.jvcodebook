@@ -1,0 +1,80 @@
+id: b7b9d172-fe6d-499f-8cf1-b5410926680c
+displayName: Billing Frequency
+displayNamePlural: Billing Frequencies
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: f4d55d52-9cde-40b4-ab48-2e0d7464e6fc
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: Long
+    id: 20dfdf56-7c39-48dc-9bd2-3d8ded9749e0
+    name: DaysCount
+    defaultLabel:
+      text: Number of Days
+
+  - type: Bool
+    id: c6e44a26-564e-43cd-88b1-6db5da9f8cd5
+    name: IsAggregated
+    defaultLabel:
+      text: Is Aggregated
+
+entries:
+  - id: f619820d-9b65-4e9b-8083-a2f4cf1f864d
+    code: MONTHLY
+    Name:
+      text: Monthly
+
+    DaysCount: '30'
+    IsAggregated: false
+  - id: aa8f8122-c095-4b6a-b20e-9681569815a9
+    code: QUARTERLY
+    Name:
+      text: Quarterly
+
+    DaysCount: '90'
+    IsAggregated: false
+  - id: a0a09c18-ccc5-4f88-9b47-b98b6ff2ff6f
+    code: YEARLY
+    Name:
+      text: Yearly
+
+    DaysCount: '365'
+    IsAggregated: false
+  - id: a268b0a1-a003-4272-808f-48c7a93d96d1
+    code: UNKNOWN
+    Name:
+      text: Unknown
+
+    DaysCount: 0
+    IsAggregated: false
+  - id: 5a2b6d93-7bde-494f-b377-4c835830e7f0
+    code: DAILY
+    Name:
+      text: Daily
+
+    DaysCount: '1'
+    IsAggregated: true
+  - id: 71a572a4-b1c9-4fb5-9629-ecbac576ecf5
+    code: WEEKLY
+    Name:
+      text: Weekly
+
+    DaysCount: '7'
+    IsAggregated: true
+  - id: ef9e8525-d7b1-492a-b843-33ea8fb3b85f
+    code: BIWEEKLY
+    Name:
+      text: Biweekly
+
+    DaysCount: '14'
+    IsAggregated: true
+  - id: 38eb7e42-b3f8-4896-adc6-2bc968c1140a
+    code: SEMIYEARLY
+    Name:
+      text: Semiyearly
+
+    DaysCount: '180'
+    IsAggregated: false

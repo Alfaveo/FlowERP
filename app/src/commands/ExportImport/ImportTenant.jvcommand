@@ -1,0 +1,33 @@
+title:
+  text: Import tenant (yaml)
+
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var yaml = model.Yaml;
+      if (string.IsNullOrWhiteSpace(yaml) && model.File != null && model.File.HasAnyRevision())
+          yaml = System.Text.Encoding.UTF8.GetString(model.File.GetLatestRevision()!.Content);
+      var result = TenantYaml.Import(db, yaml, ctx, model.DryRun);
+      return new CommandResult(result.Ok, result.Message());
+  }
+model:
+  attributes:
+    - type: Document
+      name: File
+      defaultLabel:
+        text: Yaml file
+
+    - type: String
+      name: Yaml
+      stringKind: RichTextMarkdown
+      defaultLabel:
+        text: or paste the yaml
+
+    - type: Bool
+      name: DryRun
+      defaultLabel:
+        text: Only validate
+
+executeCondition: (model, db, ctx) => (TenancyUi.IsDeveloper(ctx) && !db.TenantSet.Any()) || Access.Can(ctx, db, Permission.ConfigImport)

@@ -1,0 +1,19 @@
+title:
+  text: Undo
+
+resultType: Any
+
+code: |-
+  (model, db, ctx) =>
+  {
+      return new CommandResult(true, Journal.Undo(db, ctx, model.Entry));
+  }
+model:
+  references:
+    - type: Direct
+      name: Entry
+      entity: JournalEntry
+      defaultLabel:
+        text: Journal entry
+
+executeCondition: (model, db, ctx) => Access.CanWrite(ctx, db) && Scope.Belongs(db, ctx, model.Entry) && Journal.MayUndo(db, ctx, model.Entry)

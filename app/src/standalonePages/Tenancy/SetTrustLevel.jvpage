@@ -1,0 +1,23 @@
+
+
+command: SetTrustLevel
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => TrustLevels.CanChange(db, ctx)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleSetTrustLevel
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Field
+    property: Action
+  - type: Field
+    property: Level
+
+    validators:
+      - message:
+          text: Do and report is never allowed for a document or a message to a customer, prices, money or an irreversible step.
+
+        severity: Error
+        when: (model, db, ctx) => model.Action == null || model.Level == null || TrustLevels.Allows(model.Action.Code, model.Level.Code)

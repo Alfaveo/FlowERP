@@ -1,0 +1,192 @@
+
+
+address: standalone/journal
+
+accessCondition: (model, db, ctx) => JournalUi.MenuShows(db, ctx)
+elements:
+  - type: PageHeader
+    title:
+      text: AI journal
+
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Today
+        label:
+          text: Today
+
+  - type: DataGrid
+    dataSource: (model, db, ctx) => JournalUi.OfCompany(db.JournalEntrySet, db, ctx)
+    entity: JournalEntry
+    autoRefresh: true
+    pageSize: 50
+    defaultSortColumn: When
+    defaultSortDirection: Desc
+    responsive:
+      mode: OverflowToPanel
+      visibleFirstColumns: 1
+      visibleLastColumns: 1
+    columns:
+      - type: Text
+        name: When
+        label:
+          text: When
+
+        value: (entry, model, db, ctx) => JournalUi.When(entry.At)
+        customSort: (entry, model, db, ctx) => entry.At
+      - type: Text
+        name: Who
+        label:
+          text: Who
+
+        value: (entry, model, db, ctx) => JournalUi.Who(entry.Origin.Code, entry.Actor)
+        sortable: false
+
+      - type: Entity
+        name: What
+        label:
+          text: What
+
+        value: (entry, model, db, ctx) => entry
+        display: (entry, model, db, ctx) => JournalUi.What(entry.Action, entry.RecordCount, entry.Inputs, JournalPage.StateName(entry.EntityType, entry.FromState), JournalPage.StateName(entry.EntityType, entry.ToState), JournalUi.Undone(db, ctx).Contains(entry.Id))
+        detailPage: Journal Entry detail
+        sortable: false
+      - type: Text
+        name: Company
+        label:
+          text: Company
+
+        value: '(entry, model, db, ctx) => entry.Tenant != null ? entry.Tenant.Name : ""'
+        sortable: false
+
+      - type: RichText
+        name: Record
+        label:
+          text: Record
+
+        value: (entry, model, db, ctx) => JournalPage.RecordLink(JournalPage.CurrentCompany(db, ctx), entry.TenantCode, entry.EntityType, entry.EntityId, entry.RecordLabel)
+        sortable: false
+      - type: Text
+        name: Area
+        label:
+          text: Area
+
+        value: '(entry, model, db, ctx) => entry.Area == null || entry.Area.Code == "NONE" ? "" : entry.Area.Name'
+        sortable: false
+      - type: Text
+        name: Why
+        label:
+          text: Why
+
+        value: (entry, model, db, ctx) => JournalUi.Why(entry.Action, entry.Reason)
+        sortable: false
+
+      - type: Text
+        name: Trust
+        label:
+          text: Trust
+
+        value: (entry, model, db, ctx) => JournalPage.Trust(entry.Origin.Code, entry.Action, entry.TrustLevelCode)
+        sortable: false
+
+      - type: Text
+        name: State
+        label:
+          text: State
+
+        value: (entry, model, db, ctx) => JournalPage.State(entry.Action, entry.Reason, JournalUi.Undone(db, ctx).Contains(entry.Id))
+        sortable: false
+    highlights:
+      - name:
+          text: Not delivered
+
+        shading: Warning
+        bold: true
+        columns: [State]
+        when: (entry, model, db, ctx) => JournalPage.IsFailed(entry.Action, entry.Reason)
+    filters:
+      - name: Company
+        label:
+          text: Company
+
+        constraint: Contains
+        value: (entry) => entry.Tenant.Name
+      - name: Area
+        label:
+          text: Area
+
+        value: (entry) => entry.Area
+      - name: Origin
+        label:
+          text: Origin
+
+        value: (entry) => entry.Origin
+
+      - name: Action
+        label:
+          text: Action
+
+        constraint: Contains
+        value: |-
+          (entry) => entry.Action + " " + (
+            entry.Action == Journal.InvoiceDaily ? App.Translations.JournalWhatDaily
+            : entry.Action == Journal.InvoiceDraft ? App.Translations.JournalWhatDraft
+            : entry.Action == Journal.InvoiceFaktApp ? App.Translations.JournalWhatFaktApp
+            : entry.Action == Journal.InvoicePaymentReport ? App.Translations.JournalWhatPaymentReport
+            : entry.Action == Journal.InvoiceFaktAppPayment ? App.Translations.JournalWhatFaktAppPayment
+            : entry.Action == Journal.CostInvoiceFaktApp ? App.Translations.JournalWhatSupplierFaktApp
+            : entry.Action == Journal.CostClassify ? App.Translations.JournalWhatCostClassify
+            : entry.Action == Journal.CostConfirm ? App.Translations.JournalWhatCostConfirm
+            : entry.Action == Journal.CostUndo ? App.Translations.JournalWhatCostUndo
+            : entry.Action == Journal.CostProposal ? App.Translations.JournalWhatCostProposal
+            : entry.Action == Journal.CostProposalUndo ? App.Translations.JournalWhatCostProposalUndo
+            : entry.Action == Journal.PurposeProposal ? App.Translations.JournalWhatPurposeProposal
+            : entry.Action == Journal.PurposeUndo ? App.Translations.JournalWhatPurposeUndo
+            : entry.Action == Journal.PurposeSet ? App.Translations.JournalWhatPurposeSet
+            : entry.Action == Journal.TrustSet ? App.Translations.JournalWhatTrustSet
+            : entry.Action == Journal.TrustUndo ? App.Translations.JournalWhatTrustUndo
+            : entry.Action == Journal.PartnerEvent ? App.Translations.JournalWhatPartnerEvent
+            : entry.Action == Journal.EngineStep ? App.Translations.JournalWhatEngineStep
+            : entry.Action == Journal.OrderImport ? App.Translations.JournalWhatOrderImport
+            : entry.Action == Journal.PeopleBirthday ? App.Translations.JournalWhatPeopleBirthday
+            : entry.Action == Journal.State ? App.Translations.JournalWhatState
+            : "")
+
+      - name: Agent
+        label:
+          text: Agent
+
+        constraint: Contains
+        value: (entry) => entry.Actor
+      - name: Record
+        label:
+          text: Record
+
+        constraint: Contains
+        value: (entry) => entry.RecordLabel
+
+      - name: Day
+        label:
+          text: Day
+
+        dataType: Date
+        value: (entry) => entry.At.Date
+    filtersView:
+      elements:
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: Company
+              - type: Field
+                property: Area
+            - - type: Field
+                property: Origin
+              - type: Field
+                property: Agent
+            - - type: Field
+                property: Record
+              - type: Field
+                property: Day
+            - - type: Field
+                property: Action

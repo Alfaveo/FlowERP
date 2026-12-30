@@ -1,0 +1,35 @@
+command: CreateSupplierInvoice
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => Scope.Belongs(db, ctx, model.Supplier, model.Sale)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.CommandTitleCreateSupplierInvoice
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: Stack
+    gap: Md
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Supplier
+              options: (model, db, ctx) => CompanyActivity.Suppliers(db, ctx, model.Supplier)
+          - - type: Field
+              property: SupplierNumber
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: IssueDate
+          - - type: Field
+              property: DueDate
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Currency
+          - - type: Field
+              property: Sale
+              options: (model, db, ctx) => Scope.Of(db, ctx, db.SaleSet)
+      - type: Field
+        property: Note

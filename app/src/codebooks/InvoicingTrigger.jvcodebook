@@ -1,0 +1,21 @@
+id: 260ca122-56d8-4e5f-a224-5026d2765536
+displayName: Invoicing Trigger
+displayNamePlural: Invoicing Triggers
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: e4ed22b6-36bc-4f94-b495-74cb2389c822
+    name: Name
+    defaultLabel:
+      text: Name
+
+entries:
+  - id: 292c1abe-5c66-43e3-8c6c-21c3b0a263eb
+    code: ON_CONFIRMED
+    Name:
+      text: On confirmation
+
+  - id: f80115ff-1ee5-403c-8337-d3687cdaae4f
+    code: ON_COMPLETED
+    Name:
+      text: When done

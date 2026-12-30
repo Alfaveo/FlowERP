@@ -1,0 +1,132 @@
+id: 229d0ad8-0d9a-400d-9279-f32abda4c3ed
+displayName:
+  text: Tenant
+
+displayNamePlural:
+  text: Tenants
+
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 29fbd799-2f2d-42f7-adbf-f440a2cf7e1c
+    name: Name
+    defaultLabel:
+      text: Name
+
+  - type: String
+    id: d7c7ee43-3b36-4c2e-8f3e-e0685b6681cf
+    name: Code
+    defaultLabel:
+      text: Code
+
+  - type: Bool
+    id: f81874ac-9f50-4309-938b-f2d44de354d4
+    name: Active
+    defaultLabel:
+      text: Active
+
+  - id: b3f6c6a1-7dd4-4089-9bd0-b7abd1f90a0c
+    type: String
+    name: AiActsAlone
+    defaultLabel:
+      text: AI does and reports
+
+  - type: String
+    id: 845d3dc3-03ff-434f-8452-53412f14d54d
+    name: Note
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Note
+
+  - type: Document
+    id: 4da4b52d-acd7-4902-8ef8-e75199a542c3
+    name: Logo
+    defaultLabel:
+      text: Logo
+
+  - type: Document
+    id: 85f85ca9-6e77-4dcc-beec-6a5d0a47ca6c
+    name: Signature
+    defaultLabel:
+      text: Signature
+
+  - type: String
+    id: e51b9754-22dc-419a-84d5-1ed313b2d707
+    name: Modules
+    defaultLabel:
+      text: Modules
+
+  - id: 7a2b3c4d-5e6f-4a7b-8c9d-1e2f3a4b5c01
+    type: Bool
+    name: SetupCompleted
+    default: true
+    defaultLabel:
+      text: Initial setup completed
+
+  - id: 7a2b3c4d-5e6f-4a7b-8c9d-1e2f3a4b5c02
+    type: Long
+    name: SetupStep
+    default: 1
+    defaultLabel:
+      text: Setup step
+
+  - id: 7a2b3c4d-5e6f-4a7b-8c9d-1e2f3a4b5c03
+    type: String
+    name: SetupNotes
+    stringKind: Multiline
+    defaultLabel:
+      text: Business description
+
+  - id: 7a2b3c4d-5e6f-4a7b-8c9d-1e2f3a4b5c04
+    type: String
+    name: SetupAiSummary
+    stringKind: Multiline
+    defaultLabel:
+      text: AI setup recommendation
+
+references:
+  - id: e171c3b7-f026-494d-a734-105cf0ee7ec2
+    type: Codebook
+    name: DefaultLanguage
+    codebook: Language
+    defaultCodebookEntry: CZ
+    defaultLabel:
+      text: Default language
+
+  - type: DirectNullable
+    id: 4e5bc2c1-e4fd-4a08-a56e-f600771b567e
+    name: DefaultCurrency
+    entity: Currency
+    defaultLabel:
+      text: Default currency
+
+  - type: Direct
+    id: a01ba1b4-5438-4be9-aec0-355781ef10cf
+    name: Settings
+    entity: Settings
+    defaultLabel:
+      text: Settings
+
+  - type: DirectNullable
+    id: 60655262-1a90-4ff3-beaa-2e14cf63a97b
+    name: DefaultProcess
+    entity: Process
+    defaultLabel:
+      text: Default Process
+
+  - type: DirectNullable
+    id: f1fae39c-8e80-4022-b75d-ffa9ef52b483
+    name: DefaultPurchaseProcess
+    entity: Process
+    defaultLabel:
+      text: Default Purchase Process
+
+createCondition: false
+businessEvents:
+  - command: OnTenantCreated
+    triggers:
+      - type: EntityCreated
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)

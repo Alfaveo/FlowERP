@@ -1,0 +1,350 @@
+id: 2f2dd9f9-1b36-49e3-a120-018812e45d55
+displayName:
+  text: Outgoing Invoice
+
+displayNamePlural:
+  text: Outgoing Invoices
+
+display: (item) => item.Number
+inherits:
+  - TimeStamp
+  - Originated
+  - IBusinessDocument
+  - IInvoice
+  - ITenantOwned
+attributes:
+  - type: Document
+    id: 7c5847f7-119f-44c7-b132-46d5bee54bee
+    name: IsdocDocument
+    defaultLabel:
+      text: ISDOC
+
+  - id: 6cb91151-91dd-4409-9f9f-dcd4e5c19f90
+    type: String
+    name: IssuedLanguage
+    defaultLabel:
+      text: Issued in language
+
+  - type: DateTime
+    id: ce1a83cd-4224-4e99-afdc-3fd58089a369
+    name: PaidDate
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Paid Date
+
+  - type: Decimal
+    id: 63493692-645a-41dc-a1a9-8aaf72b828b5
+    name: AmountPaid
+    defaultLabel:
+      text: Amount Paid
+
+  - id: b6535f4a-6910-47aa-9f93-b3753a2a1f93
+    type: Decimal
+    name: TotalWithoutVat
+    nullable: true
+    defaultLabel:
+      text: Total without VAT
+
+  - id: 61d4686b-f389-413a-83a6-05d873595ba5
+    type: Decimal
+    name: TotalVat
+    nullable: true
+    defaultLabel:
+      text: VAT
+
+  - id: c1aa6496-a3ed-4d98-8b1a-6c62ee4a03e9
+    type: Decimal
+    name: TotalWithVat
+    nullable: true
+    defaultLabel:
+      text: Total with VAT
+
+  - id: bdc1c4d9-160f-4f64-b4d9-7f3dbd06a37e
+    type: String
+    name: CancelReason
+    defaultLabel:
+      text: Reason for cancellation
+
+references:
+  - type: EntityComposition
+    id: 1d0f75e2-b397-4cf9-b05b-bebec98e755e
+    name: Items
+    entity: OutgoingInvoiceItem
+    implements:
+      - IBusinessDocument.DocumentItems
+    defaultLabel:
+      text: Items
+
+    complementary: Invoice
+  - type: DirectNullable
+    id: 57c6e68b-f9e6-4dd0-b2e7-4eced43c77e7
+    name: DeliveryNote
+    entity: SalesDeliveryNote
+    defaultLabel:
+      text: Delivery Note
+
+  - type: Codebook
+    id: 208ac8bb-1d12-46db-9e8b-9db5ae38c407
+    name: Status
+    codebook: OutgoingInvoiceStatus
+    defaultCodebookEntry: DRAFT
+    defaultLabel:
+      text: Status
+
+  - type: EntityAggregation
+    id: 852dc765-aa9f-42bd-8436-a47016de7f69
+    name: Communications
+    entity: Communication
+    defaultLabel:
+      text: Communications
+
+    complementary: OutgoingInvoice
+  - type: DirectNullable
+    id: ccfb4084-4079-4aae-b8ac-ff8ae6cc0726
+    name: Currency
+    entity: Currency
+    defaultLabel:
+      text: Currency
+
+  - type: EntityAggregation
+    id: a73bdf6a-84a3-483f-a2b5-53ea38b2390e
+    name: SaleOrders
+    entity: SalesOrder
+    defaultLabel:
+      text: Sales Orders
+
+    complementary: OutgoingInvoice
+  - type: EntityComposition
+    id: 7c75e231-9676-4200-b217-e057453dd1de
+    name: SaleInvoiceBridges
+    entity: SaleInvoiceBridge
+    defaultLabel:
+      text: Invoice Links
+
+    complementary: OutgoingInvoice
+createCondition: (outgoingInvoice, db, ctx) => Scope.CanSave(db, ctx, outgoingInvoice, Permission.InvoiceDraftEdit, Permission.InvoiceIssue, Permission.InvoiceCancel) && FaktAppCallback.KeepsFaktAppIdAndPayment(db, ctx, outgoingInvoice) && Scope.KeepsLinks(db, outgoingInvoice, "DeliveryNote") && InvoiceStoredFields.Keep(db, outgoingInvoice) && Compositions.AddsOnly(db, outgoingInvoice, outgoingInvoice.Items, "Invoice", line => InvoiceStoredFields.MayAddLine(db, ctx, outgoingInvoice, line)) && Compositions.AddsNone(db, outgoingInvoice, outgoingInvoice.SaleInvoiceBridges, "OutgoingInvoice") && Origins.KeepsNew(outgoingInvoice, ctx)
+updateCondition: (outgoingInvoice, db, ctx) => Scope.CanSave(db, ctx, outgoingInvoice, Permission.InvoiceDraftEdit, Permission.InvoiceIssue, Permission.InvoiceCancel) && FaktAppCallback.KeepsFaktAppIdAndPayment(db, ctx, outgoingInvoice) && Scope.KeepsLinks(db, outgoingInvoice, "DeliveryNote") && InvoiceStoredFields.Keep(db, outgoingInvoice) && Compositions.AddsOnly(db, outgoingInvoice, outgoingInvoice.Items, "Invoice", line => InvoiceStoredFields.MayAddLine(db, ctx, outgoingInvoice, line)) && Compositions.AddsNone(db, outgoingInvoice, outgoingInvoice.SaleInvoiceBridges, "OutgoingInvoice") && Origins.KeepsStored(db, outgoingInvoice)
+deleteCondition: (outgoingInvoice, db, ctx) => Scope.CanDelete(db, ctx, outgoingInvoice, Permission.InvoiceDraftEdit, Permission.InvoiceIssue, Permission.InvoiceCancel) && CaseInvoices.IsWorkingDraft(outgoingInvoice) && NumberSeriesService.MayDelete(outgoingInvoice)
+workflow:
+  stateReference: Status
+  states:
+    - state: ISSUED
+      onEnter: |-
+        (outgoingInvoice, db, ctx, previousState) =>
+        {
+
+            AutoIssue.OnEnterIssued(db, outgoingInvoice);
+            StateHistory.Record(db, ctx, outgoingInvoice, previousState?.Code, OutgoingInvoiceStatus.ISSUED.Code);
+        }
+    - state: DRAFT
+      onEnter: (outgoingInvoice, db, ctx, previousState) => StateHistory.Record(db, ctx, outgoingInvoice, previousState?.Code, OutgoingInvoiceStatus.DRAFT.Code)
+    - state: PARTIALLY_PAID
+      onEnter: |-
+        (outgoingInvoice, db, ctx, previousState) =>
+        {
+
+            FinanceLedger.PaymentByPerson(db, ctx, outgoingInvoice);
+            StateHistory.Record(db, ctx, outgoingInvoice, previousState?.Code, OutgoingInvoiceStatus.PARTIALLY_PAID.Code);
+        }
+    - state: PAID
+      onEnter: |-
+        (outgoingInvoice, db, ctx, previousState) =>
+        {
+
+            FinanceLedger.PaidByPerson(db, outgoingInvoice);
+
+            FinanceLedger.PaymentByPerson(db, ctx, outgoingInvoice);
+            StateHistory.Record(db, ctx, outgoingInvoice, previousState?.Code, OutgoingInvoiceStatus.PAID.Code);
+        }
+    - state: OVERDUE
+      onEnter: (outgoingInvoice, db, ctx, previousState) => StateHistory.Record(db, ctx, outgoingInvoice, previousState?.Code, OutgoingInvoiceStatus.OVERDUE.Code)
+    - state: CANCELLED
+      onEnter: |-
+        (outgoingInvoice, db, ctx, previousState) =>
+        {
+
+            CaseInvoices.MarkCancelled(outgoingInvoice);
+            StateHistory.Record(db, ctx, outgoingInvoice, previousState?.Code, OutgoingInvoiceStatus.CANCELLED.Code);
+        }
+  transitions:
+    - originalState: DRAFT
+      destinationState: ISSUED
+      visible: (outgoingInvoice, db, ctx) => TenantSettings.Of(db, outgoingInvoice) != null
+      conditions:
+        - message:
+            text: Your role in the tenant may issue invoices (Owner, Finance).
+
+          severity: Error
+          when: (outgoingInvoice, db, ctx) => Access.Can(ctx, db, Permission.InvoiceIssue) || AutoIssue.IssuingBySystem(outgoingInvoice)
+
+        - message:
+            text: The invoice's company has no company settings yet (the Company tab of the Settings) - it is not issued.
+
+          severity: Error
+          when: (outgoingInvoice, db, ctx) => TenantSettings.Of(db, outgoingInvoice) != null || !string.IsNullOrEmpty(outgoingInvoice.FaktAppID)
+
+        - message:
+            text: The invoice has no number yet, or the save brings a number of its own - issue it with Issue invoice, which numbers it.
+
+          severity: Error
+          when: (outgoingInvoice, db, ctx) => StandaloneInvoicing.IssuesWithNumber(db, outgoingInvoice)
+    - originalState: ISSUED
+      destinationState: PARTIALLY_PAID
+      visible: (outgoingInvoice, db, ctx) => FaktAppCallback.CanRecordPayment(db, ctx, outgoingInvoice)
+      conditions:
+        - message:
+            text: FaktApp reports the payment of an invoice it has or will get (a tenant with FaktApp); for an invoice from the import or in a tenant without FaktApp, your role in the tenant may record it (Owner, Finance).
+
+          severity: Error
+          when: (outgoingInvoice, db, ctx) => FaktAppCallback.CanRecordPayment(db, ctx, outgoingInvoice)
+        - message:
+            text: A partial payment is recorded with the amount paid, which this page cannot enter; mark the invoice Paid once it is paid in full.
+
+          severity: Error
+          when: (outgoingInvoice, db, ctx) => FinanceLedger.PartPaymentHasAmount(db, outgoingInvoice)
+    - originalState: PARTIALLY_PAID
+      destinationState: PAID
+      visible: (outgoingInvoice, db, ctx) => FaktAppCallback.CanRecordPayment(db, ctx, outgoingInvoice)
+      conditions:
+        - message:
+            text: FaktApp reports the payment of an invoice it has or will get (a tenant with FaktApp); for an invoice from the import or in a tenant without FaktApp, your role in the tenant may record it (Owner, Finance).
+
+          severity: Error
+          when: (outgoingInvoice, db, ctx) => FaktAppCallback.CanRecordPayment(db, ctx, outgoingInvoice)
+    - originalState: ISSUED
+      destinationState: OVERDUE
+      visible: (outgoingInvoice, db, ctx) => Access.Can(ctx, db, Permission.InvoiceIssue) && !TenantContext.IsTechnical(TenantContext.UserOf(ctx))
+      conditions:
+        - message:
+            text: Your role in the tenant may mark an invoice overdue (Owner, Finance).
+
+          severity: Error
+          when: (outgoingInvoice, db, ctx) => Access.Can(ctx, db, Permission.InvoiceIssue) && !TenantContext.IsTechnical(TenantContext.UserOf(ctx))
+    - originalState: PARTIALLY_PAID
+      destinationState: OVERDUE
+      visible: (outgoingInvoice, db, ctx) => Access.Can(ctx, db, Permission.InvoiceIssue) && !TenantContext.IsTechnical(TenantContext.UserOf(ctx))
+      conditions:
+        - message:
+            text: Your role in the tenant may mark an invoice overdue (Owner, Finance).
+
+          severity: Error
+          when: (outgoingInvoice, db, ctx) => Access.Can(ctx, db, Permission.InvoiceIssue) && !TenantContext.IsTechnical(TenantContext.UserOf(ctx))
+    - originalState: OVERDUE
+      destinationState: PAID
+      visible: (outgoingInvoice, db, ctx) => FaktAppCallback.CanRecordPayment(db, ctx, outgoingInvoice)
+      conditions:
+        - message:
+            text: FaktApp reports the payment of an invoice it has or will get (a tenant with FaktApp); for an invoice from the import or in a tenant without FaktApp, your role in the tenant may record it (Owner, Finance).
+
+          severity: Error
+          when: (outgoingInvoice, db, ctx) => FaktAppCallback.CanRecordPayment(db, ctx, outgoingInvoice)
+    - originalState: OVERDUE
+      destinationState: PARTIALLY_PAID
+      visible: (outgoingInvoice, db, ctx) => FaktAppCallback.CanRecordPayment(db, ctx, outgoingInvoice)
+      conditions:
+        - message:
+            text: FaktApp reports the payment of an invoice it has or will get (a tenant with FaktApp); for an invoice from the import or in a tenant without FaktApp, your role in the tenant may record it (Owner, Finance).
+
+          severity: Error
+          when: (outgoingInvoice, db, ctx) => FaktAppCallback.CanRecordPayment(db, ctx, outgoingInvoice)
+        - message:
+            text: A partial payment is recorded with the amount paid, which this page cannot enter; mark the invoice Paid once it is paid in full.
+
+          severity: Error
+          when: (outgoingInvoice, db, ctx) => FinanceLedger.PartPaymentHasAmount(db, outgoingInvoice)
+    - originalState: DRAFT
+      destinationState: CANCELLED
+      conditions:
+        - message:
+            text: Your role in the tenant may cancel invoices (Owner, Finance).
+
+          severity: Error
+          when: (outgoingInvoice, db, ctx) => Access.Can(ctx, db, Permission.InvoiceCancel) || CaseInvoices.CancelsEmptiedDraft(outgoingInvoice)
+    - originalState: ISSUED
+      destinationState: CANCELLED
+
+      visible: false
+      conditions:
+        - message:
+            text: Your role in the tenant may cancel invoices (Owner, Finance).
+
+          severity: Error
+          when: (outgoingInvoice, db, ctx) => FaktAppCallback.CancellingFromFaktApp(outgoingInvoice) || (Access.Can(ctx, db, Permission.InvoiceCancel) && !TenantContext.IsTechnical(TenantContext.UserOf(ctx)))
+    - originalState: OVERDUE
+      destinationState: CANCELLED
+
+      visible: false
+      conditions:
+        - message:
+            text: Your role in the tenant may cancel invoices (Owner, Finance).
+
+          severity: Error
+          when: (outgoingInvoice, db, ctx) => FaktAppCallback.CancellingFromFaktApp(outgoingInvoice) || (Access.Can(ctx, db, Permission.InvoiceCancel) && !TenantContext.IsTechnical(TenantContext.UserOf(ctx)))
+    - originalState: ISSUED
+      destinationState: PAID
+      visible: (outgoingInvoice, db, ctx) => FaktAppCallback.CanRecordPayment(db, ctx, outgoingInvoice)
+      conditions:
+        - message:
+            text: FaktApp reports the payment of an invoice it has or will get (a tenant with FaktApp); for an invoice from the import or in a tenant without FaktApp, your role in the tenant may record it (Owner, Finance).
+
+          severity: Error
+          when: (outgoingInvoice, db, ctx) => FaktAppCallback.CanRecordPayment(db, ctx, outgoingInvoice)
+businessEvents:
+  - command: OnOutgoingInvoiceCreated
+    triggers:
+      - type: EntityCreated
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+  - command: OnOutgoingInvoiceUpdated
+    triggers:
+      - type: EntityChildAdded
+        property: Items
+      - type: EntityChildRemoved
+        property: Items
+      - type: EntityChildUpdated
+        property: Items
+      - type: EntityPropertyUpdated
+        property: Status
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+
+  - command: OnOutgoingInvoiceFinance
+    triggers:
+      - type: EntityCreated
+      - type: EntityUpdated
+      - type: EntityChildAdded
+        property: Items
+      - type: EntityChildRemoved
+        property: Items
+      - type: EntityChildUpdated
+        property: Items
+    executionMode: Inline
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+
+      StatusPaid: (changes, db, ctx) => changes.Status.State == Jetveo.Runtime.Api.Data.ValueChangeState.Changed && (changes.Status.New == OutgoingInvoiceStatus.PAID.Id || changes.Status.New == OutgoingInvoiceStatus.PARTIALLY_PAID.Id)
+      AmountPaidBefore: '(changes, db, ctx) => changes.AmountPaid.State == Jetveo.Runtime.Api.Data.ValueChangeState.Unchanged ? changes.Entity.AmountPaid : changes.AmountPaid.Original'
+
+  - command: OnOutgoingInvoiceDraftForecast
+    triggers:
+      - type: EntityCreated
+      - type: EntityUpdated
+      - type: EntityChildAdded
+        property: Items
+      - type: EntityChildRemoved
+        property: Items
+      - type: EntityChildUpdated
+        property: Items
+    executionMode: Queued
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+audit:
+  access: (db, ctx) => TenancyUi.ReadsEntityAudit(db, ctx)
+searchIndexes:
+  - name: Outgoing invoices
+    entity: OutgoingInvoice
+    detailPage: Outgoing Invoice detail
+    title: |-
+      (invoice, db, ctx) => invoice.Number
+    attributes: [Number]

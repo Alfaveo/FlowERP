@@ -1,0 +1,17 @@
+title:
+  text: v1 Handle Company Customer Or Supplier
+
+code: |-
+  (model, db, ctx) =>
+  {
+      V1CustomerService.EnsureCustomerOrSupplier(db, model.Entity);
+
+      CompanyLanguage.ApplyDefault(model.Entity);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Company
+      defaultLabel:
+        text: Entity
